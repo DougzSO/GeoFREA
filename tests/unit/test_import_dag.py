@@ -26,12 +26,9 @@ LAYERS = (
     "climate_forcing",
     "technical_potential",
     "lcoe_modeling",
-    "robustness_analysis",
-    "exploratory_analysis",
     "external_validation",
     "overview",
     "results_synthesis",
-    "explorer",
 )
 
 
@@ -83,23 +80,23 @@ def test_no_import_goes_against_the_phase_dag():
 
 @pytest.mark.unit
 def test_the_check_flags_an_import_of_a_later_package(tmp_path):
-    """A planted edge from `core` to a phase and one from F6 to F7 are both reported."""
-    for name in ("core", "lcoe_modeling", "robustness_analysis"):
+    """A planted edge from `core` to a phase and one from F6 to F7b are both reported."""
+    for name in ("core", "lcoe_modeling", "external_validation"):
         (tmp_path / name).mkdir()
         (tmp_path / name / "__init__.py").write_text("", encoding="utf-8")
     (tmp_path / "core" / "bad.py").write_text(
         "def f():\n    from geofrea.lcoe_modeling import x\n", encoding="utf-8"
     )
     (tmp_path / "lcoe_modeling" / "bad.py").write_text(
-        "from geofrea.robustness_analysis.evaluator import evaluate\n", encoding="utf-8"
+        "from geofrea.external_validation.pipeline import build\n", encoding="utf-8"
     )
-    (tmp_path / "robustness_analysis" / "ok.py").write_text(
+    (tmp_path / "external_validation" / "ok.py").write_text(
         "from geofrea.lcoe_modeling import inputs\n", encoding="utf-8"
     )
     found = violations(package_edges(tmp_path))
     assert len(found) == 2
     assert any(v.startswith("core -> lcoe_modeling") for v in found)
-    assert any(v.startswith("lcoe_modeling -> robustness_analysis") for v in found)
+    assert any(v.startswith("lcoe_modeling -> external_validation") for v in found)
 
 
 # -- cycles between modules (COMMAND 131: the package order above does not see two modules of one package that import each other) ---------
@@ -190,7 +187,7 @@ def cycles(edges: dict[str, set[str]]) -> list[list[str]]:
 
 @pytest.mark.unit
 def test_no_two_modules_import_each_other_directly_or_through_others():
-    """`robustness_analysis.assemble` and `hypotheses` did (the second imported `Rankings` from the first under TYPE_CHECKING); `Rankings` now lives in `rankings`."""
+    """No two modules of the package import each other, directly or through others."""
     assert cycles(module_edges()) == []
 
 

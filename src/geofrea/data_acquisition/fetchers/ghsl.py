@@ -2,7 +2,7 @@
 
 One global file, the same for every country, pinned by content: the SHA-256 of the archive and of the raster are recorded here and checked on every read
 (`verify`), and the content hash of the raster enters the key of the aligned layer, so a replaced file recomputes the layer and is recorded in the manifest.
-The file lives under `GEOFREA_DATA_DIR/external/ghsl/` (never in the shared raw directory). `scripts/acquire_ghsl_smod.py` downloads and extracts it.
+The file lives under `GEOFREA_DATA_DIR/external/ghsl/` (never in the shared raw directory). `scripts/data/acquire_ghsl_smod.py` downloads and extracts it.
 
 Classes of the raster (L2): 30 urban centre, 23 dense urban cluster, 22 semi-dense urban cluster, 21 suburban or peri-urban, 13 rural cluster (village),
 12 low density rural, 11 very low density rural, 10 water; nodata -200. A settlement is class 13 or above (`land_availability.settlements.min_class`).
@@ -27,7 +27,7 @@ MIN_SETTLEMENT_CLASS = 13  # documented default; the value in force is `land_ava
 
 
 class SmodNotAcquiredError(FileNotFoundError):
-    """The GHS-SMOD raster is not under `GEOFREA_DATA_DIR/external/ghsl`; run `python scripts/acquire_ghsl_smod.py` (A-09: never assumed absent of settlements)."""
+    """The GHS-SMOD raster is not under `GEOFREA_DATA_DIR/external/ghsl`; run `python scripts/data/acquire_ghsl_smod.py` (A-09: never assumed absent of settlements)."""
 
 
 def directory() -> Path:

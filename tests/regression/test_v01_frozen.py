@@ -2,7 +2,7 @@
 
 A fresh run (fixture regenerated, pipeline executed in a temp data dir) is compared with
 tests/fixtures/v01/zzz.npz. Binary and integer-valued layers must match exactly; float layers use
-rtol = 1e-6 (METHODOLOGY V-01). Refreeze only with Douglas's authorization: scripts/freeze_v01_fixtures.py.
+rtol = 1e-6 (METHODOLOGY V-01). Refreeze only with Douglas's authorization: scripts/maintenance/freeze_v01_fixtures.py.
 """
 
 from __future__ import annotations

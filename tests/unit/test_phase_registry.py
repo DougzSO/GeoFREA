@@ -50,7 +50,7 @@ def test_validate_against_names_what_differs():
 
 @pytest.mark.unit
 def test_the_support_entries_outside_the_orchestrator_are_marked():
-    assert {e.id for e in load_registry() if not e.orchestrated} == {"cross_country_h4", "explorer"}
+    assert {e.id for e in load_registry() if not e.orchestrated} == set()
 
 
 @pytest.mark.unit
@@ -117,7 +117,7 @@ def test_the_plan_prints_the_portuguese_name(capsys):
 
 @pytest.mark.unit
 def test_the_generated_tables_of_the_docs_are_current():
-    done = subprocess.run([sys.executable, str(REPO / "scripts" / "render_phase_tables.py"), "--check"], check=False, capture_output=True, text=True)
+    done = subprocess.run([sys.executable, str(REPO / "scripts" / "maintenance" / "render_phase_tables.py"), "--check"], check=False, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
 
 

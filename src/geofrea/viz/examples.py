@@ -79,7 +79,7 @@ def _contains(polygon, xx: np.ndarray, yy: np.ndarray) -> np.ndarray:
 
 
 # ----------------------------------------------------------------------------------------------------------- country archetypes (COMMAND 67)
-# Real, simplified geometries (tests/fixtures/archetypes, `scripts/make_archetype_fixtures.py`) with synthetic data on a 0.05 degree grid:
+# Real, simplified geometries (tests/fixtures/archetypes, `scripts/synthetic/make_archetype_fixtures.py`) with synthetic data on a 0.05 degree grid:
 # the same figure code is tried on a tall and narrow country, a very tall one, a wide one, a compact one, a fragmented one and a tiny one.
 
 FIGURE_KINDS = ("density", "capacity_factor", "forcing", "eligibility", "state")

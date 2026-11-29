@@ -1,6 +1,6 @@
 # Map style guide (COMMANDS 56 and 66)
 
-One module draws every map: `src/geofrea/viz/mapstyle.py`, whose figure is `MapFigure` (`MapCanvas` is the earlier name, kept as an alias). No module of a phase draws a map on its own. The examples below are drawn by `scripts/make_style_guide_examples.py` from real geometries with synthetic data, not from results. **No figure under `GEOFREA_DATA_DIR/outputs/` was redrawn by COMMAND 66**; the maps of F5 change (palette, subtitle, title, file name) when their phase runs again (`docs/phases/core.md`, D-core-045).
+One module draws every map: `src/geofrea/viz/mapstyle.py`, whose figure is `MapFigure` (`MapCanvas` is the earlier name, kept as an alias). No module of a phase draws a map on its own. The examples below are drawn by `scripts/synthetic/make_style_guide_examples.py` from real geometries with synthetic data, not from results. **No figure under `GEOFREA_DATA_DIR/outputs/` was redrawn by COMMAND 66**; the maps of F5 change (palette, subtitle, title, file name) when their phase runs again (`docs/phases/core.md`, D-core-045).
 
 | Density (PRT, thesis) | Capacity factor (BRA, thesis) | Change of the resource (CHE, article_single) |
 |---|---|---|
@@ -42,7 +42,7 @@ The grid of the analysis stays 0.05 degree in every country. Results of the anal
 
 ## Country archetypes (T-13)
 
-`geofrea.viz.examples.archetype_country(iso)` and `archetype_figure(country, kind)` draw the five kinds of figure (`density`, `capacity_factor`, `forcing`, `eligibility`, `state`) on six real geometries, simplified (`tests/fixtures/archetypes/<ISO3>.geojson`, 6 to 104 kB, `scripts/make_archetype_fixtures.py`: GADM 4.1 mainland of PRT and BRA, Natural Earth 1:50m for the others): PRT (tall and narrow), CHL (very tall and narrow), BRA (wide), CHE (compact), IDN (fragmented, all islands), LUX (tiny). The data are synthetic: smooth trends and noise on the 0.05 degree grid and invented states (Voronoi cells). The same code, with no adjustment by country, passes the checks of `tests/unit/test_mapstyle_archetypes.py`.
+`geofrea.viz.examples.archetype_country(iso)` and `archetype_figure(country, kind)` draw the five kinds of figure (`density`, `capacity_factor`, `forcing`, `eligibility`, `state`) on six real geometries, simplified (`tests/fixtures/archetypes/<ISO3>.geojson`, 6 to 104 kB, `scripts/synthetic/make_archetype_fixtures.py`: GADM 4.1 mainland of PRT and BRA, Natural Earth 1:50m for the others): PRT (tall and narrow), CHL (very tall and narrow), BRA (wide), CHE (compact), IDN (fragmented, all islands), LUX (tiny). The data are synthetic: smooth trends and noise on the 0.05 degree grid and invented states (Voronoi cells). The same code, with no adjustment by country, passes the checks of `tests/unit/test_mapstyle_archetypes.py`.
 
 ## Colour: one place, one meaning
 
@@ -104,7 +104,7 @@ ms.write_figures_index(out)
 
 `draw_choropleth`, `draw_classed_legend` (`ClassedLegend`), `circle_radius_mm`, `draw_circles` and `nice_values_below` draw the choropleth with classes and the circles whose **area** is proportional to a total (the largest, 9 mm of radius, is the reference total of the quantity; the legend shows three round values). The classes come from the data (`absolute_maps.class_breaks`), the same in every map of a variable; the legend lists the intervals (the last one open) and a "no potential" entry.
 
-**Resolution.** The cell of the analysis is 0.05 degree and the maps of F5 draw one pixel per cell with `interpolation="nearest"`: nothing is interpolated, smoothed or resampled. The coarse look of a small country is the real resolution of the analysis, not a defect of the figure. Per cell the maps show the density (MW per km2, GWh per km2 per year) over the land area of the cell; per state, the density over the land area of the state, and the circles are the totals. Neighbours come from Natural Earth 1:50m (`scripts/acquire_natural_earth.py`).
+**Resolution.** The cell of the analysis is 0.05 degree and the maps of F5 draw one pixel per cell with `interpolation="nearest"`: nothing is interpolated, smoothed or resampled. The coarse look of a small country is the real resolution of the analysis, not a defect of the figure. Per cell the maps show the density (MW per km2, GWh per km2 per year) over the land area of the cell; per state, the density over the land area of the state, and the circles are the totals. Neighbours come from Natural Earth 1:50m (`scripts/data/acquire_natural_earth.py`).
 
 ## Limits of this version
 

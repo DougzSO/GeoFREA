@@ -27,7 +27,6 @@ CHAIN = [
     "land_eligibility",
     "technical_potential",
     "lcoe_modeling",
-    "robustness_analysis",
     "external_validation",
     "results_synthesis",
 ]

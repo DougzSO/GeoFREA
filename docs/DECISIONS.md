@@ -35,3 +35,38 @@ Referência: author's design of 2026-11-24 (Part A of `GeoFREA_v2_desenho_e_coma
 
 Fase: all
 Implementa: not applicable (adopts the specification)
+
+## [2026-11-24] DEC-101 - ISIMIP3b acquisition of the v2 climate channel
+Tipo: STRUCTURAL_PRESERVE
+
+Descrição: the ISIMIP3b data of the v2 channel are acquired by the package `src/geofrea/climate_acquisition/`, with its own configuration (`config/climate_acquisition.yaml`) and its own manifest (`raw/isimip3b/isimip3b_v2_manifest.json`), outside the code and the configuration fingerprints of F1 and F1b (`docs/data/isimip3b_v2_acquisition.md`).
+- Scope: the five GCMs of S-04, SSP1-2.6, SSP3-7.0 and SSP5-8.5 and the historical experiment of the reference window; daily `tas`, `rsds` and `sfcwind`; monthly `dis` and `qtot` of the four global hydrological models; BRA, IND and PRT. The files `pr`, `tasmax` and `tasmin` of the hazard channel are not touched.
+- Code adapted from CRAEI carries the provenance header of A-11; nothing is imported from CRAEI. The CRAEI tree is read only: the Brazil files it holds are copied with the hash checked on both sides, and the rest is cut on the ISIMIP server, with an alternative source if the cut-out fails.
+- The registration in F1 and the sanity ranges in F1b enter with the design command of M1, which makes those phases stale; no fingerprint is rebaselined for it.
+- Result: 1,020 files, 28.0 GB, 660 cells of the matrix variable x GCM x hydrological model x SSP x country, none a gap of the server; 280 files copied from CRAEI, 737 cut by the server, 3 by the cropped global file. The human-forcing scenario of the discharge is OQ-125.
+
+Justificativa: the acquisition is a data-preparation step that M1 to M3 and F4 read; keeping it outside the fingerprints leaves F1 to F6 resumable until the phases that consume the data are designed.
+
+Referência: author's verdicts on COMMANDS 305 and 305A (`vereditos_303_305.md`); A-11 and S-09 of `docs/METHODOLOGY.md`.
+
+Fase: F1, F1b (registration deferred), M1
+Implementa: not applicable
+
+## [2026-11-25] DEC-102 - v1-only decision machinery removed
+Tipo: STRUCTURAL_PRESERVE
+
+Descrição: the code, tests, configuration and scripts that only the decision machinery of v1 used are out of the work tree; v1 stays reproducible by the tags `v1.0`, `v1.1` and `v1-final`.
+- Phases and packages out: `robustness_analysis` (F7: regret, satisficing, rankings, H1 to H5, PRIM, scenario discovery, the draws per future), `robustness_maps`, `sample_size_convergence` (the 4000-draw convergence), `exploratory_analysis`, `cross_country_h4` and `explorer` (E1). The kernel of the LCOE and the cost ranges stay.
+- F8 keeps T-M1, T-M2, T-M3, T-R1, T-R2, T-R3, T-R9, T-R11 and T-O3; T-R4 to T-R8, T-R10, T-R12, T-O1, T-O2 and T-X1 to T-X4 are out. T-R9 reads the F7b tables and has its own module.
+- Configuration out: the sections `thresholds`, `hypothesis_rules`, `national_targets`, `hazard_thresholds`, `prim` and `synthesis` of `experiments.yaml`, `irena_reference.yaml`, the entries of the removed phases in `phases.yaml` and `memory_budget.json`. The proof P of the three countries gives F1 to F6 in `resume`.
+- Guard: a `PhaseSpec` declared `preregistered=True` is refused on a real country until the annotated tag `prereg-v2` exists and the pre-registered subset equals the one in it. The new F7 and M1 to M3 are declared that way; F6 is not. The subset holds the ranges of `discount_rate`, the three parameter sensitivities and `windows.sensitivity`; the decision rules join it when they are designed (OQ-124).
+- Scripts: `scripts/` is `data/`, `audit/`, `maintenance/` and `synthetic/`; the one-off scripts and their tests are out.
+- Numbering: the numbers DEC-001 to DEC-100 of v1 are cited in `docs/v1/inheritance.md`, so a new DEC after DEC-001 would collide with one of them; the numbers of v2 start at DEC-101 and the lint refuses a number that does not come after the previous one or that a v1 document cites.
+
+Justificativa: v2 does not rank sites by a threshold or by satisficing, so the machinery that did is dead code and its tests are noise; the guard of the decision phases must not name phases that do not exist yet.
+
+Referência: A6 of `GeoFREA_v2_desenho_e_comandos.md`; author's verdicts on the cleanup (`decisoes_302_v2.md`, D5, D11, D13) and on COMMANDS 303 to 305 (`vereditos_303_305.md`, section 2).
+
+Fase: all
+Implementa: not applicable
+Substitui: not applicable

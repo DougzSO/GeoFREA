@@ -351,7 +351,7 @@ class HotZoneSensitivity(BaseModel):
 
 
 class PvDegradationByZone(BaseModel):
-    """PV degradation rates by thermal zone T1 to T7, derived from the public fleet data (Group 3; `scripts/derive_pv_degradation_by_zone.py`).
+    """PV degradation rates by thermal zone T1 to T7, derived from the public fleet data (Group 3; `scripts/data/derive_pv_degradation_by_zone.py`).
 
     The central rate of a cell is the median of its zone; the sampling range runs from the median to the mean when the mean is higher
     (the sample is skewed toward faster degradation). Cells of a zone hotter than T7 take the T7 rate.
@@ -691,7 +691,7 @@ class GeospatialConfig(BaseModel):
             (Group 3, `poi.py`); recorded in the manifest through the fingerprint of the configuration.
         road_classes: The road classes that count for the distance to the road (Group 3).
         poi_substations_geojson: Path pattern, relative to GEOFREA_DATA_DIR, of the substations of a country as nodes, ways and relations
-            (`{iso}` is replaced; `scripts/fetch_osm_substations.py`).
+            (`{iso}` is replaced; `scripts/data/fetch_osm_substations.py`).
         pvcz_csv: Path, relative to GEOFREA_DATA_DIR, of the PVCZ-2019 land points (Karin et al. 2019) with the thermal zone of each.
         pvcz_max_distance_km: Largest distance from a cell centre to the nearest PVCZ land point for the cell to take its zone (a coastal
             cell takes the nearest land point); beyond it the cell has no zone (Tier 3).

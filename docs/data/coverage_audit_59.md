@@ -1,6 +1,6 @@
 # Coverage of the spatial inputs against the country mask (COMMAND 59)
 
-Date: 2026-10-20 (before) and 2026-10-25 (after). Written by the audit `scripts/coverage_audit_59.py`; read only. Draft for the author's review.
+Date: 2026-10-20 (before) and 2026-10-25 (after). Written by a one-off audit script (in the tag `v1-final`); read only. Draft for the author's review.
 
 ## 1. Method
 

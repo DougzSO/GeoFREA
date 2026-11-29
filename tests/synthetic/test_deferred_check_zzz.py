@@ -19,7 +19,7 @@ import yaml
 pytestmark = [pytest.mark.slow, pytest.mark.synthetic]
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "synthetic"))
 sys.path.insert(0, str(Path(__file__).parent))
 
 import zzz2_world as world
@@ -64,7 +64,7 @@ def test_an_artifact_altered_by_hand_stops_the_run_and_is_named(tmp_path):
     patch.setattr(main, "POWER_CURVES_DIR", zzz_run.CURVES)
     try:
         subprocess.run(
-            [sys.executable, str(REPO / "scripts" / "generate_zzz2_fixture.py")],
+            [sys.executable, str(REPO / "scripts" / "synthetic" / "generate_zzz2_fixture.py")],
             check=True,
             env={**os.environ, "GEOFREA_DATA_DIR": str(data)},
             capture_output=True,

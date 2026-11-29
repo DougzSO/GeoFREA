@@ -9,7 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
-    "unattended_resume", REPO / "scripts" / "unattended_resume.py"
+    "unattended_resume", REPO / "scripts" / "maintenance" / "unattended_resume.py"
 )
 resume = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(resume)

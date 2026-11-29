@@ -12,11 +12,11 @@ Branch `feat/figures-migration`, merged into `main`. Every figure the pipeline d
 | F2a layers, F4 hazard | `overview` | aligned layers (3 sheets), land cover, hazard context, distance maps | marked as diagnostic |
 | F6 / F7 | `lcoe_maps`, `robustness_maps` | LCOE and robustness maps, supply curve | same style, marked diagnostic; no real run exists, so only the synthetic country exercises them |
 
-Not migrated: F8 (`results_synthesis`) keeps its own style module (thesis tables and charts, authorised exception of the static test), and `scripts/audit_potential.py` keeps its audit charts. The static test `tests/unit/test_no_maps_outside_mapfigure.py` allows `matplotlib.pyplot` only in `viz/`, in those two places.
+Not migrated: F8 (`results_synthesis`) keeps its own style module (thesis tables and charts, authorised exception of the static test), and `scripts/audit/audit_potential.py` keeps its audit charts. The static test `tests/unit/test_no_maps_outside_mapfigure.py` allows `matplotlib.pyplot` only in `viz/`, in those two places.
 
 ## 2. Figures by country and phase (after)
 
-Every country has the same set, because the figure code takes everything from the data. The folders hold only the current set; the previous files are in `GEOFREA_DATA_DIR/archive/figures_20261026/<ISO3>/<phase>/figures/` (moved by `scripts/archive_figures.py`, never deleted).
+Every country has the same set, because the figure code takes everything from the data. The folders hold only the current set; the previous files are in `GEOFREA_DATA_DIR/archive/figures_20261026/<ISO3>/<phase>/figures/` (moved by a one-off script of the tag `v1-final`, never deleted).
 
 | Country | `climate_forcing/figures` | `technical_potential/figures` | `overview/figures` (+ `layers/`) |
 |---|---|---|---|

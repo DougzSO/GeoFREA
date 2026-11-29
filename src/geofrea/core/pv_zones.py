@@ -112,7 +112,7 @@ def zones_for_cells(lat: np.ndarray, lon: np.ndarray, source: ZoneSource) -> np.
     Implements: M-F6-09.
 
     Raises:
-        FileNotFoundError: the PVCZ file is absent (`scripts/export_pvcz_csv.py` writes it).
+        FileNotFoundError: the PVCZ file is absent (`scripts/data/export_pvcz_csv.py` writes it).
     """
     path = Path(source.csv_path)
     if not path.is_file():

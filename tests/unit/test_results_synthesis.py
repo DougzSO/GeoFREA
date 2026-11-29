@@ -42,21 +42,11 @@ ALLOWED_IMPORTS = (
     "geofrea.external_validation.table_schemas",
     "geofrea.lcoe_modeling.table_schemas",
     "geofrea.technical_potential.table_schemas",
-    "geofrea.robustness_analysis.table_schemas",
-    "geofrea.exploratory_analysis.table_schemas",  # the contract of the exploratory tables read by T-X1 to T-X4 (DEC-098)
 )
 FORBIDDEN_MODULES = (
     "geofrea.lcoe_modeling.kernel",
     "geofrea.lcoe_modeling.inputs",
     "geofrea.lcoe_modeling.pipeline",
-    "geofrea.robustness_analysis.evaluator",
-    "geofrea.robustness_analysis.futures",
-    "geofrea.robustness_analysis.hypotheses",
-    "geofrea.robustness_analysis.h1_rank_robustness",
-    "geofrea.robustness_analysis.rankings",
-    "geofrea.robustness_analysis.pipeline",
-    "geofrea.robustness_analysis.prim",
-    "geofrea.robustness_analysis.scenario_discovery",
     "geofrea.technical_potential.pipeline",
     "geofrea.land_eligibility.pipeline",
     "geofrea.climate_forcing.pipeline",
@@ -69,12 +59,12 @@ FORBIDDEN_MODULES = (
 
 @pytest.mark.unit
 def test_names_follow_the_thesis_convention():
-    assert names.stem("T-R4", "max_regret", "BRA", "solar") == "T-R4_max_regret_BRA_solar"
-    assert names.stem("T-R8", "synthesis") == "T-R8_synthesis"
-    for bad in (("T-R99", "x"), ("T-R4", "Max regret"), ("T-R4", "_x"), ("R4", "x")):
+    assert names.stem("T-R2", "potential", "BRA", "solar") == "T-R2_potential_BRA_solar"
+    assert names.stem("T-M1", "dag") == "T-M1_dag"
+    for bad in (("T-R99", "x"), ("T-R2", "Max regret"), ("T-R2", "_x"), ("R2", "x"), ("T-R4", "x")):
         with pytest.raises(names.OutputNameError):
             names.stem(*bad)
-    assert names.OPTIONAL == {"T-O1", "T-O2"} and len(names.THESIS_IDS) == 18
+    assert names.OPTIONAL == frozenset() and len(names.THESIS_IDS) == 9
 
 
 # -- the artifact reader -------------------------------------------------------------------------------------------
@@ -289,99 +279,3 @@ def test_f8_source_carries_no_country_or_technology_literal():
             ):
                 offenders.append((path.name, node.lineno, node.value))
     assert not offenders, offenders
-
-
-@pytest.mark.unit
-def test_the_t_r6_verdict_row_takes_the_primary_statistic_reference_threshold_and_verdict():
-    from geofrea.results_synthesis.robustness_tables import VERDICT_COLUMNS, _verdict_row
-
-    base = {"scale": "0p05deg", "role": "core", "window": "2041-2070"}
-    h1 = pd.Series(
-        base
-        | {
-            "c_k": 0.7,
-            "v_k": 0.1,
-            "k": 10,
-            "n_cells": 100,
-            "reference": 0.01,
-            "alpha": 0.6,
-            "beta": 0.2,
-            "verdict": "partially_supported",
-        }
-    )
-    h2 = pd.Series(
-        base | {"overlap": 0.2, "overlap_ref": 0.1, "gamma": 0.3, "verdict": "supported"}
-    )
-    h3 = pd.Series(base | {"d": 0.3, "d_ref": 0.9, "delta": 0.2, "verdict": "supported"})
-    rows = [_verdict_row(name, row) for name, row in (("H1", h1), ("H2", h2), ("H3", h3))]
-    assert all(set(row) == set(VERDICT_COLUMNS) for row in rows)
-    first, second, third = rows
-    assert (first["statistic"], first["value"], first["threshold"]) == ("h1a_core_share", 0.7, 0.6)
-    assert first["reference"] == pytest.approx(0.01, rel=1e-12)  # p_k^2 = (10 / 100)^2, derived in F8
-    assert (first["statistic_2"], first["value_2"], first["threshold_2"]) == (
-        "h1b_vulnerable_share",
-        0.1,
-        0.2,
-    )
-    assert first["verdict"] == "partially_supported"
-    assert (second["statistic"], second["value"], second["reference"], second["threshold"]) == (
-        "h2_overlap_index",
-        0.2,
-        0.1,
-        0.3,
-    )
-    assert (third["statistic"], third["value"], third["reference"], third["threshold"]) == (
-        "h3_beyond_reach_share",
-        0.3,
-        0.9,
-        0.2,
-    )
-    assert third["verdict"] == "supported" and second["statistic_2"] is None
-
-
-@pytest.mark.unit
-def test_the_t_r6_verdict_row_of_h5_has_the_two_ratios_and_a_status_when_there_is_no_verdict():
-    from geofrea.results_synthesis.robustness_tables import VERDICT_COLUMNS, _verdict_row
-
-    base = {
-        "scale": "0p05deg",
-        "role": "core",
-        "window": "2041-2070",
-        "lam": 0.20,
-        "r_loss": 0.25,
-        "r_exp": 0.30,
-    }
-    supported = _verdict_row(
-        "H5", pd.Series(base | {"status": "tested", "verdict": "partially_supported_exposure"})
-    )
-    assert set(supported) == set(VERDICT_COLUMNS)
-    assert (supported["statistic"], supported["value"], supported["threshold"]) == (
-        "h5a_resource_loss_ratio",
-        0.25,
-        0.20,
-    )
-    assert (supported["statistic_2"], supported["value_2"], supported["threshold_2"]) == (
-        "h5b_exposure_ratio",
-        0.30,
-        0.20,
-    )
-    assert supported["verdict"] == "partially_supported_exposure" and supported["reference"] is None
-    for status, verdict, shown in (
-        ("tested", None, "exposure_not_available"),
-        ("not_testable", None, "not_testable"),
-        ("target_not_met_at_reference", None, "target_not_met_at_reference"),
-    ):
-        row = _verdict_row("H5", pd.Series(base | {"status": status, "verdict": verdict}))
-        assert row["verdict"] == shown
-
-
-@pytest.mark.unit
-def test_the_h1_reference_is_k_over_n_squared_and_must_equal_the_value_f7_stored():
-    """COMMAND 191A, D-core-056: p_k^2 is derived in F8 from the two counts of F7 and checked against the stored reference."""
-    from geofrea.results_synthesis.synthesis import _check_h1_reference, h1_reference
-
-    assert h1_reference(342, 3414) == pytest.approx(0.010035180271867213, rel=1e-12)
-    rows = pd.DataFrame({"k": [342, 171], "n_cells": [3414, 3414], "reference": [(342 / 3414) ** 2, (171 / 3414) ** 2]})
-    assert list(_check_h1_reference(rows)) == pytest.approx(list(rows["reference"]))
-    with pytest.raises(ValueError, match="differs from the stored reference"):
-        _check_h1_reference(rows.assign(reference=[0.5, 0.5]))

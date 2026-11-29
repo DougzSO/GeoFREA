@@ -20,12 +20,8 @@ PHASES = [
     "technical_potential",
     "potential_maps",
     "lcoe_modeling",
-    "sample_size_convergence",
-    "robustness_analysis",
     "external_validation",
     "lcoe_maps",
-    "robustness_maps",
-    "exploratory_analysis",
     "results_synthesis",
 ]
 F5_TO_F8 = PHASES[1:]
@@ -48,37 +44,12 @@ def refuse_network(patch) -> None:
 def experiments_text(
     initial_size: int, ceiling: int, country: str = "ZZZ", target_gw: float = 0.0001
 ) -> str:
-    """`config/experiments.yaml` with the test values of the settings that are null until the author decides them (OQ-050, OQ-051, OQ-056).
-
-    The values are the ones of `tests/synthetic/test_zzz_end_to_end.py`; the targets are for `country`.
-    """
+    """`config/experiments.yaml` with the test sizes of the sample convergence (`country` and `target_gw` are kept for the callers and unused)."""
     text = (REPO / "config" / "experiments.yaml").read_text(encoding="utf-8")
     for old, new in (
         ("initial_size: 500", f"initial_size: {initial_size}"),
         ("adopted_size: 4000", f"adopted_size: {initial_size}"),
         ("max_size_for_convergence: 4000", f"max_size_for_convergence: {ceiling}"),
-        ("tx35_days: {threshold: null,", "tx35_days: {threshold: 1.0,"),
-        ("tx40_days: {threshold: null,", "tx40_days: {threshold: 1.0,"),
-        ("rx5day_mm: {threshold: null,", "rx5day_mm: {threshold: 1.0,"),
-        ("wet_p95_exceed_freq: {threshold: null,", "wet_p95_exceed_freq: {threshold: 0.0,"),
-        ("gust_mean_annual_max_ms: {threshold: null,", "gust_mean_annual_max_ms: {threshold: 1.0,"),
-        (
-            "national_targets:\n",
-            (
-                "national_targets:\n"
-                f"  {country}:\n"
-                f'    solar: {{value: {target_gw}, unit: GW, source: "synthetic test value", horizon: 2040, kind: technical_planning, scope: total, alternatives: []}}\n'
-                f'    wind: {{value: {target_gw}, unit: GW, source: "synthetic test value", horizon: 2040, kind: technical_planning, scope: total, alternatives: []}}\n'
-            ),
-        ),
-        ("bootstrap_replicates: 200", "bootstrap_replicates: 10"),
-        (
-            'source: "OQ-050 (H5), pre-registered 2026-10-14"\n',
-            (
-                'source: "OQ-050 (H5), pre-registered 2026-10-14"\n'
-                "  RQ4: [{statistic: mr_sr_kendall_tau_b, comparison: ge, threshold: -2.0}]\n"
-            ),
-        ),
     ):
         assert text.count(old) == 1, old
         text = text.replace(old, new)

@@ -930,7 +930,7 @@ def _fabdem_surface() -> np.ndarray:
 
 
 def _acquire_fake_fabdem(z: np.ndarray) -> Path:
-    """One FABDEM tile (38 N, 9 W) pinned in the manifest under the data root of the test, as `scripts/acquire_fabdem.py` leaves it."""
+    """One FABDEM tile (38 N, 9 W) pinned in the manifest under the data root of the test, as `scripts/data/acquire_fabdem.py` leaves it."""
     import json
 
     from geofrea.data_acquisition.fetchers import fabdem

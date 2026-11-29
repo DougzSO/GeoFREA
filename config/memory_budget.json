@@ -210,16 +210,6 @@
           "PRT": 665
         }
       },
-      "robustness_analysis": {
-        "peak_rss_mb": 3174,
-        "country": "BRA",
-        "measured_on": "2026-11-19",
-        "cap_mb": 3968,
-        "other_countries_mb": {
-          "IND": 1908,
-          "PRT": 711
-        }
-      },
       "lcoe_modeling": {
         "peak_rss_mb": 1566,
         "country": "BRA",
@@ -228,16 +218,6 @@
         "other_countries_mb": {
           "IND": 1128,
           "PRT": 598
-        }
-      },
-      "sample_size_convergence": {
-        "peak_rss_mb": 1455,
-        "country": "BRA",
-        "measured_on": "2026-11-18",
-        "cap_mb": 1856,
-        "other_countries_mb": {
-          "IND": 1436,
-          "PRT": 684
         }
       },
       "external_validation": {
@@ -262,17 +242,6 @@
         },
         "detail": "BRA, COMMAND 190B, run through main.py with GEOFREA_MEMORY_CAPS=0 (V179c): the first run with the default cap stopped at the hard limit (1,926 MB, in the T-O3 figure); the cap is ceil(1.25 x 2,814) rounded up to a multiple of 64 MB"
       },
-      "exploratory_analysis": {
-        "peak_rss_mb": 2081,
-        "country": "BRA",
-        "measured_on": "2026-11-23",
-        "cap_mb": 2624,
-        "other_countries_mb": {
-          "IND": 1070,
-          "PRT": 346
-        },
-        "detail": "BRA, COMMAND 211, run through main.py with GEOFREA_MEMORY_CAPS=0 (V179c), 128 s; the potential, nominal LCOE and P90 tables of the 15 core members and the reference are read whole for the F7 set; the cap is ceil(1.25 x 2,081) rounded up to a multiple of 64 MB"
-      },
       "lcoe_maps": {
         "peak_rss_mb": 2387,
         "country": "BRA",
@@ -281,16 +250,6 @@
         "other_countries_mb": {
           "IND": 1739,
           "PRT": 643
-        }
-      },
-      "robustness_maps": {
-        "peak_rss_mb": 2569,
-        "country": "BRA",
-        "measured_on": "2026-11-20",
-        "cap_mb": 3264,
-        "other_countries_mb": {
-          "IND": 2186,
-          "PRT": 955
         }
       }
     }

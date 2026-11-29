@@ -151,7 +151,7 @@ def test_the_derivation_refuses_a_table_without_the_columns_or_without_valid_row
 
 @pytest.mark.unit
 def test_the_recorded_zone_rates_come_from_the_fleet_and_the_cool_and_hot_medians_are_near_jordan_et_al():
-    """The values in parameters.json are those of `scripts/derive_pv_degradation_by_zone.py` on the public fleet file (0.48 and 0.88 %/yr)."""
+    """The values in parameters.json are those of `scripts/data/derive_pv_degradation_by_zone.py` on the public fleet file (0.48 and 0.88 %/yr)."""
     from geofrea.core.config_loader import load_parameters
     from tests.unit.test_lcoe_connection import PARAMETERS
 

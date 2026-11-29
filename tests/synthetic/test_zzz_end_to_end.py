@@ -2,8 +2,8 @@
 
 The ZZZ fixture and its miniature climate inputs are generated into a scratch data directory; the orchestrator then runs data_acquisition,
 data_quality_audit, grid_alignment, siting_layers, land_eligibility (F3), external_inputs, climate_forcing (F4), technical_potential and
-potential_maps (F5), lcoe_modeling and sample_size_convergence (F6) on them. The experiments file is copied with small sizes for
-the sample-size protocol (initial size 16, ceiling 64, top-k 25 percent): the real values are the author's and are null there. Every socket connection is refused while the pipeline runs, so a hidden download fails the test.
+potential_maps (F5), lcoe_modeling (F6) on them. The experiments file is copied with small sizes for
+the sample (initial size 16): the real values are the author's and are null there. Every socket connection is refused while the pipeline runs, so a hidden download fails the test.
 
 The synthetic world must not depend on the real turbine file: this test copies the
 registry and points the phase at the synthetic curve of `tests/fixtures/power_curves/`; the design-class flag of the real registry is kept.
@@ -42,12 +42,8 @@ PHASES = [
     "technical_potential",
     "potential_maps",
     "lcoe_modeling",
-    "sample_size_convergence",
-    "robustness_analysis",
     "external_validation",
     "lcoe_maps",
-    "robustness_maps",
-    "exploratory_analysis",
     "results_synthesis",
 ]
 INITIAL_SIZE, CEILING = 16, 64
@@ -69,26 +65,6 @@ def _no_network(*_args, **_kwargs):
 IPSL = "IPSL-CM6A-LR"  # the GCM that carries the TCR exception
 
 
-def _the_ipsl_futures_displace_the_shortlist(patch):
-    """The synthetic world keeps the order of its cells in every future, so the real outcome of the scenario discovery (the capacity share of the
-    nominal shortlist that falls beyond the tolerance) is 0 everywhere and PRIM has nothing to find. In this run the outcome of a future is set by a
-    rule on the climate model (half the shortlist when the GCM is IPSL, a twentieth otherwise), so that the box, its bootstrap and T-O1 are exercised end
-    to end; the outcome itself is checked against its definition in `test_robustness_futures.py`."""
-    from dataclasses import replace
-
-    import numpy as np
-
-    from geofrea.robustness_analysis import pipeline
-
-    real = pipeline.futures_pass
-
-    def rule(worlds, labels, samples, top, k, **kwargs):
-        result = real(worlds, labels, samples, top, k, **kwargs)
-        shares = np.array([[0.5 if label.gcm == IPSL else 0.05] for label in labels])
-        shape = result.share_leaving.shape
-        return replace(result, displaced_capacity_share=np.broadcast_to(shares, shape).copy())
-
-    patch.setattr(pipeline, "futures_pass", rule)
 
 
 CONFIG_TRACE = ConfigTrace()
@@ -108,32 +84,6 @@ def zzz(tmp_path_factory):
         ("initial_size: 500", f"initial_size: {INITIAL_SIZE}"),
         ("adopted_size: 4000", f"adopted_size: {INITIAL_SIZE}"),
         ("max_size_for_convergence: 4000", f"max_size_for_convergence: {CEILING}"),
-        # test values for the pre-registered settings, in this copy only (OQ-050, OQ-051, OQ-056)
-        ("tx35_days: {threshold: null,", "tx35_days: {threshold: 1.0,"),
-        ("tx40_days: {threshold: null,", "tx40_days: {threshold: 1.0,"),
-        ("rx5day_mm: {threshold: null,", "rx5day_mm: {threshold: 1.0,"),
-        ("wet_p95_exceed_freq: {threshold: null,", "wet_p95_exceed_freq: {threshold: 0.0,"),
-        ("gust_mean_annual_max_ms: {threshold: null,", "gust_mean_annual_max_ms: {threshold: 1.0,"),
-        (
-            "national_targets:\n",
-            (
-                "national_targets:\n"
-                "  ZZZ:\n"
-                '    solar: {value: 0.0001, unit: GW, source: "ZZZ test value", horizon: 2040, kind: technical_planning, scope: total, alternatives: []}\n'
-                '    wind: {value: 0.0001, unit: GW, source: "ZZZ test value", horizon: 2040, kind: technical_planning, scope: total, alternatives: []}\n'
-            ),
-        ),
-        (
-            "bootstrap_replicates: 200",
-            "bootstrap_replicates: 10",
-        ),  # the pre-registered 200 are tested apart
-        (
-            'source: "OQ-050 (H5), pre-registered 2026-10-14"\n',
-            (
-                'source: "OQ-050 (H5), pre-registered 2026-10-14"\n'
-                "  RQ4: [{statistic: mr_sr_kendall_tau_b, comparison: ge, threshold: -2.0}]\n"
-            ),
-        ),
     ):
         assert experiments_text.count(old) == 1, old
         experiments_text = experiments_text.replace(old, new)
@@ -145,10 +95,9 @@ def zzz(tmp_path_factory):
     patch.setattr(main, "TECHNOLOGIES_YAML", technologies)
     patch.setattr(main, "EXPERIMENTS_YAML", experiments)
     patch.setattr(main, "POWER_CURVES_DIR", CURVES)
-    _the_ipsl_futures_displace_the_shortlist(patch)
     try:
         subprocess.run(
-            [sys.executable, str(REPO / "scripts" / "generate_zzz_fixture.py")],
+            [sys.executable, str(REPO / "scripts" / "synthetic" / "generate_zzz_fixture.py")],
             check=True,
             env={**os.environ, "GEOFREA_DATA_DIR": str(data)},
             capture_output=True,
@@ -174,20 +123,6 @@ def zzz(tmp_path_factory):
                 settings.memory.max_batch_gb,
             )
         assert ok, {k: (v.status, getattr(v, "error", None)) for k, v in results.items() if v.status != "success"}
-        # what main.main does after the country runs: the support phase cross_country_h4, then the thesis outputs again
-        from geofrea.results_synthesis.runner import build_thesis
-        from geofrea.robustness_analysis.cross_country import build_h4_verdict
-
-        build_h4_verdict(["ZZZ"], tuple(settings.run.technologies))
-        build_thesis(
-            "ZZZ",
-            tuple(settings.run.technologies),
-            technologies_yaml=main.TECHNOLOGIES_YAML,
-            experiments_yaml=main.EXPERIMENTS_YAML,
-            parameters_json=main.PARAMETERS_JSON,
-            methodology_md=main.METHODOLOGY_MD,
-            phase_graph=main.thesis_phase_graph(tuple(settings.run.technologies)),
-        )
         yield data, results
     finally:
         patch.undo()
@@ -245,12 +180,8 @@ def test_every_phase_from_f1_to_f6_runs_and_succeeds(zzz):
             "technical_potential",
             "potential_maps",
             "lcoe_modeling",
-            "sample_size_convergence",
-            "robustness_analysis",
             "external_validation",
             "lcoe_maps",
-            "robustness_maps",
-            "exploratory_analysis",
             "results_synthesis",
         )
     }
@@ -677,33 +608,9 @@ def test_f6_summary_row_is_reproduced_by_hand_from_the_pipeline_tables(zzz, tech
         assert row[column] == pytest.approx(np.quantile(draws, q), rel=1e-10)
 
 
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_sample_size_convergence_runs_on_zzz_with_small_sizes_to_prove_the_mechanism(zzz, tech):
-    """D-F6-004: the protocol doubles from the initial size within the ceiling; its MR is the definitive function of F7 (D-F7-027)."""
-    table = pq.read_table(
-        _phase(zzz, "sample_size_convergence") / f"sample_size_convergence_{tech}.parquet"
-    )
-    meta = json.loads(table.schema.metadata[b"geofrea_convergence_provenance"])
-    rows = table.to_pandas()
-    assert meta["provisional"] is False and meta["mr_function"] == "f7"
-    assert meta["cf_min"] > 0 and meta["top_k_percent"] == 25.0
-    sizes = rows["n_samples"].tolist()
-    assert sizes[0] == INITIAL_SIZE and sizes == [INITIAL_SIZE * 2**i for i in range(len(sizes))]
-    assert max(sizes) <= CEILING and rows["k"].nunique() == 1
-    assert np.isnan(rows["jaccard_with_previous"].iloc[0])
-    converged = rows["meets_tolerance"].tolist()
-    assert meta["adopted_size"] == (sizes[converged.index(True)] if any(converged) else None)
-    summary = json.loads(
-        (zzz[0] / "outputs" / "ZZZ" / "artifacts" / "sample_size_convergence.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    assert summary["technologies"][tech]["adopted_size"] == meta["adopted_size"]
-    assert summary["technologies"][tech]["mr_function"] == "f7"
 
 
-# -- the scale check: F3 to F6 at 0.1 degree with the same code (V-07, D-F3-013, D-F4-020) --------------
+# -- the scale check: F3 to F6 at 0.1 degree with the same code (V-07) --------------
 
 
 def _fine(zzz_fine, phase, kind="artifacts"):
@@ -729,7 +636,6 @@ def test_the_scale_check_runs_every_phase_and_leaves_the_default_scale_untouched
 @pytest.mark.synthetic
 def test_a_run_at_another_scale_changes_no_sha256_recorded_by_the_default_scale_manifest(zzz, zzz_fine):
     """COMMAND 190A: the phase summaries of the 0.1 degree run go to `artifacts__0p1deg`; the 0.05 degree manifest still matches the disk."""
-    import hashlib
 
     data = zzz_fine[0]
     country = data / "outputs" / "ZZZ"
@@ -808,10 +714,6 @@ def test_f5_and_f6_run_on_the_coarse_cells_with_the_same_files(zzz, zzz_fine, te
 # -- F7 ----------------------------------------------------------------------------------------------------
 
 
-def _robustness(zzz, tech, role="core"):
-    return pd.read_parquet(
-        _phase(zzz, "robustness_analysis") / f"robustness_{tech}__{role}.parquet"
-    )
 
 
 class _HandWorld:
@@ -871,485 +773,30 @@ def _core_members(zzz, tech=None):
     return [e["member"] for e in entries if e["window"] == "2041-2070" and _carries(e, tech)]
 
 
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_f7_classifies_every_candidate_and_ranks_the_whole_f7_set_in_the_core_window(zzz, tech):
-    table = _robustness(zzz, tech)
-    candidates = pd.read_parquet(
-        _phase(zzz, "land_eligibility") / f"candidates_{tech}__central.parquet"
-    )
-    assert sorted(table["cell_id"]) == sorted(candidates["cell_id"])
-    # cf_min is below every synthetic member; a cell that lacks a member of the other window is `incomplete_ensemble`, out of the F7 set (OQ-069, D-F7-064)
-    assert set(table["cell_class"]) <= {"ranked", "incomplete_ensemble"}
-    table_all, table = table, table[table["cell_class"] == "ranked"]
-    assert (table["failing_members"].map(len) == 0).all()
-    assert sorted(table["robust_rank"]) == list(range(1, len(table) + 1))
-    assert sorted(table["nominal_rank"]) == list(range(1, len(table) + 1))
-    assert (table["mr"] >= 0).all() and table["sr"].between(0, 1).all()
-    assert table["topk_robust"].sum() == table["topk_nominal"].sum() == -(-len(table) // 4)
-    assert table_all.loc[table_all["cell_class"] != "ranked", "robust_rank"].isna().all()
-    assert set(table["admin1_id"]) <= {"ZZZ.1_1", "ZZZ.2_1"}
 
 
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_f7_nominal_lcoe_is_the_nominal_lcoe_of_f6_for_the_reference_and_every_core_member(
-    zzz, tech
-):
-    nominal = pd.read_parquet(
-        _phase(zzz, "robustness_analysis") / f"nominal_lcoe_by_member_{tech}__core.parquet"
-    ).astype({"member": str})
-    f6 = pd.read_parquet(_phase(zzz, "lcoe_modeling") / f"lcoe_summary_{tech}.parquet").astype(
-        {"member": str}
-    )
-    merged = nominal.merge(
-        f6, on=["cell_id", "member"], suffixes=("", "_f6"), validate="one_to_one"
-    )
-    assert (
-        len(merged)
-        == len(nominal)
-        == int(_robustness(zzz, tech)["cell_class"].isin(["ranked", "climate_fragile"]).sum())
-        * (1 + len(_core_members(zzz, tech)))
-    )  # the F7 set: a cell with an incomplete ensemble has no nominal LCOE row (OQ-069)
-    np.testing.assert_allclose(merged["lcoe_nominal"], merged["lcoe_nominal_f6"], rtol=1e-13)
 
 
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_f7_max_regret_of_a_cell_is_recomputed_by_hand_from_the_pipeline_tables(zzz, tech):
-    """M-F7-03 with plain arithmetic: regret against the lowest LCOE of each future, P90 over the draws, maximum over the members."""
-    world = _HandWorld(zzz, tech)
-    table = _robustness(zzz, tech).set_index("cell_id")
-    cells = table.index.to_list()
-    probe = table.sort_values("robust_rank").index[len(table) // 2]
-    draws = range(1, len(world.design))
-    per_member = []
-    for member in _core_members(zzz, tech):
-        regrets = []
-        for s in draws:
-            lcoe = {c: world.lcoe(c, member, s) for c in cells}
-            lowest = min(lcoe.values())
-            regrets.append((lcoe[probe] - lowest) / lowest)
-        per_member.append(np.quantile(regrets, 0.9))
-    assert table.loc[probe, "mr"] == pytest.approx(max(per_member), rel=1e-9)
-    # the same cell under the two single-axis families
-    climate_only = 0.0
-    for member in _core_members(zzz, tech):
-        lowest = min(world.lcoe(c, member, 0) for c in cells)
-        climate_only = max(climate_only, (world.lcoe(probe, member, 0) - lowest) / lowest)
-    assert table.loc[probe, "mr_clim"] == pytest.approx(climate_only, rel=1e-9)
-    regrets = []
-    for s in draws:
-        lcoe = {c: world.lcoe(c, "m0", s) for c in cells}
-        lowest = min(lcoe.values())
-        regrets.append((lcoe[probe] - lowest) / lowest)
-    assert table.loc[probe, "mr_tech"] == pytest.approx(np.quantile(regrets, 0.9), rel=1e-9)
 
 
-@pytest.mark.synthetic
-def test_f7_flags_the_cells_a_masked_member_removes_from_the_sensitivity_window(zzz):
-    """D-F5-006: the masked cell-members of the 2071-2100 window make their cells climate-data-invalid there, and only there."""
-    masked = pd.read_parquet(_phase(zzz, "climate_forcing") / "forcing_masked.parquet")
-    wind = _robustness(zzz, "wind", "sensitivity").set_index("cell_id")
-    expected = set(masked["cell_id"]) & set(wind.index)
-    assert set(wind.index[wind["cell_class"] == "climate_data_invalid"]) == expected
-    core = _robustness(zzz, "wind", "core")
-    # a cell masked in 2071-2100 and present in 2041-2070 is `incomplete_ensemble` there: the F7 analysis covers the complete ensemble (OQ-069, D-F7-064)
-    assert set(core["cell_class"]) <= {"ranked", "incomplete_ensemble"}
-    assert set(core.loc[core["cell_class"] == "incomplete_ensemble", "cell_id"]) == expected
-    assert core.loc[core["cell_class"] == "incomplete_ensemble", ["mr", "robust_rank"]].isna().all().all()
-    assert (wind.loc[sorted(expected), "mr"].isna()).all()
-    assert (wind.loc[sorted(set(wind.index) - expected), "cell_class"] == "ranked").all()
 
 
-@pytest.mark.synthetic
-def test_f7_lists_the_outputs_it_could_not_write_with_the_blocking_question(zzz):
-    summary = json.loads(
-        (zzz[0] / "outputs" / "ZZZ" / "artifacts" / "robustness_analysis.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    for tech in ("solar", "wind"):
-        entry = summary["technologies"][tech]
-        roles = {
-            "core",
-            "sensitivity",
-        }  # no altitude window: wind above 3000 m is not a candidate (OQ-058, COMMAND 46)
-        if tech == "wind":  # the masked members miss cells of the 2071-2100 window: its sensitivity on the common ensemble (D-F7-064)
-            roles |= {"sensitivity_common_ensemble"}
-        assert entry["provisional"] is False and set(entry["windows"]) == roles
-        assert all(s["reason"] and s["open_question"] for s in entry["skipped"])
 
 
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_f7_writes_h1_to_h5_without_verdict_and_t_r12_with_the_three_land_scenarios(zzz, tech):
-    base = _phase(zzz, "robustness_analysis")
-    hypothesis = pd.read_parquet(base / f"hypothesis_{tech}__core.parquet")
-    assert set(hypothesis["hypothesis"]) == {"H1", "H2", "H3", "H4", "H5", "RQ4"}
-    verdicts = hypothesis.set_index("statistic")["verdict"]
-    assert (
-        verdicts["mr_sr_kendall_tau_b"] == "met"
-    )  # the test rule of RQ4 in this copy of the configuration (every hypothesis has its own rule)
-    h1_rules = [
-        "h1a_core_share",
-        "h1b_vulnerable_share",
-    ]  # H1 carries its pre-registered rule (OQ-050)
-    assert verdicts[h1_rules].isin(["met", "not_met"]).all()
-    assert (
-        verdicts.drop(
-            [
-                "mr_sr_kendall_tau_b",
-                "h2_overlap_index",
-                "h3_beyond_reach_share",
-                "h5a_resource_loss_ratio",
-                "h5b_exposure_ratio",
-                *h1_rules,
-            ]
-        )
-        .isna()
-        .all()
-    )
-    assert "mr_sr_kendall_tau_b" in set(hypothesis["statistic"])
-    box = pd.read_parquet(base / f"prim_box_{tech}__core.parquet")
-    primary = box[box["primary"]].iloc[0]
-    assert primary["outcome_threshold"] == 0.20 and primary["n_futures"] > 0
-    assert (
-        primary["status"] == "box_found"
-    )  # the GCM rule of this run makes the IPSL futures the cases of interest
-    assert primary["n_cases"] == int(
-        (
-            pd.read_parquet(base / f"futures_{tech}__core.parquet").query("sample >= 1")["gcm"]
-            == IPSL
-        ).sum()
-    )
-    # the box isolates the IPSL futures; the descriptors that are constant within a member may stand in for the category, so it need not be alone
-    assert IPSL in primary["gcm__in"].split("|") and primary["n_restricted"] <= 3
-    assert primary["density"] == pytest.approx(1.0) and primary["coverage"] == pytest.approx(1.0)
-    prim = pd.read_parquet(base / f"prim_boxes_{tech}__core.parquet")
-    assert prim["step"].iloc[0] == 0 and prim["mass"].iloc[0] == 1.0 and prim["selected"].sum() == 1
-    boot = pd.read_parquet(base / f"prim_bootstrap_{tech}__core.parquet")
-    assert boot[boot["kind"] == "status"]["frequency"].sum() == pytest.approx(1.0)
-    late = pd.read_parquet(base / f"prim_box_{tech}__sensitivity.parquet")
-    assert len(late) == 0  # scenario discovery runs on the core window only
-    below = pd.read_parquet(base / f"potential_below_tau_{tech}__core.parquet")
-    assert set(below["land_scenario"]) == {"central", "restrictive", "permissive"}
-    futures = pd.read_parquet(base / f"futures_{tech}__core.parquet")
-    assert set(futures["sample"]) >= {0, 1}
-    exposure = pd.read_parquet(base / f"hazard_exposure_{tech}__core.parquet")
-    assert set(exposure["hazard"]) == {
-        "tx35_days",
-        "tx40_days",
-        "rx5day_mm",
-        "wet_p95_exceed_freq",
-        "gust_mean_annual_max_ms",
-        "any_channel",
-    }  # every indicator has a (test) threshold in this run, and the union of the channels is H5b's
-    assert (exposure["potential_gw"] >= 0).all() and set(exposure["group"]) >= {"f7_set"}
 
 
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_f7_writes_the_h1_table_with_c_k_v_k_the_reference_the_verdict_and_the_sensitivities(
-    zzz, tech
-):
-    base = _phase(zzz, "robustness_analysis")
-    summary = pd.read_parquet(base / f"h1_summary_{tech}__core.parquet")
-    primary = summary[summary["primary"]].iloc[0]
-    assert primary["verdict"] in {"supported", "partially_supported", "not_supported"}
-    assert 0.0 <= primary["c_k"] <= 1.0 and 0.0 <= primary["v_k"] <= 1.0
-    assert primary["reference"] == pytest.approx((primary["k"] / primary["n_cells"]) ** 2)
-    assert (primary["alpha"], primary["beta"], primary["m"]) == (0.60, 0.20, primary["k"])
-    assert bool(primary["h1a_holds"]) == (primary["c_k"] >= 0.60)
-    assert bool(primary["h1b_holds"]) == (primary["v_k"] >= 0.20)
-    variants = set(summary["variant"])
-    assert {"top_k_percent_5", "top_k_percent_10", "top_k_percent_20"} <= variants
-    assert {"tolerance_0.5k", "tolerance_1k", "tolerance_2k"} <= variants
-    scores = pd.read_parquet(base / f"ssp_scores_{tech}__core.parquet")
-    assert set(scores["ssp"]) == {"SSP1-2.6", "SSP3-7.0", "SSP5-8.5"}
-    sites = pd.read_parquet(base / f"h1_sites_{tech}__core.parquet")
-    assert len(sites) == primary["k"] and sites["vulnerable"].sum() == primary["n_vulnerable"]
-    # the 2071-2100 window is the sensitivity run of the same table
-    assert (base / f"h1_summary_{tech}__sensitivity.parquet").is_file()
 
 
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_f7_writes_the_h2_table_with_o_the_reference_the_verdict_and_the_sensitivities(zzz, tech):
-    base = _phase(zzz, "robustness_analysis")
-    summary = pd.read_parquet(base / f"h2_summary_{tech}__core.parquet")
-    primary = summary[summary["primary"]].iloc[0]
-    assert primary["verdict"] in {"supported", "not_supported", "not_testable"}
-    assert 0.0 <= primary["overlap"] <= 1.0 and 0.0 < primary["overlap_ref"] <= 1.0
-    assert primary["overlap_ref"] == pytest.approx(primary["target_mw"] / primary["q_max_mw"])
-    assert (primary["gamma"], primary["partition"]) == (0.30, "admin1")
-    assert primary["robustness_penalty"] >= -1e-12
-    assert bool(primary["testable"]) == (primary["overlap_ref"] < 0.30)
-    variants = set(summary["variant"])
-    assert {"gamma_0.10", "gamma_0.30", "gamma_0.70"} <= variants
-    assert {
-        "top_k_percent_5",
-        "top_k_percent_10",
-        "top_k_percent_20",
-        "median_statistic",
-    } <= variants
-    regions = pd.read_parquet(base / f"h2_regions_{tech}__core.parquet")
-    assert len(regions) == primary["n_regions"] > 0
-    assert regions["selected_admin_mw"].sum() == pytest.approx(primary["target_mw"])
-    assert (base / f"h2_summary_{tech}__sensitivity.parquet").is_file()  # the 2071-2100 window
-    hypothesis = pd.read_parquet(base / f"hypothesis_{tech}__core.parquet").set_index("statistic")
-    verdict = hypothesis.loc["h2_overlap_index", "verdict"]
-    expected = {"supported": "met", "not_supported": "not_met", "not_testable": None}[
-        primary["verdict"]
-    ]
-    assert (verdict == expected) or (expected is None and pd.isna(verdict))
 
 
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_f7_writes_the_h3_table_with_d_the_reference_the_verdict_and_the_sensitivities(zzz, tech):
-    base = _phase(zzz, "robustness_analysis")
-    summary = pd.read_parquet(base / f"h3_summary_{tech}__core.parquet")
-    primary = summary[summary["primary"]].iloc[0]
-    assert primary["verdict"] in {"supported", "not_supported", "not_testable"}
-    assert 0.0 <= primary["d"] <= 1.0
-    assert primary["d_ref"] == pytest.approx(1 - 2 * primary["k"] / primary["n_ranked"])
-    assert (primary["delta"], primary["m"]) == (0.20, primary["k"])
-    assert primary["outside_capacity_mw"] == pytest.approx(
-        primary["d"] * primary["robust_capacity_mw"]
-    )
-    assert bool(primary["testable"]) == (primary["d_ref"] >= 0.20)
-    assert primary["price_of_robustness"] is not None and primary["benefit_of_robustness"] >= -1e-9
-    variants = set(summary["variant"])
-    assert {"top_k_percent_5", "top_k_percent_10", "top_k_percent_20"} <= variants
-    assert {"tolerance_0.5k", "tolerance_2k"} <= variants
-    sites = pd.read_parquet(base / f"h3_sites_{tech}__core.parquet")
-    assert (
-        sites["in_robust"].sum() == primary["k"]
-        and sites["counts_in_d"].sum() == primary["n_outside"]
-    )
-    assert (base / f"h3_summary_{tech}__sensitivity.parquet").is_file()  # the 2071-2100 window
-    hypothesis = pd.read_parquet(base / f"hypothesis_{tech}__core.parquet").set_index("statistic")
-    verdict = hypothesis.loc["h3_beyond_reach_share", "verdict"]
-    expected = {"supported": "met", "not_supported": "not_met", "not_testable": None}[
-        primary["verdict"]
-    ]
-    assert (verdict == expected) or (expected is None and pd.isna(verdict))
 
 
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_f7_writes_h5_with_the_target_the_exposure_the_verdict_and_the_sensitivities(zzz, tech):
-    base = _phase(zzz, "robustness_analysis")
-    summary = pd.read_parquet(base / f"h5_summary_{tech}__core.parquet")
-    primary = summary[summary["primary"]].iloc[0]
-    assert primary["status"] == "tested" and primary["lam"] == 0.20
-    assert (primary["target_value"], primary["target_unit"], primary["target_horizon"]) == (
-        0.0001,
-        "GW",
-        2040,
-    )
-    assert primary["h0_twh"] == pytest.approx(primary["e0_twh"] - primary["g_twh"])
-    members = pd.read_parquet(base / f"h5_members_{tech}__core.parquet").set_index("member")
-    assert primary["delta_e_twh"] == pytest.approx(
-        max(0.0, (members["energy_twh"] - primary["e0_twh"]).min() * -1.0)
-    )
-    assert primary["r_loss"] == pytest.approx(primary["delta_e_twh"] / primary["h0_twh"])
-    assert primary["exposure_available"]
-    hazard_members = members[members["carries_hazard_channel"]]
-    assert len(hazard_members) == 9 and members["exposed_twh"].notna().sum() == 9
-    assert primary["e_exp_twh"] == pytest.approx(hazard_members["exposed_twh"].max())
-    assert primary["r_exp"] == pytest.approx(primary["e_exp_twh"] / primary["h0_twh"])
-    assert (
-        primary["verdict"]
-        == {
-            (True, True): "supported",
-            (True, False): "partially_supported_resource",
-            (False, True): "partially_supported_exposure",
-            (False, False): "not_supported",
-        }[(bool(primary["h5a_holds"]), bool(primary["h5b_holds"]))]
-    )
-    hypothesis = pd.read_parquet(base / f"hypothesis_{tech}__core.parquet").set_index("statistic")
-    for name, holds in (
-        ("h5a_resource_loss_ratio", primary["h5a_holds"]),
-        ("h5b_exposure_ratio", primary["h5b_holds"]),
-    ):
-        assert hypothesis.loc[name, "verdict"] == ("met" if holds else "not_met")
-    assert hypothesis.loc["h5a_resource_loss_ratio", "value"] == pytest.approx(primary["r_loss"])
-    variants = set(summary["variant"])
-    assert {
-        "lambda_0.10",
-        "dynamic_domain",
-        "land_restrictive",
-        "land_permissive",
-        "channel_tx35_days",
-        "channel_gust_mean_annual_max_ms",
-    } <= variants
-    late = (
-        pd.read_parquet(base / f"h5_summary_{tech}__sensitivity.parquet").query("primary").iloc[0]
-    )
-    assert (
-        late["window"] == "2071-2100" and not late["exposure_available"]
-    )  # no hazard data there (L-021)
-    assert late["verdict"] is None and pd.notna(late["r_loss"])
-    fixed = pd.read_parquet(base / f"potential_below_tau_{tech}__core.parquet").query(
-        "series == 'fixed_domain' and land_scenario == 'central' and basis == 'nominal'"
-    )
-    assert fixed.set_index("member").loc["m0", "potential_twh"] == pytest.approx(primary["e0_twh"])
 
 
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_f7_writes_the_h4_country_table_with_the_displacements_the_ratio_and_the_profile(zzz, tech):
-    base = _phase(zzz, "robustness_analysis")
-    summary = pd.read_parquet(base / f"h4_country_{tech}__core.parquet")
-    primary = summary[summary["primary"]].iloc[0]
-    assert primary["profile"] in {
-        "climate_dominated",
-        "techno_economic_dominated",
-        "mixed",
-        "no_displacement",
-    }
-    assert 0.0 <= primary["d_clim"] <= 1.0 and 0.0 <= primary["d_tec"] <= 1.0
-    assert primary["d_sum"] == pytest.approx(primary["d_clim"] + primary["d_tec"])
-    assert (primary["lower"], primary["upper"], primary["m"]) == (0.40, 0.60, primary["k"])
-    if primary["d_sum"] > 0:
-        assert primary["rho"] == pytest.approx(primary["d_clim"] / primary["d_sum"])
-    else:
-        assert pd.isna(primary["rho"]) and primary["profile"] == "no_displacement"
-    variants = set(summary["variant"])
-    assert {"top_k_percent_5", "tolerance_2k", "boundaries_0.30_0.70"} <= variants
-    assert {v for v in variants if v.startswith("climate_ssp_")} == {
-        "climate_ssp_SSP1-2.6",
-        "climate_ssp_SSP3-7.0",
-        "climate_ssp_SSP5-8.5",
-    }
-    assert (base / f"h4_country_{tech}__sensitivity.parquet").is_file()  # the 2071-2100 window
-    joint = pd.read_parquet(base / f"h3_summary_{tech}__core.parquet").query("primary")["d"].iloc[0]
-    assert primary["d_joint"] == pytest.approx(joint)
 
 
-@pytest.mark.synthetic
-def test_cross_country_h4_gives_not_testable_for_one_country_and_a_verdict_for_three(
-    zzz, tmp_path, monkeypatch
-):
-    """ZZZ alone cannot test H4; ZZZ beside two copies whose profiles are set apart (a Climate- and a Techno-Economic-Dominated one) does."""
-    import hashlib
-    import shutil
-
-    from geofrea.core.artifact_reader import ArtifactReader
-    from geofrea.core.tables import write_table
-    from geofrea.robustness_analysis.cross_country import build_h4_verdict, manifest_file
-    from geofrea.robustness_analysis.table_schemas import (
-        ROBUSTNESS_TABLE_SCHEMA_VERSION,
-        H4CountryRow,
-    )
-
-    data = tmp_path / "data"
-    shutil.copytree(zzz[0] / "outputs" / "ZZZ", data / "outputs" / "ZZZ")
-    monkeypatch.setenv("GEOFREA_DATA_DIR", str(data))
-    alone = build_h4_verdict(["ZZZ"], ("solar", "wind"))
-    assert {v.verdict for v in alone.verdicts} == {"not_testable"}
-    assert {(v.n_countries, v.n_available) for v in alone.verdicts} == {(1, 1)}
-
-    for iso, (d_clim, d_tec) in (("ZZB", (0.42, 0.08)), ("ZZC", (0.12, 0.38))):
-        manifest = {"artifacts": {}}
-        for tech in ("solar", "wind"):
-            for role in ("core", "sensitivity"):
-                real = _phase(zzz, "robustness_analysis") / f"h4_country_{tech}__{role}.parquet"
-                frame = pd.read_parquet(real)
-                at = frame.index[frame["primary"]][0]
-                frame.loc[at, ["d_clim", "d_tec", "d_sum", "rho"]] = [
-                    d_clim,
-                    d_tec,
-                    d_clim + d_tec,
-                    d_clim / (d_clim + d_tec),
-                ]
-                frame.loc[at, "profile"] = (
-                    "climate_dominated" if d_clim > d_tec else "techno_economic_dominated"
-                )
-                rel = f"outputs/{iso}/h4_country_{tech}__{role}.parquet"
-                path = write_table(
-                    frame,
-                    data / rel,
-                    schema_version=ROBUSTNESS_TABLE_SCHEMA_VERSION,
-                    row_model=H4CountryRow,
-                )
-                manifest["artifacts"][f"h4_country_{tech}__{role}"] = {
-                    "path": {"root": "data", "rel": rel},
-                    "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                }
-        (data / "outputs" / iso / "manifest.json").write_text(
-            json.dumps(manifest), encoding="utf-8"
-        )
-
-    three = build_h4_verdict(["ZZZ", "ZZB", "ZZC"], ("solar", "wind"))
-    assert {(v.technology, v.role): v.verdict for v in three.verdicts} == dict.fromkeys(
-        [(t, r) for t in ("solar", "wind") for r in ("core", "sensitivity")], "supported"
-    )
-    reader = ArtifactReader("cross_country", manifest_file=manifest_file())
-    table = reader.table("h4_verdict_wind__core", {ROBUSTNESS_TABLE_SCHEMA_VERSION})
-    real = pd.read_parquet(_phase(zzz, "robustness_analysis") / "h4_country_wind__core.parquet")
-    shown = table[table["kind"] == "country"].set_index("country")
-    assert shown.loc["ZZZ", "profile"] == real[real["primary"]]["profile"].iloc[0]
-    assert shown.loc["ZZB", "profile"] == "climate_dominated"
-    assert shown.loc["ZZC", "profile"] == "techno_economic_dominated"
-
-    # F8 reads the same tables: T-R6 has the H4 row with the verdict and T-R7 one bar pair per country
-    import main
-    from geofrea.results_synthesis.runner import build_thesis
-
-    out = tmp_path / "thesis"
-    build_thesis(
-        "ZZZ",
-        ("solar", "wind"),
-        technologies_yaml=main.TECHNOLOGIES_YAML,
-        experiments_yaml=main.EXPERIMENTS_YAML,
-        parameters_json=main.PARAMETERS_JSON,
-        methodology_md=main.METHODOLOGY_MD,
-        out_dir=out,
-        phase_graph=main.thesis_phase_graph(("solar", "wind")),
-    )
-    verdicts = pd.read_csv(out / "T-R6_hypothesis_verdicts_ZZZ_wind.csv")
-    h4 = verdicts[(verdicts["hypothesis"] == "H4") & (verdicts["role"] == "core")].iloc[0]
-    assert h4["verdict"] == "supported" and h4["value"] == 1.0 and h4["value_2"] == 3.0
-    cross = pd.read_csv(out / "T-R6_h4_verdict_wind.csv")
-    assert set(cross.loc[cross["kind"] == "country", "country"]) == {"ZZZ", "ZZB", "ZZC"}
-    axis = pd.read_csv(out / "T-R7_axis_displacement_wind.csv")
-    core = axis[(axis["scale"] == "0p05deg") & (axis["role"] == "core")]
-    assert list(core["country"]) == ["ZZZ", "ZZB", "ZZC"]
-    assert core.set_index("country").loc["ZZB", "rho"] == pytest.approx(0.84)
-    assert (out / "T-R7_axis_displacement_wind.png").stat().st_size > 0
 
 
-@pytest.mark.synthetic
-def test_f7_runs_at_the_coarse_scale_with_the_same_code_and_the_masked_wind_removes_only_wind_cells(
-    zzz_fine,
-):
-    """V-07, M-F4-07: the 0.1 degree cells are fewer and wider, so the masked block of 2071-2100 reaches the coarse wind cells that it reaches; solar, which does
-    not read the wind ratio, keeps all of them in both windows."""
-    core = pd.read_parquet(
-        _fine(zzz_fine, "robustness_analysis") / "robustness_solar__core.parquet"
-    )
-    sensitivity = pd.read_parquet(
-        _fine(zzz_fine, "robustness_analysis") / "robustness_solar__sensitivity.parquet"
-    )
-    assert set(core["cell_class"]) == {"ranked"} and len(core) == len(sensitivity) > 0
-    assert set(sensitivity["cell_class"]) == {"ranked"}  # a wind mask never removes a solar cell
-    wind = pd.read_parquet(_fine(zzz_fine, "robustness_analysis") / "robustness_wind__core.parquet")
-    wind = wind[wind["cell_class"] == "ranked"]  # the cells with an incomplete ensemble are not ranked (OQ-069)
-    assert sorted(wind["robust_rank"]) == list(range(1, len(wind) + 1))
-    assert (wind["cell_id"] // 3600 == wind["lat_c"].rsub(90.0).floordiv(0.1)).all()
-    wind_sensitivity = pd.read_parquet(
-        _fine(zzz_fine, "robustness_analysis") / "robustness_wind__sensitivity.parquet"
-    )
-    masked = pd.read_parquet(_fine(zzz_fine, "climate_forcing") / "forcing_masked.parquet")
-    invalid = wind_sensitivity["cell_class"] == "climate_data_invalid"
-    assert invalid.any() and set(wind_sensitivity["cell_id"][invalid]) == set(
-        masked["cell_id"]
-    ) & set(wind_sensitivity["cell_id"])
-    assert wind_sensitivity.loc[invalid, ["mr", "robust_rank"]].isna().all().all()
-    assert wind_sensitivity.loc[~invalid, "cell_class"].isin(["ranked", "incomplete_ensemble"]).all()
 
 
 @pytest.mark.synthetic
@@ -1544,8 +991,8 @@ def _tables_of(zzz_fine, phases):
 
 
 @pytest.mark.synthetic
-def test_v06_f5_to_f7_do_not_change_when_the_plant_inventory_is_absent(zzz_fine, monkeypatch):
-    """D-F7b-005: the tables of F5, F6 and F7 are identical with and without the unit file (the inventory feeds F7b only)."""
+def test_v06_f5_and_f6_do_not_change_when_the_plant_inventory_is_absent(zzz_fine, monkeypatch):
+    """D-F7b-005: the tables of F5 and F6 are identical with and without the unit file (the inventory feeds F7b only)."""
     import shutil
 
     import main
@@ -1554,7 +1001,7 @@ def test_v06_f5_to_f7_do_not_change_when_the_plant_inventory_is_absent(zzz_fine,
     monkeypatch.setenv(
         "GEOFREA_DATA_DIR", str(zzz_fine[0])
     )  # the autouse fixture re-points it per test
-    phases = ("technical_potential", "lcoe_modeling", "robustness_analysis")
+    phases = ("technical_potential", "lcoe_modeling")
     before = _tables_of(zzz_fine, phases)
     assert before
     inventory = zzz_fine[0] / "raw" / "gem"
@@ -1564,7 +1011,7 @@ def test_v06_f5_to_f7_do_not_change_when_the_plant_inventory_is_absent(zzz_fine,
         settings = load_settings(main.SETTINGS_YAML)
         ok, _orchestrator, results = main.run_geofrea(
             "ZZZ",
-            ["robustness_analysis"],
+            ["lcoe_modeling"],
             list(phases),
             settings.geospatial.resolutions,
             settings.geospatial.distance_cap_km,
@@ -1588,7 +1035,7 @@ def test_v06_f5_to_f7_do_not_change_when_the_plant_inventory_is_absent(zzz_fine,
         pd.testing.assert_frame_equal(frame, after[key], obj=key)
 
 
-# -- the LCOE and robustness maps ---------------------------------------------------------------------------
+# -- the LCOE maps ---------------------------------------------------------------------------
 
 
 @pytest.mark.synthetic
@@ -1615,31 +1062,6 @@ def test_the_lcoe_map_of_the_reference_member_equals_the_f6_table_cell_by_cell(z
     assert {f"ZZZ_F6_lcoe-nominal_{tech}_SSP1-2.6_2041-2070.png"} <= figures
 
 
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_the_robustness_maps_are_written_for_both_windows_and_the_max_regret_matches_the_table(
-    zzz, tech
-):
-    import rasterio
-
-    for role in ("core", "sensitivity"):
-        table = _robustness(zzz, tech, role)
-        with rasterio.open(
-            _phase(zzz, "robustness_analysis") / f"max_regret_{tech}__{role}.tif"
-        ) as src:
-            raster, transform = src.read(1), src.transform
-            nodata = src.nodata
-        rows, cols = rasterio.transform.rowcol(
-            transform, table["lon_c"].to_numpy(), table["lat_c"].to_numpy()
-        )
-        got = raster[rows, cols].astype("float64")
-        want = table["mr"].to_numpy(dtype="float64")
-        finite = np.isfinite(want)
-        np.testing.assert_allclose(got[finite], want[finite], rtol=1e-5)
-        assert (got[~finite] == nodata).all()
-    window = "2041-2070"
-    figures = {p.name for p in _phase(zzz, "robustness_analysis", "figures").glob("*.png")}
-    assert f"ZZZ_F7_cell-class_{tech}_central_{window}.png" in figures
 
 
 # -- deterministic artifacts (COMMAND 24, A-02) ----------------------------------------------------------
@@ -1743,39 +1165,13 @@ THESIS_TABLES = {
     "T-M2": ["methods_ZZZ_{t}"],
     "T-M3": ["uncertain_parameters_ZZZ_{t}"],
     "T-R2": ["potential_ZZZ_{t}", "land_interval_ZZZ_{t}"],
-    "T-R6": [
-        "hypothesis_statistics_ZZZ_{t}",
-        "hypothesis_verdicts_ZZZ_{t}",
-        "h1_summary_ZZZ_{t}",
-        "h2_summary_ZZZ_{t}",
-        "h3_summary_ZZZ_{t}",
-        "h4_country_ZZZ_{t}",
-        "h5_summary_ZZZ_{t}",
-    ],
-    "T-R10": ["hazard_exposure_ZZZ_{t}"],
-    "T-R12": ["potential_below_tau_ZZZ_{t}"],
-    "T-O1": ["prim_box_ZZZ_{t}"],
 }
 THESIS_FIGURES = {
     "T-R1": "potential_density_ZZZ_{t}",
     "T-R3": "cf_change_ZZZ_{t}",
-    "T-R4": "max_regret_ZZZ_{t}",
-    "T-R5": "rank_stability_ZZZ_{t}",
     "T-R11": "lcoe_map_ZZZ_{t}",
-    "T-O1": "prim_box_ZZZ_{t}",
-    "T-O2": "mr_sr_agreement_ZZZ_{t}",
     "T-O3": "supply_curves_ZZZ_{t}",
 }
-# the outputs that are about the countries together carry no ISO3 (names.stem)
-THESIS_CROSS_TABLES = {
-    "T-R6": ["h4_verdict_{t}"],
-    "T-R7": ["axis_displacement_{t}"],
-    "T-R8": [
-        "country_profiles",
-        "hypothesis_summary",
-    ],  # about the countries and technologies together
-}
-THESIS_CROSS_FIGURES = {"T-R7": "axis_displacement_{t}"}
 
 
 def _thesis(zzz):
@@ -1821,50 +1217,16 @@ def test_f8_writes_every_implemented_output_with_its_thesis_name_and_a_provenanc
             stem = f"T-{t_id[2:]}_{what.format(t=tech)}"
             for suffix in (".png", ".pdf", ".provenance.json"):
                 assert (thesis / f"{stem}{suffix}").stat().st_size > 0, stem + suffix
-    for t_id, whats in THESIS_CROSS_TABLES.items():
-        for what in whats:
-            for tech in ("solar", "wind"):
-                stem = f"T-{t_id[2:]}_{what.format(t=tech)}"
-                for suffix in (".csv", ".tex", ".provenance.json"):
-                    assert (thesis / f"{stem}{suffix}").stat().st_size > 0, stem + suffix
-    for t_id, what in THESIS_CROSS_FIGURES.items():
-        for tech in ("solar", "wind"):
-            stem = f"T-{t_id[2:]}_{what.format(t=tech)}"
-            for suffix in (".png", ".pdf", ".provenance.json"):
-                assert (thesis / f"{stem}{suffix}").stat().st_size > 0, stem + suffix
     assert (thesis / "T-M3_members_ZZZ.csv").is_file()
     for suffix in (".png", ".pdf", ".provenance.json"):
         assert (thesis / f"T-M1_framework_dag{suffix}").stat().st_size > 0
-    for suffix in (".json", ".provenance.json"):
-        assert (thesis / f"T-R8_hypothesis_profiles_ZZZ{suffix}").stat().st_size > 0
-    for suffix in (".md", ".tex", ".provenance.json"):
-        assert (thesis / f"T-R8_country_summary_ZZZ{suffix}").stat().st_size > 0
     for what in ("exclusion_shares", "enrichment", "published_comparison"):
         assert (thesis / f"T-R9_{what}_ZZZ.csv").is_file()
         assert (thesis / f"T-R9_{what}_ZZZ.tex").is_file()
     assert (thesis / "T-R9_units_ZZZ.csv").is_file()
     manifest = json.loads((thesis / "thesis_manifest.json").read_text(encoding="utf-8"))
     built = manifest["countries"]["ZZZ"]["built"]
-    assert set(built) >= {
-        "T-M1",
-        "T-R1",
-        "T-R3",
-        "T-R4",
-        "T-R5",
-        "T-R11",
-        "T-M2",
-        "T-M3",
-        "T-R2",
-        "T-R6",
-        "T-R7",
-        "T-R8",
-        "T-R9",
-        "T-R10",
-        "T-R12",
-        "T-O1",
-        "T-O2",
-        "T-O3",
-    }
+    assert set(built) >= {"T-M1", "T-M2", "T-M3", "T-R1", "T-R2", "T-R3", "T-R9", "T-R11", "T-O3"}
 
 
 @pytest.mark.synthetic
@@ -1883,7 +1245,6 @@ def test_f8_stamps_a_fixture_build_as_test_values_in_the_caption_and_the_provena
 @pytest.mark.synthetic
 def test_f8_numbers_equal_the_rows_they_were_read_from(zzz):
     thesis = _thesis(zzz)
-    base = _phase(zzz, "robustness_analysis")
     for tech in ("solar", "wind"):
         aggregates = pd.read_parquet(
             _phase(zzz, "technical_potential") / f"potential_aggregates_{tech}.parquet"
@@ -1899,151 +1260,6 @@ def test_f8_numbers_equal_the_rows_they_were_read_from(zzz):
         interval = pd.read_csv(thesis / f"T-R2_land_interval_ZZZ_{tech}.csv")
         assert set(interval.columns) >= {"restrictive", "central", "permissive"}
 
-        hypothesis = pd.read_parquet(base / f"hypothesis_{tech}__core.parquet")
-        statistics = pd.read_csv(thesis / f"T-R6_hypothesis_statistics_ZZZ_{tech}.csv")
-        core = statistics[(statistics["scale"] == "0p05deg") & (statistics["role"] == "core")]
-        assert len(core) == int(hypothesis["hypothesis"].isin(["H1", "H2", "H3", "H4", "H5"]).sum())
-        stored = hypothesis.set_index("statistic")
-        for stat in ("h1a_core_share", "h1b_vulnerable_share"):
-            shown = core.set_index("statistic").loc[stat]
-            assert shown["value"] == pytest.approx(float(stored.loc[stat, "value"]))
-            assert shown["verdict"] == stored.loc[stat, "verdict"]
-        summary = pd.read_csv(thesis / f"T-R6_h1_summary_ZZZ_{tech}.csv")
-        primary = summary[
-            summary["primary"] & (summary["role"] == "core") & (summary["scale"] == "0p05deg")
-        ]
-        stored_h1 = (
-            pd.read_parquet(base / f"h1_summary_{tech}__core.parquet").query("primary").iloc[0]
-        )
-        assert primary["verdict"].iloc[0] == stored_h1["verdict"]
-        assert primary["c_k"].iloc[0] == pytest.approx(float(stored_h1["c_k"]))
-
-        below = pd.read_parquet(base / f"potential_below_tau_{tech}__core.parquet")
-        shown = pd.read_csv(thesis / f"T-R12_potential_below_tau_ZZZ_{tech}.csv")
-        assert len(shown) == len(below)
-        assert shown["potential_gw"].sum() == pytest.approx(float(below["potential_gw"].sum()))
-        exposure = pd.read_parquet(base / f"hazard_exposure_{tech}__core.parquet")
-        assert len(pd.read_csv(thesis / f"T-R10_hazard_exposure_ZZZ_{tech}.csv")) == len(exposure)
-
-        tau = float(stored.loc["mr_sr_kendall_tau_b", "value"])
-        caption = json.loads(
-            (thesis / f"T-O2_mr_sr_agreement_ZZZ_{tech}.provenance.json").read_text(
-                encoding="utf-8"
-            )
-        )["caption"]
-        assert "Kendall tau-b" in caption
-        assert -1.0 <= tau <= 1.0
-
-
-@pytest.mark.synthetic
-def test_f8_t_r6_has_one_verdict_row_per_hypothesis_read_from_the_summaries_of_f7(zzz):
-    thesis = _thesis(zzz)
-    base = _phase(zzz, "robustness_analysis")
-    for tech in ("solar", "wind"):
-        table = pd.read_csv(thesis / f"T-R6_hypothesis_verdicts_ZZZ_{tech}.csv")
-        for role in ("core", "sensitivity"):
-            rows = table[(table["scale"] == "0p05deg") & (table["role"] == role)]
-            assert list(rows["hypothesis"]) == ["H1", "H2", "H3", "H4", "H5"], (tech, role)
-            stored = {
-                name: pd.read_parquet(base / f"{name}_summary_{tech}__{role}.parquet")
-                .query("primary")
-                .iloc[0]
-                for name in ("h1", "h2", "h3", "h5")
-            }
-            by = rows.set_index("hypothesis")
-            h1, h2, h3, h5 = stored["h1"], stored["h2"], stored["h3"], stored["h5"]
-            assert by.loc["H1", "statistic"] == "h1a_core_share"
-            assert by.loc["H1", "value"] == pytest.approx(float(h1["c_k"]))
-            assert by.loc["H1", "reference"] == pytest.approx(float(h1["reference"]))
-            assert by.loc["H1", "threshold"] == pytest.approx(0.60)
-            assert by.loc["H1", "statistic_2"] == "h1b_vulnerable_share"
-            assert by.loc["H1", "value_2"] == pytest.approx(float(h1["v_k"]))
-            assert by.loc["H1", "threshold_2"] == pytest.approx(0.20)
-            assert by.loc["H2", "statistic"] == "h2_overlap_index"
-            assert by.loc["H2", "value"] == pytest.approx(float(h2["overlap"]))
-            assert by.loc["H2", "reference"] == pytest.approx(float(h2["overlap_ref"]))
-            assert by.loc["H2", "threshold"] == pytest.approx(0.30)
-            assert by.loc["H3", "statistic"] == "h3_beyond_reach_share"
-            assert by.loc["H3", "value"] == pytest.approx(float(h3["d"]))
-            assert by.loc["H3", "reference"] == pytest.approx(float(h3["d_ref"]))
-            assert by.loc["H3", "threshold"] == pytest.approx(0.20)
-            for name, row in (("H1", h1), ("H2", h2), ("H3", h3)):
-                assert by.loc[name, "verdict"] == row["verdict"]
-                assert by.loc[name, "rule"]
-            # H5 has two primary statistics, as H1: the resource ratio and the exposure ratio, both against lambda
-            assert by.loc["H5", "statistic"] == "h5a_resource_loss_ratio"
-            assert by.loc["H5", "value"] == pytest.approx(float(h5["r_loss"]))
-            assert by.loc["H5", "threshold"] == pytest.approx(0.20)
-            assert by.loc["H5", "statistic_2"] == "h5b_exposure_ratio"
-            assert by.loc["H5", "threshold_2"] == pytest.approx(0.20)
-            if (
-                role == "core"
-            ):  # the window 2071-2100 has no hazard data: H5b and the verdict are not available
-                assert by.loc["H5", "value_2"] == pytest.approx(float(h5["r_exp"]))
-                assert by.loc["H5", "verdict"] == h5["verdict"] and by.loc["H5", "rule"]
-            else:
-                assert pd.isna(by.loc["H5", "value_2"])
-                assert by.loc["H5", "verdict"] == "exposure_not_available"
-            # H4 is read from the support phase: ZZZ alone has one country with a profile, so the rule cannot be tested
-            assert by.loc["H4", "statistic"] == "h4_strict_pair_count"
-            assert by.loc["H4", "verdict"] == "not_testable"
-            assert by.loc["H4", "threshold"] == 1.0 and by.loc["H4", "value_2"] == 1.0
-            assert by.loc["H4", "threshold_2"] == 2.0
-        # the summaries of H2 and H3 are shown whole, with their sensitivities
-        h3_shown = pd.read_csv(thesis / f"T-R6_h3_summary_ZZZ_{tech}.csv")
-        assert {"top_k_percent_5", "tolerance_2k"} <= set(h3_shown["variant"])
-        h2_shown = pd.read_csv(thesis / f"T-R6_h2_summary_ZZZ_{tech}.csv")
-        assert {"gamma_0.30", "median_statistic"} <= set(h2_shown["variant"])
-        roles = {
-            "core",
-            "sensitivity",
-        }  # no altitude window: wind above 3000 m is not a candidate (OQ-058, COMMAND 46)
-        assert set(h3_shown["role"]) == roles
-
-
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_f8_t_r10_and_t_r12_agree_with_the_numbers_of_h5_in_t_r6(zzz, tech):
-    thesis = _thesis(zzz)
-    verdicts = pd.read_csv(thesis / f"T-R6_hypothesis_verdicts_ZZZ_{tech}.csv")
-    shown = verdicts[(verdicts["scale"] == "0p05deg") & (verdicts["role"] == "core")]
-    r_loss = float(shown.set_index("hypothesis").loc["H5", "value"])
-    r_exp = float(shown.set_index("hypothesis").loc["H5", "value_2"])
-    summary = pd.read_csv(thesis / f"T-R6_h5_summary_ZZZ_{tech}.csv")
-    primary = summary[
-        summary["primary"] & (summary["role"] == "core") & (summary["scale"] == "0p05deg")
-    ].iloc[0]
-    assert r_loss == pytest.approx(primary["r_loss"]) and r_exp == pytest.approx(primary["r_exp"])
-    # T-R12: the energy of the fixed economic domain of the reference member and of each core member is the one of H5
-    below = pd.read_csv(thesis / f"T-R12_potential_below_tau_ZZZ_{tech}.csv")
-    fixed = below[
-        (below["series"] == "fixed_domain")
-        & (below["land_scenario"] == "central")
-        & (below["basis"] == "nominal")
-    ].set_index("member")
-    assert fixed.loc["m0", "potential_twh"] == pytest.approx(primary["e0_twh"])
-    core_energy = fixed.drop(index="m0").query("potential_twh == potential_twh")
-    core_energy = core_energy[core_energy.index.isin(_core_members(zzz, tech))]["potential_twh"]
-    loss = max(0.0, primary["e0_twh"] - core_energy.min())
-    assert loss == pytest.approx(primary["delta_e_twh"])
-    assert loss / primary["h0_twh"] == pytest.approx(r_loss)
-    # T-R10: the exposed energy of the union of the channels over the economic domain, largest over the hazard members
-    exposure = pd.read_csv(thesis / f"T-R10_hazard_exposure_ZZZ_{tech}.csv")
-    union = exposure[
-        (exposure["hazard"] == "any_channel")
-        & (exposure["group"] == "economic_domain")
-        & (exposure["basis"] == "absolute")
-    ]
-    assert len(union) == 9  # the nine members that carry the hazard channel
-    assert union["potential_twh"].max() == pytest.approx(primary["e_exp_twh"])
-    assert union["potential_twh"].max() / primary["h0_twh"] == pytest.approx(r_exp)
-    reference = exposure[
-        (exposure["hazard"] == "any_channel")
-        & (exposure["group"] == "economic_domain")
-        & (exposure["basis"] == "reference")
-    ]
-    assert reference["potential_twh"].max() == pytest.approx(primary["e_exp_reference_twh"])
-
 
 def _core_members(zzz, tech=None):
     """The members of the core window that carry the channels of `tech`, from `members.yaml` of the climate phase."""
@@ -2053,28 +1269,6 @@ def _core_members(zzz, tech=None):
     return {e["member"] for e in entries if str(e["window"]) == "2041-2070" and _carries(e, tech)}
 
 
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_f8_t_r7_shows_the_displacements_and_rho_of_the_country_with_the_boundaries(zzz, tech):
-    thesis = _thesis(zzz)
-    stored = pd.read_parquet(
-        _phase(zzz, "robustness_analysis") / f"h4_country_{tech}__core.parquet"
-    ).query("primary")
-    table = pd.read_csv(thesis / f"T-R7_axis_displacement_{tech}.csv")
-    shown = table[(table["scale"] == "0p05deg") & (table["role"] == "core")]
-    assert list(shown["country"]) == ["ZZZ"]
-    assert shown["d_clim"].iloc[0] == pytest.approx(float(stored["d_clim"].iloc[0]))
-    assert shown["d_tec"].iloc[0] == pytest.approx(float(stored["d_tec"].iloc[0]))
-    assert shown["profile"].iloc[0] == stored["profile"].iloc[0]
-    if stored["d_sum"].iloc[0] > 0:
-        assert shown["rho"].iloc[0] == pytest.approx(float(stored["rho"].iloc[0]))
-    provenance = json.loads(
-        (thesis / f"T-R7_axis_displacement_{tech}.provenance.json").read_text(encoding="utf-8")
-    )
-    assert "0.40 and 0.60" in provenance["caption"]
-    assert provenance["artifacts_read_cross_country"][
-        "0p05deg"
-    ]  # the table of cross_country_h4 was read
 
 
 @pytest.mark.synthetic
@@ -2097,8 +1291,7 @@ def test_f8_is_deterministic_and_needs_only_the_registered_artifacts(zzz, tmp_pa
 
     copied = tmp_path / "copy"
     shutil.copytree(zzz[0] / "outputs" / "ZZZ", copied / "outputs" / "ZZZ")
-    shutil.copytree(zzz[0] / "outputs" / "cross_country", copied / "outputs" / "cross_country")
-    # the phase ran before the scale check existed, so its T-R6 holds the default scale only
+    # the phase ran before the scale check existed, so its tables hold the default scale only
     (copied / "outputs" / "ZZZ" / "manifest__0p1deg.json").unlink(missing_ok=True)
     monkeypatch.setenv("GEOFREA_DATA_DIR", str(copied))
     first, second = tmp_path / "first", tmp_path / "second"
@@ -2136,62 +1329,6 @@ def test_f8_refuses_an_artifact_that_changed_after_it_was_registered(zzz, tmp_pa
         _build_thesis(tmp_path / "out", technologies=("solar",))
 
 
-@pytest.mark.synthetic
-def test_a_rerun_of_the_f7_of_a_country_makes_f8_refuse_t_r6_t_r7_and_t_r8_until_cross_country_h4_runs_again(
-    zzz, tmp_path, monkeypatch
-):
-    """B-5: the H4 verdict names the `h4_country` tables it read; when F7 registers another one, F8 builds no output that reads the verdict."""
-    import hashlib
-    import shutil
-
-    from geofrea.robustness_analysis.cross_country import build_h4_verdict
-
-    copied = tmp_path / "copy"
-    shutil.copytree(zzz[0] / "outputs" / "ZZZ", copied / "outputs" / "ZZZ")
-    shutil.copytree(zzz[0] / "outputs" / "cross_country", copied / "outputs" / "cross_country")
-    (copied / "outputs" / "ZZZ" / "manifest__0p1deg.json").unlink(missing_ok=True)
-    monkeypatch.setenv("GEOFREA_DATA_DIR", str(copied))
-    current = _build_thesis(tmp_path / "current")
-    assert not [n for n in current.not_built if "stale" in n.reason]
-    # the F7 of ZZZ runs again: the table is replaced and registered with its new hash
-    manifest_path = copied / "outputs" / "ZZZ" / "manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    entry = manifest["artifacts"]["h4_country_solar__core"]
-    table = pd.read_parquet(
-        copied
-        / "outputs"
-        / "ZZZ"
-        / "robustness_analysis"
-        / "artifacts"
-        / "h4_country_solar__core.parquet"
-    )
-    from geofrea.core.tables import write_table
-    from geofrea.robustness_analysis.table_schemas import (
-        ROBUSTNESS_TABLE_SCHEMA_VERSION,
-        H4CountryRow,
-    )
-
-    path = (
-        copied
-        / "outputs"
-        / "ZZZ"
-        / "robustness_analysis"
-        / "artifacts"
-        / "h4_country_solar__core.parquet"
-    )
-    table.loc[table["primary"], "d_clim"] += 0.01
-    write_table(table, path, schema_version=ROBUSTNESS_TABLE_SCHEMA_VERSION, row_model=H4CountryRow)
-    entry["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
-    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-    stale = _build_thesis(tmp_path / "stale")
-    refused = {n.t_id for n in stale.not_built if "stale" in n.reason}
-    assert refused == {"T-R6", "T-R7", "T-R8"}
-    assert not any(t in stale.built for t in refused)
-    assert "T-R2" in stale.built  # the outputs that do not read the verdict are built
-    build_h4_verdict(["ZZZ"], ("solar", "wind"))
-    fresh = _build_thesis(tmp_path / "fresh")
-    assert not [n for n in fresh.not_built if "stale" in n.reason]
-    assert {"T-R6", "T-R7", "T-R8"} <= set(fresh.built)
 
 
 @pytest.mark.synthetic
@@ -2203,144 +1340,12 @@ def test_the_scale_check_writes_its_thesis_outputs_apart(zzz, zzz_fine):
     assert len(default) == len(fine)
 
 
-def _profiles(zzz) -> dict:
-    return json.loads(
-        (_thesis(zzz) / "T-R8_hypothesis_profiles_ZZZ.json").read_text(encoding="utf-8")
-    )
 
 
-@pytest.mark.synthetic
-def test_f8_hypothesis_profiles_hold_the_verdicts_the_numbers_the_ranges_and_the_changing_variants(
-    zzz,
-):
-    base = _phase(zzz, "robustness_analysis")
-    payload = _profiles(zzz)
-    assert payload["schema_version"] == "1.0" and payload["country"] == "ZZZ"
-    assert payload["test_values"] is True and payload["methodology_version"]
-    assert [r["technology"] for r in payload["records"]] == ["solar", "wind"]
-    for record in payload["records"]:
-        tech = record["technology"]
-        assert set(record["hypotheses"]) == {"H1", "H2", "H3", "H4", "H5"}
-        robustness = pd.read_parquet(base / f"robustness_{tech}__core.parquet")
-        assert record["n_candidates"] == len(robustness)
-        assert record["n_f7_set"] == int(
-            robustness["cell_class"].isin(["ranked", "climate_fragile"]).sum()
-        )
-        h1 = record["hypotheses"]["H1"]
-        table = pd.read_parquet(base / f"h1_summary_{tech}__core.parquet")
-        late = pd.read_parquet(base / f"h1_summary_{tech}__sensitivity.parquet").query("primary")
-        primary = table[table["primary"]].iloc[0]
-        c_k = h1["statistics"]["c_k"]
-        assert c_k["value"] == pytest.approx(float(primary["c_k"]))
-        assert c_k["reference"] == pytest.approx(float(primary["reference"]))
-        assert c_k["threshold"] == pytest.approx(0.60)
-        every = list(table["c_k"]) + list(
-            late["c_k"]
-        )  # the variants of the core window and the 2071-2100 window
-        assert c_k["range"]["min"] == pytest.approx(min(every))
-        assert c_k["range"]["max"] == pytest.approx(max(every))
-        assert c_k["range"]["min"] <= c_k["value"] <= c_k["range"]["max"]
-
-        # the variants whose class differs from the primary one, recomputed from the F7 tables (the partial class is split by what holds)
-        def cls(row):
-            if row["verdict"] == "partially_supported":
-                return "core_stable" if row["h1a_holds"] else "vulnerable"
-            return row["verdict"]
-
-        differing = [
-            row["variant"]
-            for _, row in table.iterrows()
-            if not row["primary"] and cls(row) != cls(primary)
-        ]
-        differing += ["window_2071-2100"] if cls(late.iloc[0]) != cls(primary) else []
-        assert h1["n_variants_changing_verdict"] == len(differing)
-        assert h1["n_variants"] == len(
-            table
-        )  # the sensitivities of the core window and the 2071-2100 window
-        h5 = record["hypotheses"]["H5"]
-        row = pd.read_parquet(base / f"h5_summary_{tech}__core.parquet").query("primary").iloc[0]
-        assert h5["statistics"]["r_loss"]["value"] == pytest.approx(float(row["r_loss"]))
-        assert h5["statistics"]["e0_twh"]["value"] == pytest.approx(float(row["e0_twh"]))
-        assert h5["class"] == row["verdict"]
-        h4 = record["hypotheses"]["H4"]
-        assert h4["profile"] in {
-            "climate_dominated",
-            "techno_economic_dominated",
-            "mixed",
-            "no_displacement",
-        }
-        assert h4["technology_verdict"]["verdict"] == "not_testable"  # one country alone
-        assert h4["technology_verdict"]["profiles"] == {"ZZZ": h4["profile"]}
 
 
-@pytest.mark.synthetic
-def test_f8_t_r8_with_one_country_is_not_assessable_and_gives_no_aggregate_verdict(zzz):
-    thesis = _thesis(zzz)
-    summary = pd.read_csv(thesis / "T-R8_hypothesis_summary.csv")
-    assert set(summary["hypothesis"]) == {"H1", "H2", "H3", "H4", "H5"}
-    assert len(summary) == 10  # five hypotheses and two technologies, one row each
-    assert not any("aggregate" in c.lower() or "score" in c.lower() for c in summary.columns)
-    for _, row in summary.iterrows():
-        assert row["n_countries"] == 1
-        if row["hypothesis"] == "H4":
-            assert row["label"] == "comparative (verdict per technology)"
-            assert row["verdict"] == "not_testable"
-        else:
-            assert (
-                row["label"] == "not assessable"
-            )  # one country gives fewer than two testable cases
-            assert row["n_testable"] <= 1
-    profiles = pd.read_csv(thesis / "T-R8_country_profiles.csv")
-    assert set(profiles["country"]) == {"ZZZ"} and len(profiles) == 10
-    assert {"value_1", "min_1", "max_1", "n_variants_changing_verdict"} <= set(profiles.columns)
-    text = (thesis / "T-R8_country_summary_ZZZ.md").read_text(encoding="utf-8")
-    assert "TEST VALUES" in text and all(f"**H{i}**" in text for i in range(1, 6))
 
 
-@pytest.mark.synthetic
-def test_f8_t_r8_reads_the_registered_profiles_of_the_other_countries_and_records_their_hashes(
-    zzz, tmp_path, monkeypatch
-):
-    import copy
-
-    import main
-    from geofrea.results_synthesis.runner import build_thesis
-
-    monkeypatch.setenv("GEOFREA_DATA_DIR", str(zzz[0]))
-    own = _profiles(zzz)
-    out = tmp_path / "thesis"
-    out.mkdir()
-    other = copy.deepcopy(own)
-    other["country"] = "ZZB"
-    for record in other["records"]:
-        record["country"] = "ZZB"
-    (out / "T-R8_hypothesis_profiles_ZZB.json").write_text(json.dumps(other), encoding="utf-8")
-    from geofrea.results_synthesis.profile_registry import register_profile
-
-    register_profile(out, "ZZB", out / "T-R8_hypothesis_profiles_ZZB.json")
-    build_thesis(
-        "ZZZ",
-        ("solar", "wind"),
-        technologies_yaml=main.TECHNOLOGIES_YAML,
-        experiments_yaml=main.EXPERIMENTS_YAML,
-        parameters_json=main.PARAMETERS_JSON,
-        methodology_md=main.METHODOLOGY_MD,
-        only=["T-R8"],
-        out_dir=out,
-    )
-    summary = pd.read_csv(out / "T-R8_hypothesis_summary.csv")
-    assert (summary["n_countries"] == 2).all()  # ZZZ, built now, and ZZB, read from its file
-    profiles = pd.read_csv(out / "T-R8_country_profiles.csv")
-    assert set(profiles["country"]) == {"ZZB", "ZZZ"} and len(profiles) == 20
-    assert (out / "T-R8_hypothesis_profiles_ZZZ.json").is_file()
-    provenance = json.loads(
-        (out / "T-R8_country_profiles.provenance.json").read_text(encoding="utf-8")
-    )
-    assert set(provenance["profiles_read"]) == {"ZZB", "ZZZ"}  # the hash of each profile read (B-4)
-    assert (
-        provenance["profiles_read"]["ZZZ"]
-        == hashlib.sha256((out / "T-R8_hypothesis_profiles_ZZZ.json").read_bytes()).hexdigest()
-    )
 
 
 @pytest.mark.synthetic
@@ -2353,7 +1358,7 @@ def test_f8_t_m1_draws_the_graph_of_the_orchestrator_and_marks_the_axes_of_the_c
         [a, b] for a, b in sorted((n, p) for p, needs in graph.items() for n in needs)
     ]
     assert provenance["member_axis"] == sorted(
-        ["climate_forcing", "technical_potential", "lcoe_modeling", "robustness_analysis"]
+        ["climate_forcing", "technical_potential", "lcoe_modeling"]
     )
     assert set(provenance["sample_axis"]) <= set(graph)
     assert "Framework of GeoFREA as the directed acyclic graph" in provenance["caption"]
@@ -2430,89 +1435,3 @@ def test_every_key_a_phase_reads_is_in_its_scope(zzz):
     missing = uncovered(CONFIG_TRACE, "ZZZ")
     report = [f"  {phase}: {key}" for phase, keys in missing.items() for key in keys]
     assert not missing, "keys read by a phase that its PHASE_CONFIG_SCOPE does not name: " + "; ".join(report)
-
-
-# -- the exploratory phase and its outputs (COMMAND 210, DEC-098) ---------------------------------------------------------------------
-
-
-def _exploratory_dir(zzz):
-    return zzz[0] / "outputs" / "ZZZ" / "exploratory_analysis" / "artifacts"
-
-
-@pytest.mark.synthetic
-@pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_the_exploratory_phase_writes_its_tables_and_keeps_its_invariants(zzz, tech):
-    import json
-
-    import pyarrow.parquet as pq
-
-    data, results = zzz
-    assert results["exploratory_analysis"].status == "success"
-    base, rob = _exploratory_dir(zzz), data / "outputs" / "ZZZ" / "robustness_analysis" / "artifacts"
-    for role in ("core", "sensitivity"):
-        for kind in ("h5c_curves", "h5c_summary", "vulnerability", "vulnerability_summary"):
-            path = base / f"{kind}_{tech}__{role}.parquet"
-            assert path.stat().st_size > 0, path
-            provenance = json.loads(pq.read_schema(path).metadata[b"geofrea_exploratory_provenance"])
-            assert provenance["exploratory"] is True and provenance["decision"] == "DEC-098"
-    assert (base / f"prim_vf_{tech}.parquet").is_file()
-    # VUL_clim is a largest relative increase: not below zero beyond the numerical noise, and the fragile cells have none
-    vul = pd.read_parquet(base / f"vulnerability_{tech}__core.parquet")
-    assert (vul["vul_clim"].dropna() >= -1e-9).all() and vul.loc[vul["cell_class"] != "ranked", "vul_clim"].isna().all()
-    # MC at the reference member for the target is the LCOE of the marginal cell of the cheapest cells of the F7 set up to the target capacity (no tau: DEC-100)
-    summary = pd.read_parquet(base / f"h5c_summary_{tech}__core.parquet")
-    h5 = pd.read_parquet(rob / f"h5_summary_{tech}__core.parquet")
-    primary = h5[h5["primary"].astype(bool)].iloc[0]
-    target = summary[(summary["basis"] == "nominal") & (summary["level"] == "target")]
-    if pd.isna(primary["g_twh"]) or primary["target_unit"] != "GW":
-        assert target.empty
-    else:
-        cells = pd.read_parquet(rob / f"robustness_{tech}__core.parquet", columns=["cell_id", "cell_class", "p_mw", "lcoe_nominal"])
-        cells = cells[cells["cell_class"].isin(["ranked", "climate_fragile"]) & cells["lcoe_nominal"].notna()]
-        cells = cells.sort_values(["lcoe_nominal", "cell_id"])
-        taken = cells[cells["p_mw"].cumsum() >= primary["target_value"] * 1000.0 * (1 - 1e-12)]
-        expected = float(taken["lcoe_nominal"].iloc[0]) if len(taken) else float(cells["lcoe_nominal"].iloc[-1])
-        assert float(target["mc_m0"].iloc[0]) == pytest.approx(expected)
-        row = target.iloc[0]
-        assert row["g_target_h5_twh"] == pytest.approx(primary["g_twh"]) and row["g_twh"] <= row["g_twh"] / row["g_share_of_total_m0"] * (1 + 1e-9)
-        assert bool(row["target_above_set_capacity"]) == bool(cells["p_mw"].sum() < primary["target_value"] * 1000.0)
-
-
-@pytest.mark.synthetic
-def test_the_exploratory_outputs_are_labelled_and_the_pre_registered_ones_do_not_depend_on_them(zzz, tmp_path, monkeypatch):
-    import json
-
-    from geofrea.results_synthesis.output import methodology_version  # noqa: F401
-    thesis = _thesis(zzz)
-    for tech in ("solar", "wind"):
-        for stem in (f"T-X1_h5c_cost_to_target_ZZZ_{tech}", f"T-X4_vul_summary_ZZZ_{tech}"):
-            for suffix in (".csv", ".tex", ".provenance.json"):
-                assert (thesis / f"{stem}{suffix}").stat().st_size > 0, stem + suffix
-        for stem in (f"T-X2_lcoe_vs_vul_clim_ZZZ_{tech}", f"T-X3_vul_clim_map_ZZZ_{tech}"):
-            for suffix in (".png", ".pdf", ".provenance.json"):
-                assert (thesis / f"{stem}{suffix}").stat().st_size > 0, stem + suffix
-        provenance = json.loads((thesis / f"T-X1_h5c_cost_to_target_ZZZ_{tech}.provenance.json").read_text(encoding="utf-8"))
-        assert provenance["exploratory"] is True and "Exploratory (DEC-098" in provenance["caption"]
-    # a build of T-R1 to T-R12 alone gives the same tables as the full build that also reads the exploratory artifacts
-    only = [f"T-R{i}" for i in range(1, 13)]
-    alone = tmp_path / "alone"
-    import shutil
-
-    copied = tmp_path / "copy"  # the data directory of the run, as the other tests that build the thesis again read it
-    shutil.copytree(zzz[0] / "outputs" / "ZZZ", copied / "outputs" / "ZZZ")
-    shutil.copytree(zzz[0] / "outputs" / "cross_country", copied / "outputs" / "cross_country")
-    (copied / "outputs" / "ZZZ" / "manifest__0p1deg.json").unlink(missing_ok=True)
-    monkeypatch.setenv("GEOFREA_DATA_DIR", str(copied))
-    import main
-    from geofrea.results_synthesis.runner import build_thesis
-
-    build_thesis(
-        "ZZZ", ("solar", "wind"), technologies_yaml=main.TECHNOLOGIES_YAML, experiments_yaml=main.EXPERIMENTS_YAML,
-        parameters_json=main.PARAMETERS_JSON, methodology_md=main.METHODOLOGY_MD, only=only, out_dir=alone,
-        phase_graph=_graph_of_the_orchestrator(("solar", "wind")),
-    )  # fmt: skip
-    compared = 0
-    for path in sorted(alone.glob("T-R*.csv")):
-        assert (thesis / path.name).read_bytes() == path.read_bytes(), path.name
-        compared += 1
-    assert compared > 10

@@ -7,17 +7,17 @@
 #
 # baseline: `latest`, or the manifest.json of the country as it was before the change, relative to the data root. `latest` is the manifest of the round `reference_run`
 #           of the reference store: what the pipeline last accepted. `expected` declares the differences accepted by design; it is empty since the round 9c2dc3c8 was accepted (2026-11-08: the entries of COMMAND 101, pinned to 74931e0a and 3a1b06e0, expired and were removed, not re-issued).
-#           (outputs/<ISO>/unattended/20261029_135838/manifest_before.json: saved by scripts/run_unattended.ps1 before the first unattended round)
+#           (outputs/<ISO>/unattended/20261029_135838/manifest_before.json: saved by scripts/maintenance/run_unattended.ps1 before the first unattended round)
 # phases:   the phases to compare (F1 to F5 and the figure phases that follow)
 # expected: an artifact whose difference is accepted without a change of configuration, and why; the phase is then EXPLICADO_REVISAR
 #           An entry is pinned to the reference it was declared against: a text (its pin is the country's `expected_reference_run`) or {reason, reference_run}.
 #           It counts only while that round is the reference (`latest` resolved); when `latest` moves on it is expired, the gate warns and does not apply it, and
-#           `python scripts/list_expired_expected.py` lists what to remove. An entry with no pin is refused.
+#           `python scripts/maintenance/list_expired_expected.py` lists what to remove. An entry with no pin is refused.
 # reference_run: the round of the reference store (GeoFREA_data/references/, core.reference_store) whose files the rasters are compared with: a run_id, or
 #           `latest`, the last round accepted (default; the state of 2026-11-04 of PRT, IND and BRA is the first one). A raster whose hash differs and that has a file there is compared with it by tolerance
 #           (core.equivalence); if it is equivalent the difference is a last bit of a float and needs no entry in `expected` (verdict EQUIVALENTE, COMMAND 91).
 #           A raster with no file there, or outside the tolerance, still stops the run. The rounds seed_20261102_<ISO> (imported from backup_before_89 with
-#           scripts/seed_references.py) are historical: kept, not deleted, and pinnable with `reference_run: seed_20261102_<ISO>`.
+#           scripts/maintenance/seed_references.py) are historical: kept, not deleted, and pinnable with `reference_run: seed_20261102_<ISO>`.
 # reference_store: what the store keeps of an accepted round: the JSON artifacts (the summaries) of every phase and the rasters of `raster_phases`.
 
 reference_store:

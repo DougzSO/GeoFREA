@@ -49,6 +49,6 @@ The first five folders were archived on 2026-10-27 (COMMAND 72) in `GeoFREA_data
 
 ## Pending items (recorded in PROGRESS.json and the inventory)
 
-- Migration of the F8 thesis figures (`results_synthesis`) and of the audit charts (`scripts/audit_potential.py`) to `viz/`.
+- Migration of the F8 thesis figures (`results_synthesis`) and of the audit charts (`scripts/audit/audit_potential.py`) to `viz/`.
 - F6 and F7 figures: checked only on synthetic data; to check on the first real run.
 - Supply curve against LCOE, after F6.

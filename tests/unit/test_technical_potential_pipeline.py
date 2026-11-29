@@ -1,4 +1,4 @@
-"""F5 end to end on a synthetic country (A-06, D-F5-013), the masked-cell contract (M-F4-07), V-03 invariants, fail-loud inputs, A-04.
+"""F5 end to end on a synthetic country (A-06), the masked-cell contract (M-F4-07), V-03 invariants, fail-loud inputs, A-04.
 
 The candidate tables are built here in the shape of the F3 output; the forcing is built here with round, known factors and one
 declared masked cell-member (D13, option a). The parameters are the synthetic country's test values of `config/parameters.json`.
@@ -712,7 +712,7 @@ def test_a_hub_height_outside_the_data_heights_raises(tmp_path, registry, synthe
         _run(tmp_path, registry, params, techs=("wind",))
 
 
-# -- provenance metadata (A-02, D-F5-009, D-F5-010) ------------------------------------------------
+# -- provenance metadata (A-02) ------------------------------------------------
 
 
 @pytest.mark.unit

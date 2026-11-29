@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "methodology_version": "2.0.0",
-  "last_updated": "2026-11-24",
+  "last_updated": "2026-11-29",
   "current_milestone": "V2-0",
   "milestones": [
     {
@@ -12,7 +12,7 @@
     {
       "id": "V2-1",
       "title": "ISIMIP3b acquisition integrated (305); v1-only code removed (306)",
-      "status": "not_started"
+      "status": "in_progress"
     },
     {
       "id": "V2-2",
@@ -41,14 +41,14 @@
       "module": "core",
       "status": "built_pending_conformance",
       "record": "docs/phases/core.md",
-      "summary": "Orchestration, manifest, fingerprints, configuration and shared utilities; kept from v1. The v1-only modules leave at COMMAND 306."
+      "summary": "Orchestration, manifest, fingerprints, configuration and shared utilities; kept from v1. The v1-only decision modules are removed."
     },
     {
       "id": "F1",
       "module": "data_acquisition",
       "status": "built_pending_conformance",
       "record": "docs/phases/F1_data_acquisition.md",
-      "summary": "Kept. The ISIMIP3b acquisition adapted from CRAEI enters at COMMAND 305; the CMIP6 fetcher leaves at COMMAND 306."
+      "summary": "Kept. The ISIMIP3b acquisition adapted from CRAEI enters at COMMAND 305; the CMIP6 fetcher is still in the tree."
     },
     {
       "id": "F1b",
@@ -97,14 +97,14 @@
       "module": "lcoe_modeling",
       "status": "rework_required",
       "record": "docs/phases/F6_lcoe_modeling.md",
-      "summary": "Kernel and cost ranges kept; the draw machinery (Latin hypercube, 4000 draws) leaves at COMMAND 306."
+      "summary": "Kernel and cost ranges kept; the draw machinery (Latin hypercube, 4000 draws) is still in the code."
     },
     {
       "id": "F7",
       "module": "robustness_analysis",
       "status": "rework_required",
       "record": "docs/phases/F7_robustness_analysis.md",
-      "summary": "Rebuilt for v2: 15 members with nominal parameters. The v1 code (regret, satisficing, PRIM) leaves at COMMAND 306."
+      "summary": "Rebuilt for v2: 15 members with nominal parameters. The v1 code (regret, satisficing, PRIM) is removed."
     },
     {
       "id": "F7b",
@@ -118,7 +118,7 @@
       "module": "results_synthesis",
       "status": "rework_required",
       "record": "docs/phases/F8_results_synthesis.md",
-      "summary": "Synthesis kept; the tables and figures of v1 leave and the outputs of M1 to M3 and F7 enter."
+      "summary": "Synthesis kept; v1 tables and figures removed; the outputs of M1 to M3 and F7 still to enter."
     },
     {
       "id": "M1",

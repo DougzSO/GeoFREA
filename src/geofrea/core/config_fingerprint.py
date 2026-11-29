@@ -42,7 +42,6 @@ CONFIG_FILES = {
     "settings": "settings.yaml",
     "countries": "countries.yaml",
     "published_potential": "published_potential.yaml",
-    "irena_reference": "irena_reference.yaml",
 }
 TURBINES = "turbines"  # directory of the reference power curves; every file in it is part of the fingerprint
 
@@ -99,28 +98,6 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
         experiments=["sampler", "uncertain_parameters", "land_availability", "windows"],
         settings=["run.technologies"],
     ),
-    "sample_size_convergence": _scope(
-        technologies=[WHOLE],
-        parameters=[f"countries.{_ISO}"],
-        experiments=["sampler", "uncertain_parameters", "thresholds", "windows"],
-        settings=["run.technologies"],
-    ),
-    "robustness_analysis": _scope(
-        technologies=[WHOLE],
-        parameters=[f"countries.{_ISO}"],
-        experiments=[
-            "sampler",
-            "uncertain_parameters",
-            "land_availability",
-            "windows",
-            "thresholds",
-            "hypothesis_rules",
-            "national_targets",
-            "hazard_thresholds",
-            "prim",
-        ],
-        settings=["run.technologies"],
-    ),
     "external_validation": _scope(
         technologies=[WHOLE],
         experiments=["external_validation", "land_availability"],
@@ -130,13 +107,6 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
     "lcoe_maps": _scope(
         experiments=["windows", "gcm_ensemble"],
         settings=["figures", "run.technologies"],
-    ),
-    "robustness_maps": _scope(experiments=["windows"], settings=["figures", "run.technologies"]),
-    # reads the persisted tables and the IRENA reference plant of the pair for tau on the cell basis (COMMAND 210, DEC-098)
-    "exploratory_analysis": _scope(
-        experiments=["windows", "prim.outcome_threshold"],
-        irena_reference=["editions.irena_rpgc_2024.life_years", f"editions.irena_rpgc_2024.pairs.{_ISO}"],
-        settings=["run.technologies"],
     ),
     "potential_maps": _scope(
         technologies=[WHOLE],  # the maps recompute the capacity factor and the potential per technology (OQ-085)
@@ -148,10 +118,8 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
         technologies=[WHOLE],
         parameters=[WHOLE],
         experiments=[
-            "hypothesis_rules",
             "land_availability",
             "sampler",
-            "synthesis",
             "thesis_figures",
             "uncertain_parameters",
             "windows",

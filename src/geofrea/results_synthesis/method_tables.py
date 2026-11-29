@@ -1,7 +1,7 @@
 """T-M2 (exclusions, cost drivers, resource models, parameters with sources and tiers) and T-M3 (the futures design) from configuration.
 
 Both read configuration and the `members` artifact of F4; no number is computed. A thesis build refuses a value that is a proxy or a test
-value (D9, D-F8-006), and an uncertain parameter without a value or a range; a synthetic fixture is built as a test build, which stamps its
+value (D9), and an uncertain parameter without a value or a range; a synthetic fixture is built as a test build, which stamps its
 outputs "TEST VALUES".
 """
 

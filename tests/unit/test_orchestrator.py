@@ -187,7 +187,7 @@ def test_undeclared_artifact_registration_raises(tmp_path):
 def test_an_optional_artifact_may_be_registered_or_not_and_a_third_one_is_still_refused(
     tmp_path, registers
 ):
-    """D-F7-064: the keys of `optional_produces` depend on the data; any other key is still undeclared."""
+    """The keys of `optional_produces` depend on the data; any other key is still undeclared."""
 
     def run(context):
         if registers:

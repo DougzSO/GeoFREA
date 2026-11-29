@@ -58,7 +58,7 @@ def load_inventory(iso: str, *, production: bool) -> Inventory:
     path = inventory_path(iso)
     if not path.is_file():
         raise InventoryError(
-            f"{iso}: the plant inventory {path} is absent; acquire it with scripts/acquire_gem_trackers.py (V-06: validation only)"
+            f"{iso}: the plant inventory {path} is absent; acquire it with scripts/data/acquire_gem_trackers.py (V-06: validation only)"
         )
     frame = pd.read_parquet(path)
     missing = [c for c in INVENTORY_COLUMNS if c not in frame.columns]

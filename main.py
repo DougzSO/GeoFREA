@@ -67,7 +67,7 @@ import os
 import re
 import sys
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable
 from contextlib import nullcontext
 from dataclasses import replace
 from datetime import datetime
@@ -90,12 +90,10 @@ from geofrea.climate_forcing.pipeline import (
 )
 from geofrea.config_models.audit import AuditConfig, AuditInputs
 from geofrea.config_models.land_availability import (
-    elevation_role,
     elevation_sensitivity_m,
     load_land_availability,
 )
 from geofrea.core.artifact_json import dump_artifact
-from geofrea.core.artifact_reader import ArtifactReader, ThesisInputError
 from geofrea.core.atomic_io import write_text_atomic
 from geofrea.core.code_fingerprint import cached_code_fingerprint
 from geofrea.core.config_fingerprint import DiskConfigSource, config_fingerprint
@@ -151,8 +149,6 @@ from geofrea.data_acquisition.phase import DataAcquisitionLayerFailedError, run_
 from geofrea.data_acquisition.schemas import AcquisitionResult, resolved_path
 from geofrea.data_quality_audit.audit import run_audit_phase
 from geofrea.data_quality_audit.schemas import AuditResult
-from geofrea.exploratory_analysis.pipeline import ExploratorySummary, build_exploratory
-from geofrea.exploratory_analysis.table_schemas import EXPLORATORY_TABLE_SCHEMA_VERSION
 from geofrea.external_validation.pipeline import (
     TABLES as VALIDATION_TABLES,
 )
@@ -184,20 +180,6 @@ from geofrea.lcoe_modeling.pipeline import LcoeSummary, build_lcoe
 from geofrea.lcoe_modeling.table_schemas import LCOE_TABLE_SCHEMA_VERSION
 from geofrea.overview.figures import OverviewSummary, build_overview
 from geofrea.results_synthesis.runner import ThesisSummary, build_thesis
-from geofrea.robustness_analysis.convergence import ConvergenceSummary, build_convergence
-from geofrea.robustness_analysis.cross_country import build_h4_verdict
-from geofrea.robustness_analysis.maps import (
-    MAPS as ROBUSTNESS_MAPS,
-)
-from geofrea.robustness_analysis.maps import RobustnessMapsSummary, build_robustness_maps
-from geofrea.robustness_analysis.pipeline import (
-    ROW_MODELS,
-    WINDOW_ROLES,
-    RobustnessSummary,
-    build_robustness,
-    common_ensemble_role,
-)
-from geofrea.robustness_analysis.table_schemas import ROBUSTNESS_TABLE_SCHEMA_VERSION
 from geofrea.siting_layers.physical_layers import (
     LAYER_SPECS,
     SitingLayersResult,
@@ -239,7 +221,6 @@ AUDIT_YAML = REPO_ROOT / "config" / "audit.yaml"
 EXPERIMENTS_YAML = REPO_ROOT / "config" / "experiments.yaml"
 TECHNOLOGIES_YAML = REPO_ROOT / "config" / "technologies.yaml"
 PUBLISHED_POTENTIAL_YAML = REPO_ROOT / "config" / "published_potential.yaml"
-IRENA_REFERENCE_YAML = REPO_ROOT / "config" / "irena_reference.yaml"
 POWER_CURVES_DIR = REPO_ROOT / "config" / "turbines"  # reference turbine curves (M-F5-03)
 METHODOLOGY_MD = REPO_ROOT / "docs" / "METHODOLOGY.md"
 
@@ -252,48 +233,6 @@ def _read_methodology_version(path: Path) -> str:
     if match is None:
         raise RuntimeError(f"Could not find a Version row in {path}.")
     return match.group(1)
-
-
-def h4_countries(
-    countries: Sequence[str], default_countries: Sequence[str], countries_config: Mapping[str, Mapping]
-) -> list[str]:
-    """The countries the verdict of H4 compares: every configured country, whichever of them this invocation runs (COMMAND 191A).
-
-    The verdict needs the profiles of all the countries, so an invocation with one country (the others already done) still reads the
-    `h4_country` table of each of them; `cross_country_h4` refuses a country that has none. A fixture country (ZZZ) is the exception:
-    it is compared only with the countries named in the invocation, as the comparison figures are.
-    """
-    if any(countries_config.get(c, {}).get("synthetic_fixture_root") for c in countries):
-        return list(countries)
-    return list(default_countries)
-
-
-def require_h4_inputs(countries: Sequence[str], technologies: Sequence[str]) -> None:
-    """Refuse the support phase `cross_country_h4` when a country has no manifest or registers no `h4_country` table (COMMAND 191A).
-
-    A verdict that silently leaves a country out is not a verdict of the countries (the cause of the verdict of one country that the audit of
-    COMMAND 191 found). The check is here and not in `cross_country.py`, which is in the closure of the fingerprint of `robustness_analysis`:
-    editing it would run F7 again in the three countries without changing a result. A table that F7 wrote empty (a null decision parameter) is
-    not an absent table and stays `unavailable` in the verdict.
-
-    Raises:
-        ThesisInputError: one or more countries lack the table; the message names each one.
-    """
-    absent = []
-    for country in (c.upper() for c in countries):
-        reader = ArtifactReader(country)
-        for technology in technologies:
-            for role in ("core", "sensitivity"):
-                key = f"h4_country_{technology}__{role}"
-                if not reader.available:
-                    absent.append(f"{country}: the country has no manifest")
-                elif not reader.has(key):
-                    absent.append(f"{country}: the manifest registers no {key}")
-    if absent:
-        raise ThesisInputError(
-            "cross_country_h4 refused: a country has no h4_country table (run its robustness_analysis first): "
-            + "; ".join(dict.fromkeys(absent))
-        )
 
 
 def _summary_artifacts_dir(context: PhaseContext) -> Path:
@@ -404,7 +343,6 @@ def _config_source() -> DiskConfigSource:
             "settings": SETTINGS_YAML,
             "countries": COUNTRIES_YAML,
             "published_potential": PUBLISHED_POTENTIAL_YAML,
-            "irena_reference": IRENA_REFERENCE_YAML,
         },
         POWER_CURVES_DIR,
     )
@@ -867,54 +805,6 @@ def _build_phase_specs(
         _register_json_artifact(context, "lcoe_modeling", result)
         return result
 
-    def sample_size_convergence_run(context: PhaseContext) -> ConvergenceSummary:
-        """F6 support (U-04, D-F6-004): double the Latin hypercube size until the top-k sets agree; needs ranges and the author's values."""
-        if max_batch_gb is None:
-            raise RuntimeError(
-                "sample_size_convergence needs settings.yaml memory.max_batch_gb (A-10)"
-            )
-        experiments = load_experiments(EXPERIMENTS_YAML)
-        core = experiments.windows["core"]
-        result = build_convergence(
-            context.country_code,
-            load_technologies(TECHNOLOGIES_YAML),
-            context.require_country_params("technologies"),
-            technologies,
-            sampler=experiments.sampler,
-            thresholds=experiments.thresholds,
-            core_window=f"{core['start_year']}-{core['end_year']}",
-            max_batch_gb=max_batch_gb,
-        )
-        for tech, entry in result.technologies.items():
-            context.register_artifact(
-                f"sample_size_convergence_{tech}", entry.table, LCOE_TABLE_SCHEMA_VERSION
-            )
-        _register_json_artifact(context, "sample_size_convergence", result)
-        return result
-
-    def robustness_analysis_run(context: PhaseContext) -> RobustnessSummary:
-        """F7: regret, satisficing and the rankings over the F7 set; fails loudly while parameters or CF_min are absent."""
-        if max_batch_gb is None:
-            raise RuntimeError("robustness_analysis needs settings.yaml memory.max_batch_gb (A-10)")
-        result = build_robustness(
-            context.country_code,
-            load_technologies(TECHNOLOGIES_YAML),
-            context.require_country_params("technologies"),
-            technologies,
-            load_experiments(EXPERIMENTS_YAML),
-            max_batch_gb=max_batch_gb,
-            scale_id=active_scale().scale_id,
-            production=production,
-        )
-        for tech, entry in result.technologies.items():
-            for role, window in entry.windows.items():
-                for kind, path in window.tables.items():
-                    context.register_artifact(
-                        f"{kind}_{tech}__{role}", path, ROBUSTNESS_TABLE_SCHEMA_VERSION
-                    )
-        _register_json_artifact(context, "robustness_analysis", result)
-        return result
-
     def external_validation_run(context: PhaseContext) -> ValidationSummary:
         """F7b: existing plants against the exclusion set, the LCOE deciles and the published estimates (validation only, V-06)."""
         acquisition = context.prior_results["data_acquisition"].output
@@ -955,43 +845,6 @@ def _build_phase_specs(
         for key, path in result.rasters.items():
             context.register_artifact(key, path, "1.0")
         _register_json_artifact(context, "lcoe_maps", result)
-        return result
-
-    def robustness_maps_run(context: PhaseContext) -> RobustnessMapsSummary:
-        """F7 (D-F7-024): COG and maps of the max regret, satisficing, top-k flags, classes and sub-family regrets."""
-        experiments = load_experiments(EXPERIMENTS_YAML)
-        windows = {
-            role: f"{w['start_year']}-{w['end_year']}"
-            for role, w in experiments.windows.items()
-            if role in ("core", "sensitivity")
-        }
-        result = build_robustness_maps(context.country_code, technologies, figures, windows)
-        for key, path in result.rasters.items():
-            context.register_artifact(key, path, "1.0")
-        _register_json_artifact(context, "robustness_maps", result)
-        return result
-
-    def exploratory_analysis_run(context: PhaseContext) -> ExploratorySummary:
-        """Exploratory (DEC-098): H5c, own vulnerability, the V_f diagnostic and tau on the cell basis, from the persisted artifacts of F5, F6 and F7."""
-        experiments = load_experiments(EXPERIMENTS_YAML)
-        windows = {
-            role: f"{w['start_year']}-{w['end_year']}"
-            for role, w in experiments.windows.items()
-            if role in ("core", "sensitivity")
-        }
-        result = build_exploratory(
-            context.country_code,
-            technologies,
-            windows,
-            irena_reference_yaml=IRENA_REFERENCE_YAML,
-            outcome_threshold=experiments.prim.outcome_threshold,
-        )
-        for entry in result.technologies.values():
-            for key, path in entry.tables.items():
-                kind, _, role = key.partition("__")
-                name = f"{kind}_{entry.technology}" + (f"__{role}" if role else "")
-                context.register_artifact(name, path, EXPLORATORY_TABLE_SCHEMA_VERSION)
-        _register_json_artifact(context, "exploratory_analysis", result)
         return result
 
     def potential_maps_run(context: PhaseContext) -> PotentialMapsSummary:
@@ -1223,72 +1076,6 @@ def _build_phase_specs(
             ),
         ),
         PhaseSpec(
-            name="sample_size_convergence",
-            output_model=ConvergenceSummary,
-            run=sample_size_convergence_run,
-            requires=eligibility_keys
-            | {"forcing", "members"}
-            | {f"potential_{tech}__central" for tech in technologies},
-            produces=frozenset({"sample_size_convergence"})
-            | {f"sample_size_convergence_{tech}" for tech in technologies},
-            summarize=lambda out: "; ".join(
-                f"{t}: "
-                + (
-                    f"adopted {e.adopted_size} samples"
-                    if e.converged
-                    else f"NOT converged by {e.sizes[-1]} samples"
-                )
-                + f" (MR of F7, {e.n_cells} cells)"
-                for t, e in out.technologies.items()
-            ),
-        ),
-        PhaseSpec(
-            name="robustness_analysis",
-            output_model=RobustnessSummary,
-            run=robustness_analysis_run,
-            requires=eligibility_keys
-            | {"forcing", "members", "hazard_context"}
-            | {
-                f"potential_{tech}__{scenario}"
-                for tech in technologies
-                for scenario in LAND_SCENARIOS
-            }
-            | {f"lcoe_summary_{tech}" for tech in technologies}
-            | {
-                f"lcoe_nominal_{tech}__{scenario}"
-                for tech in technologies
-                for scenario in LAND_SCENARIOS[1:]
-            },
-            produces=frozenset({"robustness_analysis"})
-            | {
-                f"{kind}_{tech}__{role}"
-                for tech in technologies
-                for role in ("core", "sensitivity")
-                for kind in ROW_MODELS
-            }
-            | {
-                f"{kind}_{tech}__{elevation_role(cap)}"
-                for tech, cap in elevation_sensitivities(technologies).items()
-                if cap is not None
-                for kind in ROW_MODELS
-            },
-            optional_produces=frozenset(  # the sensitivity on the common ensemble exists where a member lacks a cell (D-F7-064)
-                f"{kind}_{tech}__{common_ensemble_role(role)}"
-                for tech in technologies
-                for role in WINDOW_ROLES
-                for kind in ROW_MODELS
-            ),
-            summarize=lambda out: "; ".join(
-                f"{t}: "
-                + ", ".join(
-                    f"{r} {w.n_f7_set} of {w.n_candidates} cells in the F7 set"
-                    for r, w in e.windows.items()
-                )
-                + (f" ({len(e.skipped)} outputs skipped)" if e.skipped else "")
-                for t, e in out.technologies.items()
-            ),
-        ),
-        PhaseSpec(
             name="external_validation",
             output_model=ValidationSummary,
             run=external_validation_run,
@@ -1336,54 +1123,6 @@ def _build_phase_specs(
             summarize=lambda out: f"{len(out.rasters)} rasters and {len(out.figures)} figures",
         ),
         PhaseSpec(
-            name="robustness_maps",
-            output_model=RobustnessMapsSummary,
-            run=robustness_maps_run,
-            requires=frozenset({"robustness_analysis"})
-            | {
-                f"robustness_{tech}__{role}"
-                for tech in technologies
-                for role in ("core", "sensitivity")
-            },
-            produces=frozenset({"robustness_maps"})
-            | {
-                f"{name}_{tech}__{role}"
-                for tech in technologies
-                for role in ("core", "sensitivity")
-                for name in ROBUSTNESS_MAPS
-            },
-            summarize=lambda out: f"{len(out.rasters)} rasters and {len(out.figures)} figures",
-        ),
-        PhaseSpec(
-            name="exploratory_analysis",
-            output_model=ExploratorySummary,
-            run=exploratory_analysis_run,
-            requires=frozenset({"robustness_analysis"})
-            | {f"potential_{tech}__central" for tech in technologies}
-            | {f"{kind}_{tech}" for tech in technologies for kind in ("lcoe_summary", "design_matrix")}
-            | {
-                f"{kind}_{tech}__{role}"
-                for tech in technologies
-                for role in ("core", "sensitivity")
-                for kind in ("robustness", "nominal_lcoe_by_member", "h5_members", "h5_summary")
-            }
-            | {f"futures_{tech}__core" for tech in technologies},
-            produces=frozenset({"exploratory_analysis"})
-            | {
-                f"{kind}_{tech}__{role}"
-                for tech in technologies
-                for role in ("core", "sensitivity")
-                for kind in ("h5c_curves", "h5c_summary", "vulnerability", "vulnerability_summary")
-            },
-            optional_produces=frozenset(  # a pair with no IRENA reference plant has no tau on the cell basis, and a null `prim.outcome_threshold` no V_f table
-                f"{kind}_{tech}" for tech in technologies for kind in ("prim_vf", "tau_cell_basis")
-            ),
-            summarize=lambda out: "; ".join(
-                f"{t}: {len(e.tables)} tables" + (f" ({len(e.skipped)} skipped)" if e.skipped else "")
-                for t, e in out.technologies.items()
-            ),
-        ),
-        PhaseSpec(
             name="potential_maps",
             output_model=PotentialMapsSummary,
             run=potential_maps_run,
@@ -1414,31 +1153,11 @@ def _build_phase_specs(
             output_model=ThesisSummary,
             run=results_synthesis_run,
             requires=frozenset({"members", "external_validation", *VALIDATION_TABLES})
-            | {
-                f"{kind}_{tech}__{role}"
-                for tech in technologies
-                for role in ("core", "sensitivity")
-                for kind in ("hypothesis", "h1_summary")
-            }
-            | {
-                f"{kind}_{tech}__core"
-                for tech in technologies
-                for kind in (
-                    "robustness",
-                    "hazard_exposure",
-                    "potential_below_tau",
-                    "h5_summary",
-                    "prim_boxes",
-                    "prim_box",
-                    "prim_bootstrap",
-                )
-            }
             | {f"potential_aggregates_{tech}" for tech in technologies}
             | {f"supply_curve_{tech}" for tech in technologies}
             | {f"potential_{tech}__central" for tech in technologies}
             | {f"potential_density_{tech}" for tech in technologies}
-            | {f"lcoe_nominal_{tech}" for tech in technologies}
-            | {f"max_regret_{tech}__core" for tech in technologies},
+            | {f"lcoe_nominal_{tech}" for tech in technologies},
             produces=frozenset({"results_synthesis"}),
             summarize=lambda out: (
                 f"{sum(len(f) for f in out.built.values())} files for {len(out.built)} outputs"
@@ -1482,8 +1201,7 @@ def _build_phase_specs(
                 "settings": SETTINGS_YAML,
                 "countries": COUNTRIES_YAML,
                 "published_potential": PUBLISHED_POTENTIAL_YAML,
-                "irena_reference": IRENA_REFERENCE_YAML,
-            },
+                },
             POWER_CURVES_DIR,
         )
         specs = [
@@ -1555,16 +1273,10 @@ def _country_phase_specs(
 
 
 # The phases of F6 onwards: they run on a real country only when the invocation asks for it with `--real-run` (the accident of COMMAND 162B).
-# `cross_country_h4` is not a phase of the orchestrator: `_main` runs it after F7, so naming it is refused as well.
 REAL_RUN_PHASES: tuple[str, ...] = (
     "lcoe_modeling",
-    "sample_size_convergence",
-    "robustness_analysis",
-    "cross_country_h4",
     "external_validation",
     "lcoe_maps",
-    "robustness_maps",
-    "exploratory_analysis",
     "results_synthesis",
 )
 
@@ -1739,7 +1451,7 @@ def _run_geofrea(
         deferred_check=deferred_check_for(country_code, DEFERRED_CHECKS_YAML, data_root(), outputs_dir()),
         # the caps of config/memory_budget.json apply to a run of the pipeline, not to the tests (COMMAND 131); GEOFREA_MEMORY_CAPS=0 switches them off
         memory_caps=os.environ.get("GEOFREA_MEMORY_CAPS", "1") != "0",
-        # F6 and F7 on real data run only against the annotated tag `prereg-v1` (DEC-081 item g); a synthetic country is ignored
+        # the phases declared `preregistered` run on real data only against the annotated tag `prereg-v2`; a synthetic country is ignored
         preregistration_guard=lambda _phase: verify_preregistration(country_code, _config_source(), REPO_ROOT),
     )
 
@@ -1815,7 +1527,7 @@ def _parse_args(argv: list[str]):
         action="store_true",
         help="after the run, keep the state of each country that ended with every target phase `success` as the reference of the store, if the gate passes "
         "(OQ-080: every phase of the round is compared with the reference, none is skipped; a DIFERENTE phase or a phase with no comparison refuses it). "
-        "Without this flag the pipeline never moves the reference; scripts/publish_reference.py does the same by hand, with the options for a first reference",
+        "Without this flag the pipeline never moves the reference; scripts/maintenance/publish_reference.py does the same by hand, with the options for a first reference",
     )
     parser.add_argument(
         "--rerun",
@@ -1824,8 +1536,8 @@ def _parse_args(argv: list[str]):
     parser.add_argument(
         "--real-run",
         action="store_true",
-        help="required to run the phases of F6 onwards (lcoe_modeling, sample_size_convergence, robustness_analysis, cross_country_h4, external_validation, "
-        "lcoe_maps, robustness_maps, results_synthesis) on a real country; without it the invocation is refused and nothing runs. The pre-registration "
+        help="required to run the phases of F6 onwards (lcoe_modeling, external_validation, "
+        "lcoe_maps, results_synthesis) on a real country; without it the invocation is refused and nothing runs. The pre-registration "
         "guard still applies with the option. A synthetic country does not need it",
     )
     parser.add_argument(
@@ -2012,9 +1724,7 @@ def _main(argv: list[str] | None = None) -> int:
 
     all_ok = True
     table_rows: list[dict] = []
-    f7_done = False
     potential_maps_done = False
-    thesis_done: list[str] = []
     for country_code in countries:
         ok, orchestrator, results = run_geofrea(
             country_code,
@@ -2034,14 +1744,9 @@ def _main(argv: list[str] | None = None) -> int:
             settings.wind_cf_integral,
         )
         all_ok = all_ok and ok
-        f7_done = f7_done or (
-            "robustness_analysis" in results and results["robustness_analysis"].status == "success"
-        )
         potential_maps_done = potential_maps_done or (
             "potential_maps" in results and results["potential_maps"].status == "success"
         )
-        if "results_synthesis" in results and results["results_synthesis"].status == "success":
-            thesis_done.append(country_code)
         for phase_name, result in results.items():
             elapsed_s = (
                 datetime.fromisoformat(result.finished_at)
@@ -2092,28 +1797,6 @@ def _main(argv: list[str] | None = None) -> int:
             build_comparison(compared, tuple(settings.run.technologies))
         except Exception:
             logger.exception("the comparison of the countries failed for %s", compared)
-            all_ok = False
-
-    # the support phase cross_country_h4 (METHODOLOGY 4.1): the verdict of H4 needs the profiles of all the countries, so it runs once, here;
-    # F8 then builds the thesis outputs of the countries again, because T-R6 and T-R7 read its tables (D-F8-012)
-    if f7_done:
-        try:
-            with use_scale(args.scale):
-                compared_h4 = h4_countries(countries, default_countries, countries_config)
-                require_h4_inputs(compared_h4, tuple(settings.run.technologies))
-                build_h4_verdict(compared_h4, tuple(settings.run.technologies), run_id=run_id)
-                for country_code in thesis_done:
-                    build_thesis(
-                        country_code,
-                        tuple(settings.run.technologies),
-                        technologies_yaml=TECHNOLOGIES_YAML,
-                        experiments_yaml=EXPERIMENTS_YAML,
-                        parameters_json=PARAMETERS_JSON,
-                        methodology_md=METHODOLOGY_MD,
-                        phase_graph=thesis_phase_graph(tuple(settings.run.technologies)),
-                    )
-        except Exception:
-            logger.exception("cross_country_h4 failed for %s", countries)
             all_ok = False
 
     return 0 if all_ok else 1

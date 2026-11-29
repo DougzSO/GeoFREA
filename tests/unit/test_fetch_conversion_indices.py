@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "fetch_conversion_indices.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "data" / "fetch_conversion_indices.py"
 
 
 @pytest.fixture(scope="module")

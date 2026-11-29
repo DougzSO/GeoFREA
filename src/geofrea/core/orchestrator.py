@@ -58,13 +58,13 @@ _MANIFEST_SCHEMA_VERSION = "2.14"
 # 2.14 (COMMAND 208A, A-02): every PhaseManifestEntry also carries `code_rebaselines`, the proofs under which its `code_fingerprint` was rewritten without
 # running the phase again (`core.code_rebaseline`): the change only took modules out of the hashed set, none of them is reachable by the import graph from
 # the entry point of the phase, and every module the phase does reach has the same normalised-AST hash in the commit in force on the date of the run as in
-# the new tree. Only `scripts/rebaseline_code_fingerprint.py` writes it; the orchestrator never does. Entries written before 2.14 have an empty list.
+# the new tree. Only `scripts/maintenance/rebaseline_code_fingerprint.py` writes it; the orchestrator never does. Entries written before 2.14 have an empty list.
 # 2.13 (COMMAND 155B, DEC-081 item g): the manifest also carries `preregistration`, written when F6 or F7 runs on real data: `digest_live`, the digest of the
 # pre-registered subset of the configuration for the country, and `digest_tag`, the digest of the same subset in the message of the annotated tag
-# `prereg-v1` (`core.preregistration`). The phase is refused, and nothing is recorded, when the tag is absent or the two differ. Manifests written
+# `prereg-v2` (`core.preregistration`). The phase is refused, and nothing is recorded, when the tag is absent or the two differ. Manifests written
 # before 2.13 have None. It is outside every fingerprint.
 # 2.12 (COMMAND 134, A-02, OQ-084): the manifest also carries `hash_restamps`, the proofs under which the recorded content hash of an artifact was changed from
-# the kind `parquet:` to `parquet2:` without running the phase again (`scripts/restamp_parquet2.py`): the file on disk is the registered one (its byte hash
+# the kind `parquet:` to `parquet2:` without running the phase again (`scripts/maintenance/restamp_parquet2.py`): the file on disk is the registered one (its byte hash
 # is the recorded one), its value equals that of the file of a reference copy, and the new hash is of the current file. Only that script writes it; the
 # orchestrator never does. Manifests written before 2.12 have an empty list. It is outside every fingerprint.
 # 2.11 (COMMAND 131, A-02, OQ-068, L-067): every PhaseManifestEntry also records `memory_cap_mb`, the cap the phase ran under, and `peak_over_cap`,
@@ -77,7 +77,7 @@ _MANIFEST_SCHEMA_VERSION = "2.14"
 # 2.9 (COMMAND 127, A-02, defect 1): every PhaseManifestEntry also carries `config_rebaselines`, the proofs under which its `config_fingerprint` was
 # rewritten without running the phase again (`core.config_rebaseline`): the scope of the phase gained keys it already read, the values of those keys
 # are the same now as in the commit in force on the date of each execution, and the new fingerprint is recorded with that proof. Only the script
-# `scripts/rebaseline_config_fingerprint.py` writes it; the orchestrator never does. Entries written before 2.9 have an empty list.
+# `scripts/maintenance/rebaseline_config_fingerprint.py` writes it; the orchestrator never does. Entries written before 2.9 have an empty list.
 # 2.8 (COMMAND 75, A-02, R73-03): every PhaseManifestEntry also records the cold figures of the phase, `cold_wall_s`, `cold_cpu_s`,
 # `cold_peak_rss_mb`, `cold_started_at` and `cold_code_fingerprint`: the slowest execution of the phase under its current code. A run that
 # finds its caches current replaces `wall_s` (the last execution) and leaves the cold figures; a change of the code starts them again.
@@ -548,17 +548,13 @@ class HashRestamp(BaseModel):
     proof_sha256: str  # SHA-256 of the canonical JSON of every field above
 
 
-# the phases that a real run refuses while the pre-registered subset differs from the one in the tag `prereg-v1` (F6 and F7, DEC-081 item g)
-PREREGISTERED_PHASES = frozenset({"lcoe_modeling", "sample_size_convergence", "robustness_analysis"})
-
-
 class Preregistration(BaseModel):
-    """The two digests of the pre-registered subset that a run of F6 or F7 on real data compared (`core.preregistration`, DEC-081 item g)."""
+    """The two digests of the pre-registered subset that a run of a decision phase on real data compared (`core.preregistration`)."""
 
     model_config = ConfigDict(extra="forbid")
 
     digest_live: str  # the subset of the configuration the run read, for this country
-    digest_tag: str | None  # the digest of the same country in the message of the tag `prereg-v1`
+    digest_tag: str | None  # the digest of the same country in the message of the tag `prereg-v2`
 
 
 class RunManifest(BaseModel):
@@ -585,8 +581,8 @@ class RunManifest(BaseModel):
     seeds: dict[
         str, int
     ] = {}  # random seeds of the run by name (A-12); recorded with `Orchestrator.record_seed`
-    hash_restamps: list[HashRestamp] = []  # 2.12: the proofs of the hashes moved from `parquet:` to `parquet2:` (`scripts/restamp_parquet2.py`)
-    preregistration: Preregistration | None = None  # 2.13: the digests compared by the last run of F6 or F7 on real data (DEC-081 item g)
+    hash_restamps: list[HashRestamp] = []  # 2.12: the proofs of the hashes moved from `parquet:` to `parquet2:` (`scripts/maintenance/restamp_parquet2.py`)
+    preregistration: Preregistration | None = None  # 2.13: the digests compared by the last run of a decision phase on real data
 
 
 @dataclass(frozen=True)
@@ -657,7 +653,7 @@ class PhaseSpec:
             registered PhaseSpec.
         produces: Artifact keys this phase's `run` must register via
             `PhaseContext.register_artifact`, exactly.
-        optional_produces: Artifact keys `run` may register or not, depending on the data it reads (D-F7-064: the
+        optional_produces: Artifact keys `run` may register or not, depending on the data it reads (the
             common-ensemble tables exist only where a member lacks a cell). They are hashed and verified like the others when registered.
         produces_schema_versions: Optional expected schema_version per
             produces key. A key absent here is not schema-version-
@@ -680,6 +676,9 @@ class PhaseSpec:
         code_fingerprint: Hash of the normalised source of the modules the phase runs
             (`core.code_fingerprint.code_fingerprint`), recorded and checked like `config_fingerprint`. None: the phase is not
             checked against its code.
+        preregistered: A decision phase (the new F7, M1, M2, M3). On a real country it is refused until the annotated tag `prereg-v2` exists
+            and the pre-registered subset equals the one in it (`core.preregistration`); the orchestrator calls its `preregistration_guard`
+            before the phase runs. A synthetic country is ignored. The phases F1 to F6 are never preregistered.
     """
 
     name: str
@@ -692,6 +691,7 @@ class PhaseSpec:
     summarize: Callable[[BaseModel], str] | None = None
     config_fingerprint: str | None = None
     code_fingerprint: str | None = None
+    preregistered: bool = False
 
 
 def _validate_and_order(phase_specs: Sequence[PhaseSpec]) -> list[PhaseSpec]:
@@ -847,7 +847,7 @@ class Orchestrator:
         deferred_check: An object with `after_phase(manifest, phase) -> str | None` (`core.deferred_check.DeferredCheck`), called after each phase that
             was executed (not resumed) and whose manifest entry is written. A message stops the run: the phases that follow are reported as
             `skipped_upstream_failed` in the results (their manifest entries are left as they were) and the message is logged as an error.
-        preregistration_guard: A callable `phase -> Preregistration | None`, called before a phase of `PREREGISTERED_PHASES` runs. It raises to refuse the
+        preregistration_guard: A callable `phase -> Preregistration | None`, called before a phase with `preregistered=True` runs. It raises to refuse the
             phase (the phase then fails and its consumers are skipped); a `Preregistration` it returns is recorded in the manifest, None records nothing
             (a synthetic country). None, the default: no guard (the tests, and any caller that is not `main.py`).
     """
@@ -992,7 +992,7 @@ class Orchestrator:
         self._write_manifest()
 
     def record_preregistration(self, record: Preregistration | None) -> None:
-        """Record the digests a run of F6 or F7 compared with the tag `prereg-v1` and persist them (DEC-081 item g); None records nothing."""
+        """Record the digests a run of a decision phase compared with the tag `prereg-v2` and persist them; None records nothing."""
         if record is None:
             return
         self.manifest.preregistration = record
@@ -1466,7 +1466,7 @@ class Orchestrator:
             peak = PhasePeak(cap=cap)
 
             try:
-                if self.preregistration_guard is not None and spec.name in PREREGISTERED_PHASES:
+                if self.preregistration_guard is not None and spec.preregistered:
                     self.record_preregistration(self.preregistration_guard(spec.name))
                 with peak:
                     output = spec.run(context)

@@ -1,4 +1,4 @@
-"""What every thesis script shares: the build context, the writers and the provenance file (M-F8-01, M-F8-02; D-F8-004, D-F8-005).
+"""What every thesis script shares: the build context, the writers and the provenance file (M-F8-01, M-F8-02).
 
 A table is written as CSV and LaTeX (booktabs), a figure as PNG and PDF, and each output gets `<stem>.provenance.json` with the manifest
 keys and SHA-256 of the artifacts it read, the hashes of the configuration files, the METHODOLOGY version, the scale and the caption. The
@@ -17,9 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from geofrea.core.artifact_reader import stale_cross_country_inputs
 from geofrea.core.config_schemas import ExperimentsFile, TechnologiesFile
-from geofrea.core.scale import get_scale
 from geofrea.core.schemas import CountryParams
 from geofrea.results_synthesis import names
 from geofrea.results_synthesis.inputs import ArtifactReader, sha256_of
@@ -44,10 +42,6 @@ class NotBuilt(Exception):
     """An output cannot be built for this country, with the reason (D7: reported, never hidden)."""
 
 
-class StaleCrossCountry(NotBuilt):
-    """The verdict of H4 was computed from an `h4_country` table that a country's F7 has since replaced (B-5): the output waits for `cross_country_h4`."""
-
-
 @dataclass
 class BuildContext:
     """Everything a script needs.
@@ -57,7 +51,6 @@ class BuildContext:
         technologies: The technologies of the run.
         reader: Artifacts of the active scale.
         other_scale: Reader of the other scale (the 0.1 degree check of V-07), or None when no such manifest exists.
-        cross_country: Readers of the manifests of the support phase `cross_country_h4` (one per scale that has one), empty when it has not run.
         out_dir: `outputs/thesis`.
         config_files: Name -> path of the configuration files read (hashed into the provenance).
         methodology_version: Version of `docs/METHODOLOGY.md`.
@@ -67,7 +60,6 @@ class BuildContext:
         test_values: The country is a synthetic fixture: its values are test values (D9).
         written: Files written so far, by T-ID.
         not_built: `(T-ID, item, reason)` of what could not be built.
-        cross_country: Readers of the manifests of the support phase.
         phase_graph: Phase -> the phases it depends on, from the orchestrator (T-M1); None when the build was not started by it.
     """
 
@@ -84,7 +76,6 @@ class BuildContext:
     test_values: bool
     written: dict[str, list[Path]] = field(default_factory=dict)
     not_built: list[tuple[str, str, str]] = field(default_factory=list)
-    cross_country: tuple[ArtifactReader, ...] = ()
     phase_graph: Mapping[str, tuple[str, ...]] | None = None
 
     def begin(self) -> None:
@@ -92,8 +83,6 @@ class BuildContext:
         self.reader.used.clear()
         if self.other_scale is not None:
             self.other_scale.used.clear()
-        for reader in self.cross_country:
-            reader.used.clear()
 
     def skip(self, t_id: str, item: str, reason: str) -> None:
         """Record that `item` of `t_id` was not built and why."""
@@ -101,48 +90,6 @@ class BuildContext:
 
     def caption(self, text: str) -> str:
         return (TEST_VALUES_STAMP if self.test_values else "") + text
-
-
-def _countries_left_out(manifest_file: Path, scale_id: str) -> list[str]:
-    """The countries that register `h4_country` tables at `scale_id` and that the verdict did not read (COMMAND 191A).
-
-    A verdict written by an invocation with one country holds that country only: its inputs match its own table, so the hash check cannot
-    see the countries that are missing. One text per country left out; empty when the verdict read every country that registers a table.
-    """
-    document = json.loads(Path(manifest_file).read_text(encoding="utf-8"))
-    read = set(document.get("countries", []))
-    name = "manifest.json" if get_scale(scale_id).is_default else f"manifest__{scale_id}.json"
-    left_out = []
-    for other in sorted(Path(manifest_file).parent.parent.glob(f"*/{name}")):
-        country = other.parent.name
-        if country in read or country == Path(manifest_file).parent.name:
-            continue
-        registered = json.loads(other.read_text(encoding="utf-8")).get("artifacts", {})
-        if any(key.startswith("h4_country_") for key in registered):
-            left_out.append(
-                f"{country}: registers h4_country tables and the verdict read only {','.join(sorted(read)) or 'no country'}"
-            )
-    return left_out
-
-
-def require_current_cross_country(ctx: BuildContext) -> None:
-    """Refuse to build an output that reads the support phase `cross_country_h4` while one of its inputs is stale (B-5).
-
-    Raises:
-        StaleCrossCountry: a country's `h4_country` hash differs from the one the verdict was computed from.
-    """
-    stale = [
-        text
-        for reader in ctx.cross_country
-        for text in (
-            *stale_cross_country_inputs(reader.manifest_file, reader.scale_id),
-            *_countries_left_out(reader.manifest_file, reader.scale_id),
-        )
-    ]
-    if stale:
-        raise StaleCrossCountry(
-            "the H4 verdict of cross_country_h4 is stale, run it again: " + "; ".join(stale)
-        )
 
 
 def latex_escape(text: str) -> str:
@@ -203,13 +150,6 @@ def _provenance(
             "scale": ctx.other_scale.scale_id,
             **dict(sorted(ctx.other_scale.used.items())),
         }
-    used_cross = {
-        reader.scale_id: dict(sorted(reader.used.items()))
-        for reader in ctx.cross_country
-        if reader.used
-    }
-    if used_cross:
-        payload["artifacts_read_cross_country"] = used_cross
     if extra:
         payload.update(extra)
     return payload

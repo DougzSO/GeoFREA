@@ -21,12 +21,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PARAMETERS_JSON = REPO_ROOT / "config" / "parameters.json"
 F6_ONWARDS = [
     "lcoe_modeling",
-    "sample_size_convergence",
-    "robustness_analysis",
-    "cross_country_h4",
     "external_validation",
     "lcoe_maps",
-    "robustness_maps",
     "results_synthesis",
 ]
 
@@ -168,7 +164,7 @@ def test_the_preregistration_guard_stays_wired_to_the_orchestrator_with_the_opti
 
 @pytest.mark.unit
 def test_the_unattended_script_passes_the_option_when_the_round_asks_for_f6_onwards():
-    script = (REPO_ROOT / "scripts" / "run_unattended.ps1").read_text(encoding="utf-8")
+    script = (REPO_ROOT / "scripts" / "maintenance" / "run_unattended.ps1").read_text(encoding="utf-8")
     assert "--real-run" in script
     for phase in F6_ONWARDS:
         assert f"'{phase}'" in script

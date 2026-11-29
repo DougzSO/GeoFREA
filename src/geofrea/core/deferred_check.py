@@ -18,7 +18,7 @@ only resumes from its manifest entry proves nothing about the new code), the con
 
 An entry of `expected` is pinned to the reference it was declared against: it records the `reference_run` (a run_id of the store) and counts only while that round
 is the reference of the country (`reference_run: latest` resolves to the last accepted round). When `latest` moves on, the entry is expired: it explains nothing,
-the gate warns, and `scripts/list_expired_expected.py` lists what can be removed from the file.
+the gate warns, and `scripts/maintenance/list_expired_expected.py` lists what can be removed from the file.
 
 The report is `outputs/<ISO>/deferred_check.json`, kept between runs: a phase that has a verdict other than DIFERENTE is settled and is not compared
 again (a later change of data or code is not an error of this check); one that has DIFERENTE is compared again at its next execution. The overall
@@ -337,7 +337,7 @@ class DeferredCheck:
         if expired:
             logger.warning(
                 "deferred check %s/%s: %d entries of `expected` were declared against an earlier reference and no longer count (the reference is now %s): %s. "
-                "Run scripts/list_expired_expected.py; remove them from config/deferred_checks.yaml.",
+                "Run scripts/maintenance/list_expired_expected.py; remove them from config/deferred_checks.yaml.",
                 self.check.iso, phase, len(expired), self.reference_run_id(), ", ".join(sorted(expired)[:MAX_LISTED]) + (" ..." if len(expired) > MAX_LISTED else ""),
             )
         message = None

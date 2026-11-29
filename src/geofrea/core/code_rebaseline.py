@@ -1,7 +1,7 @@
 """Rewrite the `code_fingerprint` of a phase after a change that only took modules out of its hashed set, only under proof (COMMAND 208A, A-02).
 
 The code fingerprint of a phase is the hash of every module in the closure of its roots (`core.code_fingerprint`). When a change of the roots takes a
-module out of that closure (the F7 hashed the whole `robustness_analysis` package, `convergence.py` included, which the F7 never runs), the fingerprint
+module out of that closure (a phase that hashed a whole package, a module of which it never runs), the fingerprint
 changes and the orchestrator would run the phase again for every country, although no module the phase executes has changed. The rewrite below is allowed
 only when that is proved by the import graph, and it is recorded with the proof. Three proofs, as the command states them, and one more that closes a gap:
 
@@ -21,7 +21,7 @@ Anything else (a date with no commit, a fingerprint that does not reproduce, a r
 refusal that names it, and nothing is written: the phase then runs again, which is what the orchestrator does without this module. The proof is the
 `CodeRebaseline` of the manifest entry. The consumers of the phase do not become stale: no artifact changes.
 
-The module is run only by `scripts/rebaseline_code_fingerprint.py`, never by a phase or by the orchestrator.
+The module is run only by `scripts/maintenance/rebaseline_code_fingerprint.py`, never by a phase or by the orchestrator.
 """
 
 from __future__ import annotations
@@ -71,9 +71,7 @@ class EntryPoint:
 
 
 # the phases whose fingerprint may be rebaselined, with the function their `PhaseSpec` runs; an entry is added with the change it serves and stays
-ENTRY_POINTS: dict[str, EntryPoint] = {
-    "robustness_analysis": EntryPoint("robustness_analysis.pipeline", "build_robustness"),
-}
+ENTRY_POINTS: dict[str, EntryPoint] = {}
 
 
 @dataclass

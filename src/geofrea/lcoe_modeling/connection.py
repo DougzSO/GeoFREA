@@ -2,7 +2,7 @@
 
 The connection costs are stored per project in the currency and price year of their source (`UnitCost`, parameters.json). Here they become constant
 2024 USD with the national GDP deflator and the 2024 average exchange rate (World Bank `NY.GDP.DEFL.ZS` and `PA.NUS.FCRF`, file written by
-`scripts/fetch_conversion_indices.py`):
+`scripts/data/fetch_conversion_indices.py`):
 
     usd_2024 = amount * scale * deflator[2024] / deflator[price_year] / fx[2024]
 
@@ -83,7 +83,7 @@ class ConversionIndices:
 
 
 def load_conversion_indices(path: Path, iso: str) -> ConversionIndices:
-    """Indices of `iso` from the JSON written by `scripts/fetch_conversion_indices.py`.
+    """Indices of `iso` from the JSON written by `scripts/data/fetch_conversion_indices.py`.
 
     Raises:
         ConversionError: the file is absent or has no series for the country.
@@ -100,7 +100,7 @@ def load_conversion_indices(path: Path, iso: str) -> ConversionIndices:
     except KeyError as exc:
         raise ConversionError(f"{path}: no {exc} series for {iso}") from exc
     # the United States: the series of the API, and, for a year the API does not give, the entry recorded by hand (`indicators[NY.GDP.DEFL.ZS].manual.USA`:
-    # `values`, `source`, `collected` and a `note`, written by `scripts/fetch_conversion_indices.py --manual-us-deflator`); the API value is never replaced
+    # `values`, `source`, `collected` and a `note`, written by `scripts/data/fetch_conversion_indices.py --manual-us-deflator`); the API value is never replaced
     indicator = data["indicators"][DEFLATOR]
     us = {int(y): float(v) for y, v in indicator["values"].get(US, {}).items()}
     for y, v in indicator.get("manual", {}).get(US, {}).get("values", {}).items():
