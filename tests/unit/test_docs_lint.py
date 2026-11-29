@@ -1,4 +1,4 @@
-"""The docs lint (`scripts/lint_docs.py`): it passes on the repository and each check fails on a minimal case.
+"""The docs lint (`scripts/maintenance/lint_docs.py`): it passes on the repository and each check fails on a minimal case.
 
 IDs are built by concatenation so that this file cites no ID of its own.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location("lint_docs", REPO / "scripts" / "lint_docs.py")
+_spec = importlib.util.spec_from_file_location("lint_docs", REPO / "scripts" / "maintenance" / "lint_docs.py")
 lint = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lint)
 
@@ -96,31 +96,44 @@ def test_lines_fail_on_a_citation_with_a_line_number(tmp_path):
     assert checks(tmp_path) == {"lines"}
 
 
-def decisions_text(n_entries: int, bad_position: int | None = None, replaces: str = "") -> str:
+def decisions_text(numbers: list[int], replaces: str = "") -> str:
     out = ["# DECISIONS", "", "## [data] DEC-nnn - template", "Substitui: DEC-nnn", "", "---", ""]
-    for pos in range(1, n_entries + 1):
-        label = f"DEC-{pos:03d}" if pos >= lint.FIRST_DEC_WITH_ID else ""
-        if pos == bad_position:
-            label = f"DEC-{pos + 1:03d}"
-        out += [f"## [2026-01-01] {label} - entry {pos}", "Tipo: STRUCTURAL_PRESERVE"]
-        if pos == n_entries and replaces:
+    for pos, number in enumerate(numbers, 1):
+        out += [f"## [2026-01-01] DEC-{number:03d} - entry {pos}", "Tipo: STRUCTURAL_PRESERVE"]
+        if pos == len(numbers) and replaces:
             out.append(f"Substitui: {replaces}")
         out.append("")
     return "\n".join(out)
 
 
-def test_decisions_pass_when_the_ids_follow_the_position(tmp_path):
-    write(tmp_path, GOOD | {"docs/DECISIONS.md": decisions_text(61, replaces="DEC-005 (a phrase)")})
+V1_INHERITANCE = "| DEC-002 | carried over |\n| DEC-100 | retired |\n"
+
+
+def test_decisions_pass_when_the_first_is_001_and_the_others_clear_the_numbers_of_v1(tmp_path):
+    files = GOOD | {"docs/v1/inheritance.md": V1_INHERITANCE, "docs/DECISIONS.md": decisions_text([1, 101, 102], replaces="DEC-001 (a phrase)")}
+    write(tmp_path, files)
     assert lint.run_checks(tmp_path) == []
 
 
+def test_decisions_fail_when_a_number_collides_with_one_of_v1(tmp_path):
+    write(tmp_path, GOOD | {"docs/v1/inheritance.md": V1_INHERITANCE, "docs/DECISIONS.md": decisions_text([1, 2])})
+    assert checks(tmp_path) == {"decisions"}
+    write(tmp_path, GOOD | {"docs/v1/inheritance.md": V1_INHERITANCE, "docs/DECISIONS.md": decisions_text([1, 50])})
+    assert checks(tmp_path) == {"decisions"}  # below the highest number of v1, though no document cites it
+
+
 def test_decisions_fail_when_a_header_id_is_out_of_order(tmp_path):
-    write(tmp_path, GOOD | {"docs/DECISIONS.md": decisions_text(61, bad_position=60)})
+    write(tmp_path, GOOD | {"docs/DECISIONS.md": decisions_text([1, 101, 103, 102])})
+    assert checks(tmp_path) == {"decisions"}
+
+
+def test_decisions_fail_when_the_first_is_not_001(tmp_path):
+    write(tmp_path, GOOD | {"docs/DECISIONS.md": decisions_text([101])})
     assert checks(tmp_path) == {"decisions"}
 
 
 def test_decisions_fail_when_a_substitui_names_a_missing_decision(tmp_path):
-    write(tmp_path, GOOD | {"docs/DECISIONS.md": decisions_text(61, replaces="DEC-099 (nothing)")})
+    write(tmp_path, GOOD | {"docs/DECISIONS.md": decisions_text([1, 101], replaces="DEC-099 (nothing)")})
     assert checks(tmp_path) == {"decisions"}
 
 

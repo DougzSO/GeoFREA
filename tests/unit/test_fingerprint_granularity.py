@@ -39,7 +39,6 @@ F3_AND_AFTER = {
     "land_eligibility",
     "technical_potential",
     "lcoe_modeling",
-    "robustness_analysis",
     "external_validation",
     "results_synthesis",
 }
@@ -193,8 +192,8 @@ def test_a_changed_default_or_validator_of_a_schema_module_changes_no_code_finge
     )
     _edit(
         source_copy / "core" / "config_schemas.py",
-        "        for name, rule in self.hypothesis_rules.items():\n",
-        "        for name, rule in sorted(self.hypothesis_rules.items()):\n",
+        "        if not self.technologies:\n",
+        "        if len(self.technologies) == 0:\n",
     )
     assert _changed(before, _code_fingerprints(source_copy)) == set()
 

@@ -1,20 +1,19 @@
-"""The pre-registered subset of the configuration and its digest (DEC-081, COMMAND 155B).
+"""The pre-registered subset of the configuration and its digest.
 
-The decision parameters of group 4 are registered before the first production run of F6: from then on the subset of the configuration listed below
-must not change in silence. The registration is an annotated git tag, `prereg-v1`, created once (COMMAND 162T) on the commit that fills the subset;
-its message carries the digest of the subset. F6 and F7 on real data read the tag with the local `git` and refuse to run when the tag is absent or when
+The decision phases of v2 (the new F7, M1, M2, M3) read the decision parameters, and those must not change in silence after the registration. The
+registration is an annotated git tag, `prereg-v2`, created once on the commit that fills the subset; its message carries the digest of the subset. A
+phase declared with `PhaseSpec.preregistered=True` reads the tag with the local `git` on a real country and refuses to run when the tag is absent or when
 the digest of the live configuration differs from the one in the message; the message names the keys that changed. A country whose values are
-`synthetic: true` is ignored. `scripts/preregistration_digest.py` prints the digests and the text of the message and creates nothing.
+`synthetic: true` is ignored. `scripts/maintenance/preregistration_digest.py` prints the digests and the text of the message and creates nothing.
 
-The subset (selectors of `PARAMETER_SELECTORS` and `EXPERIMENT_SELECTORS`; `{iso}` is the country, `*` every child of a mapping):
+The subset (selectors of `PARAMETER_SELECTORS` and `EXPERIMENT_SELECTORS`; `{iso}` is the country, `*` every child of a mapping) holds what the cost
+ranges and the windows already fix:
 
-- per country and technology, in `parameters.json`: `tau_lcoe_usd_per_mwh`, `cf_min`, `top_k_percent`, the `range` of `discount_rate`, and the sensitivities that
-  lcoe_modeling or a later phase reads: `hot_zone_sensitivity`, `transmission_loss_per_km_sensitivity`, `poi_sensitivity_threshold_kv`;
-- in `experiments.yaml`: `thresholds.regret_quantile`, `prim.outcome_threshold`, `prim.sensitivity`, `hypothesis_rules.H5.sensitivity_lambda`,
-  `windows.sensitivity` and `national_targets.{iso}` (with its `alternatives`).
+- per country and technology, in `parameters.json`: the `range` of `discount_rate` and the sensitivities that lcoe_modeling or a later phase reads:
+  `hot_zone_sensitivity`, `transmission_loss_per_km_sensitivity`, `poi_sensitivity_threshold_kv`;
+- in `experiments.yaml`: `windows.sensitivity`.
 
-Not in the subset: `land_availability.sensitivities.population_density_200` (`run: false`), the filters of `external_validation`, and the sensitivities that exist
-only as constants of `core/constants.py` (p_k in {5, 10, 20}, `GAMMA_PROFILE`, `H4_SENSITIVITY_BOUNDARIES`): the registration commit pins those.
+The decision rules and thresholds of the new phases enter the subset when they are designed (METHODOLOGY M-F7-13); the tag is created only after that.
 
 The subset digest moves no phase fingerprint: this module is read by `main.py` and the orchestrator hook, not by a phase.
 
@@ -37,29 +36,19 @@ from typing import Any
 from geofrea.core.config_fingerprint import ABSENT, ConfigSource, _parse, _select
 from geofrea.core.orchestrator import Preregistration
 
-TAG_NAME = "prereg-v1"
-SUBSET_VERSION = 1
+TAG_NAME = "prereg-v2"
+SUBSET_VERSION = 2
 
 _ISO = "{iso}"
 
 # file key of `config_fingerprint.CONFIG_FILES` -> selectors of the subset
 PARAMETER_SELECTORS: tuple[str, ...] = (
-    "countries.{iso}.technologies.*.tau_lcoe_usd_per_mwh",
-    "countries.{iso}.technologies.*.cf_min",
-    "countries.{iso}.technologies.*.top_k_percent",
     "countries.{iso}.technologies.*.discount_rate.range",
     "countries.{iso}.technologies.*.degradation_by_zone.hot_zone_sensitivity",
     "countries.{iso}.connection.transmission_loss_per_km_sensitivity",
     "countries.{iso}.connection.poi_sensitivity_threshold_kv",
 )
-EXPERIMENT_SELECTORS: tuple[str, ...] = (
-    "thresholds.regret_quantile",
-    "prim.outcome_threshold",
-    "prim.sensitivity",
-    "hypothesis_rules.H5.sensitivity_lambda",
-    "windows.sensitivity",
-    "national_targets.{iso}",
-)
+EXPERIMENT_SELECTORS: tuple[str, ...] = ("windows.sensitivity",)
 SUBSET: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("parameters", PARAMETER_SELECTORS),
     ("experiments", EXPERIMENT_SELECTORS),
@@ -67,14 +56,13 @@ SUBSET: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 # values that mark a country as a test fixture (`VerifiedValue.synthetic`): the guard ignores such a country
 _SYNTHETIC_PROBES: tuple[str, ...] = (
-    "countries.{iso}.technologies.*.tau_lcoe_usd_per_mwh",
-    "countries.{iso}.technologies.*.cf_min",
-    "countries.{iso}.technologies.*.top_k_percent",
+    "countries.{iso}.technologies.*.capex_usd_per_kw",
+    "countries.{iso}.technologies.*.discount_rate",
 )
 
 
 class PreregistrationError(RuntimeError):
-    """The pre-registered subset is not the one in the tag `prereg-v1`, or the tag is not usable; the phase must not run (DEC-081 item g)."""
+    """The pre-registered subset is not the one in the tag `prereg-v2`, or the tag is not usable; the phase must not run."""
 
 
 def _canonical(value: Any) -> str:
@@ -223,7 +211,7 @@ def changed_keys(iso: str, live: SubsetDigests, tag: ParsedTag) -> list[str]:
 
 
 def verify(iso: str, source: ConfigSource, repo: Path, name: str = TAG_NAME) -> Preregistration | None:
-    """The check of F6 and F7 on the data of `iso` (DEC-081 item g).
+    """The check of a decision phase on the data of `iso`.
 
     Returns None for a country whose parameters are `synthetic: true` (ignored: no tag is read), and otherwise the two digests that were compared.
 
@@ -236,7 +224,7 @@ def verify(iso: str, source: ConfigSource, repo: Path, name: str = TAG_NAME) -> 
     message = read_tag_message(repo, name)
     if message is None:
         raise PreregistrationError(
-            f"F6 and F7 on real data need the annotated tag {name} (COMMAND 162T): it does not exist in {repo}. Until it exists the decision parameters are a draft."
+            f"the decision phases on real data need the annotated tag {name}: it does not exist in {repo}. Until it exists the decision parameters are a draft."
         )
     tag = parse_tag_message(message)
     live = live_digests([iso], source)

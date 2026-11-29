@@ -75,20 +75,13 @@ def test_a_phase_with_no_measurement_has_the_cap_of_the_file():
 def test_the_phases_of_f6_to_f8_have_the_cap_of_their_bra_peak_of_commands_179_to_190c():
     expected = {
         "lcoe_modeling": (1566, 1984),
-        "sample_size_convergence": (1455, 1856),
         "external_validation": (3093, 3904),
         "lcoe_maps": (2387, 3008),
-        "robustness_maps": (2569, 3264),
         "results_synthesis": (2814, 3520),
     }
     for phase, (peak, cap_mb) in expected.items():
         cap = phase_cap(phase)
         assert (cap.measured_mb, cap.cap_mb) == (peak, cap_mb), phase
-
-
-def test_robustness_analysis_has_the_cap_of_the_bra_peak_of_command_185():
-    cap = phase_cap("robustness_analysis")
-    assert (cap.measured_mb, cap.cap_mb) == (3174, 3968)
 
 
 # -- the rule -------------------------------------------------------------------------------------------------------------------------

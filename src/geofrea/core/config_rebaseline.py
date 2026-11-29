@@ -14,7 +14,7 @@ The manifest records whether its run had a dirty working tree. A run with uncomm
 Anything else (a date with no commit, a dirty run, a fingerprint that does not reproduce, a value that differs) is a refusal that names it, and nothing is
 written: the phase then runs again, which is what the orchestrator does without this module. The proof is the `ConfigRebaseline` of the manifest entry.
 
-The module is run only by `scripts/rebaseline_config_fingerprint.py`, never by a phase or by the orchestrator.
+The module is run only by `scripts/maintenance/rebaseline_config_fingerprint.py`, never by a phase or by the orchestrator.
 """
 
 from __future__ import annotations

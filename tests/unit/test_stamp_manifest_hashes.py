@@ -1,4 +1,4 @@
-"""scripts/stamp_manifest_hashes.py: a manifest of schema 2.5 gets the code fingerprint of its phases (from a revision) and the content hash of the
+"""scripts/maintenance/stamp_manifest_hashes.py: a manifest of schema 2.5 gets the code fingerprint of its phases (from a revision) and the content hash of the
 artifacts whose file is the registered one; nothing else changes (COMMAND 58)."""
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from geofrea.core.content_hash import content_hash
 
 pytestmark = pytest.mark.unit
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "stamp_manifest_hashes.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "maintenance" / "stamp_manifest_hashes.py"
 
 
 def _load():

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "fetch_solar_basis_sources.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "data" / "fetch_solar_basis_sources.py"
 PDF = b"%PDF-1.4 fake body"
 
 

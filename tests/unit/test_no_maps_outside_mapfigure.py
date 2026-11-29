@@ -1,7 +1,7 @@
 """No script draws a map outside the common figure style (COMMAND 68; spec v2 section 4).
 
 `matplotlib.pyplot` opens the figures, so it is imported only by the package `viz` (MapFigure, PanelFigure, charts) and by the modules whose
-figures are not maps of a country: the audit charts of `scripts/audit_potential.py` and the thesis figures of `results_synthesis`.
+figures are not maps of a country: the audit charts of `scripts/audit/audit_potential.py` and the thesis figures of `results_synthesis`.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED = {
-    "scripts/audit_potential.py",
+    "scripts/audit/audit_potential.py",
     # COMMAND 207: audit charts of the v1.0 diagnostics (not maps of a country)
     "docs/evidence/v1_diagnostics/scripts/d1_run.py",
     "docs/evidence/v1_diagnostics/scripts/d2_run.py",

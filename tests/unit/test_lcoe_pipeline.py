@@ -346,7 +346,7 @@ def _random_cells_and_samples(n_cells, n_draws, seed=3):
 @pytest.mark.unit
 @pytest.mark.parametrize("block", [1, 7, 53, 10_000])
 def test_the_summary_does_not_depend_on_the_block_size(block):
-    """Exact quantiles: the cell block size changes the memory, never the numbers (D-F6-002)."""
+    """Exact quantiles: the cell block size changes the memory, never the numbers ."""
     cells, nominal, draws = _random_cells_and_samples(53, 120)
 
     def collect(size):

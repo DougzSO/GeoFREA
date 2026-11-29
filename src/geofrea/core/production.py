@@ -128,7 +128,7 @@ def audit_parameters(
                     )
             if tech == "solar" and getattr(params, "degradation_by_zone", None) is None:
                 audit.errors.append(
-                    f"{iso} {tech} degradation_by_zone: no PV zone rates (scripts/derive_pv_degradation_by_zone.py)"
+                    f"{iso} {tech} degradation_by_zone: no PV zone rates (scripts/data/derive_pv_degradation_by_zone.py)"
                 )
             for key in technologies.technologies[tech].required_parameters:
                 where = f"{iso} {tech} {key}"

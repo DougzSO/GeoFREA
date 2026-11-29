@@ -119,7 +119,7 @@ sampler:
   # Sample size of F6 and F7 (U-04, V182; D-F6-032). Adopted from the convergence runs of COMMANDS 179 to 181: BRA and IND solar and wind and PRT wind
   # converge at 1000; PRT solar does not converge up to the ceiling, so the largest tested size is adopted (L-252). `initial_size` only starts the doubling.
   adopted_size: 4000
-  # Ceiling of the doubling (D-F6-004): the phase sample_size_convergence stops at the last size not above it and reports no convergence
+  # Ceiling of the doubling (D-F6-004): no phase reads it
   # if the criterion was not met. The value is the author's; null makes the phase refuse to run.
   # 4000: the doubling sequence is 500, 1000, 2000, 4000. Source: author judgment, Tier 3 (V182b, COMMAND 177); recorded as L-251.
   max_size_for_convergence: 4000
@@ -356,127 +356,6 @@ land_availability:
         status: sourced
         note: "The ia_ib level has no source (candidate)."
 
-# Output thresholds. The satisficing LCOE threshold `tau` (M-F7-04, OQ-008), the minimum capacity factor `CF_min` (M-F7-01) and the top-k share
-# `p_k` (M-F7-05, OQ-021) are per country and technology, in parameters.json (`tau_lcoe_usd_per_mwh`, `cf_min`, `top_k_percent`); the capacity
-# target (OQ-010) has one source, `national_targets` below.
-thresholds:
-  # Regret quantile (M-F7-02)
-  # q_ref for the "optimal" LCOE definition (0 = minimum)
-  # DEC-074; F7 refuses other values
-  regret_quantile: 0  # q_ref = 0 (minimum) only; DEC-074, D-F7-009
-
-# F7 hypothesis decision rules (METHODOLOGY M-F7-07, OQ-050). One list of rules per hypothesis; a rule compares one statistic F7 writes
-# (`hypothesis_<ISO3>_<tech>.parquet`, column `statistic`) with a threshold: `comparison` is ge, gt, le or lt and the rule is met when
-# `value <comparison> threshold`. H1 to H5 are pre-registered, each in its own form; a hypothesis whose rule is null gets `verdict = null` and a
-# warning from F7, which never invents a rule.
-hypothesis_rules:
-  # H1 (docs/thesis/hypotheses/H1_climate_rank_robustness.tex): H1a holds when C_k >= alpha, H1b when V_k >= beta, with the tolerance
-  # m = tolerance_multiple_of_k * k beyond the top-k boundary; rbo_p is the persistence of the descriptive rank-biased overlap.
-  H1:
-    alpha: 0.60
-    beta: 0.20
-    tolerance_multiple_of_k: 1.0
-    rbo_p: "1 - 1/k"
-    source: "OQ-050 (H1), pre-registered 2026-10-13"
-  # H2 (docs/thesis/hypotheses/H2_spatial_aggregation_bias.tex): the cell selection and the Admin1 selection take the same capacity T (that of
-  # the robust top-k set); O is the share of T both select. H2 is not testable when T / Q_max >= gamma, supported when O < gamma, not
-  # supported when O >= gamma.
-  H2:
-    gamma: 0.30
-    partition: admin1
-    region_statistic: capacity_weighted_mean
-    target: top_k_capacity
-    source: "OQ-050 (H2), pre-registered 2026-10-13"
-  # H3 (docs/thesis/hypotheses/H3_robust_versus_nominal.tex): D is the share of the capacity of the robust top-k set (by MR) that lies in
-  # cells whose nominal rank (by LCOE at f0) exceeds k + m, both rankings over the ranked set I, m = tolerance_multiple_of_k * k. H3 is not
-  # testable when D_ref = 1 - (k + m) / |I| is below delta, supported when D >= delta, not supported when D < delta.
-  H3:
-    delta: 0.20
-    tolerance_multiple_of_k: 1.0
-    domain: I
-    weight: capacity
-    source: "OQ-050 (H3), pre-registered 2026-10-13"
-  # H4 (docs/thesis/hypotheses/H4_axis_dominance.tex): D_clim and D_tec are the H3 statistic on the shortlists of the climate-only and the
-  # techno-only scores; rho = D_clim / (D_clim + D_tec) gives the profile of a country and technology (Climate-Dominated above `upper`,
-  # Techno-Economic-Dominated below `lower`, Mixed between, inclusive). The verdict is per technology across countries: supported when one country
-  # is Climate-Dominated and another Techno-Economic-Dominated (strict_per_technology).
-  H4:
-    lower: 0.40
-    upper: 0.60
-    rule: strict_per_technology
-    tolerance_multiple_of_k: 1.0
-    source: "OQ-050 (H4), pre-registered 2026-10-13"
-  # H5 (docs/thesis/hypotheses/H5_climate_threat_to_targets.tex): H5a (resource) holds when R_loss = Delta E / H_0 reaches `lambda`, H5b
-  # (exposure) when R_exp = E_exp / H_0 reaches it, with H_0 the margin of the baseline economic potential over the national target. The
-  # economic domain is fixed at f0 (LCOE <= tau, OQ-008), the members are those of the core window and the exposure is the maximum over the members
-  # that carry the hazard channel. `sensitivity_lambda` is the second threshold reported beside the primary one.
-  H5:
-    lambda: 0.20
-    sensitivity_lambda: 0.10
-    domain: fixed_at_f0
-    members: core_window
-    hazard_members: hazard_channel
-    source: "OQ-050 (H5), pre-registered 2026-10-14"
-
-# National expansion targets of H5 (M-F7-07, OQ-010): per country and technology the value, its unit (GW or TWh/year), the source and the horizon
-# year. The author sets them from the official planning documents, horizon-matched to the core window; a value needs its unit,
-# source and horizon. `alternatives` lists other official targets or horizons for the sensitivity of H5. This is the only definition of the
-# target: the capacity target of the top-k sensitivity is derived from it when the unit is GW and is not testable when it is TWh/year.
-national_targets:
-  BRA:
-    solar:
-      value: 90
-      unit: GW
-      source: "PNE 2050, Relatorio Final (EPE): centralized solar, upper scenario extreme (Desafio da Expansao), 90 GW in 2050; the lower extreme, 27 GW (Estagnacao), is in alternatives; distributed generation is outside the scope (DEC-075, DEC-084 c)"
-      horizon: 2050
-      kind: technical_planning
-      scope: centralized
-      tier: 1
-      alternatives:
-        - value: 27
-          unit: GW
-          source: "PNE 2050, Relatorio Final (EPE): centralized solar, lower scenario extreme (Estagnacao), 27 GW in 2050 (DEC-075, DEC-084 c)"
-          horizon: 2050
-          kind: technical_planning
-          scope: centralized
-          tier: 1
-    wind: {value: null, unit: null, source: "No referenced national target is registered for this pair (DEC-082 c, DEC-084 b). The status means that no value is registered, not that the target does not exist.", horizon: null, status: no_target, alternatives: []}
-  PRT:
-    solar: {value: null, unit: null, source: "No referenced national target is registered for this pair (DEC-082 c, DEC-084 b). The status means that no value is registered, not that the target does not exist.", horizon: null, status: no_target, alternatives: []}
-    wind: {value: null, unit: null, source: "No referenced national target is registered for this pair (DEC-082 c, DEC-084 b). The status means that no value is registered, not that the target does not exist.", horizon: null, status: no_target, alternatives: []}
-  IND:
-    solar:
-      value: 447
-      unit: GW
-      source: "Ministry of Power, Annual Report 2025-26 (CEA studies): 447 GW of solar in 2034-35, within 1,029 GW of total capacity (DEC-070). Registered scope (DEC-083): national_total_incl_rooftop; the 447 GW is read as the national solar total including rooftop, inferred from the accounting convention, since the 2034-35 sources do not disaggregate it. `scope: total` is the nearest value of the schema (DEC-084 d)"
-      horizon: 2035
-      kind: technical_planning
-      scope: total
-      tier: 1
-      status: "values of DEC-070 not checked against the 2034-35 documents, which could not be opened (HTTP 403); scope of DEC-083"
-      alternatives: []
-    wind:
-      value: 138
-      unit: GW
-      source: "Ministry of Power, Annual Report 2025-26 (CEA studies): 138 GW of wind in 2034-35, within 1,029 GW of total capacity (DEC-070). Registered scope (DEC-083): national_total_offshore_unspecified; the 138 GW carries the aggregate label Wind and the offshore share is not isolated in the available sources. `scope: total` is the nearest value of the schema (DEC-084 d)"
-      horizon: 2035
-      kind: technical_planning
-      scope: total
-      tier: 1
-      status: "values of DEC-070 not checked against the 2034-35 documents, which could not be opened (HTTP 403); scope of DEC-083"
-      alternatives: []
-
-# Hazard exposure thresholds (T-R10, H5b; OQ-051): the value of the absolute indicator above which a cell counts as exposed.
-# Every entry is null: no exposure threshold with a source exists (DEC-093), so no channel enters H5b and T-R10 is not available. The
-# indicators are those of hazard_context. H5b uses the channels that have a threshold; a channel left null is excluded and declared in
-# the output. A threshold added later is an exploratory analysis and is labelled as such.
-hazard_thresholds:
-  tx35_days: {threshold: null, unit: days, source: "excluded from H5b by DEC-093", tier: null}
-  tx40_days: {threshold: null, unit: days, source: "excluded from H5b by DEC-093", tier: null}
-  rx5day_mm: {threshold: null, unit: mm, source: "excluded from H5b by DEC-093", tier: null}
-  wet_p95_exceed_freq: {threshold: null, unit: fraction, source: "excluded from H5b by DEC-093", tier: null}
-  gust_mean_annual_max_ms: {threshold: null, unit: m/s, source: "excluded from H5b by DEC-093", tier: null}
-
 # Definitions of the hazard indicators of hazard_context (M-F4-05), named as the columns of hazard_context.parquet: the heat-day thresholds, the
 # wet-day threshold and the percentile of the wet-day indicator. They are definitions of the indicator, not exposure thresholds (those are
 # `hazard_thresholds`, OQ-051): tx35_days counts the days per year with daily maximum temperature at or above 35 C, tx40_days at or above 40 C,
@@ -487,42 +366,6 @@ hazard_indicators:
   rx5day_mm: {window_days: 5, unit: mm, source: "ETCCDI Rx5day: annual maximum of the precipitation accumulated in 5 consecutive days, averaged over the years of the window (Zhang et al., 2011; DEC-093)", tier: 1}
   wet_p95_exceed_freq: {wet_day_mm: 1.0, percentile: 95.0, unit: fraction, source: "CRAEI hazards/precip.py WET_DAY_THRESHOLD_MM and wet_day_p95", tier: 2}
 
-# PRIM scenario discovery (M-F7-08; docs/thesis/methods/synthesis_and_scenario_discovery.tex). The unit is the future of the core window; a
-# future is a case of interest when the capacity share V_f of the nominal shortlist whose rank by relative regret exceeds k + m is at least
-# `outcome_threshold` (theta); m = tolerance_multiple_of_k * k. Peeling and pasting fraction and minimum support follow Bryant and Lempert (2010).
-# The box is the one of highest density among those with coverage of at least `min_coverage` and at most `max_restricted_descriptors` restricted
-# descriptors. The bootstrap resamples the futures `bootstrap_replicates` times (seed derived from the sampler seed) and reports the percentiles
-# `percentile_low` to `percentile_high`. `sensitivity` lists the other values of theta, of the minimum coverage and of the minimum support.
-prim:
-  outcome_threshold: 0.20
-  tolerance_multiple_of_k: 1.0
-  peel_alpha: 0.05
-  mass_min: 0.05
-  max_restricted_descriptors: 3
-  box_choice: max_density_given_min_coverage
-  min_coverage: 0.50
-  bootstrap_replicates: 200
-  percentile_low: 5
-  percentile_high: 95
-  sensitivity:
-    outcome_threshold: [0.10, 0.30]
-    min_coverage: [0.40, 0.60]
-    mass_min: [0.02, 0.10]
-  source: "OQ-056, pre-registered 2026-10-14"
-
-# Cross-country synthesis (T-R8, M-F8-03). It issues no aggregate verdict: per hypothesis and technology it counts the countries by verdict class and
-# labels the pattern `consistent` (every testable case has the same verdict), `context_dependent` (the testable cases differ) or `not_assessable`
-# (fewer than `min_testable_cases` testable cases). The partial classes of H1 and H5 stay apart; a case without a verdict is not testable.
-synthesis:
-  labels:
-    consistent: consistent
-    context_dependent: context-dependent
-    not_assessable: not assessable
-  min_testable_cases: 2
-  rule: all_testable_same_verdict
-  partial_classes_separate: [H1, H5]
-  source: "OQ-050 (T-R8), pre-registered 2026-10-14"
-
 # Settings of the thesis figures that are choices of presentation (M-F8-02, D-F8-018 to D-F8-019). `gcm_agreement` is the marking of T-R3: a cell is
 # marked when at least `min_share` of the GCMs of an SSP agree on the sign of the change of the capacity factor (two thirds, the convention of the
 # IPCC AR6 WGI Atlas; Tier 3, verify). `dag_axes` lists the phases that run along the member axis and along the sample axis, drawn on the T-M1 graph.
@@ -532,8 +375,8 @@ thesis_figures:
     min_share: "2/3"
     source: "D2 of docs/_audit/2026-10_F8_design.md; IPCC AR6 WGI Atlas (verify)"
   dag_axes:
-    member: [climate_forcing, technical_potential, lcoe_modeling, robustness_analysis]
-    sample: [lcoe_modeling, robustness_analysis]
+    member: [climate_forcing, technical_potential, lcoe_modeling]
+    sample: [lcoe_modeling]
 
 # F7b external validation settings (M-F7b-01 to M-F7b-03, D-F7b-004). The deciles are the lowest eligible-area deciles of the nominal
 # LCOE at m0 whose enrichment ratio is reported. The vintage and location-accuracy filters are sensitivity rows: null reports only the

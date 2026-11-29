@@ -459,7 +459,7 @@ def test_the_script_lists_the_entries_that_can_be_removed(baseline, capsys):
 
     data, _, _ = baseline
     _store_check(baseline, {"b_out": "a report"}, latest="r2")
-    spec = importlib.util.spec_from_file_location("list_expired_expected", REPO_ROOT / "scripts" / "list_expired_expected.py")
+    spec = importlib.util.spec_from_file_location("list_expired_expected", REPO_ROOT / "scripts" / "maintenance" / "list_expired_expected.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.main(["--data-dir", str(data), "--config", str(data / "deferred_checks.yaml")]) == 1

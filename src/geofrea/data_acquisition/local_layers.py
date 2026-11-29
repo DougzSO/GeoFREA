@@ -282,7 +282,7 @@ def _country_raw_root(country_code: str) -> Path | None:
     COMMAND ADJ-3) declares `synthetic_fixture_root` instead: a path
     relative to GEOFREA_DATA_DIR (never GEOFREA_DATA_DIR, which
     stays real-country-only and read-only) holding its generated fixture
-    tree (`scripts/generate_zzz_fixture.py`). This is the single place
+    tree (`scripts/synthetic/generate_zzz_fixture.py`). This is the single place
     that decides which root every one of resolve_population_path() /
     resolve_population_path() / resolve_solar_path() / resolve_grid_path()
     / resolve_land_cover_tiles() / resolve_roads_path() below searches —

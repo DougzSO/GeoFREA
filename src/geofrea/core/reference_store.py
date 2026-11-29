@@ -22,7 +22,7 @@ What is kept (`StoreConfig`): the JSON artifacts, that is the summaries of the p
 `raster_phases` (the aligned and the F2b layers, which are the ones compared by tolerance). The tables are not kept: they are large and the check compares
 them by hash.
 
-The reference moves only by an explicit act (OQ-080, COMMAND 137): `core.deferred_check.publish_with_gate`, called by `scripts/publish_reference.py` or by
+The reference moves only by an explicit act (OQ-080, COMMAND 137): `core.deferred_check.publish_with_gate`, called by `scripts/maintenance/publish_reference.py` or by
 `main.py --publish-reference`, runs the gate over every phase of the round and keeps it (`publish_state`) only if no phase is DIFERENTE and every phase has a
 comparison. The pipeline does not publish by itself any more: a run that passes its own gate is not thereby the reference.
 A file is copied only if its SHA-256 is the one the manifest recorded for it: a reference never holds a file that is not the one of the run.

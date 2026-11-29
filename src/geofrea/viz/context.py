@@ -54,7 +54,7 @@ def country_geometry(units: gpd.GeoDataFrame | None, cell_ids: np.ndarray):
 
 def load_neighbours(iso: str) -> gpd.GeoDataFrame | None:
     """The neighbouring countries (Natural Earth 50 m, public domain) in `raw/natural_earth/_global/`, without the country itself; `None` when the
-    file was not acquired (`scripts/acquire_natural_earth.py`): the maps are then drawn without neighbours and the log says so."""
+    file was not acquired (`scripts/data/acquire_natural_earth.py`): the maps are then drawn without neighbours and the log says so."""
     path = core_paths.fetched_raw("natural_earth", "_global") / NATURAL_EARTH_FILE
     if not path.is_file():
         logger.warning(

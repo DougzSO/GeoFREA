@@ -1,4 +1,4 @@
-"""`scripts/restamp_parquet2.py` compares by value and fails closed (COMMAND 134, OQ-084)."""
+"""`scripts/maintenance/restamp_parquet2.py` compares by value and fails closed (COMMAND 134, OQ-084)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "restamp_parquet2.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "maintenance" / "restamp_parquet2.py"
 
 
 @pytest.fixture(scope="module")

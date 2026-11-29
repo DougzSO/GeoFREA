@@ -1,7 +1,7 @@
 name: Synthetic fixture (ZZZ)
 
 # A-06/V-08: runs F1 through F5 end-to-end for the ZZZ synthetic country
-# fixture (config/countries.yaml, scripts/generate_zzz_fixture.py) --
+# fixture (config/countries.yaml, scripts/synthetic/generate_zzz_fixture.py) --
 # see docs/phases/core.md D-core-018 (closing OQ-032). Separate from
 # regression.yml (which runs the frozen BRA/PRT legacy-parity suite):
 # this job needs no external fixture download at all -- the fixture is
@@ -43,9 +43,8 @@ jobs:
       - name: Run the synthetic-value separation tests
         run: pytest tests/unit/test_synthetic_value_separation.py tests/unit/test_iso3_literals.py -v
 
-  # M-4 of the audit 2026-10 (COMMAND 39): the hand validation recomputes F3 to F7 of a finished run with numpy and scipy, importing nothing from geofrea,
-  # and fails on any difference. It runs on both synthetic worlds and both technologies: ZZZ (whose cells keep their order in every future) and ZZZ2
-  # (whose cells do not), wind and solar, the regret recomputation of F7 included for solar.
+  # The hand validation recomputes F3 to F6 of a finished run with numpy and scipy, importing nothing from geofrea, and fails on any difference.
+  # It runs on ZZZ, wind and solar.
   hand-validation:
     runs-on: ubuntu-latest
     env:
@@ -63,18 +62,17 @@ jobs:
       - name: Install GeoFREA (editable, dev extras)
         run: pip install -c ci/constraints.txt -e ".[dev]"
 
-      - name: Run F1 to F8 on ZZZ and ZZZ2 (the data directories are kept for the validation)
-        # --basetemp keeps the module fixtures' directories: zzz_data0 (ZZZ) and zzz2_data0 (ZZZ2)
+      - name: Run F1 to F6 on ZZZ (the data directory is kept for the validation)
+        # --basetemp keeps the module fixture's directory: zzz_data0
         run: >
           pytest -m synthetic -p no:cacheprovider --basetemp="$RUNNER_TEMP/runs"
           "tests/synthetic/test_zzz_end_to_end.py::test_every_phase_from_f1_to_f6_runs_and_succeeds"
-          "tests/synthetic/test_zzz2_end_to_end.py::test_every_phase_from_f1_to_f8_runs_and_succeeds"
 
-      - name: Hand validation of ZZZ and ZZZ2, wind and solar
+      - name: Hand validation of ZZZ, wind and solar
         run: |
           mkdir -p "$RUNNER_TEMP/validation"
           status=0
-          for world in "zzz:zzz_data0" "zzz2:zzz2_data0"; do
+          for world in "zzz:zzz_data0"; do
             name="${world%%:*}"; dir="${world##*:}"
             for tech in wind solar; do
               python scripts/synthetic/validate_zzz_by_hand.py \

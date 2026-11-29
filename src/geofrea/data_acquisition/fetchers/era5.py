@@ -15,8 +15,8 @@ coherence, docs/phases/F4_climate_forcing.md D-F4-008).
 
 Reuses the CDS client from `fetchers/cmip6.py` (COMMAND F3-2): the same
 `cdsapi.Client()`, loaded from the same `.env` credential — no second
-client wrapper (see `scripts/acquire_era5_gust.py`, which mirrors
-`scripts/acquire_cmip6_resource_channel.py::main()`'s `cdsapi.Client()`
+client wrapper (see `scripts/data/acquire_era5_gust.py`, which mirrors
+`scripts/data/acquire_cmip6_resource_channel.py::main()`'s `cdsapi.Client()`
 call almost verbatim). Two request-shape differences from a CMIP6
 projection request, both because this is a reanalysis, not a
 projection (COMMAND F4-2 action 1):
@@ -148,7 +148,7 @@ _ALL_HOURS = [f"{h:02d}:00" for h in range(24)]
 
 # No in-scope country list here (A-05: no ISO3 literal in src/ outside
 # comments/docstrings) — same convention as cmip6.py; the caller
-# supplies the country list (see scripts/acquire_era5_gust.py).
+# supplies the country list (see scripts/data/acquire_era5_gust.py).
 
 
 @dataclass(frozen=True)
@@ -207,7 +207,7 @@ def download_country_bbox_year(
     docstring for why the CDS derived daily-statistics dataset was
     dropped in favor of this raw hourly one.
 
-    Idempotent by design at the caller level (`scripts/acquire_era5_gust.py`
+    Idempotent by design at the caller level (`scripts/data/acquire_era5_gust.py`
     checks each year's file + recorded sha256 before calling this again
     — resume never re-downloads a year already on disk and intact).
 

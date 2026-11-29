@@ -105,7 +105,7 @@ OLD = """# Doc
 - **M-F5-03.** Wind capacity factor:
   - Hub height from the registry.
   - Weibull integral.
-- **M-F5-04.** Loss.
+- **M-F5-03.** Loss.
 
 ## 9. Files
 
@@ -127,8 +127,8 @@ def test_changed_ids_include_sub_bullets_rows_and_removed_lines():
         "| T-R1 | Figure | one |", "| T-R1 | Figure | two |"
     )
     assert changed_item_ids(OLD, new) == {"M-F5-03", "T-R1"}
-    removed = OLD.replace("- **M-F5-04.** Loss.\n", "")
-    assert changed_item_ids(OLD, removed) == {"M-F5-04"}
+    removed = OLD.replace("- **M-F5-03.** Loss.\n", "")
+    assert changed_item_ids(OLD, removed) == {"M-F5-03"}
 
 
 @pytest.mark.unit

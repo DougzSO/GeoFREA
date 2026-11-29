@@ -34,8 +34,6 @@ from geofrea.data_acquisition.schemas import AcquiredLayer, AcquisitionResult, A
 from geofrea.data_quality_audit.schemas import AuditResult
 from geofrea.grid_alignment.adapter import GridAlignmentRequiresBordersError
 from geofrea.grid_alignment.schemas import GridAlignmentResult
-from geofrea.land_eligibility.scenarios import LAND_SCENARIOS
-from geofrea.robustness_analysis.pipeline import ROW_MODELS
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PARAMETERS_JSON = REPO_ROOT / "config" / "parameters.json"
@@ -99,12 +97,8 @@ def test_build_phase_specs_returns_all_phases_in_order():
         "climate_forcing",
         "technical_potential",
         "lcoe_modeling",
-        "sample_size_convergence",
-        "robustness_analysis",
         "external_validation",
         "lcoe_maps",
-        "robustness_maps",
-        "exploratory_analysis",
         "potential_maps",
         "results_synthesis",
         "hazard_context",
@@ -158,32 +152,6 @@ def test_lcoe_modeling_reads_the_potential_of_every_land_scenario_forcing_and_me
         | specs["climate_forcing"].produces
         | specs["land_eligibility"].produces
     )
-
-
-@pytest.mark.unit
-def test_sample_size_convergence_is_a_support_phase_with_its_own_artifacts_and_no_dependence_on_the_f6_tables():
-    """D-F6-004: it reads the F5, F4 and F3 inputs and calls the kernel itself; it requires and produces nothing of `lcoe_modeling`."""
-    specs = {
-        s.name: s
-        for s in main._build_phase_specs(
-            ResolutionsConfig(suitability=0.01), 100.0, _audit_config(), ("solar", "wind")
-        )
-    }
-    phase = specs["sample_size_convergence"]
-    assert phase.requires == frozenset(
-        {
-            *main.eligibility_artifact_keys(("solar", "wind"), default_scale=True),
-            "forcing",
-            "members",
-            "potential_solar__central",
-            "potential_wind__central",
-        }
-    )
-    assert phase.requires <= specs["lcoe_modeling"].requires
-    assert phase.produces == frozenset(
-        {"sample_size_convergence", "sample_size_convergence_solar", "sample_size_convergence_wind"}
-    )
-    assert not (phase.requires & specs["lcoe_modeling"].produces)
 
 
 @pytest.mark.unit
@@ -815,55 +783,6 @@ def test_the_run_id_depends_on_the_scale():
     )
     assert main._resolved_config_json(settings, parameters, "0p1deg") != main._resolved_config_json(
         settings, parameters
-    )
-
-
-@pytest.mark.unit
-def test_robustness_analysis_reads_the_central_potential_the_f6_summaries_forcing_and_members():
-    """D-F7-028: F7 runs after F6 (the `s0` invariant reads its summary) and produces its tables per technology and window."""
-    specs = {
-        s.name: s
-        for s in main._build_phase_specs(
-            ResolutionsConfig(suitability=0.01), 100.0, _audit_config(), ("solar", "wind")
-        )
-    }
-    f7 = specs["robustness_analysis"]
-    assert f7.requires == frozenset(
-        {
-            *main.eligibility_artifact_keys(("solar", "wind"), default_scale=True),
-            "forcing",
-            "members",
-            "hazard_context",
-            *(
-                f"potential_{tech}__{scenario}"
-                for tech in ("solar", "wind")
-                for scenario in LAND_SCENARIOS
-            ),
-            "lcoe_summary_solar",
-            "lcoe_summary_wind",
-            *(
-                f"lcoe_nominal_{tech}__{scenario}"
-                for tech in ("solar", "wind")
-                for scenario in LAND_SCENARIOS[1:]
-            ),
-        }
-    )
-    assert f7.requires <= (
-        specs["lcoe_modeling"].produces
-        | specs["technical_potential"].produces
-        | specs["climate_forcing"].produces
-        | specs["hazard_context"].produces
-        | specs["land_eligibility"].produces
-    )
-    assert f7.produces == frozenset(
-        {"robustness_analysis"}
-        | {
-            f"{kind}_{tech}__{role}"
-            for tech in ("solar", "wind")
-            for role in ("core", "sensitivity")
-            for kind in ROW_MODELS
-        }
-        # no altitude sensitivity window: the cells above 3000 m are not candidates (OQ-058, COMMAND 46)
     )
 
 

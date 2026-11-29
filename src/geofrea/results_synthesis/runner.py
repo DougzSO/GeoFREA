@@ -17,33 +17,21 @@ from pydantic import BaseModel, ConfigDict
 
 from geofrea.core import paths as core_paths
 from geofrea.core.config_loader import load_experiments, load_parameters, load_technologies
-from geofrea.core.scale import active_scale, other_scales, use_scale
+from geofrea.core.scale import active_scale, other_scales
 from geofrea.core.schemas import CountryParams, VerifiedValue
 from geofrea.results_synthesis import names
 from geofrea.results_synthesis.climate_change import t_r3
 from geofrea.results_synthesis.dag import t_m1
-from geofrea.results_synthesis.exploratory_outputs import t_x1, t_x2, t_x3, t_x4
 from geofrea.results_synthesis.inputs import ArtifactReader
 from geofrea.results_synthesis.method_tables import ThesisValueError, t_m2, t_m3
 from geofrea.results_synthesis.output import (
     BuildContext,
     NotBuilt,
-    StaleCrossCountry,
     methodology_version,
 )
 from geofrea.results_synthesis.potential_and_cost import t_o3, t_r1, t_r2, t_r11
 from geofrea.results_synthesis.profile_registry import MANIFEST_NAME, write_manifest
-from geofrea.results_synthesis.ranking_figures import t_r4, t_r5
-from geofrea.results_synthesis.robustness_tables import (
-    t_o1,
-    t_o2,
-    t_r6,
-    t_r7,
-    t_r9,
-    t_r10,
-    t_r12,
-)
-from geofrea.results_synthesis.synthesis import t_r8
+from geofrea.results_synthesis.validation_tables import t_r9
 
 SCRIPTS: dict[str, Callable[[BuildContext], None]] = {
     "T-M1": t_m1,
@@ -52,22 +40,9 @@ SCRIPTS: dict[str, Callable[[BuildContext], None]] = {
     "T-R1": t_r1,
     "T-R2": t_r2,
     "T-R3": t_r3,
-    "T-R4": t_r4,
-    "T-R5": t_r5,
-    "T-R6": t_r6,
-    "T-R7": t_r7,
-    "T-R8": t_r8,
     "T-R9": t_r9,
-    "T-R10": t_r10,
     "T-R11": t_r11,
-    "T-R12": t_r12,
-    "T-O1": t_o1,
-    "T-O2": t_o2,
     "T-O3": t_o3,
-    "T-X1": t_x1,
-    "T-X2": t_x2,
-    "T-X3": t_x3,
-    "T-X4": t_x4,
 }
 
 
@@ -126,17 +101,6 @@ def _other_scale(iso: str) -> ArtifactReader | None:
     return None
 
 
-def _cross_country_readers() -> tuple[ArtifactReader, ...]:
-    """The readers of the `cross_country_h4` manifests that exist: the active scale first, then the other scales."""
-    readers = []
-    for scale in (active_scale(), *other_scales()):
-        with use_scale(scale.scale_id):
-            manifest = core_paths.cross_country_manifest_path()
-        if manifest.is_file():
-            readers.append(ArtifactReader("cross_country", scale.scale_id, manifest_file=manifest))
-    return tuple(readers)
-
-
 def _update_manifest(out_dir: Path, summary: ThesisSummary) -> None:
     path = out_dir / MANIFEST_NAME
     current = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"countries": {}}
@@ -187,7 +151,6 @@ def build_thesis(
         technologies=technologies,
         reader=ArtifactReader(iso),
         other_scale=_other_scale(iso),
-        cross_country=_cross_country_readers(),
         phase_graph={p: tuple(n) for p, n in phase_graph.items()} if phase_graph else None,
         out_dir=Path(out_dir) if out_dir else thesis_output_dir(),
         config_files={
@@ -201,15 +164,9 @@ def build_thesis(
         country_params=parameters,
         test_values=is_test_build(parameters, technologies),
     )
-    deferred: set[str] = (
-        set()
-    )  # waiting for cross_country_h4 to run again (B-5); the second build of main.py builds them
     for t_id in chosen:
         try:
             SCRIPTS[t_id](ctx)
-        except StaleCrossCountry as exc:
-            ctx.skip(t_id, "all", str(exc))
-            deferred.add(t_id)
         except (ThesisValueError, NotBuilt) as exc:
             ctx.skip(t_id, "all", str(exc))
     summary = ThesisSummary(
@@ -225,7 +182,7 @@ def build_thesis(
     ctx.out_dir.mkdir(parents=True, exist_ok=True)
     _update_manifest(ctx.out_dir, summary)
     empty = [
-        t for t in chosen if t not in names.OPTIONAL and t not in names.EXPLORATORY and t not in ctx.written and t not in deferred
+        t for t in chosen if t not in names.OPTIONAL and t not in ctx.written
     ]
     if empty:
         reasons = "; ".join(f"{t}: {i}: {r}" for t, i, r in ctx.not_built if t in empty)

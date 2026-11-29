@@ -1,4 +1,4 @@
-"""The registry of the hypothesis profiles in `outputs/thesis/thesis_manifest.json` (B-4 of the 2026-10 audit; D-F8-023).
+"""The registry of the hypothesis profiles in `outputs/thesis/thesis_manifest.json` (B-4 of the 2026-10 audit).
 
 T-R8 compares the countries, so a country's build reads the profiles that the builds of the other countries wrote. A profile file found in the
 directory is not an input: only a file registered here, with the SHA-256 it had when its country's build registered it, is read, and the hash of

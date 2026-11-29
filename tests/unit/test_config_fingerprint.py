@@ -31,7 +31,6 @@ CHAIN = [
     "land_eligibility",
     "technical_potential",
     "lcoe_modeling",
-    "robustness_analysis",
     "external_validation",
     "results_synthesis",
 ]
@@ -135,9 +134,9 @@ def test_a_key_read_by_f3_changes_f3_and_the_phases_downstream_that_read_it(conf
 @pytest.mark.unit
 def test_a_key_f3_does_not_read_leaves_f3_unchanged(config_copy):
     before = _fingerprints(config_copy)
-    _edit(config_copy, "experiments.yaml", "bootstrap_replicates: 200", "bootstrap_replicates: 400")
+    _edit(config_copy, "experiments.yaml", "enrichment_lowest_deciles: [1, 2, 3]", "enrichment_lowest_deciles: [1, 2]")
     changed = _changed(before, _fingerprints(config_copy))
-    assert changed == {"robustness_analysis"}  # prim is read by F7 only
+    assert changed == {"external_validation"}  # the deciles are read by F7b only
     assert "land_eligibility" not in changed
 
 
@@ -248,11 +247,11 @@ def test_changing_a_key_f3_reads_reruns_f3_to_f8_and_an_unrelated_key_reruns_non
     _orchestrator(outputs, "run-2").run(_chain_specs(config_copy, outputs, calls))
     assert calls == []  # same configuration: everything resumes
 
-    _edit(config_copy, "experiments.yaml", "bootstrap_replicates: 200", "bootstrap_replicates: 400")
+    _edit(config_copy, "experiments.yaml", "enrichment_lowest_deciles: [1, 2, 3]", "enrichment_lowest_deciles: [1, 2]")
     _orchestrator(outputs, "run-3").run(_chain_specs(config_copy, outputs, calls))
     assert calls == [
-        "robustness_analysis"
-    ]  # F3 resumed; F7 ran again and, its content unchanged, its consumer stays valid
+        "external_validation"
+    ]  # F3 resumed; F7b ran again and, its content unchanged, its consumer stays valid
 
     calls.clear()
     _edit(config_copy, "experiments.yaml", "central: 3000.0", "central: 2500.0")
@@ -491,26 +490,6 @@ def test_the_fingerprint_payload_of_a_real_country_has_the_new_fields_only_where
                     if new:
                         assert new == {"currency"} and path.endswith("/tau_lcoe_usd_per_mwh"), (phase, path, sorted(new))
     assert seen > 100  # the walk saw the values, not an empty payload
-    targets = phase_config_payload("robustness_analysis", iso, source)["experiments"]["national_targets"]
-    assert targets, "robustness_analysis reads national_targets"
-    for by_tech in targets.values():
-        for target in by_tech.values():
-            extra = set(target) - _OLD_TARGET_KEYS
-            if target["value"] is None:  # no_target (DEC-084 b): only the status is new
-                assert extra == {"status"}, extra
-            else:  # a registered value has its kind and scope (DEC-081 item f)
-                assert {"kind", "scope"} <= extra <= {"kind", "scope", "tier", "status"}, extra
-            assert set(target) >= _OLD_TARGET_KEYS
-
-
-def test_the_new_fields_of_the_zzz_config_are_only_the_currency_of_its_two_taus():
-    """The test values of ZZZ set `currency` on tau (DEC-081 item e) and nothing else new: the fixture carries no baseline to keep."""
-    payload = phase_config_payload("robustness_analysis", "ZZZ", _source(CONFIG))["parameters"]
-    with_new = {path for value in payload.values() for path, keys in _walk_verified_values(value) if keys & _NEW_KEYS}
-    assert with_new == {
-        "/technologies/solar/tau_lcoe_usd_per_mwh",
-        "/technologies/wind/tau_lcoe_usd_per_mwh",
-    }
 
 
 def test_setting_primary_bound_changes_the_fingerprint_of_the_phases_that_read_the_value_and_no_other(config_copy):
@@ -529,15 +508,3 @@ def test_setting_primary_bound_changes_the_fingerprint_of_the_phases_that_read_t
         for phase, scope in PHASE_CONFIG_SCOPE.items()
         if "parameters" in scope and any(s in ("*", "countries.{iso}") for s in scope["parameters"])
     }
-
-
-def test_setting_status_on_a_target_moves_only_the_phases_that_read_national_targets(config_copy):
-    before = _fingerprints(config_copy)
-    path = config_copy / "experiments.yaml"  # PRT solar is registered as no_target: its status changes from no_target to draft
-    text = path.read_text(encoding="utf-8")
-    marker = "  PRT:\n    solar: {"
-    i = text.index(marker) + len(marker)
-    j = text.index("status: no_target", i)
-    assert text.count(marker) == 1 and "\n" not in text[i:j], "the status belongs to the PRT solar line"
-    path.write_text(text[:j] + "status: draft" + text[j + len("status: no_target") :], encoding="utf-8")
-    assert _changed(before, _fingerprints(config_copy)) == {"robustness_analysis"}

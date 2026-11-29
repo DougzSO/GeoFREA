@@ -103,7 +103,7 @@ class GridAlignmentInputs(BaseModel):
             written beside the roads/grid/rivers distance rasters (M-F2a-03,
             OQ-040); it never truncates a stored distance. From settings.yaml's
             `geospatial.distance_cap_km`.
-        poi_substation_source: GeoJSON of the substations as nodes, ways and relations (`scripts/fetch_osm_substations.py`); when set it
+        poi_substation_source: GeoJSON of the substations as nodes, ways and relations (`scripts/data/fetch_osm_substations.py`); when set it
             replaces the substation points of `grid_source` (the lines stay). None keeps the substations of `grid_source`.
         poi_voltage_threshold_kv: Country threshold of the point of interconnection (`connection.poi_voltage_threshold_kv` of
             parameters.json, Group 3). Null: the `poi` distance layer is not produced.

@@ -308,7 +308,7 @@ def test_the_kernel_module_is_pure_it_imports_no_io_or_table_library():
     assert not any(isinstance(n, ast.Name) and n.id in {"open", "print"} for n in ast.walk(tree))
 
 
-# -- the energy floor (M-F7-01, D-F7-007) ----------------------------------------------------------
+# -- the energy floor (M-F6-01) ----------------------------------------------------------
 
 
 @pytest.mark.unit

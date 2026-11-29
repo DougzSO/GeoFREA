@@ -1,4 +1,4 @@
-"""scripts/adopt_aligned_cache_keys.py: the aligned layers made under an earlier code are adopted under the current one, not computed again (COMMAND 75)."""
+"""scripts/maintenance/adopt_aligned_cache_keys.py: the aligned layers made under an earlier code are adopted under the current one, not computed again (COMMAND 75)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from tests.unit.test_grid_alignment_alignment import (
 
 pytestmark = pytest.mark.unit
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "adopt_aligned_cache_keys.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "maintenance" / "adopt_aligned_cache_keys.py"
 
 
 @pytest.fixture(autouse=True)
@@ -153,7 +153,7 @@ def test_a_recomputed_layer_is_left_out_of_the_proof_and_every_other_layer_is_ju
 
 
 def test_the_equivalence_check_compares_the_artifacts_of_the_phase_by_content_hash():
-    check = importlib.util.module_from_spec(importlib.util.spec_from_file_location("check_aligned_equivalence", SCRIPT.parent / "proofs" / "check_aligned_equivalence.py"))
+    check = importlib.util.module_from_spec(importlib.util.spec_from_file_location("check_aligned_equivalence", SCRIPT.parent / "check_aligned_equivalence.py"))
     check.__spec__.loader.exec_module(check)
 
     def manifest(**hashes):
@@ -170,7 +170,7 @@ def test_the_equivalence_check_compares_the_artifacts_of_the_phase_by_content_ha
 
 @pytest.mark.unit
 def test_restore_before_adopt_puts_back_the_key_of_the_revision(tmp_path):
-    from scripts.adopt_aligned_cache_keys import restore_before_adopt
+    from scripts.maintenance.adopt_aligned_cache_keys import restore_before_adopt
 
     (tmp_path / "A_aligned.tif.cachekey").write_text("adopted-key", encoding="utf-8")
     (tmp_path / "A_aligned.tif.cachekey.before_adopt").write_text("old-key", encoding="utf-8")
@@ -183,7 +183,7 @@ def test_restore_before_adopt_puts_back_the_key_of_the_revision(tmp_path):
 
 @pytest.mark.unit
 def test_the_adopting_run_names_f2a_in_rerun_so_it_executes_when_its_manifest_entry_is_current():
-    from scripts.adopt_aligned_cache_keys import phase_arguments
+    from scripts.maintenance.adopt_aligned_cache_keys import phase_arguments
 
     args = phase_arguments("IND")
     assert args[0] == "IND" and args[args.index("--phases") + 1] == "grid_alignment" and args[args.index("--rerun") + 1] == "grid_alignment"
@@ -209,7 +209,7 @@ def test_check_mode_resolves_the_revision_and_the_proof_without_adopting_or_runn
 
 
 def _check_module():
-    spec = importlib.util.spec_from_file_location("check_aligned_equivalence", SCRIPT.parent / "proofs" / "check_aligned_equivalence.py")
+    spec = importlib.util.spec_from_file_location("check_aligned_equivalence", SCRIPT.parent / "check_aligned_equivalence.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

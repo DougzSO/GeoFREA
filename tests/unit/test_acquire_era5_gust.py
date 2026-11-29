@@ -1,4 +1,4 @@
-"""Unit tests for scripts/acquire_era5_gust.py's retry/timeout policy (OQ-038, COMMAND F4-5).
+"""Unit tests for scripts/data/acquire_era5_gust.py's retry/timeout policy (OQ-038, COMMAND F4-5).
 
 No real CDS request anywhere in this file -- every CDS interaction is a
 mock/fake object. Timeout constants are monkeypatched to small values
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-_SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "acquire_era5_gust.py"
+_SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "data" / "acquire_era5_gust.py"
 _spec = importlib.util.spec_from_file_location("acquire_era5_gust", _SCRIPT_PATH)
 acquire_era5_gust = importlib.util.module_from_spec(_spec)
 sys.modules["acquire_era5_gust"] = acquire_era5_gust

@@ -1,4 +1,4 @@
-"""The three miniatures of COMMAND 132 (ZZZ3, ZZZ3b, ZZZ3c = country codes ZZA, ZZB, ZZC): values computed by hand (`scripts/zzz3_world.py`).
+"""The three miniatures of COMMAND 132 (ZZZ3, ZZZ3b, ZZZ3c = country codes ZZA, ZZB, ZZC): values computed by hand (`scripts/synthetic/zzz3_world.py`).
 
 ZZA: 45 degrees west, only the required keys in `countries.yaml`, a grid with no voltage attribute. ZZB: straddles the Greenwich meridian, climate in 0..360, and the
 change factors must equal, bit for bit, those of the same field written in -180..180. ZZC: 65 degrees north, pixel and cell area from the ellipsoid. A country
@@ -18,7 +18,7 @@ import yaml
 from shapely.geometry import box
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "synthetic"))
 
 import zzz3_world as world
 

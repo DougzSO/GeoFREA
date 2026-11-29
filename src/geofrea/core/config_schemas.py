@@ -461,32 +461,7 @@ class ExperimentsFile(BaseModel):
     uncertain_parameters: dict[str, UncertainParameterSpec]
     sampler: SamplerConfig
     land_availability: LandAvailability
-    thresholds: dict[str, Any]
-    hypothesis_rules: dict[
-        str, list[HypothesisRule] | H1Rule | H2Rule | H3Rule | H4Rule | H5Rule | None
-    ]
-    national_targets: dict[str, dict[str, NationalTarget]] = Field(default_factory=dict)
-    hazard_thresholds: dict[str, HazardThreshold]
     hazard_indicators: HazardIndicators
-    prim: PrimConfig
-    synthesis: SynthesisConfig
     thesis_figures: ThesisFiguresConfig
     external_validation: ExternalValidationConfig
     absolute_maps: AbsoluteMapsConfig
-
-    @model_validator(mode="after")
-    def _h1_to_h5_have_their_own_form(self) -> ExperimentsFile:
-        """H1 to H5 are pre-registered `H1Rule` to `H5Rule` (or null); the other hypotheses are lists of rules (or null)."""
-        own = {"H1": H1Rule, "H2": H2Rule, "H3": H3Rule, "H4": H4Rule, "H5": H5Rule}
-        owner = {form: name for name, form in own.items()}
-        for name, rule in self.hypothesis_rules.items():
-            form = own.get(name)
-            if form is not None and rule is not None and not isinstance(rule, form):
-                raise ValueError(
-                    f"hypothesis_rules.{name} is a {form.__name__} mapping, not a list or another form"
-                )
-            if form is None and isinstance(rule, H1Rule | H2Rule | H3Rule | H4Rule | H5Rule):
-                raise ValueError(
-                    f"hypothesis_rules.{name}: the {type(rule).__name__} form belongs to {owner[type(rule)]}"
-                )
-        return self

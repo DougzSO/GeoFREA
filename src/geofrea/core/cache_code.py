@@ -70,7 +70,7 @@ def cache_code(name: str) -> str:
 
 
 def aligned_layers_code(src_root: Path | None = None) -> str:
-    """One fingerprint for all the aligned layers of F2a, for the equivalence proof and the adoption of earlier layers (`scripts/adopt_aligned_cache_keys.py`).
+    """One fingerprint for all the aligned layers of F2a, for the equivalence proof and the adoption of earlier layers (`scripts/maintenance/adopt_aligned_cache_keys.py`).
 
     On a tree that has the per-layer builders (`grid_alignment/layers.py`) it is the digest of the fingerprints of every `aligned_layer.*` cache; on
     an earlier tree, where the key of every layer held the code of the whole `grid_alignment` package, it is that package fingerprint.

@@ -293,7 +293,7 @@ def test_an_excluded_road_resolves_for_f6_with_a_fixed_zero_in_the_design(parame
 @pytest.mark.requires_data
 @_skip_without_real_data
 def test_the_real_countries_resolve_to_2024_usd_with_the_world_bank_indices_of_the_data_dir(parameters):
-    """The costs of the three countries convert with the indices written by `scripts/fetch_conversion_indices.py` (read from the key of `.env`)."""
+    """The costs of the three countries convert with the indices written by `scripts/data/fetch_conversion_indices.py` (read from the key of `.env`)."""
     root_dir = _real_data_dir()
     assert root_dir is not None
     indices_file = root_dir / "external" / "world_bank" / "conversion_indices.json"

@@ -14,18 +14,16 @@ import pytest
 from geofrea.core import code_rebaseline as rb
 from geofrea.core.code_fingerprint import (
     PHASE_CODE_ROOTS,
-    ROBUSTNESS_ANALYSIS_MODULES,
     SRC_ROOT,
     closure_fingerprint,
     closure_modules,
-    phase_modules,
 )
 from geofrea.core.orchestrator import PhaseManifestEntry, RunManifest
 
 pytestmark = pytest.mark.unit
 
 ISO = "ZZZ"
-PHASE = "robustness_analysis"
+PHASE = "scratch_phase"
 ENTRY = rb.EntryPoint("pkg.entry", "build_it")
 T_FIRST = "2026-11-01T10:00:00+00:00"
 T_RUN = "2026-11-09T09:00:00+00:00"
@@ -243,27 +241,4 @@ def test_the_manifest_changed_since_the_proof_is_refused_at_apply(scratch, tmp_p
 
 
 def test_the_roots_of_a_commit_are_read_from_its_own_code_fingerprint_module():
-    assert rb.roots_in_tree(SRC_ROOT, PHASE) == PHASE_CODE_ROOTS[PHASE]
-
-
-# ── the real roots of the F7 (COMMAND 208A) ──────────────────────────────────────────────────────────────────────────────────────────────
-
-
-def test_the_f7_lists_every_module_of_its_package_except_the_convergence():
-    package = {p.stem for p in (SRC_ROOT / "robustness_analysis").glob("*.py") if p.stem != "__init__"}
-    assert set(ROBUSTNESS_ANALYSIS_MODULES) == package - {"convergence"}
-    assert len(set(ROBUSTNESS_ANALYSIS_MODULES)) == len(ROBUSTNESS_ANALYSIS_MODULES)
-
-
-def test_the_convergence_is_in_the_closure_of_its_phase_and_not_in_that_of_the_f7():
-    assert "robustness_analysis.convergence" in phase_modules("sample_size_convergence")
-    assert "robustness_analysis.convergence" not in phase_modules("robustness_analysis")
-    others = [p for p in PHASE_CODE_ROOTS if p not in ("sample_size_convergence",)]
-    assert [p for p in others if "robustness_analysis.convergence" in phase_modules(p)] == []
-
-
-def test_the_entry_point_of_the_f7_exists_and_does_not_reach_the_convergence():
-    entry = rb.ENTRY_POINTS[PHASE]
-    tree = rb.measure("now", SRC_ROOT, PHASE_CODE_ROOTS[PHASE], entry)
-    assert "robustness_analysis.convergence" not in tree.reachable
-    assert set(tree.reachable) <= set(tree.digests)
+    assert rb.roots_in_tree(SRC_ROOT, "lcoe_modeling") == PHASE_CODE_ROOTS["lcoe_modeling"]

@@ -1,4 +1,4 @@
-"""The scale of a run: the cell size is a parameter, the code does not branch on it (M-F3-06, V-07; D-F3-013, D-F4-020)."""
+"""The scale of a run: the cell size is a parameter, the code does not branch on it (M-F3-06, V-07)."""
 
 from __future__ import annotations
 

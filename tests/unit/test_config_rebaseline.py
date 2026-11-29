@@ -267,7 +267,7 @@ def _script(scratch: Scratch, manifest_path: Path, *extra: str) -> subprocess.Co
     return subprocess.run(
         [
             sys.executable,
-            str(REPO / "scripts" / "rebaseline_config_fingerprint.py"),
+            str(REPO / "scripts" / "maintenance" / "rebaseline_config_fingerprint.py"),
             "--change",
             CHANGE.id,
             "--countries",

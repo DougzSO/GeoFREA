@@ -1,4 +1,4 @@
-"""The sample size F6 and F7 run at is `sampler.adopted_size`, not `sampler.initial_size` (COMMAND 182; U-04, V182, D-F6-032)."""
+"""The sample size F6 and F7 run at is `sampler.adopted_size`, not `sampler.initial_size` (U-04)."""
 
 from __future__ import annotations
 
@@ -35,9 +35,9 @@ def test_the_sampler_refuses_a_missing_or_non_positive_adopted_size():
 
 
 @pytest.mark.unit
-def test_f6_and_f7_read_the_adopted_size_and_only_the_convergence_reads_the_initial_size():
-    """No phase other than the convergence may size its draws from `initial_size`."""
-    allowed = {"robustness_analysis/convergence.py"}
+def test_no_phase_sizes_its_draws_from_the_initial_size():
+    """The phases read the adopted size; `initial_size` is read by no module."""
+    allowed: set[str] = set()
     for path in (REPO / "src" / "geofrea").rglob("*.py"):
         rel = path.relative_to(REPO / "src" / "geofrea").as_posix()
         if rel in allowed or rel == "core/config_schemas.py":

@@ -1,4 +1,4 @@
-"""Latin hypercube sampler (M-F6-02, U-02, V5, A-12)."""
+"""Latin hypercube sampler (U-02, A-12)."""
 
 from __future__ import annotations
 

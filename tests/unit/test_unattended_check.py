@@ -1,4 +1,4 @@
-"""scripts/unattended_check.py compares an unattended round with the manifest saved before it (COMMAND 78)."""
+"""scripts/maintenance/unattended_check.py compares an unattended round with the manifest saved before it (COMMAND 78)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import importlib.util
 from datetime import datetime
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "unattended_check.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "maintenance" / "unattended_check.py"
 
 
 def _load():
