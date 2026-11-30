@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
@@ -193,6 +194,62 @@ def test_the_deferred_check_accepts_a_summary_that_differs_from_an_unsuffixed_re
     old = _summary(tmp_path / "old", "technical_potential.json", old_path, 1.5)
     new = _summary(tmp_path / "new", "technical_potential.json", new_path, new_value)
     assert _check_against_unsuffixed_reference(tmp_path, "technical_potential", old, new)["verdict"] == verdict
+
+
+@pytest.mark.parametrize(("scale", "suffix"), SUFFIXES)
+@pytest.mark.parametrize("active", [True, False])
+def test_the_deferred_check_removes_the_suffix_of_the_active_scale_and_no_other(tmp_path, scale, suffix, active):
+    written = suffix if active else next(s for _, s in SUFFIXES if s != suffix)
+    old = _summary(tmp_path / "old", "technical_potential.json", OLD_PATH, 1.5)
+    new = _summary(tmp_path / "new", "technical_potential.json", OLD_PATH.replace(".parquet", f"{written}.parquet"), 1.5)
+    with use_scale(scale):
+        entry = _check_against_unsuffixed_reference(tmp_path, "technical_potential", old, new)
+    assert entry["verdict"] == ("EQUIVALENTE" if active else "DIFERENTE")
+
+
+@pytest.mark.parametrize(
+    ("old_text", "new_text"),
+    [
+        ("central", "central__0p05"),  # a label, not a file name
+        ("run.central", "run.central__0p05"),
+        ("wrote potential_wind.parquet", "wrote potential_wind__0p05.parquet"),  # a sentence that ends in a file name
+    ],
+)
+def test_the_deferred_check_removes_the_suffix_of_file_names_only(tmp_path, old_text, new_text):
+    files = []
+    for folder, text in (("old", old_text), ("new", new_text)):
+        (tmp_path / folder).mkdir()
+        files.append(tmp_path / folder / "technical_potential.json")
+        files[-1].write_text(json.dumps({"label": text}), encoding="utf-8")
+    assert _check_against_unsuffixed_reference(tmp_path, "technical_potential", *files)["verdict"] == "DIFERENTE"
+
+
+def _raster(file, value):
+    file.parent.mkdir()
+    with rasterio.open(
+        file, "w", driver="GTiff", height=2, width=2, count=1, dtype="float64", crs="EPSG:4326", transform=from_origin(0, 1, 0.5, 0.5)
+    ) as dst:
+        dst.write(np.full((2, 2), value), 1)
+    return file
+
+
+def test_the_deferred_check_does_not_look_a_raster_of_another_scale_up_without_its_suffix(tmp_path):
+    old = _raster(tmp_path / "old" / "capacity_factor_wind.tif", 1.0)
+    new = _raster(tmp_path / "new" / "capacity_factor_wind__0p1.tif", 1.0 + 1e-12)
+    assert _check_against_unsuffixed_reference(tmp_path, "potential/capacity_factor_wind", old, new)["verdict"] == "DIFERENTE"
+
+
+@pytest.mark.parametrize(("scale", "suffix"), SUFFIXES)
+def test_a_figure_of_a_scale_dependent_phase_is_not_written_without_the_suffix_of_the_scale(tmp_path, scale, suffix):
+    other = next(s for _, s in SUFFIXES if s != suffix)
+    with use_scale(scale):
+        for name in ("PRT_F4_hazard-context.png", f"PRT_F4_hazard-context{other}.png"):
+            with pytest.raises(ValueError, match="suffix"):
+                mapstyle.save_png(plt.figure(), tmp_path / name)
+            assert not (tmp_path / name).exists()
+        assert mapstyle.save_png(plt.figure(), tmp_path / f"PRT_F4_hazard-context{suffix}.png").is_file()
+        assert mapstyle.save_png(plt.figure(), tmp_path / "chart.png").is_file()  # no figure of the table: no phase, no suffix
+    plt.close("all")
 
 
 @pytest.mark.parametrize(("difference", "verdict"), [(1e-12, "EQUIVALENTE"), (0.01, "DIFERENTE")])

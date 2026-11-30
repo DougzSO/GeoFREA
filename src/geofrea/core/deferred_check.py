@@ -13,8 +13,8 @@ only resumes from its manifest entry proves nothing about the new code), the con
   EQUIVALENTE        some differ in hash, and each of them is a raster that has a reference file (the reference store, `core.reference_store`) and is equal to it
                      within the tolerance of CONVENTIONS (`core.equivalence`: |d| <= 1e-6 |ref| + 1e-9, same grid, same missing pixels): a last-bit
                      difference of a float, decided by the numbers and not by an entry in `expected` (COMMAND 91). A JSON summary is equivalent too when it
-                    differs from a kept one that names no file with a scale suffix only by the suffix of the file names it records (`core.scale`);
-                    a kept file is looked up under the name of the artifact and under that name without the suffix
+                    differs from a kept one that names no file with a scale suffix only by the suffix of the active scale on the file names it records
+                    (`core.scale`); a kept file is looked up under the name of the artifact and under that name without the suffix of the active scale
   DIFERENTE          some differ with no change of configuration and no entry in `expected`: the run stops before the phases that follow and
                      the artifacts, the probable cause (`suspects` of the phase) and the reference are written in the report
 
@@ -43,7 +43,7 @@ import yaml
 
 from geofrea.core.atomic_io import replace_durable
 from geofrea.core.reference_store import ReferenceStore, StoreConfig
-from geofrea.core.scale import unscaled_name
+from geofrea.core.scale import SCALE_SUFFIX, active_scale, unscaled_name
 
 logger = logging.getLogger(__name__)
 
@@ -173,12 +173,12 @@ _WIND_LAYER = re.compile(r"(weibull_a|weibull_k|air_density)_\d+m")
 def reference_names(key: str, after: Path, iso: str) -> list[str]:
     """The file names under which the reference of artifact `key` (the file `after`) can be kept, in order.
 
-    The same name (the aligned layers `<ISO>_<layer>_aligned.tif`), that name without the scale suffix (a reference that has none) and, for
+    The same name (the aligned layers `<ISO>_<layer>_aligned.tif`), that name without the suffix of the active scale (a reference that has none) and, for
     the resource layers of F2b, the aligned layer they are a copy of
     (M-F2b-04: the values are kept, only the missing pixels take the F2b nodata): `pvout_kwh_kwp_day` is `<ISO>_solar_aligned.tif` and
     `weibull_a_100m` is `<ISO>_wind_weibull_a_100m_aligned.tif`.
     """
-    names = list(dict.fromkeys((after.name, unscaled_name(after.name))))
+    names = list(dict.fromkeys((after.name, _without_active_suffix(after.name))))
     layer = key.split("/", 1)[1] if key.startswith("siting/") else None
     if layer == "pvout_kwh_kwp_day":
         names.append(f"{iso}_solar_aligned.tif")
@@ -205,10 +205,23 @@ def _strings(node: Any):
             yield from _strings(child)
 
 
+_BASE_FILE_NAME = re.compile(r"[^\s]+\.[A-Za-z][A-Za-z0-9]*")  # no blank, and an extension that starts with a letter
+
+
+def _without_active_suffix(text: str) -> str:
+    """The text without the suffix of the active scale when it is a file name or a path to one (its last component has no blank and has an
+    extension); every other text, and the suffix of any other scale, is left as it is.
+    """
+    if not _BASE_FILE_NAME.fullmatch(re.split(r"[\\/]", text)[-1]):
+        return text
+    stem, _, extension = text.rpartition(".")
+    return f"{stem.removesuffix(SCALE_SUFFIX[active_scale().scale_id])}.{extension}"
+
+
 def _without_suffix(node: Any) -> Any:
-    """The document with the scale suffix removed from every text value."""
+    """The document with the suffix of the active scale removed from the file names among its text values."""
     if isinstance(node, str):
-        return unscaled_name(node)
+        return _without_active_suffix(node)
     if isinstance(node, dict):
         return {key: _without_suffix(value) for key, value in node.items()}
     if isinstance(node, list):
@@ -217,8 +230,8 @@ def _without_suffix(node: Any) -> Any:
 
 
 def same_but_for_the_suffix(reference: Path, after: Path) -> bool:
-    """Whether the JSON file `after` is the document of `reference`, which names no file with a scale suffix, once the suffix is removed from the
-    texts of `after`. Every other value must be equal; a file that cannot be read as JSON is not.
+    """Whether the JSON file `after` is the document of `reference`, which names no file with a scale suffix, once the suffix of the active scale
+    is removed from the file names among the texts of `after`. Every other value must be equal; a file that cannot be read as JSON is not.
     """
     try:
         old, new = (json.loads(Path(p).read_text(encoding="utf-8")) for p in (reference, after))

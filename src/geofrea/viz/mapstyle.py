@@ -47,6 +47,7 @@ from geofrea.core.geo_utils import get_contiguous_mainland_gdf
 from geofrea.core.geodesy import wgs84_km_per_degree
 from geofrea.core.scale import scaled_name, unscaled_name
 from geofrea.viz import display
+from geofrea.viz.figure_table import matching_types
 
 Extent = tuple[float, float, float, float]  # (west, east, south, north) in degrees
 BoxMm = tuple[
@@ -2139,10 +2140,18 @@ def save_png(canvas_or_fig, path: Path, metadata: dict[str, str] | None = None) 
 
     A `MapFigure` carries its metadata in the text chunks of the file (`png_metadata`): there is no sidecar file per figure.
     `metadata` adds fields, e.g. `{"grid": "0.05 degree analysis grid", "data_source": "F5 potential_wind__central"}`.
+
+    Raises:
+        ValueError: not a PNG, or a figure of the figure table whose phase depends on the cell size, named without the suffix of the active
+        scale (`figure_table.figure_path` gives the name).
     """
     path = Path(path)
     if path.suffix.lower() != ".png":
         raise ValueError(f"maps are written as PNG only, got {path.suffix!r}")
+    bare = unscaled_name(path.name)
+    for row in matching_types(bare):
+        if path.name != scaled_name(row.phase, bare):
+            raise ValueError(f"{path.name!r} lacks the suffix of the active scale: a figure of {row.phase} is {scaled_name(row.phase, bare)!r}")
     is_map = isinstance(canvas_or_fig, MapFigure) or (
         hasattr(canvas_or_fig, "texts") and hasattr(canvas_or_fig, "fig")
     )  # a MapFigure or a PanelFigure

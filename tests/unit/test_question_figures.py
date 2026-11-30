@@ -143,7 +143,7 @@ def test_the_supply_chart_has_a_line_per_land_scenario_and_declares_the_missing_
     chart = T.supply_chart("ZZZ", T.read_tech("ZZZ", "solar"), "capacity")
     assert len(chart.artists["curves"]) == 3
     assert chart.ax.xaxis_inverted()
-    path = ms.save_png(chart, tmp_path / T.supply_name("ZZZ", "capacity", "solar"))
+    path = ms.save_png(chart, tmp_path / scaled_name("potential_maps", T.supply_name("ZZZ", "capacity", "solar")))
     meta = ms.read_png_metadata(path)
     assert "no resource cut" in meta["Description"]
     assert meta["Title"].endswith("Supply curve, cumulative capacity against capacity factor")
@@ -175,7 +175,7 @@ def test_the_change_sheet_has_a_map_per_ssp_and_window_one_scale_and_the_stipple
     stage("ZZZ")
     sheet = T.change_sheet(ctx(), "ZZZ", T.read_tech("ZZZ", "solar"), members_of("ZZZ"))
     assert len(sheet.panels) == len(SSPS) * len(WINDOWS)
-    path = ms.save_png(sheet, tmp_path / T.change_sheet_name("ZZZ", "solar"))
+    path = ms.save_png(sheet, tmp_path / scaled_name("potential_maps", T.change_sheet_name("ZZZ", "solar")))
     meta = ms.read_png_metadata(path)
     assert "same percentage" in meta["Description"]
     assert meta["geofrea_agreement_threshold"].startswith("0.667")
