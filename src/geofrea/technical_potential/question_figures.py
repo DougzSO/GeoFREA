@@ -51,6 +51,7 @@ from geofrea.core.constants import HOURS_PER_YEAR
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.charts import ChartFigure, curves, interval_rows, new_chart
 from geofrea.viz.context import MapContext, lattice_of, technology_name, to_grid
+from geofrea.viz.figure_table import figure_target
 from geofrea.viz.panels import PanelFigure, add_panel_colorbar, new_panels, stipple_note
 
 logger = logging.getLogger("geofrea.technical_potential.question_figures")
@@ -507,10 +508,6 @@ def _country_name(iso: str) -> str:
         return iso
 
 
-def comparison_dir() -> Path:
-    return Path(core_paths.outputs_dir()) / "comparison" / "figures"
-
-
 def comparison_name(variable: str, tech: str) -> str:
     return ms.figure_filename(ALL_COUNTRIES, FIGURE_PHASE, variable, tech, SCENARIO_FILE, "ref")
 
@@ -708,7 +705,7 @@ def build_question_figures(
     iso: str,
     technologies: Sequence[str],
     ctx: MapContext,
-    out_dir: Path,
+    out_dir: Path | None = None,
     *,
     potential_dir: Path | None = None,
     cells_dir: Path | None = None,
@@ -718,7 +715,6 @@ def build_question_figures(
     preset: str = "thesis",
 ) -> dict[str, Path]:
     """The figures of items 1, 3 and 4 of one country, by artifact key. A technology without candidate cells is left out of every figure."""
-    out_dir = Path(out_dir)
     members_yaml = Path(
         members_yaml or core_paths.phase_dir(iso, "climate_forcing", "artifacts") / "members.yaml"
     )
@@ -735,27 +731,24 @@ def build_question_figures(
     names = question_figure_names(iso, technologies)
     written: dict[str, Path] = {}
     kw = {"preset": preset, "country": country}
+
+    def save(figure, key: str) -> None:
+        folder = figure_target(iso, "potential_maps", names[key], out_dir)
+        written[key] = ms.save_png(figure, folder / names[key])
+
     for tech, data in by_tech.items():
         shared = cf_limits(list(data.reference.values()))
         for quantity in ("capacity", "energy"):
             chart = supply_chart(iso, data, quantity, limits=shared, **kw)
-            key = f"potential_supply_curve_{quantity}_{tech}"
-            written[key] = ms.save_png(chart, out_dir / names[key])
+            save(chart, f"potential_supply_curve_{quantity}_{tech}")
         sheet = change_sheet(ctx, iso, data, members, display_smoothing=display_smoothing, **kw)
-        key = f"potential_change_map_{tech}"
-        written[key] = ms.save_png(sheet, out_dir / names[key])
+        save(sheet, f"potential_change_map_{tech}")
         data.members.clear()  # the rows of the members are large: the rest of the figures needs only the aggregates
     if by_tech:
-        chart = land_range_chart(iso, by_tech, **kw)
-        written["potential_land_range"] = ms.save_png(
-            chart, out_dir / names["potential_land_range"]
-        )
-        chart = change_total_chart(iso, by_tech, members, **kw)
-        written["potential_change_total"] = ms.save_png(
-            chart, out_dir / names["potential_change_total"]
-        )
-    if written:
-        ms.write_figures_index(out_dir)
+        save(land_range_chart(iso, by_tech, **kw), "potential_land_range")
+        save(change_total_chart(iso, by_tech, members, **kw), "potential_change_total")
+    for folder in sorted({p.parent for p in written.values()}):
+        ms.write_figures_index(folder)
     return {k: written[k] for k in names if k in written}
 
 
@@ -768,7 +761,6 @@ def build_comparison(
 ) -> list[Path]:
     """The comparison figures of the countries that have the tables of F3, F4 and F5 (a country that lacks them is left out and the log says
     so); nothing is drawn for fewer than two countries. They go to `outputs/comparison/figures/`."""
-    out_dir = Path(out_dir or comparison_dir())
     names = names or {iso: _country_name(iso) for iso in countries}
     available = []
     for iso in countries:
@@ -792,6 +784,11 @@ def build_comparison(
         for iso in available
     }
     written: list[Path] = []
+
+    def save(figure, name: str) -> None:
+        folder = figure_target(ALL_COUNTRIES, "potential_maps", name, out_dir)
+        written.append(ms.save_png(figure, folder / name))
+
     for tech in technologies:
         by_country = {iso: read_tech(iso, tech, with_members=False) for iso in available}
         by_country = {
@@ -803,9 +800,9 @@ def build_comparison(
         sheet = comparison_sheet(
             by_country, tech, {i: members[i] for i in by_country}, names=names, limits=shared
         )
-        written.append(ms.save_png(sheet, out_dir / comparison_name("comparison", tech)))
+        save(sheet, comparison_name("comparison", tech))
         chart = comparison_supply_chart(by_country, tech, names=names, limits=shared)
-        written.append(ms.save_png(chart, out_dir / comparison_name("supply-curve-per-area", tech)))
-    if written:
-        ms.write_figures_index(out_dir)
+        save(chart, comparison_name("supply-curve-per-area", tech))
+    for folder in sorted({p.parent for p in written}):
+        ms.write_figures_index(folder)
     return written

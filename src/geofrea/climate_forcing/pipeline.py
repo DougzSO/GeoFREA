@@ -280,7 +280,6 @@ def build_maps(iso: str, figures_mode: str, display_smoothing: str = "auto") -> 
         forcing,
         members,
         ctx,
-        core_paths.phase_dir(iso, "climate_forcing", "figures"),
         display_smoothing=display_smoothing,
         with_members=figures_mode == "all",
     )

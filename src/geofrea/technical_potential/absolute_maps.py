@@ -39,6 +39,7 @@ import numpy as np
 import pandas as pd
 
 from geofrea.climate_forcing.members import REFERENCE_MEMBER_ID
+from geofrea.core import paths as core_paths
 from geofrea.core.config_schemas import AbsoluteMapsConfig
 from geofrea.core.constants import CELL_ORIGIN_LAT, CELL_ORIGIN_LON
 from geofrea.core.scale import active_scale
@@ -61,6 +62,7 @@ from geofrea.viz.context import (  # noqa: F401  (the context moved to viz; the 
     technology_name,
 )
 from geofrea.viz.display import DisplayLayer
+from geofrea.viz.figure_table import figure_target
 
 CENTRAL = "central"
 TOTAL_TOLERANCE = (
@@ -479,7 +481,7 @@ def build_cell_density_maps(
     tech: str,
     potential_dir: Path,
     cells_dir: Path,
-    figures_dir: Path,
+    figures_dir: Path | None,
     units: gpd.GeoDataFrame | None,
     neighbours=None,
     ctx: MapContext | None = None,
@@ -500,7 +502,6 @@ def build_cell_density_maps(
     ctx = ctx or map_context(country_geometry(units, ids), neighbours)
     gw, twh = totals[CENTRAL]
     subtitle = f"{CENTRAL.capitalize()} scenario · {SUBTITLE_CLIMATE}"
-    out = Path(figures_dir)
     written: dict[str, Path] = {}
     info: dict[str, Any] = {}
     for key, variable, values, label, kind, layer in (
@@ -532,7 +533,7 @@ def build_cell_density_maps(
             kind=kind,
             subtitle=subtitle,
             total_text=_total_text(gw, twh),
-            path=out / names[key],
+            path=figure_target(iso, "potential_maps", names[key], figures_dir) / names[key],
             data_source=f"F5 potential_{tech}__{CENTRAL}, member m0",
             display_layer=load_display_layer(potential_dir, layer, tech),
             display_smoothing=display_smoothing,
@@ -545,7 +546,7 @@ def build_absolute_maps(
     tech: str,
     potential_dir: Path,
     cells_dir: Path,
-    figures_dir: Path,
+    figures_dir: Path | None,
     units: gpd.GeoDataFrame,
     cfg: AbsoluteMapsConfig,
     neighbours=None,
@@ -560,7 +561,6 @@ def build_absolute_maps(
         AbsoluteMapsError: a table is missing, or the sum of the cells or of the states differs from the F5 national total by more than 0.1%.
     """
     names = absolute_map_names(iso, tech, cfg.per_cell)
-    out = Path(figures_dir)
     tables = {s: _scenario_table(potential_dir, cells_dir, tech, s) for s in SCENARIOS}
     totals = _national_totals(potential_dir, tech)
     checks: dict[str, Any] = {}
@@ -619,7 +619,7 @@ def build_absolute_maps(
         tech,
         potential_dir,
         cells_dir,
-        out,
+        figures_dir,
         units,
         neighbours,
         ctx,
@@ -664,11 +664,12 @@ def build_absolute_maps(
             quantity=quantity, unit_label=unit, class_labels=class_labels(breaks),
             circle_title=circle_unit, circle_reference=reference, totals_text=totals_text,
         )  # fmt: skip
-        written[key] = ms.save_png(sheet, out / names[key], {"grid": "admin1 units of F1"})
+        folder = figure_target(iso, "potential_maps", names[key], figures_dir)
+        written[key] = ms.save_png(sheet, folder / names[key], {"grid": "admin1 units of F1"})
         key = f"potential_{quantity}_density_ranking_{tech}"
         written[key] = ms.save_png(
             ranking_chart(iso, tech, units, states, quantity=quantity, unit_label=unit),
-            out / names[key],
+            figure_target(iso, "potential_maps", names[key], figures_dir) / names[key],
         )
 
     per_cell_content: dict[str, Any] | None = None
@@ -688,7 +689,8 @@ def build_absolute_maps(
         ):  # fmt: skip
             written[key] = draw_classed_cell_map(
                 ids, values, br, ctx, iso=iso, tech=tech, variable=variable, unit=unit,
-                subtitle=subtitle, total_text=_total_text(gw_c, twh_c), palette=cfg.palette, path=out / names[key],
+                subtitle=subtitle, total_text=_total_text(gw_c, twh_c), palette=cfg.palette,
+                path=figure_target(iso, "potential_maps", names[key], figures_dir) / names[key],
             )  # fmt: skip
         per_cell_content = {
             "land_scenario": CENTRAL,
@@ -728,7 +730,10 @@ def build_absolute_maps(
         "sum_checks": checks,
         "tolerance": TOTAL_TOLERANCE,
     }
-    breaks_path = out / names[f"potential_breaks_{tech}"]
+    # the limits are data beside the figures, not a figure of the table
+    data_dir = figures_dir or core_paths.phase_dir(iso, "technical_potential", "figures")
+    breaks_path = Path(data_dir) / names[f"potential_breaks_{tech}"]
+    breaks_path.parent.mkdir(parents=True, exist_ok=True)
     breaks_path.write_text(json.dumps(content, indent=1), encoding="utf-8")
     written[f"potential_breaks_{tech}"] = breaks_path
     return written, content

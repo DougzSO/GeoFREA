@@ -42,6 +42,7 @@ from geofrea.technical_potential.absolute_maps import (
 from geofrea.technical_potential.display_layers import ensure_display_layers, load_display_layer
 from geofrea.technical_potential.question_figures import build_question_figures
 from geofrea.viz.context import country_context
+from geofrea.viz.figure_table import figure_target
 
 CENTRAL = "central"
 
@@ -107,7 +108,6 @@ def build_potential_maps(
         raise PotentialMapsError(f"figures must be one of {FIGURE_MODES}, got {figures_mode!r}")
     artifacts = potential_dir or core_paths.phase_dir(iso, "technical_potential", "artifacts")
     cells_dir = cells_dir or core_paths.phase_dir(iso, "land_eligibility", "artifacts")
-    figures_dir = figures_dir or core_paths.phase_dir(iso, "technical_potential", "figures")
     rasters: dict[str, Path] = {}
     figures: list[Path] = []
     display_layers: dict[str, str] = {}
@@ -165,7 +165,10 @@ def build_potential_maps(
                     kind="capacity_factor",
                     subtitle=f"Central scenario · {SUBTITLE_CLIMATE}",
                     total_text=None,
-                    path=Path(figures_dir) / capacity_factor_name(iso, tech),
+                    path=figure_target(
+                        iso, "potential_maps", capacity_factor_name(iso, tech), figures_dir
+                    )
+                    / capacity_factor_name(iso, tech),
                     data_source=f"F5 potential_{tech}__{CENTRAL}, member m0",
                     display_layer=load_display_layer(artifacts, "capacity-factor", tech),
                     display_smoothing=(
@@ -179,7 +182,7 @@ def build_potential_maps(
                 tech,
                 artifacts,
                 cells_dir,
-                Path(figures_dir),
+                figures_dir,
                 units,
                 neighbours,
                 ctx,
@@ -198,7 +201,7 @@ def build_potential_maps(
                 tech,
                 Path(artifacts),
                 Path(cells_dir),
-                Path(figures_dir),
+                figures_dir,
                 units,
                 absolute_maps,
                 neighbours,
@@ -217,7 +220,7 @@ def build_potential_maps(
             iso,
             technologies,
             ctx,
-            Path(figures_dir),
+            figures_dir,
             potential_dir=Path(artifacts),
             cells_dir=Path(cells_dir),
             members_yaml=members_yaml,

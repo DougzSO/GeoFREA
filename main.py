@@ -185,22 +185,19 @@ from geofrea.siting_layers.physical_layers import (
     SitingLayersResult,
     build_physical_layers,
 )
-from geofrea.technical_potential.absolute_maps import absolute_map_keys
 from geofrea.technical_potential.maps import PotentialMapsSummary, build_potential_maps
 from geofrea.technical_potential.pipeline import (
     PotentialSummary,
     build_potential,
     resolve_technology,
 )
-from geofrea.technical_potential.question_figures import (
-    build_comparison,
-    question_figure_keys,
-)
+from geofrea.technical_potential.question_figures import build_comparison
 from geofrea.technical_potential.table_schemas import (
     CLASS_FLAG_TABLE_SCHEMA_VERSION,
     ENSEMBLE_TABLE_SCHEMA_VERSION,
     POTENTIAL_TABLE_SCHEMA_VERSION,
 )
+from geofrea.viz.figure_table import artifact_keys
 
 logger = logging.getLogger("geofrea.main")
 
@@ -1137,15 +1134,13 @@ def _build_phase_specs(
             produces=frozenset({"potential_maps"})
             | {f"potential_density_{tech}" for tech in technologies}
             | {f"capacity_factor_{tech}" for tech in technologies}
-            | {
-                key
-                for tech in technologies
-                if figures == "all"
-                for key in absolute_map_keys(
-                    tech, load_experiments(EXPERIMENTS_YAML).absolute_maps.per_cell
-                )
-            }
-            | (set(question_figure_keys(technologies)) if figures == "all" else set()),
+            | artifact_keys(
+                "potential_maps",
+                technologies,
+                figures,
+                load_experiments(EXPERIMENTS_YAML).absolute_maps.per_cell,
+            )
+            | {f"potential_breaks_{tech}" for tech in technologies if figures == "all"},
             summarize=lambda out: f"{len(out.rasters)} rasters and {len(out.figures)} figures",
         ),
         PhaseSpec(

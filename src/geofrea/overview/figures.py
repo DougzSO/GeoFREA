@@ -33,6 +33,7 @@ from geofrea.overview.diagnostic import (  # noqa: F401  (read_layer is the read
 )
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.context import country_context
+from geofrea.viz.figure_table import figure_target
 
 # (file stem under grid_alignment/artifacts, title in the table of the overview, kind of colour) in the order of the table
 ALIGNED_PANELS = (
@@ -183,7 +184,7 @@ def build_overview(iso: str, figures_mode: str, display_smoothing: str = "auto")
     out = overview_dir(iso)
     figures: list[Path] = []
     if figures_mode != "none":
-        figures += draw_diagnostics(iso, hazard, forcing, out / "figures", figures_mode == "all")
+        figures += draw_diagnostics(iso, hazard, forcing, None, figures_mode == "all")
         eligibility_dir = core_paths.phase_dir(iso, "land_eligibility", "artifacts")
         cell_tables = read_cell_tables(eligibility_dir)
         if cell_tables:
@@ -194,7 +195,7 @@ def build_overview(iso: str, figures_mode: str, display_smoothing: str = "auto")
                 iso,
                 cell_tables,
                 ctx,
-                out / "figures",
+                None,
                 eligibility_dir,
                 display_smoothing=display_smoothing,
                 with_layers=figures_mode == "all",
@@ -206,19 +207,24 @@ def build_overview(iso: str, figures_mode: str, display_smoothing: str = "auto")
 
 
 def draw_diagnostics(
-    iso: str, hazard: pd.DataFrame, forcing: pd.DataFrame, out_dir: Path, with_layers: bool
+    iso: str, hazard: pd.DataFrame, forcing: pd.DataFrame, out_dir: Path | None, with_layers: bool
 ) -> list[Path]:
     """The diagnostic sheets of the inputs (F2a layers, land cover, hazard context) and, with `with_layers`, the cost-driver maps of F2b."""
     ctx = country_context(iso, forcing["cell_id"].to_numpy())
     written: list[Path] = []
+
+    def save(canvas, name: str) -> Path:
+        written.append(ms.save_png(canvas, figure_target(iso, "overview", name, out_dir) / name))
+        return written[-1]
+
     for key, title, stems in dg.SHEETS:
         sheet = dg.aligned_sheet(ctx, iso, key, title, stems)
         if sheet is not None:
-            written.append(ms.save_png(sheet, out_dir / dg.aligned_name(iso, key)))
+            save(sheet, dg.aligned_name(iso, key))
     land_cover = dg.land_cover_map(ctx, iso)
     if land_cover is not None:
-        written.append(ms.save_png(land_cover, out_dir / dg.land_cover_name(iso)))
-    written.append(ms.save_png(dg.hazard_sheet(ctx, iso, hazard), out_dir / dg.hazard_name(iso)))
+        save(land_cover, dg.land_cover_name(iso))
+    hazard_figure = save(dg.hazard_sheet(ctx, iso, hazard), dg.hazard_name(iso))
     if with_layers:
         siting = core_paths.phase_dir(iso, "siting_layers", "artifacts")
         for stem, what, variable in (
@@ -229,8 +235,9 @@ def draw_diagnostics(
             if not raster.is_file():
                 continue
             canvas = dg.cost_driver_map(ctx, iso, raster, variable)
-            written.append(ms.save_png(canvas, out_dir / "layers" / dg.cost_driver_name(iso, what)))
-        if (out_dir / "layers").is_dir():
-            ms.write_figures_index(out_dir / "layers")
-    ms.write_figures_index(out_dir)
+            save(canvas, dg.cost_driver_name(iso, what))
+        layers = figure_target(iso, "overview", dg.cost_driver_name(iso, "grid"), out_dir)
+        if layers.is_dir():
+            ms.write_figures_index(layers)
+    ms.write_figures_index(hazard_figure.parent)
     return written

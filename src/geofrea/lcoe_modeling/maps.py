@@ -35,6 +35,7 @@ from geofrea.land_eligibility.map_raster import (
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.charts import new_chart, step_curve
 from geofrea.viz.context import technology_name
+from geofrea.viz.figure_table import figure_target
 
 CENTRAL = "central"
 STATISTICS = {"nominal": "lcoe_nominal", "p10": "lcoe_p10", "p50": "lcoe_p50", "p90": "lcoe_p90"}
@@ -114,7 +115,6 @@ def build_lcoe_maps(
     check_figures_mode(figures_mode)
     artifacts = Path(lcoe_dir or core_paths.phase_dir(iso, "lcoe_modeling", "artifacts"))
     cells_dir = Path(cells_dir or core_paths.phase_dir(iso, "land_eligibility", "artifacts"))
-    figures_dir = Path(figures_dir or core_paths.phase_dir(iso, "lcoe_modeling", "figures"))
     members_file = Path(
         members_file or core_paths.phase_dir(iso, "climate_forcing", "artifacts") / "members.yaml"
     )
@@ -129,6 +129,10 @@ def build_lcoe_maps(
         raise MapError(f"members.yaml has no member of the core window {core_window}")
     rasters: dict[str, Path] = {}
     figures: list[Path] = []
+
+    def target(name: str) -> Path:
+        return figure_target(iso, "lcoe_maps", name, figures_dir) / name
+
     for tech in technologies:
         summary_path = artifacts / f"lcoe_summary_{tech}.parquet"
         curve_path = artifacts / f"supply_curve_{tech}.parquet"
@@ -164,8 +168,9 @@ def build_lcoe_maps(
                         label=LABEL,
                         kind="lcoe",
                         subtitle="Reference climate · central land scenario",
-                        path=figures_dir
-                        / ms.figure_filename(iso, "F6", f"lcoe-{stat}", tech, CENTRAL, "ref"),
+                        path=target(
+                            ms.figure_filename(iso, "F6", f"lcoe-{stat}", tech, CENTRAL, "ref")
+                        ),
                     )
                 )
         for ssp, members in sorted(by_ssp.items()):
@@ -187,8 +192,9 @@ def build_lcoe_maps(
                         label=LABEL,
                         kind="lcoe",
                         subtitle=f"{ssp} · {core_window} · central land scenario",
-                        path=figures_dir
-                        / ms.figure_filename(iso, "F6", "lcoe-nominal", tech, ssp, core_window),
+                        path=target(
+                            ms.figure_filename(iso, "F6", "lcoe-nominal", tech, ssp, core_window)
+                        ),
                     )
                 )
         curve = pd.read_parquet(curve_path)
@@ -199,8 +205,7 @@ def build_lcoe_maps(
                     curve,
                     iso,
                     tech,
-                    figures_dir
-                    / ms.figure_filename(iso, "F6", "supply-curve", tech, CENTRAL, "ref"),
+                    target(ms.figure_filename(iso, "F6", "supply-curve", tech, CENTRAL, "ref")),
                 )
             )
     return LcoeMapsSummary(

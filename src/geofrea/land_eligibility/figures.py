@@ -30,6 +30,7 @@ from geofrea.viz import display
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.charts import new_chart, stacked_bars
 from geofrea.viz.context import MapContext, lattice_of, lattice_of_extent, technology_name, to_grid
+from geofrea.viz.figure_table import figure_target
 from geofrea.viz.panels import (
     PanelFigure,
     adaptive_grid,
@@ -315,7 +316,7 @@ def draw_country(
     iso: str,
     cell_tables: dict[str, pd.DataFrame],
     ctx: MapContext,
-    out_dir: Path,
+    out_dir: Path | None,
     eligibility_dir: Path | None = None,
     *,
     display_smoothing: str = "auto",
@@ -323,11 +324,15 @@ def draw_country(
     country: str | None = None,
     preset: str = "thesis",
 ) -> list[Path]:
-    """The F3 figures of a country: one sheet per technology and the exclusion chart in `out_dir`, and with `with_layers` one diagnostic map of each
-    exclusion and technology in `out_dir/layers`. The fine layer of the eligible fraction is used when F3 wrote it and it agrees with the cells."""
-    out_dir = Path(out_dir)
+    """The F3 figures of a country: one sheet per technology and the exclusion chart, and with `with_layers` one diagnostic map of each exclusion and
+    technology, each in the folder of the figure table (under `out_dir` when given). The fine layer of the eligible fraction is used when F3 wrote it
+    and it agrees with the cells."""
     written: list[Path] = []
     kw = {"display_smoothing": display_smoothing, "preset": preset, "country": country}
+
+    def save(canvas, name: str) -> None:
+        written.append(ms.save_png(canvas, figure_target(iso, "overview", name, out_dir) / name))
+
     for tech in sorted(cell_tables):
         cells = cell_tables[tech]
         fraction = None
@@ -345,23 +350,20 @@ def draw_country(
                 )
                 fraction = None
         sheet = eligibility_sheet(ctx, iso, tech, cells, fraction=fraction, **kw)
-        written.append(ms.save_png(sheet, out_dir / sheet_name(iso, tech)))
-    written.append(
-        ms.save_png(
-            exclusion_chart(iso, cell_tables, preset=preset, country=country),
-            out_dir / chart_name(iso),
-        )
-    )
-    ms.write_figures_index(out_dir)
+        save(sheet, sheet_name(iso, tech))
+    save(exclusion_chart(iso, cell_tables, preset=preset, country=country), chart_name(iso))
+    for folder in sorted({p.parent for p in written}):
+        ms.write_figures_index(folder)
     if with_layers:
-        layers = out_dir / "layers"
+        first_layer = len(written)
         for tech in sorted(cell_tables):
             for code in EXCLUSION_NAMES:
                 canvas = layer_map(
                     ctx, iso, tech, code, cell_tables[tech], preset=preset, country=country
                 )
-                written.append(ms.save_png(canvas, layers / layer_name(iso, tech, code)))
-        ms.write_figures_index(layers)
+                save(canvas, layer_name(iso, tech, code))
+        for folder in sorted({p.parent for p in written[first_layer:]}):
+            ms.write_figures_index(folder)
     return written
 
 
