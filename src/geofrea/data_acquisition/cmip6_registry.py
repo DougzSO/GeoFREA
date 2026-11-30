@@ -6,7 +6,7 @@ tracks only path/sha256/size/origin. This registry is global-first
 (model, experiment, variable) with an optional per-country crop list
 nested under each entry, and additionally records realization and native
 grid (M-F1-04's own verification requirements, absent from ISIMIP3b/
-CRAEI's problem — see docs/_audit F3-1 action 5/6) and distinguishes an
+CRAEI's problem — see tag v1.1: docs/_audit F3-1 action 5/6) and distinguishes an
 expected-but-unavailable combination ("missing", with a reason) from one
 never attempted, per action 7's instruction that a missing combination is
 recorded, never silently absent.

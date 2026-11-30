@@ -6,7 +6,7 @@ E1 (protected areas), E2 (lakes), E3 (river corridors) and E6 (settlement setbac
 (`fractions.py`). E5 is the share of the pixel's 10 m land-cover samples that are not in an allowed class (D-F2a-015): samples of
 no class (open sea) count as not allowed. E4 is the share of the pixel's 30 m samples steeper than the slope maximum (D-F2a-016).
 Shares of different constraints are combined as independent, which counts overlapping constraints (a lake inside a protected area)
-twice and so understates the eligible area: the conservative direction (docs/_audit/2026-10_f3_parameter_research.md).
+twice and so understates the eligible area: the conservative direction (tag v1.1: docs/_audit/2026-10_f3_parameter_research.md).
 
 E3 is the corridor share net of the water the land cover already excludes: the corridor is the union of every reach's corridor and the water classes of
 the land cover, so the channel is not counted twice (Group 6, `subsec:g6_riparian`). With `w` the share of the pixel's samples in a water class and `c`
@@ -88,7 +88,7 @@ def _steep_share(counts: np.ndarray, threshold_deg: float) -> np.ndarray:
 
     Whole bins above the threshold count fully; the bin that contains it counts in proportion (samples assumed uniform within a
     degree; the error of that reading against the exact share of the samples was measured at 0.33 % of the slope-eligible area at most for
-    thresholds of 3 % to 30 %, `docs/_audit/group6_audit_97.md`). The last bin is open ended (40 degrees and above), so thresholds above 40 degrees
+    thresholds of 3 % to 30 %, `docs/evidence/land_and_potential/group6_audit_97.md`). The last bin is open ended (40 degrees and above), so thresholds above 40 degrees
     cannot be resolved and raise.
     """
     n_bins = counts.shape[0]

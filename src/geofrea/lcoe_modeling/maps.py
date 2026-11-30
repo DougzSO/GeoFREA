@@ -1,4 +1,4 @@
-"""LCOE maps of the central land scenario at the reference climate and by SSP, and the nominal supply curve (T-R11; D-F6-015, D-F7-024, A-07, A-08).
+"""LCOE maps of the central land scenario at the reference climate and by SSP, and the nominal supply curve (T-R11; D-F6-015, A-07, A-08).
 
 Reads `lcoe_summary_<tech>.parquet` (F6), `supply_curve_<tech>.parquet`, `cells_<tech>__central.parquet` (every country cell, for the extent)
 and `members.yaml` (F4), and writes, under `outputs/<ISO3>/lcoe_modeling/`:

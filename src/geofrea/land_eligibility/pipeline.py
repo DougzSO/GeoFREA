@@ -228,7 +228,7 @@ def _read_slope_counts(path: Path | None) -> tuple[np.ndarray, np.ndarray]:
     """(30 m sample counts per 1 degree slope bin, valid mask) from the aligned slope-bin raster; fails loudly if absent."""
     if path is None or not Path(path).exists():
         raise LandEligibilityError(
-            "the aligned slope bins (F2a `slope_counts`) are missing: run `python scripts/acquire_dem30.py`, then rerun grid_alignment"
+            "the aligned slope bins (F2a `slope_counts`) are missing: run `python scripts/data/acquire_dem30.py`, then rerun grid_alignment"
         )
     with safe_raster_open(path) as src:
         counts = src.read()

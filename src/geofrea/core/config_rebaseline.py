@@ -62,7 +62,7 @@ class ScopeChange:
 SCOPE_CHANGES: dict[str, ScopeChange] = {
     "scope-127-f2a-f3": ScopeChange(
         id="scope-127-f2a-f3",
-        description="F2a and F3 name the keys of parameters.json and settings.yaml they read (defect 1 of docs/_audit/generality_audit.md)",
+        description="F2a and F3 name the keys of parameters.json and settings.yaml they read (defect 1 of docs/evidence/infrastructure/generality_audit.md)",
         additions={
             "grid_alignment": {
                 "parameters": [

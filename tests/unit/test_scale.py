@@ -67,7 +67,7 @@ def test_only_the_phases_that_depend_on_the_cell_size_change_directory_and_the_m
     assert manifest_file_name() == "manifest.json"
     with use_scale("0p1deg"):
         assert phase_directory_name("land_eligibility") == "land_eligibility__0p1deg"
-        assert phase_directory_name("robustness_analysis") == "robustness_analysis__0p1deg"
+        assert phase_directory_name("lcoe_modeling") == "lcoe_modeling__0p1deg"
         for pixel_phase in (
             "data_acquisition",
             "grid_alignment",

@@ -402,7 +402,7 @@ def run_grid_alignment_phase(
     fabdem_tiles = _fabdem_tiles(dem_tiles)
     use_fabdem = bool(dem_tiles) and bool(fabdem_tiles)
     if dem_tiles and not use_fabdem:
-        logger.warning("  slope: no FABDEM tile is acquired (`python scripts/acquire_fabdem.py`); the slope and the slope bins come from GLO-30.")
+        logger.warning("  slope: no FABDEM tile is acquired (`python scripts/data/acquire_fabdem.py`); the slope and the slope bins come from GLO-30.")
     fabdem_layers: dict[str, Path | None] = {}
 
     def _fabdem_layer(label: str) -> Path | None:

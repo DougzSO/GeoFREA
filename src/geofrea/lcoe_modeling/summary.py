@@ -1,4 +1,4 @@
-"""Exact summaries of the LCOE draws of a block of cells (M-F6-04; D-F6-002, D-F6-003, D-F6-007).
+"""Exact summaries of the LCOE draws of a block of cells (D-F6-007).
 
 A block holds every draw of its cells, so the quantiles are exact (no streaming estimator). The quantile is the linear interpolation
 of the order statistics (Hyndman-Fan type 7, the NumPy default), computed here from a partition so that `+inf` draws (zero energy)
@@ -61,8 +61,6 @@ def quantiles_of_rows(draws: np.ndarray, qs: tuple[float, ...]) -> list[np.ndarr
 
 def summarize_draws(draws: np.ndarray) -> BlockSummary:
     """Mean, variance, p10, p50, p90 and the count of non-finite draws of every row of `draws`, shape `(C, N)` with `N >= 2`.
-
-    Implements: M-F6-04.
 
     The entries of each row are reordered in place (a partition), so `draws` is not meaningful afterwards; this is what keeps the
     summary within the memory of the block it was handed.

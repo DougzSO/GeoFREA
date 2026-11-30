@@ -3,16 +3,16 @@
 Reads, per technology, `potential_<tech>__central.parquet` (F5), `candidates_<tech>__central.parquet` (F3: the real distances),
 `forcing.parquet` and `members.yaml` (F4); writes under `outputs/<ISO3>/lcoe_modeling/artifacts/`:
 
-  - `lcoe_summary_<tech>.parquet`: per (cell, member), the nominal LCOE and the mean, variance, p10, p50 and p90 over the draws (M-F6-04);
-  - `design_matrix_<tech>.parquet`: the Latin hypercube design, sample 0 the nominal vector (M-F6-02, M-F6-06);
+  - `lcoe_summary_<tech>.parquet`: per (cell, member), the nominal LCOE and the mean, variance, p10, p50 and p90 over the draws;
+  - `design_matrix_<tech>.parquet`: the Latin hypercube design, sample 0 the nominal vector (M-F6-06);
   - `supply_curve_<tech>.parquet`: per member, the cells in increasing nominal LCOE with cumulative capacity and energy (M-F6-06);
   - `lcoe_nominal_<tech>__<scenario>.parquet`, for the restrictive and permissive land scenarios: the nominal LCOE per cell and member, no
     draws (M-F6-06, D-F6-018).
 
 Nothing is read before every parameter, range and price year is checked: a missing one raises `LcoeMissingInputError` listing all of them
 (A-09). Members are the outer loop and cells are processed in blocks that hold every sample, so the quantiles are exact and the memory
-stays under `memory.max_batch_gb` (A-10, D-F6-002, D-F6-005). No sample-level array is ever written. See docs/phases/F6_lcoe_modeling.md
-D-F6-001 to D-F6-016.
+stays under `memory.max_batch_gb` (A-10, D-F6-005). No sample-level array is ever written. See docs/phases/F6_lcoe_modeling.md
+for the decisions.
 """
 
 from __future__ import annotations
@@ -117,7 +117,7 @@ def iter_member_summaries(
 ) -> Iterator[tuple[slice, np.ndarray, BlockSummary]]:
     """For each block of at most `block_cells` cells: the slice, the nominal LCOE and the summary of the draws.
 
-    Implements: M-F6-04, A-10.
+    Implements: A-10.
 
     Only one block of draws is alive at a time, so the peak is bounded by the block size and not by the number of cells.
     """
@@ -333,7 +333,7 @@ def build_technology_lcoe(
 ) -> TechLcoe:
     """Summary, design matrix and supply curve of one technology.
 
-    Implements: M-F6-01, M-F6-02, M-F6-04, M-F6-05, M-F6-06.
+    Implements: M-F6-01, M-F6-05, M-F6-06.
 
     With `elevation_sensitivity_m` (OQ-058) a second supply curve is written without the candidates above that altitude
     (`supply_curve_<tech>__below_<N>m.parquet`); the summary and the central curve keep every candidate.

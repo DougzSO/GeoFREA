@@ -1,13 +1,13 @@
-"""Hazard context indicators per cell and member (M-F4-05, M-F4-06; D-F4-001, D-F4-004, D-F4-009).
+"""Hazard context indicators per cell and member (M-F4-05, M-F4-06).
 
 C2/C3 hazards enter F5/F6 quantitatively only with a loss function of evidence Tier 1 or 2 (OQ-007). Until then they
 are per-cell, per-member CONTEXT indicators in `hazard_context.parquet` and never enter regret or satisficing.
 
-Indicators (absolute values, bias-adjusted ISIMIP3b daily data, D-F4-001):
+Indicators (absolute values, bias-adjusted ISIMIP3b daily data):
   - `tx35_days`, `tx40_days`: mean annual number of days with tasmax >= 35 / 40 degC (extreme heat, C2).
   - `rx5day_mm`: mean annual maximum of the 5-day precipitation total (C3).
   - `wet_p95_exceed_freq`: share of wet days (>= 1 mm) above the GCM's own 1995-2014 wet-day 95th percentile (C3).
-  - `gust_mean_annual_max_ms`: mean of the annual maxima of the ERA5 10 m gust, scenario-invariant (C2, D-F4-009).
+  - `gust_mean_annual_max_ms`: mean of the annual maxima of the ERA5 10 m gust, scenario-invariant (C2).
 The `*_ref` columns are the same GCM's 1995-2014 values, so a change can be read from one row.
 
 Definitions adapted from CRAEI per A-11 (see the provenance comments above each function).
@@ -152,7 +152,7 @@ def sample_nearest(
 def era5_gust_mean_annual_max(
     era5_annual_max: Path, lat: np.ndarray, lon: np.ndarray
 ) -> np.ndarray:
-    """Mean over the 20 annual maxima of the ERA5 gust at the nearest valid ERA5 cell (D-F4-009).
+    """Mean over the 20 annual maxima of the ERA5 gust at the nearest valid ERA5 cell.
 
     Implements: M-F1-05, M-F4-05 (C2 extreme wind context, scenario-invariant).
     """

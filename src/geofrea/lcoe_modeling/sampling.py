@@ -1,7 +1,7 @@
-"""Latin hypercube sampler of the uncertain parameters (M-F6-02, U-02, U-03, V5, A-12).
+"""Latin hypercube sampler of the uncertain parameters (U-02, U-03, V5, A-12).
 
 Parameters are sampled independently (V5): the hypercube stratifies each parameter's marginal and imposes no correlation between
-parameters. Sample 0 is the nominal vector `s0` (M-F6-02). A draw is a pure function of the specification, the number of samples
+parameters. Sample 0 is the nominal vector `s0`. A draw is a pure function of the specification, the number of samples
 and the seed, so a rerun with the same seed reproduces the design matrix exactly; the seed lives in `experiments.yaml` `sampler.seed`
 and is recorded in the manifest. No phase uses this module yet (F6 will).
 """
@@ -57,8 +57,6 @@ def _transform(u: np.ndarray, spec: UncertainSpec) -> np.ndarray:
 
 def draw_lhs(specs: Sequence[UncertainSpec], n_samples: int, seed: int) -> pd.DataFrame:
     """Design matrix: `n_samples` Latin hypercube draws plus the nominal vector as sample 0, one column per parameter.
-
-    Implements: M-F6-02.
 
     Args:
         specs: The uncertain parameters, in column order.

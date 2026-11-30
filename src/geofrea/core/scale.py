@@ -1,4 +1,4 @@
-"""The scale of a run: the size of the decision cell (M-F3-06, M-F4-04, V-07; D-F3-013, D-F4-020).
+"""The scale of a run: the size of the decision cell (M-F3-06, M-F4-04, V-07; D-F3-013).
 
 The cell size is a parameter of the run. The default is the 0.05 degree cell of S-06 (`constants.CELL_DEG`, 5 x 5 pixels of the 0.01
 degree analysis grid); the scale check of V-07 runs the same code on 0.1 degree cells (10 x 10 pixels). Nothing branches on the scale:
@@ -76,10 +76,7 @@ SCALE_DEPENDENT_PHASES = frozenset(
         "technical_potential",
         "potential_maps",
         "lcoe_modeling",
-        "sample_size_convergence",
         "lcoe_maps",
-        "robustness_analysis",
-        "robustness_maps",
         "external_validation",
     }
 )

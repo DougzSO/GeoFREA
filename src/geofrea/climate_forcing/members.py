@@ -1,8 +1,8 @@
-"""Climate members and `members.yaml` (M-F4-01, M-F4-06, D-F4-004).
+"""Climate members and `members.yaml` (M-F4-01, M-F4-06).
 
 A member is `m = (gcm, ssp, window)`, plus the reference member `m0` with no change. The ensemble itself
 (GCMs, SSPs, windows) is configuration: `config/experiments.yaml` `gcm_ensemble` (OQ-009, option C). Every member
-carries a declaration of which channels it has (resource always; hazard only for ISIMIP3b models, D-F4-003/004)
+carries a declaration of which channels it has (resource always; hazard only for ISIMIP3b models)
 and the provenance of the files its change factors come from (path, sha256, realization, native grid).
 """
 
@@ -159,7 +159,7 @@ def _entry(registry: Cmip6Registry, gcm: Gcm, experiment: str, variable: str):
 
 
 def has_hazard_channel(member: Member, hazard_windows: tuple[tuple[int, int], ...]) -> bool:
-    """True if the member has hazard data: an ISIMIP3b model whose daily data cover the member's window (D-F4-004)."""
+    """True if the member has hazard data: an ISIMIP3b model whose daily data cover the member's window."""
     return member.gcm is not None and member.gcm.hazard_channel and member.window in hazard_windows
 
 

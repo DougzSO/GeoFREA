@@ -2124,7 +2124,7 @@ def quiet_figure(fig):
 
     `GeoDataFrame.plot` and `GeoSeries.plot` end with `ax.figure.canvas.draw_idle()`, which on the Agg canvas is a full `draw()`: a sheet of 18
     panels rendered the A4 figure 216 times before it was saved once (56 of the 94 s of CPU of the PRT climate maps, COMMAND 77 item 5 and
-    docs/_audit/optimizations_77.md). Nothing reads those renders: `savefig` draws the figure it writes, from the same artists, so the pixels
+    tag v1.1: docs/_audit/optimizations_77.md). Nothing reads those renders: `savefig` draws the figure it writes, from the same artists, so the pixels
     are the same (compared pixel by pixel in tests/unit/test_mapstyle_quiet_figure.py and over the figures of PRT).
     """
     fig.canvas.draw_idle = lambda *args, **kwargs: None

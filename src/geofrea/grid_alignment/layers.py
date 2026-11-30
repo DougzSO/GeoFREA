@@ -65,7 +65,7 @@ class LayerContext:
 
 
 # The mosaic is categorical and must equal the layers made before exactly: with a 16 MB chunk 180 of 7.1 million pixels of BRA took another class
-# (COMMAND 88, docs/_audit/memory_budget_88.md), so it keeps its own 1024 MB chunk and not `geospatial.warp_mem_limit_mb`.
+# (COMMAND 88, docs/evidence/infrastructure/memory_budget_88.md), so it keeps its own 1024 MB chunk and not `geospatial.warp_mem_limit_mb`.
 _LAND_COVER_WARP_MEM_LIMIT_MB = 1024
 
 

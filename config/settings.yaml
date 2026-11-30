@@ -89,7 +89,7 @@ geospatial:
   pvcz_csv: external/pvcz/pvcz_2019_ver0p2_t_equiv_rack_1p1eV_zone.csv
   pvcz_max_distance_km: 50.0
   # Memory of the raster steps (COMMAND 88). GDAL_CACHEMAX is fixed for the process and for every layer child; the warp chunk of reproject_to_grid is
-  # bounded by warp_mem_limit_mb (its default held 1.7 GB for one strip of the BRA population, docs/_audit/population_memory_87.md).
+  # bounded by warp_mem_limit_mb (its default held 1.7 GB for one strip of the BRA population, tag v1.1: docs/_audit/population_memory_87.md).
   gdal_cachemax_mb: 256
   warp_mem_limit_mb: 16
 
@@ -118,7 +118,7 @@ figures: summary
 
 # How F5 evaluates the wind capacity factor integral I(A, k) (D-F5-039), a numerical option that does not change the method:
 #   table  the exact integral on a fixed grid (A 0 to 45 m/s every 0.05, k 0.5 to 10 every 0.02), cubic spline; the error against the exact one is
-#          below 1e-5 in the capacity factor (docs/_audit/performance_75.md), and about 150 times faster
+#          below 1e-5 in the capacity factor (docs/evidence/infrastructure/performance_75.md), and about 150 times faster
 #   exact  the closed form per pixel (the validation mode)
 wind_cf_integral: table
 

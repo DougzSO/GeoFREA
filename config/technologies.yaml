@@ -41,8 +41,8 @@ solar:
     - gamma                     # M-F5-02 (OQ-023)
     - opex_var_usd_per_mwh      # M-F6-01 (OQ-016), not uncertain; F5 does not read it
     - cf_min                    # M-F7-01 (OQ-008)
-    - tau_lcoe_usd_per_mwh      # M-F7-04, T-R12, H5 (OQ-008)
-    - top_k_percent             # M-F7-05 (OQ-021)
+    - tau_lcoe_usd_per_mwh      # T-R12, H5 (OQ-008)
+    - top_k_percent             # OQ-021
 
   # Uncertain parameters (U-03, U-04)
   # Keys must exist in config/parameters.json countries.<ISO3>.technologies.solar
@@ -117,8 +117,8 @@ wind:
     - hub_height_m              # M-F5-03 (OQ-005)
     - opex_var_usd_per_mwh      # M-F6-01 (OQ-016), not uncertain; F5 does not read it
     - cf_min                    # M-F7-01 (OQ-008)
-    - tau_lcoe_usd_per_mwh      # M-F7-04, T-R12, H5 (OQ-008)
-    - top_k_percent             # M-F7-05 (OQ-021)
+    - tau_lcoe_usd_per_mwh      # T-R12, H5 (OQ-008)
+    - top_k_percent             # OQ-021
 
   # Reference turbine (M-F5-03): one open turbine, the same in every cell, country and climate member. The curve is
   # config/turbines/<power_curve>.csv, with its provenance in the file header (U-05 fields, licence, commit).

@@ -6,7 +6,7 @@ the clusters are formed (the share needed for one turbine per square kilometre, 
 
 The clusters are labelled on the whole grid, not by stripe: F3 works by stripes of rows (D-F3-024), and a cluster that crosses stripes has one area. The
 eligible fraction of the whole grid is held as one `float32` array and the labels as one `int32` array (BRA: about 70 MB each, measured in
-`docs/_audit/group6_audit_97.md`), after the stripes of the first pass are released, so the peak of the phase does not grow by more than that. The labelling
+`docs/evidence/land_and_potential/group6_audit_97.md`), after the stripes of the first pass are released, so the peak of the phase does not grow by more than that. The labelling
 needs no union of labels between stripes. `label_clusters` and `cluster_areas` are the same functions the tests compare with a brute-force reference.
 """
 

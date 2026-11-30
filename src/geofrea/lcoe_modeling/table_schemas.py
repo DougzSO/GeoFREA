@@ -1,4 +1,4 @@
-"""Row schemas and schema version of the F6 tables (A-07, M-F6-04, M-F6-06; D-F6-013)."""
+"""Row schemas and schema version of the F6 tables (A-07, M-F6-06; D-F6-013)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ LCOE_TABLE_SCHEMA_VERSION = "1.0"
 
 
 class LcoeSummaryRow(BaseModel):
-    """LCOE of one cell in one member, USD2024/MWh (M-F6-04).
+    """LCOE of one cell in one member, USD2024/MWh.
 
     `lcoe_nominal` is the nominal parameter vector `s0` and enters no statistic. Mean, variance (`ddof = 1`), p10, p50 and p90 are
     taken over the Latin hypercube draws `s >= 1`; the mean and the variance run over the finite draws, the quantiles over all of them
@@ -40,7 +40,7 @@ class LcoeNominalRow(BaseModel):
 
 
 class DesignMatrixRow(BaseModel):
-    """One parameter sample; the columns after `sample` are the uncertain parameters of the technology (M-F6-02).
+    """One parameter sample; the columns after `sample` are the uncertain parameters of the technology.
 
     `sample` 0 is the nominal vector `s0`; the draws are `sample >= 1`. Extra columns are the uncertain parameters, which depend on
     the technology registry.

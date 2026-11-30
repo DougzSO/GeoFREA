@@ -74,7 +74,7 @@ MULTI_FILE_LAYER_NAMES: frozenset[str] = frozenset({"land_cover"})
 # small enough that either size performs the same. Does not change any
 # hash value — sha256 over a file's bytes is chunk-size-invariant,
 # confirmed by rehashing one file at both the old and new chunk size
-# and comparing (docs/_audit/2026-09_embedded_values.md, action 3).
+# and comparing (tag v1.1: docs/_audit/2026-09_embedded_values.md, action 3).
 HASH_CHUNK_BYTES: int = 8 * 1024 * 1024
 
 # Single source of truth for AcquiredLayer.fetch_status (see that

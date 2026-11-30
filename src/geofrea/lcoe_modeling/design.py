@@ -1,4 +1,4 @@
-"""The design matrix of one technology: the Latin hypercube draws as the kernel uses them (M-F6-02, D-F6-010)."""
+"""The design matrix of one technology: the Latin hypercube draws as the kernel uses them (D-F6-010)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from geofrea.lcoe_modeling.sampling import UncertainSpec, draw_lhs
 def build_design(specs: Sequence[UncertainSpec], n_samples: int, seed: int) -> pd.DataFrame:
     """The design matrix: `n_samples` draws plus the nominal vector as sample 0, with integer parameters rounded to whole years.
 
-    Implements: M-F6-02, D-F6-010.
+    Implements: D-F6-010.
 
     The rounding is part of the design, so the stored matrix is what the kernel used. The nominal row is never changed.
     """

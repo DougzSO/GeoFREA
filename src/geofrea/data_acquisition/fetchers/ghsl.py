@@ -39,7 +39,7 @@ def raster_path() -> Path:
     """The extracted raster of the product, or raise `SmodNotAcquiredError`."""
     path = directory() / PRODUCT / f"{PRODUCT}.tif"
     if not path.is_file():
-        raise SmodNotAcquiredError(f"{path} is absent: run `python scripts/acquire_ghsl_smod.py`")
+        raise SmodNotAcquiredError(f"{path} is absent: run `python scripts/data/acquire_ghsl_smod.py`")
     return path
 
 

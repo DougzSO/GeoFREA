@@ -9,9 +9,8 @@ Scope fixed by COMMAND F4-1/F4-1b: variable `fg10` (10 m wind gust
 since previous post-processing, not `i10fg`), the CDS derived
 daily-statistics dataset (`daily_statistic: "daily_maximum"`, confirmed
 by arithmetic on real probe data to give the same annual maximum as
-reducing the raw hourly field — docs/phases/F1_data_acquisition.md
-D-F1-016), reduction annual maximum, reference period 1995-2014 (S-05
-coherence, docs/phases/F4_climate_forcing.md D-F4-008).
+reducing the raw hourly field), reduction annual maximum, reference period 1995-2014 (S-05
+coherence).
 
 Reuses the CDS client from `fetchers/cmip6.py` (COMMAND F3-2): the same
 `cdsapi.Client()`, loaded from the same `.env` credential — no second
@@ -133,7 +132,7 @@ _DEPRECATED_ERA5_DERIVED_DATASET = "derived-era5-single-levels-daily-statistics"
 ERA5_DATASET = "reanalysis-era5-single-levels"
 
 # GeoFREA variable name -> CDS `variable` request value. `fg10`, not
-# `i10fg`/`instantaneous_10m_wind_gust`: D-F4-008 selected the
+# `i10fg`/`instantaneous_10m_wind_gust`: the choice is the
 # max-over-interval gust (matches C2's cut-out/tracker-stow framing),
 # not the instantaneous one — unchanged by the dataset switch above,
 # this is still the same physical variable, `fg10`, now read from the
@@ -730,7 +729,7 @@ def compute_daily_maxima(hourly_path: Path, variable: str = "fg10") -> xr.Datase
     timezone for the daily reduction it describes — ERA5's own
     `valid_time` coordinate is UTC and is used as-is here rather than
     converted to a per-country local time. Douglas's verdict (OQ-037,
-    2026-10-06): UTC is kept -- see docs/phases/F4_climate_forcing.md D-F4-011.
+    2026-10-06): UTC is kept.
 
     Replaces the CDS's own `daily_statistic: "daily_maximum"` derived
     product (dropped — see module docstring): this is the same
@@ -771,9 +770,7 @@ def compute_annual_maxima(
     two reductions. Kept per-year (not collapsed to a single period
     scalar): the period-level indicator M-F1-05 describes is the mean
     of these annual maxima, a cheap downstream aggregate over this
-    already-small product — see docs/phases/F4_climate_forcing.md
-    D-F4-009 for why this representation was chosen over collapsing to
-    one scalar at acquisition time.
+    already-small product.
     """
     if isinstance(daily_max_path, xr.Dataset):
         ds = daily_max_path
