@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document | `docs/METHODOLOGY.md` |
-| Version | 2.0.0 |
+| Version | 2.0.1 |
 | Adopted | 2026-11-24 |
-| Updated | 2026-11-24 |
+| Updated | 2026-11-30 |
 | Owner | Douglas |
 | Status | Adopted as the specification of GeoFREA v2. Items marked *awaiting author verdict* are not implemented until Douglas decides them. |
 
@@ -160,7 +160,7 @@ Critical transitions:
 | overview | Country overview | `overview` | Overview maps and table over F2a to F4 outputs | Overview figures |
 | F8 | Results synthesis | `results_synthesis` | Aggregate only; produce thesis outputs | Thesis figures and tables |
 
-The modules M1, M2 and M3 and the rebuilt F7 are specified in Section 5 and enter the registry of phases when they are built. The modules M1, M2 and M3 and the rebuilt F7 are specified in Section 5 and enter the registry of phases when they are built. The modules M1, M2 and M3 and the rebuilt F7 are specified in Section 5 and enter the registry of phases when they are built. The modules M1, M2 and M3 and the rebuilt F7 are specified in Section 5 and enter the registry of phases when they are built. The modules M1, M2 and M3 and the rebuilt F7 are specified in Section 5 and enter the registry of phases when they are built. The phase table that `docs/PIPELINE_GUIDE.md` prints is generated from `config/phases.yaml` by `scripts/maintenance/render_phase_tables.py`; the code still holds the v1 phases F4 to F8 until they are rebuilt.
+The modules M1, M2 and M3 and the rebuilt F7 are specified in Section 5 and enter the registry of phases when they are built. The phase table that `docs/PIPELINE_GUIDE.md` prints is generated from `config/phases.yaml` by `scripts/maintenance/render_phase_tables.py`; the code still holds the v1 phases F4 to F8 until they are rebuilt.
 
 ---
 
@@ -463,4 +463,5 @@ Full bibliographic details must be confirmed during the literature review before
 
 | Version | Date | Change |
 |---|---|---|
+| 2.0.1 | 2026-11-30 | PATCH (DEC-103): the sentence of Section 4 on the modules M1, M2 and M3 and the rebuilt F7, written five times in a row, is written once. No item altered. |
 | 2.0.0 | 2026-11-24 | MAJOR (COMMAND 304): the specification of GeoFREA v2 replaces that of v1 (19.4.19): new question, modules M1 to M3, ISIMIP3b climate, robustness rule U-09, cost ranges, prereg-v2 guard; the F7 rules of v1, the satisficing, PRIM, regret and draw rules, the hypotheses of v1 and the changelog of v1 leave (`docs/v1/inheritance.md`, DEC-001). Items altered: A-01, A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-10, A-11, A-12, A-14, M-E1-01, M-F1-01, M-F1-02, M-F1-03, M-F1-04, M-F1-05, M-F1-06, M-F1b-01, M-F2a-01, M-F2a-03, M-F2a-05, M-F2a-06, M-F2a-07, M-F2a-08, M-F2a-09, M-F2a-10, M-F2a-11, M-F2b-01, M-F2b-02, M-F2b-03, M-F2b-04, M-F2b-05, M-F2b-06, M-F3-01, M-F3-02, M-F3-03, M-F3-04, M-F3-05, M-F3-06, M-F3-07, M-F4-01, M-F4-02, M-F4-03, M-F4-04, M-F4-05, M-F4-06, M-F4-07, M-F5-01, M-F5-02, M-F5-03, M-F5-04, M-F5-06, M-F5-07, M-F6-01, M-F6-02, M-F6-03, M-F6-04, M-F6-05, M-F6-06, M-F6-07, M-F6-08, M-F6-09, M-F6-10, M-F6-11, M-F6-12, M-F7-01, M-F7-02, M-F7-03, M-F7-04, M-F7-05, M-F7-06, M-F7-07, M-F7-08, M-F7-09, M-F7-10, M-F7-11, M-F7-12, M-F7-13, M-F7-14, M-F7-15, M-F7-16, M-F7-17, M-F7-18, M-F7-19, M-F7-20, M-F7-21, M-F7b-01, M-F7b-04, M-F8-01, M-F8-02, M-F8-03, M-M1-01, M-M1-02, M-M1-03, M-M1-04, M-M1-05, M-M2-01, M-M2-02, M-M2-03, M-M3-01, M-M3-02, M-M3-03, M-X-01, M-X-02, M-X-03, M-X-04, M-X-05, MS-0, MS-1, MS-10, MS-11, MS-2, MS-3, MS-4, MS-5, MS-6, MS-7, MS-8, MS-9, S-01, S-02, S-04, S-05, S-06, S-08, T-M1, T-M2, T-M3, T-O1, T-O2, T-O3, T-R1, T-R10, T-R11, T-R12, T-R2, T-R3, T-R4, T-R5, T-R6, T-R7, T-R8, T-R9, U-01, U-02, U-03, U-04, U-05, U-06, U-07, U-08, U-09, V-01, V-03, V-04, V-05, V-06, V-07, V-08. <!-- lint: skip --> |

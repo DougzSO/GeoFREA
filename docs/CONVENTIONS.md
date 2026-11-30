@@ -18,7 +18,7 @@ US English for code, identifiers, comments, docstrings, `docs/METHODOLOGY.md`, `
 | F4 | `climate_forcing` | `docs/phases/F4_climate_forcing.md` |
 | F5 | `technical_potential` | `docs/phases/F5_technical_potential.md` |
 | F6 | `lcoe_modeling` | `docs/phases/F6_lcoe_modeling.md` |
-| F7 | `robustness_analysis` | `docs/phases/F7_robustness_analysis.md` |
+| F7 | none: to be rebuilt, no package (DEC-102) | - |
 | F7b | `external_validation` | `docs/phases/F7b_external_validation.md` |
 | F8 | `results_synthesis` | `docs/phases/F8_results_synthesis.md` |
 | core | `core` | `docs/phases/core.md` |

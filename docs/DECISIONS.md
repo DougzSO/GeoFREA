@@ -70,3 +70,16 @@ Referência: A6 of `GeoFREA_v2_desenho_e_comandos.md`; author's verdicts on the 
 Fase: all
 Implementa: not applicable
 Substitui: not applicable
+
+## [2026-11-30] DEC-103 - METHODOLOGY 2.0.1 wording fix
+Tipo: STRUCTURAL_PRESERVE
+
+Descrição: `docs/METHODOLOGY.md` goes to version 2.0.1 (PATCH). The sentence of Section 4 on the modules M1, M2 and M3 and the rebuilt F7, written five times in a row, is written once. No item, result definition or phase contract changes.
+
+Justificativa: wording fix under the change protocol of Section 0.
+
+Referência: author's authorization of the METHODOLOGY edit, limited to the repeated sentence, the version, the changelog and this entry (2026-11-29).
+
+Fase: all
+Implementa: not applicable
+Substitui: not applicable
