@@ -7,6 +7,11 @@ from unittest import mock
 
 import pytest
 
+# Assigned, not defaulted, and at import time: a value of the caller's environment (the real data directory) must never be seen by a test
+# process, not even by the atexit save of core/code_fingerprint.py, which runs after every per-test mock has been undone. A test that reads
+# the real data directory takes it from `.env` itself (requires_data, regression).
+os.environ["GEOFREA_DATA_DIR"] = str(Path(tempfile.gettempdir()) / "geofrea_test_data" / "data")
+
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_environment():
@@ -22,7 +27,6 @@ def setup_test_environment():
         (test_tmp_base / subdir).mkdir(exist_ok=True)
 
     # Set defaults if not already set
-    os.environ.setdefault("GEOFREA_DATA_DIR", str(test_tmp_base / "data"))
     os.environ.setdefault("GEOWORLD_BASELINE_DIR", str(test_tmp_base / "geoworld"))
     os.environ.setdefault("CRAEI_BASELINE_DIR", str(test_tmp_base / "craei"))
     # The layers of F2a run in a child process in a real run (COMMAND 88); the unit tests patch module attributes, which only the calling process sees
