@@ -1,4 +1,4 @@
-# F7 robustness_analysis
+# F7 climate_evaluation
 
 Phase record of v2. The phase is rebuilt for v2 (see `docs/METHODOLOGY.md`, Section 5); this record starts without decisions.
 

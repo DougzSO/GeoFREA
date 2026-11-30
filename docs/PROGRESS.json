@@ -101,9 +101,9 @@
     },
     {
       "id": "F7",
-      "module": "robustness_analysis",
-      "status": "rework_required",
-      "record": "docs/phases/F7_robustness_analysis.md",
+      "module": "climate_evaluation",
+      "status": "not_started",
+      "record": "docs/phases/F7_climate_evaluation.md",
       "summary": "Rebuilt for v2: 15 members with nominal parameters. The v1 code (regret, satisficing, PRIM) is removed."
     },
     {
@@ -152,7 +152,7 @@
       "F4": "ran_clean",
       "F5": "ran_clean",
       "F6": "ran_clean",
-      "F7": "ran_clean",
+      "F7": "not_run",
       "F7b": "ran_clean",
       "F8": "ran_clean"
     },
@@ -165,7 +165,7 @@
       "F4": "ran_clean",
       "F5": "ran_clean",
       "F6": "ran_clean",
-      "F7": "ran_clean",
+      "F7": "not_run",
       "F7b": "ran_clean",
       "F8": "ran_clean"
     },
@@ -178,7 +178,7 @@
       "F4": "ran_clean",
       "F5": "ran_clean",
       "F6": "ran_clean",
-      "F7": "ran_clean",
+      "F7": "not_run",
       "F7b": "ran_clean",
       "F8": "ran_clean"
     },
@@ -191,7 +191,7 @@
       "F4": "ran_clean",
       "F5": "ran_with_issues",
       "F6": "ran_clean",
-      "F7": "ran_with_issues",
+      "F7": "not_run",
       "F7b": "ran_with_issues"
     }
   },
