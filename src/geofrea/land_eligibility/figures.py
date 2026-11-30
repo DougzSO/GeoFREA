@@ -354,8 +354,7 @@ def draw_country(
         sheet = eligibility_sheet(ctx, iso, tech, cells, fraction=fraction, **kw)
         save(sheet, sheet_name(iso, tech))
     save(exclusion_chart(iso, cell_tables, preset=preset, country=country), chart_name(iso))
-    for folder in sorted({p.parent for p in written}):
-        ms.write_figures_index(folder, "overview")
+    ms.write_phase_indexes(iso, "overview", written, out_dir)
     if with_layers:
         first_layer = len(written)
         for tech in sorted(cell_tables):
@@ -364,8 +363,7 @@ def draw_country(
                     ctx, iso, tech, code, cell_tables[tech], preset=preset, country=country
                 )
                 save(canvas, layer_name(iso, tech, code))
-        for folder in sorted({p.parent for p in written[first_layer:]}):
-            ms.write_figures_index(folder, "overview")
+        ms.write_phase_indexes(iso, "overview", written[first_layer:], out_dir)
     return written
 
 

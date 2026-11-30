@@ -21,7 +21,7 @@ from tests.unit.test_overview_figures import (
 
 
 def _write_cells(base, technologies=("solar", "wind")):
-    art = base / "outputs" / ISO / "land_eligibility" / "artifacts"
+    art = base / "outputs" / ISO / "land_eligibility" / "data"
     art.mkdir(parents=True, exist_ok=True)
     ids = _cell_ids()
     for tech in technologies:
@@ -42,7 +42,7 @@ def _write_cells(base, technologies=("solar", "wind")):
 
 
 def _write_cost(base):
-    art = base / "outputs" / ISO / "siting_layers" / "artifacts"
+    art = base / "outputs" / ISO / "siting_layers" / "data"
     art.mkdir(parents=True, exist_ok=True)
     for name in ("dist_grid_km", "dist_road_km"):
         with rasterio.open(

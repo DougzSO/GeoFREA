@@ -43,11 +43,12 @@ from matplotlib.figure import Figure
 from matplotlib.patches import Polygon as MplPolygon
 from matplotlib.patches import Rectangle
 
+from geofrea.core import paths as core_paths
 from geofrea.core.geo_utils import get_contiguous_mainland_gdf
 from geofrea.core.geodesy import wgs84_km_per_degree
 from geofrea.core.scale import scaled_name, unscaled_name
 from geofrea.viz import display
-from geofrea.viz.figure_table import matching_types
+from geofrea.viz.figure_table import ALL_COUNTRIES, figure_type, matching_types
 
 Extent = tuple[float, float, float, float]  # (west, east, south, north) in degrees
 BoxMm = tuple[
@@ -2173,12 +2174,13 @@ def read_png_metadata(path: Path) -> dict[str, str]:
         return {str(k): str(v) for k, v in im.text.items()}
 
 
-def write_figures_index(folder: Path, phase: str | None = None) -> Path:
+def write_figures_index(folder: Path, phase: str | None = None, *, sources: Sequence[Path] | None = None) -> Path:
     """`figures_index.json` of a folder: for each PNG its file name, size, SHA-256 and the `geofrea_*` text of the file, and the list
     of the files whose name does not follow the standard. One index per folder, the only file besides the figures.
 
     With `phase`, one that depends on the cell size, the index is that of the active scale (`figures_index__<scale>.json`): it holds the
-    figures with its suffix, leaves out those of another scale and reports a figure with no suffix as not conforming."""
+    figures with its suffix, leaves out those of another scale and reports a figure with no suffix as not conforming. With `sources`,
+    the figures are those of these folders and the index is written in `folder`."""
     import hashlib
     import json
 
@@ -2188,7 +2190,8 @@ def write_figures_index(folder: Path, phase: str | None = None) -> Path:
     index_name = "figures_index.json" if phase is None else scaled_name(phase, "figures_index.json")
     suffix = index_name.removeprefix("figures_index").removesuffix(".json")
     entries, nonconforming = [], []
-    for png in sorted(folder.glob("*.png")):
+    folders = [folder] if sources is None else [Path(s) for s in sources]
+    for png in sorted((p for f in folders for p in f.glob("*.png")), key=lambda p: p.name):
         if suffix and not png.stem.endswith(suffix):
             if unscaled_name(png.name) == png.name:
                 nonconforming.append(png.name)
@@ -2218,6 +2221,22 @@ def write_figures_index(folder: Path, phase: str | None = None) -> Path:
         + "\n",
         encoding="utf-8",
     )
+    return out
+
+
+def write_phase_indexes(iso: str, phase: str, written: Sequence[Path], base: Path | None = None) -> list[Path]:
+    """The indexes of the figures `written` by `phase`, one per subfolder: `<phase>/data[/<sub>]/figures_index<suffix>.json`, which lists
+    the figures of `maps[/<sub>]` and of `figures[/<sub>]`. With `base` (the folder the caller wrote to) and for the comparison of
+    countries (`ALL`), the index stays in the folder of the figures.
+    """
+    if base is not None or iso == ALL_COUNTRIES:
+        return [write_figures_index(folder, phase) for folder in sorted({Path(p).parent for p in written})]
+    out = []
+    for sub in sorted({figure_type(phase, unscaled_name(Path(p).name)).sub for p in written}):
+        sources = [core_paths.output_dir(iso, phase, kind, sub=sub or None) for kind in ("maps", "figures")]
+        folder = core_paths.output_dir(iso, phase, "data", sub=sub or None)
+        folder.mkdir(parents=True, exist_ok=True)
+        out.append(write_figures_index(folder, phase, sources=[s for s in sources if s.is_dir()]))
     return out
 
 

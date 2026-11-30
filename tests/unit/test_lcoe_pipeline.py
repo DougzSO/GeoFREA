@@ -854,7 +854,7 @@ def test_no_technology_name_appears_in_lcoe_modeling(registry):
 @pytest.mark.unit
 def test_lcoe_dir_is_under_the_phase_outputs(tmp_path, monkeypatch):
     monkeypatch.setenv("GEOFREA_DATA_DIR", str(tmp_path))
-    assert lcoe_dir("ZZZ") == tmp_path / "outputs" / "ZZZ" / "lcoe_modeling" / "artifacts"
+    assert lcoe_dir("ZZZ") == tmp_path / "outputs" / "ZZZ" / "lcoe_modeling" / "data"
 
 
 # -- the altitude sensitivity and the members of a technology (OQ-058, M-F4-06) -----------------------------

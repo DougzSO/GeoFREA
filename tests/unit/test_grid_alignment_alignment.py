@@ -301,7 +301,7 @@ def test_run_grid_alignment_phase_recomputes_when_cached_raster_dims_mismatch(tm
     context = _context(tmp_path)
 
     stale_path = (
-        context.outputs_dir / "PRT" / "grid_alignment" / "artifacts" / "PRT_elevation_aligned.tif"
+        context.outputs_dir / "PRT" / "grid_alignment" / "data" / "PRT_elevation_aligned.tif"
     )
     stale_path.parent.mkdir(parents=True)
     transform = from_origin(_ORIGIN_LON, _ORIGIN_LAT, _RES, _RES)
@@ -377,7 +377,7 @@ def test_run_grid_alignment_phase_saves_grid_metadata_json(tmp_path):
     result = run_grid_alignment_phase(context, inputs)
 
     meta_path = (
-        context.outputs_dir / "PRT" / "grid_alignment" / "artifacts" / "PRT_grid_metadata.json"
+        context.outputs_dir / "PRT" / "grid_alignment" / "data" / "PRT_grid_metadata.json"
     )
     assert meta_path.exists()
     import json

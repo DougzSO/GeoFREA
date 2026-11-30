@@ -3,11 +3,11 @@
 Reads `lcoe_summary_<tech>.parquet` (F6), `supply_curve_<tech>.parquet`, `cells_<tech>__central.parquet` (every country cell, for the extent)
 and `members.yaml` (F4), and writes, under `outputs/<ISO3>/lcoe_modeling/`:
 
-  - `artifacts/lcoe_<stat>_<tech>.tif`, `<stat>` = `nominal`, `p10`, `p50`, `p90`: the LCOE of the reference member `m0` in USD2024/MWh,
+  - `lcoe_maps/data/lcoe_<stat>_<tech>.tif`, `<stat>` = `nominal`, `p10`, `p50`, `p90`: the LCOE of the reference member `m0` in USD2024/MWh,
     COG on the lattice of the active scale, nodata where a cell is not a candidate or its LCOE is not finite;
-  - `artifacts/lcoe_nominal_<tech>__<ssp>.tif`: the nominal LCOE of the core window, the median over the members of that SSP (all GCMs);
-  - `figures/<ISO3>_F6_lcoe-nominal_<tech>_central_ref.png` (T-R11), and with `figures: all` the three quantile maps, the maps by SSP and
-    `<ISO3>_F6_supply-curve_<tech>_central_ref.png`, in the common style of `viz/mapstyle.py` (diagnostics, A-08).
+  - `lcoe_maps/data/lcoe_nominal_<tech>__<ssp>.tif`: the nominal LCOE of the core window, the median over the members of that SSP (all GCMs);
+  - `lcoe_maps/maps/<ISO3>_F6_lcoe-nominal_<tech>_central_ref.png` (T-R11), and with `figures: all` the three quantile maps, the maps by SSP and
+    `lcoe_maps/figures/<ISO3>_F6_supply-curve_<tech>_central_ref.png`, in the common style of `viz/mapstyle.py` (diagnostics, A-08).
 
 `settings.yaml` `figures` decides the PNGs: `all` draws all of them, `summary` only the nominal map at `m0`, `none` none. The rasters are
 always written.
@@ -95,6 +95,7 @@ def build_lcoe_maps(
     cells_dir: Path | None = None,
     members_file: Path | None = None,
     figures_dir: Path | None = None,
+    data_dir: Path | None = None,
 ) -> LcoeMapsSummary:
     """COG rasters and PNG maps of the LCOE at `m0` (nominal, p10, p50, p90) and the nominal LCOE of the core window by SSP.
 
@@ -105,15 +106,18 @@ def build_lcoe_maps(
         technologies: Technology keys of the run.
         figures_mode: `all`, `summary` or `none` (`settings.yaml` `figures`).
         core_window: `start-end` of the core window (`experiments.yaml` `windows.core`).
-        lcoe_dir: Directory of the F6 tables (default: the F6 artifacts directory).
-        cells_dir: Directory of the F3 cell tables (default: the F3 artifacts directory).
-        members_file: `members.yaml` of F4 (default: the F4 artifacts directory).
-        figures_dir: Directory of the PNGs (default: the F6 figures directory).
+        lcoe_dir: Directory of the F6 tables (default: `lcoe_modeling/data/`).
+        cells_dir: Directory of the F3 cell tables (default: `land_eligibility/data/`).
+        members_file: `members.yaml` of F4 (default: `climate_forcing/data/`).
+        figures_dir: Directory of the PNGs (default: the folders of the figure table, under `lcoe_maps/`).
+        data_dir: Directory of the rasters (default: `lcoe_maps/data/`).
 
     Raises:
         MapError: unknown `figures_mode`, a missing table, rows of cells the F3 table lacks, or a core window with no member.
     """
     check_figures_mode(figures_mode)
+    data_dir = Path(data_dir or core_paths.output_dir(iso, "lcoe_maps", "data"))
+    data_dir.mkdir(parents=True, exist_ok=True)
     artifacts = Path(lcoe_dir or core_paths.output_dir(iso, "lcoe_modeling", "data"))
     cells_dir = Path(cells_dir or core_paths.output_dir(iso, "land_eligibility", "data"))
     members_file = Path(members_file or core_paths.output_path(iso, "climate_forcing", "data", "members.yaml"))
@@ -150,7 +154,7 @@ def build_lcoe_maps(
             values = _finite(reference[column].reindex(cell_ids).to_numpy())
             grid, row0, col0 = cell_grid(cell_ids, values)
             rasters[f"lcoe_{stat}_{tech}"] = write_cog(
-                artifacts / scaled_name("lcoe_modeling", f"lcoe_{stat}_{tech}.tif"), grid, row0, col0
+                data_dir / scaled_name("lcoe_maps", f"lcoe_{stat}_{tech}.tif"), grid, row0, col0
             )
             wanted = (stat == "nominal" and figures_mode in ("all", "summary")) or (
                 stat != "nominal" and figures_mode == "all"
@@ -177,7 +181,7 @@ def build_lcoe_maps(
             median = rows.groupby("cell_id")["lcoe_nominal"].median().reindex(cell_ids)
             grid, row0, col0 = cell_grid(cell_ids, _finite(median.to_numpy()))
             rasters[f"lcoe_nominal_{tech}__{slug(ssp)}"] = write_cog(
-                artifacts / scaled_name("lcoe_modeling", f"lcoe_nominal_{tech}__{slug(ssp)}.tif"), grid, row0, col0
+                data_dir / scaled_name("lcoe_maps", f"lcoe_nominal_{tech}__{slug(ssp)}.tif"), grid, row0, col0
             )
             if figures_mode == "all" and np.isfinite(grid).any():
                 figures.append(

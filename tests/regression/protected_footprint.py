@@ -27,7 +27,9 @@ def wdpa_file(root: Path, iso: str) -> Path:
 
 
 def grid_file(root: Path, iso: str) -> Path:
-    return root / "outputs" / iso / "grid_alignment" / "artifacts" / f"{iso}_elevation_aligned.tif"
+    phase, name = root / "outputs" / iso / "grid_alignment", f"{iso}_elevation_aligned.tif"
+    current = phase / "data" / name
+    return current if current.is_file() else phase / "artifacts" / name  # a data directory written before the layout of A-08
 
 
 def sha256(path: Path) -> str:

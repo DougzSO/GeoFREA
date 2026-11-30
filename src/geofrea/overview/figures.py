@@ -5,12 +5,12 @@ implausible is visible at a glance before F3 builds on it. The figures are in th
 `land_eligibility/figures.py`) and the diagnostic ones say so.
 
 Written under `outputs/<ISO3>/overview/`:
-  - `figures/<ISO3>_F2a_aligned-layers_<theme>.png`: the F2a layers that F2b/F3 read in three sheets (terrain and land, distances, resource), and
+  - `maps/<ISO3>_F2a_aligned-layers_<theme>.png`: the F2a layers that F2b/F3 read in three sheets (terrain and land, distances, resource), and
     `<ISO3>_F2a_land-cover.png`;
-  - `figures/<ISO3>_F3_land-eligibility_<tech>_central.png` and `<ISO3>_F3_exclusion-contribution_central.png`: F3 eligible share, dominant
+  - `maps/<ISO3>_F3_land-eligibility_<tech>_central.png` and `figures/<ISO3>_F3_exclusion-contribution_central.png`: F3 eligible share, dominant
     exclusion and the share of each exclusion;
-  - `figures/<ISO3>_F4_hazard-context.png`: ISIMIP3b/ERA5 context indicators, mean over the hazard members, with changes;
-  - `figures/layers/`: one map of each exclusion and technology (F3) and the distances to the grid and to the road (F2b), diagnostics;
+  - `maps/<ISO3>_F4_hazard-context.png`: ISIMIP3b/ERA5 context indicators, mean over the hazard members, with changes;
+  - `maps/layers/`: one map of each exclusion and technology (F3) and the distances to the grid and to the road (F2b), diagnostics;
   - `tables/<ISO3>_overview.md`: per-layer statistics, per-member change-factor ranges and masked counts, per-member hazard means.
 The existing-plant trackers are NOT drawn here (V-06): a one-off script did that outside the pipeline (`scripts/plot_plants_over_grid.py`, removed from `main` on 2026-10-27; it stays in the git history).
 """
@@ -33,9 +33,9 @@ from geofrea.overview.diagnostic import (  # noqa: F401  (read_layer is the read
 )
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.context import country_context
-from geofrea.viz.figure_table import figure_path, figure_target
+from geofrea.viz.figure_table import figure_path
 
-# (file stem under grid_alignment/artifacts, title in the table of the overview, kind of colour) in the order of the table
+# (file stem under grid_alignment/data, title in the table of the overview, kind of colour) in the order of the table
 ALIGNED_PANELS = (
     ("elevation", dg.BY_STEM["elevation"].table_title, "elevation", ""),
     ("slope", dg.BY_STEM["slope"].table_title, "slope", ""),
@@ -174,8 +174,12 @@ def build_overview(iso: str, figures_mode: str, display_smoothing: str = "auto")
     if figures_mode not in ("all", "summary", "none"):
         raise ValueError(f"figures must be all, summary or none, got {figures_mode!r}")
     forcing, masked, hazard = (
-        pd.read_parquet(core_paths.output_path(iso, "climate_forcing", "data", name))
-        for name in ("forcing.parquet", "forcing_masked.parquet", "hazard_context.parquet")
+        pd.read_parquet(core_paths.output_path(iso, phase, "data", name))
+        for phase, name in (
+            ("climate_forcing", "forcing.parquet"),
+            ("climate_forcing", "forcing_masked.parquet"),
+            ("hazard_context", "hazard_context.parquet"),
+        )
     )
     figures: list[Path] = []
     if figures_mode != "none":
@@ -219,7 +223,7 @@ def draw_diagnostics(
     land_cover = dg.land_cover_map(ctx, iso)
     if land_cover is not None:
         save(land_cover, dg.land_cover_name(iso))
-    hazard_figure = save(dg.hazard_sheet(ctx, iso, hazard), dg.hazard_name(iso))
+    save(dg.hazard_sheet(ctx, iso, hazard), dg.hazard_name(iso))
     if with_layers:
         for stem, what, variable in (
             ("dist_grid_km", "grid", "Distance to the transmission grid"),
@@ -230,8 +234,5 @@ def draw_diagnostics(
                 continue
             canvas = dg.cost_driver_map(ctx, iso, raster, variable)
             save(canvas, dg.cost_driver_name(iso, what))
-        layers = figure_target(iso, "overview", dg.cost_driver_name(iso, "grid"), out_dir)
-        if layers.is_dir():
-            ms.write_figures_index(layers, "overview")
-    ms.write_figures_index(hazard_figure.parent, "overview")
+    ms.write_phase_indexes(iso, "overview", written, out_dir)
     return written

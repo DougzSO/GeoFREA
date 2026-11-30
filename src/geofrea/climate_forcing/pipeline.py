@@ -244,7 +244,8 @@ def build_hazard_context(iso: str, experiments_yaml: Path) -> HazardSummary:
         frames.append(hazard_frame(cells, m.member_id, fields, gust, ISIMIP_MAX_DISTANCE_DEG))
     out = pd.concat(frames, ignore_index=True)
     out["member"] = out["member"].astype("category")
-    path = artifacts_dir(iso) / scaled_name("hazard_context", "hazard_context.parquet")
+    path = core_paths.output_path(iso, "hazard_context", "data", "hazard_context.parquet")
+    path.parent.mkdir(parents=True, exist_ok=True)
     write_table(
         out,
         path,
@@ -262,12 +263,12 @@ def build_hazard_context(iso: str, experiments_yaml: Path) -> HazardSummary:
 
 
 def build_maps(iso: str, figures_mode: str, display_smoothing: str = "auto") -> MapsSummary:
-    """J-5: the figures of the climate forcing under `figures/` (`climate_forcing/figures.py`, spec v2 T-09), from forcing.parquet and members.yaml.
+    """J-5: the figures of the climate forcing under `climate_maps/maps/` (`climate_forcing/figures.py`, spec v2 T-09), from forcing.parquet and members.yaml.
 
     Args:
         iso: Country code.
         figures_mode: `settings.yaml` `figures` (A-08). `all` draws the ensemble sheets (one per SSP and window), the three summary grids and the
-            supplementary sheets of the members under `figures/members/`; `summary` the ensemble sheets and the grids; `none` nothing.
+            supplementary sheets of the members under `maps/members/`; `summary` the ensemble sheets and the grids; `none` nothing.
         display_smoothing: `auto` or `off` (`experiments.yaml` `absolute_maps.display_smoothing`).
     """
     if figures_mode not in ("all", "summary", "none"):

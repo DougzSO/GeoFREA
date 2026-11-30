@@ -61,16 +61,15 @@ def test_unscaled_name_removes_a_registered_suffix_and_nothing_else(_scale, suff
 @pytest.mark.parametrize(("scale", "suffix"), SUFFIXES)
 def test_output_path_is_the_current_folder_with_the_suffixed_name(tmp_path, monkeypatch, scale, suffix):
     monkeypatch.setenv("GEOFREA_DATA_DIR", str(tmp_path))
-    directory = "lcoe_modeling" if scale == "0p05deg" else f"lcoe_modeling__{scale}"
     outputs = tmp_path / "outputs" / "PRT"
     with use_scale(scale):
-        assert core_paths.output_dir("PRT", "lcoe_modeling", "data") == outputs / directory / "artifacts"
-        assert core_paths.output_dir("PRT", "lcoe_modeling", "maps", sub="members") == outputs / directory / "figures" / "members"
+        assert core_paths.output_dir("PRT", "lcoe_modeling", "data") == outputs / "lcoe_modeling" / "data"
+        assert core_paths.output_dir("PRT", "lcoe_modeling", "maps", sub="members") == outputs / "lcoe_modeling" / "maps" / "members"
         assert core_paths.output_path("PRT", "lcoe_modeling", "data", "supply_curve_wind.parquet") == (
-            outputs / directory / "artifacts" / f"supply_curve_wind{suffix}.parquet"
+            outputs / "lcoe_modeling" / "data" / f"supply_curve_wind{suffix}.parquet"
         )
         assert core_paths.output_path("PRT", "grid_alignment", "data", "PRT_grid_aligned.tif") == (
-            outputs / "grid_alignment" / "artifacts" / "PRT_grid_aligned.tif"
+            outputs / "grid_alignment" / "data" / "PRT_grid_aligned.tif"
         )
         assert core_paths.output_path("PRT", "overview", "tables", "PRT_overview.md", outputs=tmp_path / "o").parts[-5] == "o"
 
@@ -78,7 +77,7 @@ def test_output_path_is_the_current_folder_with_the_suffixed_name(tmp_path, monk
 def test_an_unknown_kind_is_an_error(tmp_path, monkeypatch):
     monkeypatch.setenv("GEOFREA_DATA_DIR", str(tmp_path))
     with pytest.raises(ValueError, match="kind"):
-        core_paths.output_dir("PRT", "lcoe_modeling", "artifacts")
+        core_paths.output_dir("PRT", "lcoe_modeling", "artifacts")  # the folder of the previous layout
 
 
 @pytest.mark.parametrize(("scale", "suffix"), SUFFIXES)

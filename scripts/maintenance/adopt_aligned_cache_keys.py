@@ -198,7 +198,7 @@ def main(argv: list[str] | None = None) -> int:
     from geofrea.core.cache_code import aligned_layers_code
 
     require_proof(json.loads(args.proof.read_text(encoding="utf-8")), old_code, aligned_layers_code(), recompute)
-    artifacts = core_paths.phase_dir(args.iso, "grid_alignment", "artifacts")
+    artifacts = core_paths.output_dir(args.iso, "grid_alignment", "data")
     print(f"aligned-layer cache code at {args.revision}: {old_code[:12]}")
     if args.check:
         print(f"check only: the proof matches {args.revision} ({old_code[:12]}) and the current code ({aligned_layers_code()[:12]}); nothing adopted, no phase run")

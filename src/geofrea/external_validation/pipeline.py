@@ -2,7 +2,7 @@
 
 Reads the plant inventory (validation-only, V-06), the aligned layers through the row sources of F3 (`prepare_stripe_inputs`; the engine runs by windows of rows
 only where a plant is, `external_validation/pixels.py`, COMMAND 187), F3's candidate tables (central
-scenario), F6's nominal LCOE at `m0` and F5's potential, and writes under `outputs/<ISO3>/external_validation/artifacts/`:
+scenario), F6's nominal LCOE at `m0` and F5's potential, and writes under `outputs/<ISO3>/external_validation/data/`:
 
   - `exclusion_shares.parquet`: per technology, set of units and constraint, the capacity-weighted excluded share at the plant pixels (M-F7b-01);
   - `enrichment.parquet`: per technology and set of units, the capacity and area by decile of the nominal LCOE and the enrichment ratio (M-F7b-02);

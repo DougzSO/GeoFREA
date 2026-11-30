@@ -103,9 +103,9 @@ class Country:
     def __init__(self, iso: str):
         self.iso = iso
         self.root = DATA / iso
-        self.f3 = self.root / "land_eligibility" / "artifacts"
-        self.f4 = self.root / "climate_forcing" / "artifacts"
-        self.f5 = self.root / "technical_potential" / "artifacts"
+        self.f3 = self.root / "land_eligibility" / "data"
+        self.f4 = self.root / "climate_forcing" / "data"
+        self.f5 = self.root / "technical_potential" / "data"
         self.params = parameters(iso)
 
     def cells(self, tech: str, scenario: str) -> pd.DataFrame:
@@ -448,9 +448,9 @@ def item5(c: Country) -> dict:
     import rasterio
 
     out: dict = {"rasters": {}, "figures": {}}
-    for phase_dir in sorted(p for p in c.root.iterdir() if (p / "artifacts").is_dir()):
+    for phase_dir in sorted(p for p in c.root.iterdir() if (p / "data").is_dir()):
         res = {}
-        for tif in sorted((phase_dir / "artifacts").glob("*.tif")):
+        for tif in sorted((phase_dir / "data").glob("*.tif")):
             with rasterio.open(tif) as r:
                 res[tif.name] = {
                     "res_deg": [round(abs(r.res[0]), 6), round(abs(r.res[1]), 6)],
@@ -461,13 +461,13 @@ def item5(c: Country) -> dict:
             out["rasters"][phase_dir.name] = res
     shapes = {
         name: v["shape"]
-        for name, v in out["rasters"].get("technical_potential", {}).items()
+        for name, v in out["rasters"].get("potential_maps", {}).items()
         if name.startswith("potential_density")
     }
     ncols = next(iter(shapes.values()))[1] if shapes else None
     out["analysis_grid_columns"] = ncols
-    for phase_dir in sorted(p for p in c.root.iterdir() if (p / "figures").is_dir()):
-        pngs = sorted((phase_dir / "figures").glob("*.png"))
+    for phase_dir in sorted(p for p in c.root.iterdir() if p.is_dir()):
+        pngs = sorted(p for kind in ("figures", "maps") for p in (phase_dir / kind).glob("*.png"))
         if not pngs:
             continue
         sizes = {p.name: png_size(p) for p in pngs}

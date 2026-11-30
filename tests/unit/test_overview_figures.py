@@ -23,7 +23,7 @@ def _cell_ids(n_rows=4, n_cols=5):
 
 
 def _write_aligned(base, skip=None):
-    art = base / "outputs" / ISO / "grid_alignment" / "artifacts"
+    art = base / "outputs" / ISO / "grid_alignment" / "data"
     art.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(0)
     for stem, *_ in ALIGNED_PANELS:
@@ -49,7 +49,7 @@ def _write_aligned(base, skip=None):
 
 
 def _write_climate(base):
-    art = base / "outputs" / ISO / "climate_forcing" / "artifacts"
+    art = base / "outputs" / ISO / "climate_forcing" / "data"
     art.mkdir(parents=True, exist_ok=True)
     ids = _cell_ids()
     rng = np.random.default_rng(1)
@@ -118,7 +118,9 @@ def _write_climate(base):
             for m in members[1:]
         ]
     )
-    hazard.to_parquet(art / "hazard_context__0p05.parquet", index=False)
+    context = base / "outputs" / ISO / "hazard_context" / "data"
+    context.mkdir(parents=True, exist_ok=True)
+    hazard.to_parquet(context / "hazard_context__0p05.parquet", index=False)
 
 
 @pytest.fixture
@@ -158,7 +160,7 @@ def test_a_missing_layer_is_shown_as_missing_not_hidden(data_dir):
 def test_eligibility_figure_is_added_when_f3_cell_tables_exist(data_dir):
     _write_aligned(data_dir)
     _write_climate(data_dir)
-    art = data_dir / "outputs" / ISO / "land_eligibility" / "artifacts"
+    art = data_dir / "outputs" / ISO / "land_eligibility" / "data"
     art.mkdir(parents=True)
     ids = _cell_ids()
     for tech in ("solar", "wind"):

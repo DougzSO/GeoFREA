@@ -70,7 +70,7 @@ def run_zzz(data_dir: Path) -> dict[str, np.ndarray]:
     )
     assert ok, {k: v.status for k, v in results.items()}
 
-    out_dir = core_paths.phase_dir("ZZZ", "grid_alignment", "artifacts")
+    out_dir = core_paths.output_dir("ZZZ", "grid_alignment", "data")
     arrays: dict[str, np.ndarray] = {}
     for tif in sorted(Path(out_dir).glob("*.tif")):
         with rasterio.open(tif) as src:

@@ -1,6 +1,6 @@
 """H-6: statistics of the F2b physical layers of each country against their sanity ranges (V-04).
 
-Reads `outputs/<ISO3>/siting_layers/artifacts/*.tif` for the given countries and writes a Markdown report. Each layer is compared with
+Reads `outputs/<ISO3>/siting_layers/data/*.tif` for the given countries and writes a Markdown report. Each layer is compared with
 the range it has, in this order:
 
 1. the range `config/audit.yaml` holds under `layers` (PVOUT: the product's own statistics);
@@ -106,11 +106,8 @@ def main(countries: list[str]) -> None:
         "",
     ]
     for iso in countries:
-        folder = core_paths.phase_dir(iso, "siting_layers", "artifacts")
-        elevation = (
-            core_paths.phase_dir(iso, "grid_alignment", "artifacts")
-            / f"{iso}_elevation_aligned.tif"
-        )
+        folder = core_paths.output_dir(iso, "siting_layers", "data")
+        elevation = core_paths.output_path(iso, "grid_alignment", "data", f"{iso}_elevation_aligned.tif")
         geometry = country_geometry(
             elevation,
             core_paths.fetched_raw("copernicus_dem30", iso),

@@ -227,11 +227,13 @@ def _world(tmp_path: Path):
 def test_eight_maps_and_the_limits_file_per_technology_with_sums_that_match_f5(tmp_path, tech):
     pot, land, units = _world(tmp_path)
     figures = tmp_path / "figures"
-    written, content = build_absolute_maps("ZZZ", tech, pot, land, figures, units, CFG)
+    data = tmp_path / "data"
+    written, content = build_absolute_maps("ZZZ", tech, pot, land, figures, units, CFG, data_dir=data)
     names = {key: scaled_name("potential_maps", name) for key, name in absolute_map_names("ZZZ", tech).items()}
     assert set(written) == set(names) and len(names) == 7
     for key, name in names.items():
-        assert written[key] == figures / name and (figures / name).stat().st_size > 0
+        folder = data if name.endswith(".json") else figures
+        assert written[key] == folder / name and (folder / name).stat().st_size > 0
     pngs = [n for n in names.values() if n.endswith(".png")]
     assert (
         len(pngs) == 6
@@ -239,7 +241,7 @@ def test_eight_maps_and_the_limits_file_per_technology_with_sums_that_match_f5(t
     assert not any(
         "_cell_" in n for n in pngs
     )  # the maps of MW and GWh per cell are off by default
-    on_disk = json.loads((figures / names[f"potential_breaks_{tech}"]).read_text(encoding="utf-8"))
+    on_disk = json.loads((data / names[f"potential_breaks_{tech}"]).read_text(encoding="utf-8"))
     assert on_disk == json.loads(json.dumps(content))
     for scenario in SCENARIO_SCALE:
         checks = content["sum_checks"][scenario]

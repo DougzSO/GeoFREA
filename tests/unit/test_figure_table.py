@@ -33,30 +33,30 @@ MEMBER = F4.MemberInfo("m", "GFDL-ESM4", "SSP3-7.0", "2041-2070", 1.0, 1.25)
 
 # (row of the approved table, phase, file name, folder under outputs/<ISO>, modes)
 CASES = [
-    (1, "climate_maps", F4.ensemble_name(ISO, "SSP3-7.0", "2041-2070"), "climate_forcing/figures", "summary all"),
-    (2, "climate_maps", F4.grid_name(ISO, "solar"), "climate_forcing/figures", "summary all"),
-    (3, "climate_maps", F4.member_name(ISO, MEMBER), "climate_forcing/figures/members", "all"),
-    (5, "overview", dg.aligned_name(ISO, "distances"), "overview/figures", "summary all"),
-    (6, "overview", dg.land_cover_name(ISO), "overview/figures", "summary all"),
-    (7, "overview", F3.sheet_name(ISO, "wind"), "overview/figures", "summary all"),
+    (1, "climate_maps", F4.ensemble_name(ISO, "SSP3-7.0", "2041-2070"), "climate_maps/maps", "summary all"),
+    (2, "climate_maps", F4.grid_name(ISO, "solar"), "climate_maps/maps", "summary all"),
+    (3, "climate_maps", F4.member_name(ISO, MEMBER), "climate_maps/maps/members", "all"),
+    (5, "overview", dg.aligned_name(ISO, "distances"), "overview/maps", "summary all"),
+    (6, "overview", dg.land_cover_name(ISO), "overview/maps", "summary all"),
+    (7, "overview", F3.sheet_name(ISO, "wind"), "overview/maps", "summary all"),
     (8, "overview", F3.chart_name(ISO), "overview/figures", "summary all"),
-    (9, "overview", dg.hazard_name(ISO), "overview/figures", "summary all"),
-    (10, "overview", F3.layer_name(ISO, "solar", "E5"), "overview/figures/layers", "all"),
-    (11, "overview", dg.cost_driver_name(ISO, "road"), "overview/figures/layers", "all"),
-    (13, "potential_maps", "ZZZ_F5_capacity-density_wind_central_ref.png", "technical_potential/figures", "summary all"),
-    (14, "potential_maps", "ZZZ_F5_energy-density_wind_central_ref.png", "technical_potential/figures", "summary all"),
-    (15, "potential_maps", AM.capacity_factor_name(ISO, "wind"), "technical_potential/figures", "all"),
-    (16, "potential_maps", "ZZZ_F5_energy-density_state_wind_land-scenarios_ref.png", "technical_potential/figures", "all"),
-    (17, "potential_maps", "ZZZ_F5_capacity-density_ranking_solar_land-scenarios_ref.png", "technical_potential/figures", "all"),
-    (19, "potential_maps", Q.supply_name(ISO, "energy", "solar"), "technical_potential/figures", "all"),
-    (20, "potential_maps", Q.change_sheet_name(ISO, "solar"), "technical_potential/figures", "all"),
-    (21, "potential_maps", Q.land_range_name(ISO), "technical_potential/figures", "all"),
-    (22, "potential_maps", Q.change_total_name(ISO), "technical_potential/figures", "all"),
-    (24, "potential_maps", "ZZZ_F5_capacity-per-cell_solar_central_ref.png", "technical_potential/figures", "all"),
-    (27, "lcoe_maps", "ZZZ_F6_lcoe-nominal_wind_central_ref.png", "lcoe_modeling/figures", "summary all"),
-    (28, "lcoe_maps", "ZZZ_F6_lcoe-p90_wind_central_ref.png", "lcoe_modeling/figures", "all"),
-    (29, "lcoe_maps", "ZZZ_F6_lcoe-nominal_wind_SSP3-7.0_2041-2070.png", "lcoe_modeling/figures", "all"),
-    (30, "lcoe_maps", "ZZZ_F6_supply-curve_wind_central_ref.png", "lcoe_modeling/figures", "all"),
+    (9, "overview", dg.hazard_name(ISO), "overview/maps", "summary all"),
+    (10, "overview", F3.layer_name(ISO, "solar", "E5"), "overview/maps/layers", "all"),
+    (11, "overview", dg.cost_driver_name(ISO, "road"), "overview/maps/layers", "all"),
+    (13, "potential_maps", "ZZZ_F5_capacity-density_wind_central_ref.png", "potential_maps/maps", "summary all"),
+    (14, "potential_maps", "ZZZ_F5_energy-density_wind_central_ref.png", "potential_maps/maps", "summary all"),
+    (15, "potential_maps", AM.capacity_factor_name(ISO, "wind"), "potential_maps/maps", "all"),
+    (16, "potential_maps", "ZZZ_F5_energy-density_state_wind_land-scenarios_ref.png", "potential_maps/maps", "all"),
+    (17, "potential_maps", "ZZZ_F5_capacity-density_ranking_solar_land-scenarios_ref.png", "potential_maps/figures", "all"),
+    (19, "potential_maps", Q.supply_name(ISO, "energy", "solar"), "potential_maps/figures", "all"),
+    (20, "potential_maps", Q.change_sheet_name(ISO, "solar"), "potential_maps/maps", "all"),
+    (21, "potential_maps", Q.land_range_name(ISO), "potential_maps/maps", "all"),
+    (22, "potential_maps", Q.change_total_name(ISO), "potential_maps/figures", "all"),
+    (24, "potential_maps", "ZZZ_F5_capacity-per-cell_solar_central_ref.png", "potential_maps/maps", "all"),
+    (27, "lcoe_maps", "ZZZ_F6_lcoe-nominal_wind_central_ref.png", "lcoe_maps/maps", "summary all"),
+    (28, "lcoe_maps", "ZZZ_F6_lcoe-p90_wind_central_ref.png", "lcoe_maps/maps", "all"),
+    (29, "lcoe_maps", "ZZZ_F6_lcoe-nominal_wind_SSP3-7.0_2041-2070.png", "lcoe_maps/maps", "all"),
+    (30, "lcoe_maps", "ZZZ_F6_supply-curve_wind_central_ref.png", "lcoe_maps/figures", "all"),
 ]
 COMPARISON = [Q.comparison_name("comparison", "solar"), Q.comparison_name("supply-curve-per-area", "wind")]
 
@@ -80,12 +80,10 @@ def test_a_comparison_figure_goes_to_the_comparison_folder_at_every_scale(name):
             assert T.figure_target("ALL", "potential_maps", name) == core_paths.outputs_dir() / "comparison" / "figures"
 
 
-def test_at_the_other_scale_the_folder_of_a_scale_dependent_phase_has_the_suffix():
+def test_at_the_other_scale_the_folder_is_the_same():
     with use_scale("0p1deg"):
         for _, phase, name, folder, _modes in CASES:
-            owner, _, rest = folder.partition("/")
-            expected = core_paths.outputs_dir() / ISO / f"{owner}__0p1deg" / rest
-            assert T.figure_target(ISO, phase, name) == expected
+            assert T.figure_target(ISO, phase, name) == core_paths.outputs_dir() / ISO / Path(folder)
 
 
 def test_every_name_the_writers_can_build_has_exactly_one_row():

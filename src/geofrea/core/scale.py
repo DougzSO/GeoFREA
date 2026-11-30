@@ -2,11 +2,11 @@
 
 The cell size is a parameter of the run. The default is the 0.05 degree cell of S-06 (`constants.CELL_DEG`, 5 x 5 pixels of the 0.01
 degree analysis grid); the scale check of V-07 runs the same code on 0.1 degree cells (10 x 10 pixels). Nothing branches on the scale:
-the functions that need the cell size read the active scale, and the only other consequence is where the files go and how they are
-named (A-08): the phases that depend on the cell size write under `<phase>__<scale id>` at a scale other than the default one, every
-data file, table and figure of theirs carries the suffix of the scale before its extension (`scaled_name`: `__0p05`, `__0p1`), and the
-manifest is `manifest__<scale id>.json`, so a 0.1 degree run never overwrites a 0.05 degree result. The pixel-level phases (F1 to F2b)
-and `external_inputs` do not depend on the cell size and keep their directories and names.
+the functions that need the cell size read the active scale, and the only other consequence is how the files are named (A-08): every
+data file, table and figure of a phase that depends on the cell size carries the suffix of the scale before its extension
+(`scaled_name`: `__0p05`, `__0p1`), the summary of every phase carries it too (`summary_file_name`), and the manifest of a scale other
+than the default one is `manifest<suffix>.json`, so a 0.1 degree run never overwrites a 0.05 degree result. The data files of the
+pixel-level phases (F1 to F2b) and of `external_inputs` do not depend on the cell size and keep their names.
 
 The active scale is process-wide state set once by the entry point (`use_scale`), the same way the data directory is read from the
 environment (`core/paths.py`); it is not a hidden input of a computation, because every cell table carries the lattice it was built
@@ -127,14 +127,6 @@ def use_scale(scale: str | CellScale) -> Iterator[CellScale]:
         _active = previous
 
 
-def phase_directory_name(phase: str) -> str:
-    """The directory name of a phase under `outputs/<ISO3>/`: suffixed with the scale id for a scale-dependent phase at a non-default scale."""
-    scale = _active
-    if scale.is_default or phase not in SCALE_DEPENDENT_PHASES:
-        return phase
-    return f"{phase}__{scale.scale_id}"
-
-
 def scaled_name(phase: str, filename: str) -> str:
     """The name of a file of `phase` at the active scale: the suffix of the scale before the last extension for a scale-dependent phase, the
     name unchanged for the others. The suffix comes after every other part of the name (`potential_wind__central__0p05.parquet`).
@@ -158,7 +150,13 @@ def unscaled_name(filename: str) -> str:
     return _SUFFIX_RE.sub("", filename, count=1)
 
 
-def manifest_file_name() -> str:
-    """`manifest.json` at the default scale, `manifest__<scale id>.json` otherwise."""
-    scale = _active
-    return "manifest.json" if scale.is_default else f"manifest__{scale.scale_id}.json"
+def summary_file_name() -> str:
+    """`summary<suffix>.json`, the summary of a phase at the active scale: every phase writes one, with the suffix of the scale also
+    where its data do not depend on the cell size, so a run at another scale never overwrites the file a manifest hashes."""
+    return f"summary{SCALE_SUFFIX[_active.scale_id]}.json"
+
+
+def manifest_file_name(scale: CellScale | None = None) -> str:
+    """The manifest of `scale` (default: the active one): `manifest.json` at the default scale, `manifest<suffix>.json` otherwise."""
+    scale = _active if scale is None else scale
+    return "manifest.json" if scale.is_default else f"manifest{SCALE_SUFFIX[scale.scale_id]}.json"

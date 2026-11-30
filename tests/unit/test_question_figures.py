@@ -41,9 +41,9 @@ def _members():
 
 def stage(iso: str, tech: str = "solar", scale: float = 1.0, shift: float = 0.0):
     """The tables of a synthetic country: `N` cells, three land scenarios, a reference member and a member for each GCM, SSP and window."""
-    potential = core_paths.phase_dir(iso, "technical_potential", "artifacts")
-    land = core_paths.phase_dir(iso, "land_eligibility", "artifacts")
-    climate = core_paths.phase_dir(iso, "climate_forcing", "artifacts")
+    potential = core_paths.output_dir(iso, "technical_potential", "data")
+    land = core_paths.output_dir(iso, "land_eligibility", "data")
+    climate = core_paths.output_dir(iso, "climate_forcing", "data")
     for folder in (potential, land, climate):
         folder.mkdir(parents=True, exist_ok=True)
     base_cf = 0.15 + 0.01 * np.arange(N) + shift
@@ -107,7 +107,7 @@ def stage(iso: str, tech: str = "solar", scale: float = 1.0, shift: float = 0.0)
 
 def members_of(iso: str):
     return T.read_members(
-        core_paths.phase_dir(iso, "climate_forcing", "artifacts") / "members__0p05.yaml"
+        core_paths.output_dir(iso, "climate_forcing", "data") / "members__0p05.yaml"
     )
 
 

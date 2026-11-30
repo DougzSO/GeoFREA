@@ -260,9 +260,9 @@ def run_grid_alignment_phase(
         AlignmentLayersFailedError: A layer's child process failed (after every other layer was built).
         MemoryWaitTimeout, CommitLimitExceeded: the machine could not give the memory (`core.memory_guard`); nothing already written is lost.
     """
-    # METHODOLOGY A-08: phase outputs under outputs/<ISO3>/<phase>/<kind>/, intermediate caches under
+    # METHODOLOGY A-08: phase outputs under outputs/<ISO3>/<phase_name>/<kind>/, intermediate caches under
     # interim/<ISO3>/<layer>/ (core.paths.interim(), from GEOFREA_DATA_DIR).
-    out_dir = context.outputs_dir / context.country_code / "grid_alignment" / "artifacts"
+    out_dir = core_paths.output_dir(context.country_code, "grid_alignment", "data", outputs=context.outputs_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     interim_dir = core_paths.interim(context.country_code, "grid_alignment")
     interim_dir.mkdir(parents=True, exist_ok=True)

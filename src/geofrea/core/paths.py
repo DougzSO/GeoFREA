@@ -18,10 +18,9 @@ from typing import Literal, get_args
 
 from pydantic import BaseModel
 
-from geofrea.core.scale import manifest_file_name, phase_directory_name, scaled_name
+from geofrea.core.scale import CellScale, manifest_file_name, scaled_name, summary_file_name
 
 OutputKind = Literal["data", "tables", "figures", "maps"]
-_KIND_FOLDERS = {"data": "artifacts", "tables": "tables", "figures": "figures", "maps": "figures"}
 
 
 class MissingPathEnvironmentError(RuntimeError):
@@ -144,27 +143,9 @@ def interim(iso3: str, layer: str) -> Path:
     return _ensure_data_env() / "interim" / iso3 / layer
 
 
-def phase_dir(iso3: str, phase: str, kind: str) -> Path:
-    """Get the output directory for a phase's outputs of a given kind.
-
-    Args:
-        iso3: ISO-3166-alpha-3 country code.
-        phase: Phase name (e.g. "data_quality_audit", "grid_alignment",
-            "siting_layers").
-        kind: Output kind (e.g. "artifacts", "figures", "reports").
-
-    Returns:
-        GEOFREA_DATA_DIR / outputs / <iso3> / <phase> / <kind> as an absolute Path. At a scale other than the default one
-        (`core.scale`), a phase that depends on the cell size is `<phase>__<scale id>` (A-08).
-
-    Raises:
-        MissingPathEnvironmentError: If GEOFREA_DATA_DIR is not set.
-    """
-    return _ensure_data_env() / "outputs" / iso3 / phase_directory_name(phase) / kind
-
-
 def output_dir(iso3: str, phase: str, kind: OutputKind, *, sub: str | None = None, outputs: Path | None = None) -> Path:
-    """The folder of the outputs of one kind of a phase at the active scale, for a caller that works on a folder.
+    """The folder of the outputs of one kind of a phase, `outputs/<ISO3>/<phase>/<kind>[/<sub>]` (A-08), for a caller that works on a
+    folder. Every scale shares it: the scale is in the file names.
 
     Args:
         iso3: ISO-3166-alpha-3 country code.
@@ -180,7 +161,7 @@ def output_dir(iso3: str, phase: str, kind: OutputKind, *, sub: str | None = Non
     if kind not in get_args(OutputKind):
         raise ValueError(f"unknown output kind {kind!r}; known: {list(get_args(OutputKind))}")
     root = outputs_dir() if outputs is None else Path(outputs)
-    folder = root / iso3 / phase_directory_name(phase) / _KIND_FOLDERS[kind]
+    folder = root / iso3 / phase / kind
     return folder / sub if sub else folder
 
 
@@ -193,20 +174,38 @@ def output_path(
     return output_dir(iso3, phase, kind, sub=sub, outputs=outputs) / scaled_name(phase, filename)
 
 
-def manifest_path(iso3: str) -> Path:
+def summary_path(iso3: str, phase: str, *, outputs: Path | None = None) -> Path:
+    """The summary of a phase, `outputs/<ISO3>/<phase>/summary<suffix>.json` (`core.scale.summary_file_name`).
+
+    Args:
+        iso3: ISO-3166-alpha-3 country code.
+        phase: Phase name.
+        outputs: Root of the outputs (default: GEOFREA_DATA_DIR / outputs).
+
+    Raises:
+        MissingPathEnvironmentError: If GEOFREA_DATA_DIR is not set and `outputs` is not given.
+    """
+    root = outputs_dir() if outputs is None else Path(outputs)
+    return root / iso3 / phase / summary_file_name()
+
+
+def manifest_path(iso3: str, *, scale: CellScale | None = None, outputs: Path | None = None) -> Path:
     """Get the manifest file for a country's run results.
 
     Args:
         iso3: ISO-3166-alpha-3 country code.
 
+        scale: Scale of the manifest (default: the active one).
+        outputs: Root of the outputs (default: GEOFREA_DATA_DIR / outputs).
+
     Returns:
-        GEOFREA_DATA_DIR / outputs / <iso3> / manifest.json as an absolute Path (`manifest__<scale id>.json` at another
-        scale, A-08).
+        <outputs> / <iso3> / manifest.json as an absolute Path (`manifest<suffix>.json` at another scale, A-08).
 
     Raises:
-        MissingPathEnvironmentError: If GEOFREA_DATA_DIR is not set.
+        MissingPathEnvironmentError: If GEOFREA_DATA_DIR is not set and `outputs` is not given.
     """
-    return _ensure_data_env() / "outputs" / iso3 / manifest_file_name()
+    root = outputs_dir() if outputs is None else Path(outputs)
+    return root / iso3 / manifest_file_name(scale)
 
 
 def thesis_dir() -> Path:

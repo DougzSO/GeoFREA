@@ -43,7 +43,7 @@ import yaml
 
 from geofrea.core.atomic_io import replace_durable
 from geofrea.core.reference_store import ReferenceStore, StoreConfig
-from geofrea.core.scale import SCALE_SUFFIX, active_scale, unscaled_name
+from geofrea.core.scale import SCALE_SUFFIX, active_scale, summary_file_name, unscaled_name
 
 logger = logging.getLogger(__name__)
 
@@ -178,6 +178,8 @@ def reference_names(key: str, after: Path, iso: str) -> list[str]:
     (M-F2b-04: the values are kept, only the missing pixels take the F2b nodata): `pvout_kwh_kwp_day` is `<ISO>_solar_aligned.tif` and
     `weibull_a_100m` is `<ISO>_wind_weibull_a_100m_aligned.tif`.
     """
+    if after.name == summary_file_name():  # the same name in every phase: by the folder of the phase, or the file named after the key
+        return [f"{after.parent.name}/{after.name}", f"{key}.json"]
     names = list(dict.fromkeys((after.name, _without_active_suffix(after.name))))
     layer = key.split("/", 1)[1] if key.startswith("siting/") else None
     if layer == "pvout_kwh_kwp_day":

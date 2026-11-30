@@ -155,7 +155,7 @@ def zzz_fine(zzz):
     return zzz[0], results
 
 
-def _phase(zzz, phase, kind="artifacts"):
+def _phase(zzz, phase, kind="data"):
     """`outputs/ZZZ/<phase>/<kind>` of the scratch data directory (the autouse conftest fixture re-points the env var per test)."""
     return zzz[0] / "outputs" / "ZZZ" / phase / kind
 
@@ -429,7 +429,7 @@ def test_wind_invariants_cf_range_capacity_constant_and_country_equals_sum_of_ce
 
 @pytest.mark.synthetic
 def test_potential_maps_write_cog_rasters_and_the_figures_the_setting_allows(zzz):
-    art = _phase(zzz, "technical_potential")
+    art = _phase(zzz, "potential_maps")
     with rasterio.open(art / "potential_density_wind__0p05.tif") as src:
         data = src.read(1, masked=True)
         assert src.crs.to_epsg() == 4326 and src.profile["tiled"] is True
@@ -443,20 +443,20 @@ def test_potential_maps_write_cog_rasters_and_the_figures_the_setting_allows(zzz
     assert float(data.max()) == pytest.approx(float(expected.max()), rel=1e-5)
     with rasterio.open(art / "potential_density_solar__0p05.tif") as src:
         assert src.read(1, masked=True).count() == 6  # the six solar candidate cells
-    figures = _phase(zzz, "technical_potential", "figures")
+    maps, charts = (_phase(zzz, "potential_maps", kind) for kind in ("maps", "figures"))
     for tech in (
         "wind",
         "solar",
     ):  # COMMAND 60: the density maps of the cells, the capacity factor, in the common style
-        assert (figures / f"ZZZ_F5_capacity-density_{tech}_central_ref__0p05.png").is_file()
-        assert (figures / f"ZZZ_F5_energy-density_{tech}_central_ref__0p05.png").is_file()
-        assert (figures / f"ZZZ_F5_capacity-factor_{tech}_central_ref__0p05.png").is_file()
+        assert (maps / f"ZZZ_F5_capacity-density_{tech}_central_ref__0p05.png").is_file()
+        assert (maps / f"ZZZ_F5_energy-density_{tech}_central_ref__0p05.png").is_file()
+        assert (maps / f"ZZZ_F5_capacity-factor_{tech}_central_ref__0p05.png").is_file()
         # COMMAND 69 (T-15): the figures that answer the questions of the thesis, drawn by the phase and registered as its artifacts
-        assert (figures / f"ZZZ_F5_supply-curve-capacity_{tech}_land-scenarios_ref__0p05.png").is_file()
-        assert (figures / f"ZZZ_F5_supply-curve-energy_{tech}_land-scenarios_ref__0p05.png").is_file()
-        assert (figures / f"ZZZ_F5_change-capacity-factor_{tech}_central_ssp-window__0p05.png").is_file()
-    assert (figures / "ZZZ_F5_land-availability_land-scenarios_ref__0p05.png").is_file()
-    assert (figures / "ZZZ_F5_change-energy_central_ssp-window__0p05.png").is_file()
+        assert (charts / f"ZZZ_F5_supply-curve-capacity_{tech}_land-scenarios_ref__0p05.png").is_file()
+        assert (charts / f"ZZZ_F5_supply-curve-energy_{tech}_land-scenarios_ref__0p05.png").is_file()
+        assert (maps / f"ZZZ_F5_change-capacity-factor_{tech}_central_ssp-window__0p05.png").is_file()
+    assert (maps / "ZZZ_F5_land-availability_land-scenarios_ref__0p05.png").is_file()
+    assert (charts / "ZZZ_F5_change-energy_central_ssp-window__0p05.png").is_file()
 
 
 @pytest.mark.synthetic
@@ -614,68 +614,99 @@ def test_f6_summary_row_is_reproduced_by_hand_from_the_pipeline_tables(zzz, tech
 # -- the scale check: F3 to F6 at 0.1 degree with the same code (V-07) --------------
 
 
-def _fine(zzz_fine, phase, kind="artifacts"):
-    return zzz_fine[0] / "outputs" / "ZZZ" / f"{phase}__0p1deg" / kind
+def _fine(zzz_fine, phase, kind="data"):
+    return zzz_fine[0] / "outputs" / "ZZZ" / phase / kind
 
 
 @pytest.mark.synthetic
 def test_the_scale_check_runs_every_phase_and_leaves_the_default_scale_untouched(zzz, zzz_fine):
     data, results = zzz_fine
     assert {r.status for r in results.values()} == {"success"}
-    assert (data / "outputs" / "ZZZ" / "manifest__0p1deg.json").is_file()
+    assert (data / "outputs" / "ZZZ" / "manifest__0p1.json").is_file()
     assert (data / "outputs" / "ZZZ" / "manifest.json").is_file()
     for phase in ("land_eligibility", "climate_forcing", "technical_potential", "lcoe_modeling"):
-        assert (data / "outputs" / "ZZZ" / f"{phase}__0p1deg").is_dir()
+        for suffix in SCALE_SUFFIX.values():  # both scales in the one folder of the phase
+            assert list((data / "outputs" / "ZZZ" / phase / "data").glob(f"*{suffix}.*")), (phase, suffix)
     assert (
         len(_eligibility(zzz, "wind", "central")) == N_CELLS
     )  # the 0.05 degree tables are the ones of the first run
     assert not list(
-        _fine(zzz_fine, "land_eligibility").glob("cells_0p1deg_*")
-    )  # the 2 x 2 area check is a 0.05 degree output
+        _fine(zzz_fine, "land_eligibility").glob("cells_0p1deg_*__0p1.*")
+    )  # the 2 x 2 area check is a 0.05 degree output: the 0.1 degree run writes none
 
 
 @pytest.mark.synthetic
 def test_a_run_at_another_scale_changes_no_sha256_recorded_by_the_default_scale_manifest(zzz, zzz_fine):
-    """COMMAND 190A: the phase summaries of the 0.1 degree run go to `artifacts__0p1deg`; the 0.05 degree manifest still matches the disk."""
+    """COMMAND 190A: the phase summaries of the 0.1 degree run are `summary__0p1.json`; the 0.05 degree manifest still matches the disk."""
 
     data = zzz_fine[0]
     country = data / "outputs" / "ZZZ"
     default = json.loads((country / "manifest.json").read_text(encoding="utf-8"))
-    fine = json.loads((country / "manifest__0p1deg.json").read_text(encoding="utf-8"))
+    fine = json.loads((country / "manifest__0p1.json").read_text(encoding="utf-8"))
     for key, entry in default["artifacts"].items():
         path = data / entry["path"]["rel"]
         assert hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256"], key
-    summaries = [
-        (key, data / entry["path"]["rel"])
+    summaries = {
+        key: data / entry["path"]["rel"]
         for key, entry in fine["artifacts"].items()
-        if (data / entry["path"]["rel"]).suffix == ".json"
-        and (data / entry["path"]["rel"]).parent.name.startswith("artifacts")
-    ]
+        if Path(entry["path"]["rel"]).name.startswith("summary")
+    }
     assert summaries
-    assert all(path.parent == country / "artifacts__0p1deg" for _key, path in summaries), [
-        key for key, path in summaries if path.parent != country / "artifacts__0p1deg"
-    ]
+    assert all(path.name == "summary__0p1.json" and path.parent.parent == country for path in summaries.values()), summaries
 
 
 @pytest.mark.synthetic
 def test_every_file_of_a_scale_phase_carries_the_suffix_of_its_scale_and_no_other_file_does(zzz, zzz_fine):
     """In the folders of the phases that depend on the cell size every data file, table and figure ends with the suffix of the run that wrote
-    it; the files of the other phases carry none. The summaries and the manifests keep their names."""
+    it; the files of the other phases carry none. The summary of every phase carries the suffix of its run."""
     country = zzz_fine[0] / "outputs" / "ZZZ"
     wrong, seen = [], set()
-    for folder in sorted(p for p in country.iterdir() if p.is_dir() and not p.name.startswith("artifacts")):
-        phase, _, scale_id = folder.name.partition("__")
-        scale_id = scale_id or "0p05deg"
-        for path in (p for p in folder.rglob("*") if p.is_file()):
-            if phase in SCALE_DEPENDENT_PHASES:
-                seen.add((phase, scale_id))
-                if not path.stem.endswith(SCALE_SUFFIX[scale_id]):
-                    wrong.append(path.relative_to(country).as_posix())
-            elif any(s in path.name for s in SCALE_SUFFIX.values()):
-                wrong.append(path.relative_to(country).as_posix())
+    for path in (p for p in country.rglob("*") if p.is_file()):
+        parts = path.relative_to(country).parts
+        if len(parts) == 1:  # the manifests
+            continue
+        scales = [scale_id for scale_id, suffix in SCALE_SUFFIX.items() if path.stem.endswith(suffix)]
+        if path.name.startswith("summary"):
+            ok = len(parts) == 2 and bool(scales)
+        elif parts[0] in SCALE_DEPENDENT_PHASES:
+            ok = bool(scales)
+            seen.update((parts[0], scale_id) for scale_id in scales)
+        else:
+            ok = not any(s in path.name for s in SCALE_SUFFIX.values())
+        if not ok:
+            wrong.append("/".join(parts))
     assert not wrong, wrong
     for phase in ("land_eligibility", "climate_forcing", "technical_potential", "lcoe_modeling"):
         assert {(phase, "0p05deg"), (phase, "0p1deg")} <= seen
+
+
+@pytest.mark.synthetic
+def test_every_output_has_the_layout_of_its_phase(zzz, zzz_fine):
+    """A-08: `outputs/<ISO3>/<phase_name>/{data|tables|figures|maps}`, plus the summary of the phase and the manifests of the country;
+    a phase registers files of its own folder only."""
+    phases = {row["id"] for row in yaml.safe_load((REPO / "config" / "phases.yaml").read_text(encoding="utf-8"))["phases"]}
+    data = zzz_fine[0]
+    country = data / "outputs" / "ZZZ"
+    wrong = []
+    for path in (p for p in country.rglob("*") if p.is_file()):
+        parts = path.relative_to(country).parts
+        if len(parts) == 1:
+            ok = parts[0] in ("manifest.json", "manifest__0p1.json", "deferred_check.json")
+        elif len(parts) == 2:
+            ok = parts[0] in phases and parts[1] in ("summary__0p05.json", "summary__0p1.json")
+        else:
+            ok = parts[0] in phases and parts[1] in ("data", "tables", "figures", "maps")
+        if not ok:
+            wrong.append("/".join(parts))
+    assert not wrong, wrong
+    for name in ("manifest.json", "manifest__0p1.json"):
+        manifest = json.loads((country / name).read_text(encoding="utf-8"))
+        elsewhere = {
+            key: entry["path"]["rel"]
+            for key, entry in manifest["artifacts"].items()
+            if not entry["path"]["rel"].startswith(f"outputs/ZZZ/{entry['phase']}/") and entry["path"]["rel"].startswith("outputs/ZZZ/")
+        }
+        assert not elsewhere, (name, elsewhere)
 
 
 @pytest.mark.synthetic
@@ -826,7 +857,7 @@ def test_no_path_the_pipeline_read_is_outside_the_data_directory(zzz):
     """COMMAND 37: every layer of the registry and every input hashed by grid_alignment is inside GEOFREA_DATA_DIR; the manifest uses the `data` root only."""
     data = zzz[0].resolve()
     registry = json.loads(
-        (zzz[0] / "outputs" / "ZZZ" / "artifacts" / "layer_registry.json").read_text(
+        (zzz[0] / "outputs" / "ZZZ" / "data_acquisition" / "summary__0p05.json").read_text(
             encoding="utf-8"
         )
     )
@@ -1067,7 +1098,7 @@ def test_the_lcoe_map_of_the_reference_member_equals_the_f6_table_cell_by_cell(z
 
     summary = pd.read_parquet(_phase(zzz, "lcoe_modeling") / f"lcoe_summary_{tech}__0p05.parquet")
     reference = summary[summary["member"].astype(str) == "m0"].set_index("cell_id")["lcoe_nominal"]
-    with rasterio.open(_phase(zzz, "lcoe_modeling") / f"lcoe_nominal_{tech}__0p05.tif") as src:
+    with rasterio.open(_phase(zzz, "lcoe_maps") / f"lcoe_nominal_{tech}__0p05.tif") as src:
         raster, transform = src.read(1), src.transform
     lat, lon = (
         pd.read_parquet(_phase(zzz, "land_eligibility") / f"candidates_{tech}__central__0p05.parquet")
@@ -1078,10 +1109,11 @@ def test_the_lcoe_map_of_the_reference_member_equals_the_f6_table_cell_by_cell(z
     )
     rows, cols = rasterio.transform.rowcol(transform, lon, lat)
     np.testing.assert_allclose(raster[rows, cols], reference.to_numpy(), rtol=1e-6)
-    figures = {p.name for p in (_phase(zzz, "lcoe_modeling", "figures")).glob("*.png")}
-    assert f"ZZZ_F6_lcoe-nominal_{tech}_central_ref__0p05.png" in figures
+    figures = {p.name for p in (_phase(zzz, "lcoe_maps", "figures")).glob("*.png")}
+    maps = {p.name for p in (_phase(zzz, "lcoe_maps", "maps")).glob("*.png")}
+    assert f"ZZZ_F6_lcoe-nominal_{tech}_central_ref__0p05.png" in maps
     assert f"ZZZ_F6_supply-curve_{tech}_central_ref__0p05.png" in figures
-    assert {f"ZZZ_F6_lcoe-nominal_{tech}_SSP1-2.6_2041-2070__0p05.png"} <= figures
+    assert f"ZZZ_F6_lcoe-nominal_{tech}_SSP1-2.6_2041-2070__0p05.png" in maps
 
 
 
@@ -1093,13 +1125,14 @@ def test_the_lcoe_map_of_the_reference_member_equals_the_f6_table_cell_by_cell(z
 def test_every_registered_json_artifact_holds_no_timestamp_run_time_or_absolute_path(zzz):
     from geofrea.core.artifact_json import find_nondeterministic
 
-    files = sorted((zzz[0] / "outputs" / "ZZZ" / "artifacts").glob("*.json"))
-    assert files
+    country = zzz[0] / "outputs" / "ZZZ"
+    files = [*sorted(country.glob("*/summary__0p05.json")), country / "grid_alignment" / "data" / "reference_grid.json"]
+    assert len(files) > 5
     offenders = {}
     for path in files:
         found = find_nondeterministic(json.loads(path.read_text(encoding="utf-8")))
         if found:
-            offenders[path.name] = found[:3]
+            offenders[path.relative_to(country).as_posix()] = found[:3]
     assert not offenders, offenders
 
 
@@ -1314,7 +1347,7 @@ def test_f8_is_deterministic_and_needs_only_the_registered_artifacts(zzz, tmp_pa
     copied = tmp_path / "copy"
     shutil.copytree(zzz[0] / "outputs" / "ZZZ", copied / "outputs" / "ZZZ")
     # the phase ran before the scale check existed, so its tables hold the default scale only
-    (copied / "outputs" / "ZZZ" / "manifest__0p1deg.json").unlink(missing_ok=True)
+    (copied / "outputs" / "ZZZ" / "manifest__0p1.json").unlink(missing_ok=True)
     monkeypatch.setenv("GEOFREA_DATA_DIR", str(copied))
     first, second = tmp_path / "first", tmp_path / "second"
     summary = _build_thesis(first)
@@ -1343,7 +1376,7 @@ def test_f8_refuses_an_artifact_that_changed_after_it_was_registered(zzz, tmp_pa
         / "outputs"
         / "ZZZ"
         / "technical_potential"
-        / "artifacts"
+        / "data"
         / "potential_aggregates_solar__0p05.parquet"
     )
     target.write_bytes(target.read_bytes() + b"\0")

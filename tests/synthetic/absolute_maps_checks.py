@@ -19,22 +19,23 @@ SCENARIOS = ("central", "restrictive", "permissive")
 
 def check_absolute_maps(data: Path, iso: str, tech: str) -> dict:
     out = data / "outputs" / iso
-    figures = out / "technical_potential" / "figures"
-    artifacts = out / "technical_potential" / "artifacts"
-    land = out / "land_eligibility" / "artifacts"
+    maps = out / "potential_maps"
+    artifacts = out / "technical_potential" / "data"
+    land = out / "land_eligibility" / "data"
     names = {key: scaled_name("potential_maps", name) for key, name in absolute_map_names(iso, tech).items()}
     assert len(names) == 7  # 2 densities per cell, 2 sheets by state, 2 rankings and the limits file (the maps per cell are off by default)
+    folder = {name: maps / ("data" if name.endswith(".json") else "figures" if "_ranking_" in name else "maps") for name in names.values()}
     for name in names.values():
-        assert (figures / name).is_file() and (figures / name).stat().st_size > 0, name
+        assert (folder[name] / name).is_file() and (folder[name] / name).stat().st_size > 0, name
     pngs = [n for n in names.values() if n.endswith(".png")]
     assert len(pngs) == 6
     from PIL import Image
 
     for name in pngs:
-        with Image.open(figures / name) as image:
+        with Image.open(folder[name] / name) as image:
             assert round(image.info["dpi"][0]) == 300, name
 
-    content = json.loads((figures / names[f"potential_breaks_{tech}"]).read_text(encoding="utf-8"))
+    content = json.loads((maps / "data" / names[f"potential_breaks_{tech}"]).read_text(encoding="utf-8"))
     parts = [content["per_state"]["capacity_density"], content["per_state"]["energy_density"]]
     for part in parts:
         limits = part["upper_limits"]

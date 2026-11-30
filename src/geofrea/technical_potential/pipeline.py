@@ -1,7 +1,7 @@
 """F5 technical_potential end to end for one country: capacity, capacity factor and energy per cell, member and land scenario.
 
 Reads, per technology and land scenario, `candidates_<tech>__<scenario>.parquet` (F3), and `forcing.parquet`,
-`forcing_masked.parquet` and `members.yaml` (F4); writes under `outputs/<ISO3>/technical_potential/artifacts/`:
+`forcing_masked.parquet` and `members.yaml` (F4); writes under `outputs/<ISO3>/technical_potential/data/`:
 
   - `potential_<tech>__<scenario>.parquet`: `cell_id`, `member`, `P_MW`, `CF`, `E_MWh` (M-F5-06); a cell-member declared
     masked (M-F4-07) has no row;
@@ -518,6 +518,7 @@ def build_technology_potential(
     elevation_sensitivity_m: float | None = None,
     eligibility_dir: Path | None = None,
     siting_dir: Path | None = None,
+    tables_dir: Path | None = None,
 ) -> TechPotential:
     """Tables and aggregates of one technology for the given land scenarios.
 
@@ -790,7 +791,9 @@ def build_technology_potential(
     weibull_path: Path | None = None
     report = weibull_distribution_report(candidates[CENTRAL_SCENARIO])
     if len(report):
-        weibull_path = Path(out_dir) / scaled_name("technical_potential", f"weibull_distribution_{tech}.csv")
+        name = scaled_name("technical_potential", f"weibull_distribution_{tech}.csv")
+        weibull_path = Path(tables_dir or core_paths.output_dir(iso, "technical_potential", "tables")) / name
+        weibull_path.parent.mkdir(parents=True, exist_ok=True)
         report.to_csv(weibull_path, index=False)
         logger.info(
             "%s %s: Weibull distribution of the central candidates written to %s (information): %s",
@@ -837,6 +840,7 @@ def build_potential(
     out_dir: Path | None = None,
     siting_dir: Path | None = None,
     wind_cf_integral: str = "exact",
+    tables_dir: Path | None = None,
 ) -> PotentialSummary:
     """F5 for `iso` and the technologies of the run, in the three land scenarios.
 
@@ -914,5 +918,6 @@ def build_potential(
             elevation_sensitivity_m=elevation_sensitivity_m(land_availability, tech),
             eligibility_dir=Path(candidates_dir),
             siting_dir=Path(siting_dir),
+            tables_dir=tables_dir,
         )
     return PotentialSummary(country_code=iso, technologies=result)

@@ -6,7 +6,7 @@ What the figures of F4 show is the ensemble, not a model:
     the temperature (K) against 1995-2014, with dots where fewer than two thirds of the models agree on the sign of the change. Solar and
     temperature use the 6 GCMs of the ensemble, wind the 5 that have a wind channel (M-F4-02 item 6);
   - one sheet per variable with the SSPs in the rows and the windows in the columns (`grid_sheet`), on one scale shared by all its maps;
-  - one sheet per member (`member_sheet`), supplementary material under `figures/members/`: the same three panels for one GCM, SSP and window.
+  - one sheet per member (`member_sheet`), supplementary material under `climate_maps/maps/members/`: the same three panels for one GCM, SSP and window.
 
 A ratio is drawn as a percentage change (`(ratio - 1) x 100`), the temperature in K. The colour limits of a variable are shared by every sheet of
 the country (the percentiles of all the ensemble means, symmetric about zero for a change of a ratio), so the same colour means the same change in
@@ -501,13 +501,11 @@ def draw_country(
     for v in VARIABLES:
         sheet = grid_sheet(ctx, iso, v.key, fields, limits[v.key], members, lattice, **kw)
         save(sheet, grid_name(iso, v.key))
-    for folder in sorted({p.parent for p in written}):
-        ms.write_figures_index(folder, "climate_maps")
+    ms.write_phase_indexes(iso, "climate_maps", written, out_dir)
     if with_members:
         first_member = len(written)
         for info in members:
             sheet = member_sheet(ctx, iso, info, grids[info.member], limits, lattice, **kw)
             save(sheet, member_name(iso, info))
-        for folder in sorted({p.parent for p in written[first_member:]}):
-            ms.write_figures_index(folder, "climate_maps")
+        ms.write_phase_indexes(iso, "climate_maps", written[first_member:], out_dir)
     return written

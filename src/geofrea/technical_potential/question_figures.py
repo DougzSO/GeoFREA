@@ -747,8 +747,7 @@ def build_question_figures(
     if by_tech:
         save(land_range_chart(iso, by_tech, **kw), "potential_land_range")
         save(change_total_chart(iso, by_tech, members, **kw), "potential_change_total")
-    for folder in sorted({p.parent for p in written.values()}):
-        ms.write_figures_index(folder, "potential_maps")
+    ms.write_phase_indexes(iso, "potential_maps", list(written.values()), out_dir)
     return {k: written[k] for k in names if k in written}
 
 
@@ -798,6 +797,5 @@ def build_comparison(
         save(sheet, comparison_name("comparison", tech))
         chart = comparison_supply_chart(by_country, tech, names=names, limits=shared)
         save(chart, comparison_name("supply-curve-per-area", tech))
-    for folder in sorted({p.parent for p in written}):
-        ms.write_figures_index(folder, "potential_maps")
+    ms.write_phase_indexes(ALL_COUNTRIES, "potential_maps", written, out_dir)
     return written

@@ -216,9 +216,7 @@ def load_country_geometry(iso: str) -> CountryGeometry:
     Raises:
         SanityError: no aligned DEM, no 30 m tile, or no valid pixel (a derived range cannot be built without them).
     """
-    elevation = (
-        core_paths.phase_dir(iso, "grid_alignment", "artifacts") / f"{iso}_elevation_aligned.tif"
-    )
+    elevation = core_paths.output_path(iso, "grid_alignment", "data", f"{iso}_elevation_aligned.tif")
     if not elevation.is_file():
         raise SanityError(f"the F2a aligned DEM is missing: {elevation} (F2a must have run)")
     return country_geometry(

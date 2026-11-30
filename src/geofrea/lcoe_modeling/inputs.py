@@ -17,6 +17,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 import yaml
 
+from geofrea.core import paths as core_paths
 from geofrea.core.config_schemas import TechnologiesFile, TechnologyConfig
 from geofrea.core.constants import PRICE_BASE_YEAR_USD
 from geofrea.core.paths import data_root
@@ -259,7 +260,7 @@ class MemberCells:
 def _no_substation_note(candidates_path: Path) -> str | None:
     """Why `dist_sub_km` cannot exist when the cause is a country with no eligible substation (`poi_counts.json` of F2a), else None (OQ-086, L-069)."""
     for parent in candidates_path.parents:
-        counts_file = parent / "grid_alignment" / "artifacts" / "poi_counts.json"
+        counts_file = core_paths.output_path(parent.name, "grid_alignment", "data", "poi_counts.json", outputs=parent.parent)
         if not counts_file.is_file():
             continue
         try:

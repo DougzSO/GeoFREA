@@ -106,7 +106,8 @@ Implementation decisions are cited as `See docs/phases/F5_technical_potential.md
 - Rasters: Cloud Optimized GeoTIFF, EPSG:4326. Tables: parquet with a Pydantic schema and `schema_version`.
 - Layout and file naming follow METHODOLOGY A-08. Paths are resolved via `src/geofrea/core/paths.py`, the only module that reads data-location environment variables.
 - Map file names: `{ISO3}_{phase}_{variable}_{technology}_{scenario}_{climate}.png` (`mapstyle.figure_filename`): fields that do not apply are left out, never written as `na`; the ISO3 code is always there. Files written before COMMAND 66 keep the old pattern (`<map>__ref__na__na.png`) until their phase runs again.
-- One map per file. Figures respect `settings.yaml` `figures`. The metadata of a figure is in the text chunks of its PNG; a folder has one `figures_index.json`, no sidecar per figure.
+- One map per file. Figures respect `settings.yaml` `figures`. The metadata of a figure is in the text chunks of its PNG; the figures index of a phase is data (`<phase_name>/data[/<sub>]/figures_index__<scale>.json`, listing its maps and figures), no sidecar per figure.
+- An output path is built by `core/paths.py` and `core/scale.py` only: `outputs/<ISO3>/<phase_name>/{data|tables|figures|maps}[/<sub>]`, the summary of the phase and the manifests (A-08). A phase writes only in its own folder.
 - Map style: new maps are drawn with `src/geofrea/viz/mapstyle.py` (`docs/figures/style_guide.md`); the figures of each country and phase are listed in `docs/figures/migration_68.md`, and the colormap, scale and size of a figure come from `colormap_for`, `default_scale` and the presets in `src/geofrea/viz/mapstyle.py`.
 - Thesis outputs are produced only by F8 into `GEOFREA_DATA_DIR/outputs/thesis/`, named by their T-ID (`T-R4_max_regret_BRA_solar.png`).
 

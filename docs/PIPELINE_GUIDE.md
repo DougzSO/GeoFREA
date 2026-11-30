@@ -121,7 +121,7 @@ python main.py PRT --phases technical_potential,potential_maps   # F5 and the ma
 python main.py PRT --phases overview --rerun overview            # rerun exactly one phase (never its dependents)
 python main.py PRT --revalidate land_eligibility                 # a stale_upstream entry is still valid
 python main.py PRT --production                                  # refuse proxies and uncertain parameters without a range
-python main.py PRT --scale 0p1deg                                # the V-07 scale check (files under <phase>__0p1deg)
+python main.py PRT --scale 0p1deg                                # the V-07 scale check (file names with __0p1, manifest__0p1.json)
 python main.py PRT --phases lcoe_modeling --real-run             # F6 onwards on a real country needs --real-run (else refused, nothing runs)
 python main.py PRT --phases lcoe_modeling --plan                 # what the invocation would execute, resume or find stale; runs nothing, writes no manifest
 ```

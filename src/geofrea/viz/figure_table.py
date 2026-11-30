@@ -19,14 +19,6 @@ from geofrea.core.scale import scaled_name
 
 ALL_COUNTRIES = "ALL"  # the code in the name of a figure that compares countries
 
-# phase of the table -> phase whose `figures` folder holds its files
-_FOLDER_PHASE = {
-    "climate_maps": "climate_forcing",
-    "overview": "overview",
-    "potential_maps": "technical_potential",
-    "lcoe_maps": "lcoe_modeling",
-}
-
 _ALL = ("all",)
 _BOTH = ("summary", "all")
 _ONE = "[^_]+"  # one field of a figure name (`mapstyle.figure_filename`)
@@ -145,7 +137,7 @@ def figure_target(iso: str, phase: str, name: str, base: Path | None = None) -> 
         if row.comparison:
             base = core_paths.outputs_dir() / "comparison" / "figures"
         else:
-            base = core_paths.output_dir(iso, _FOLDER_PHASE[phase], "figures")
+            base = core_paths.output_dir(iso, phase, row.kind)
     return Path(base) / row.sub
 
 

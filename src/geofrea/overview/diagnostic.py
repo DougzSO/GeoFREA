@@ -170,7 +170,7 @@ HAZARD_MEANING = {  # panels that share a colormap say what they have in common
 
 
 def aligned_path(iso: str, stem: str) -> Path:
-    return core_paths.phase_dir(iso, "grid_alignment", "artifacts") / f"{iso}_{stem}_aligned.tif"
+    return core_paths.output_path(iso, "grid_alignment", "data", f"{iso}_{stem}_aligned.tif")
 
 
 def read_layer(

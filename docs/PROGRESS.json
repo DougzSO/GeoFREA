@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "methodology_version": "2.0.1",
+  "methodology_version": "3.0.0",
   "last_updated": "2026-11-30",
   "current_milestone": "V2-0",
   "milestones": [
@@ -41,7 +41,7 @@
       "module": "core",
       "status": "built_pending_conformance",
       "record": "docs/phases/core.md",
-      "summary": "Orchestration, manifest, fingerprints, configuration and shared utilities; kept from v1. The v1-only decision modules are removed."
+      "summary": "Orchestration, manifest, fingerprints, configuration and shared utilities; kept from v1. v1-only decision modules removed. Outputs in one folder per phase (A-08); real data not rerun."
     },
     {
       "id": "F1",
@@ -55,7 +55,7 @@
       "module": "data_quality_audit",
       "status": "built_pending_conformance",
       "record": "docs/phases/F1b_data_quality_audit.md",
-      "summary": "Kept; sanity ranges of the ISIMIP3b variables enter at COMMAND 305."
+      "summary": "Kept; sanity ranges of the ISIMIP3b variables enter at COMMAND 305. Report in tables/audit.txt."
     },
     {
       "id": "F2a",

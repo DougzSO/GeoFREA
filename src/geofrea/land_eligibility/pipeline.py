@@ -1,7 +1,7 @@
 """F3 land_eligibility end to end for one country: eligibility, 0.05 degree cells, candidate tables, maps (M-F3-01 to M-F3-06).
 
 Reads the aligned F2a rasters, the F2b physical layers and the vector sources (protected areas, lakes, rivers); writes under
-`outputs/<ISO3>/land_eligibility/artifacts/`, per technology:
+`outputs/<ISO3>/land_eligibility/data/`, per technology:
 
   - `cells_<tech>.parquet`: every 0.05 degree cell with at least one in-country pixel (areas, excluded area per constraint,
     dominant exclusion, resource and distance means weighted by eligible area, `candidate` flag);

@@ -13,11 +13,11 @@ from geofrea.lcoe_modeling.inputs import LcoeInputError, read_member_inputs
 
 def _tables(tmp_path):
     root = tmp_path / "outputs" / "ZZA"
-    (root / "grid_alignment" / "artifacts").mkdir(parents=True)
-    (root / "land_eligibility" / "artifacts").mkdir(parents=True)
+    (root / "grid_alignment" / "data").mkdir(parents=True)
+    (root / "land_eligibility" / "data").mkdir(parents=True)
     potential = root / "potential.parquet"
     pd.DataFrame({"cell_id": [1], "member": ["m"], "P_MW": [1.0], "CF": [0.2], "E_MWh": [1.0]}).to_parquet(potential)
-    candidates = root / "land_eligibility" / "artifacts" / "candidates.parquet"
+    candidates = root / "land_eligibility" / "data" / "candidates.parquet"
     pd.DataFrame({"cell_id": [1]}).to_parquet(candidates)
     return root, potential, candidates
 
@@ -31,7 +31,7 @@ def _call(potential, candidates):
 def test_a_country_with_no_eligible_substation_is_named_as_the_cause(tmp_path, monkeypatch):
     monkeypatch.setattr(inputs, "_assert_potential_matches", lambda *a, **k: None)
     root, potential, candidates = _tables(tmp_path)
-    (root / "grid_alignment" / "artifacts" / "poi_counts.json").write_text(json.dumps({"total": 1, "excluded_no_voltage": 1, "eligible": 0}), encoding="utf-8")
+    (root / "grid_alignment" / "data" / "poi_counts.json").write_text(json.dumps({"total": 1, "excluded_no_voltage": 1, "eligible": 0}), encoding="utf-8")
     with pytest.raises(LcoeInputError, match="no eligible substation") as err:
         _call(potential, candidates)
     assert "not a stale table" in str(err.value) and "dist_sub_km" in str(err.value)
@@ -43,6 +43,6 @@ def test_without_that_cause_the_message_is_the_one_about_a_table_to_run_again(tm
     root, potential, candidates = _tables(tmp_path)
     with pytest.raises(LcoeInputError, match="must run again with the Group 3 layers"):
         _call(potential, candidates)
-    (root / "grid_alignment" / "artifacts" / "poi_counts.json").write_text(json.dumps({"total": 9, "eligible": 4}), encoding="utf-8")
+    (root / "grid_alignment" / "data" / "poi_counts.json").write_text(json.dumps({"total": 9, "eligible": 4}), encoding="utf-8")
     with pytest.raises(LcoeInputError, match="must run again with the Group 3 layers"):
         _call(potential, candidates)

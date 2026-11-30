@@ -554,7 +554,7 @@ def test_a_country_that_does_not_need_the_fine_layer_leaves_no_stale_layer(tmp_p
     monkeypatch.setattr(dl, "country_needs_fine_layer", lambda ctx, iso, cell_deg: (False, 1.6))
     assert (
         dl.ensure_display_layers(
-            "ZZZ", "t", None, None, potential_dir=tmp_path, cells_dir=tmp_path, siting_dir=tmp_path
+            "ZZZ", "t", None, None, potential_dir=tmp_path, cells_dir=tmp_path, siting_dir=tmp_path, layers_dir=tmp_path
         )
         == "not needed"
     )
