@@ -181,14 +181,14 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Minimum capacity factor of a feasible cell-member (M-F7-01), as a fraction (11.5 percent). Registered by DEC-088 a; M-F7-20.",
+            "note": "Minimum capacity factor of a feasible cell-member (M-F7-01), as a fraction (11.5 percent). Registered by DEC-088 a.",
             "synthetic": false,
             "proxy": false
           },
           "tau_lcoe_usd_per_mwh": {
             "value": 54.53,
             "unit": "USD/MWh",
-            "source": "scripts/calibrate_tau_irena.py (COMMAND 159) on config/irena_reference.yaml: the F6 kernel LCOE of the IRENA (2025), Renewable Power Generation Costs in 2024, reference plant (Europe row; TIC 779 USD/kW, CF 0.15, O&M 20.73 USD/kW/yr, 25 years; the central discount rate of DEC-072; degradation 0); DEC-085 a",
+            "source": "tag v1.1: scripts/calibrate_tau_irena.py (COMMAND 159) on config/irena_reference.yaml: the F6 kernel LCOE of the IRENA (2025), Renewable Power Generation Costs in 2024, reference plant (Europe row; TIC 779 USD/kW, CF 0.15, O&M 20.73 USD/kW/yr, 25 years; the central discount rate of DEC-072; degradation 0); DEC-085 a",
             "tier": 2,
             "range": {
               "min": 41.0,
@@ -201,7 +201,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Satisficing LCOE threshold, also the cost threshold of the economic potential (M-F7-04, T-R12, H5), constant 2024 USD (S-07). Primary value: the F6 kernel LCOE of the IRENA 2024 reference plant, TIC per kW DC and solar CF AC-DC as published (DEC-087 a), degradation 0 (L-247). The published IRENA 2024 national LCOE (60 USD/MWh) lies inside the registered range, which is the tau sensitivity of H5 (not a separate run). The Portugal solar CF is the EU average, a regional proxy of the same quantity (Tier 2, L-242).",
+            "note": "Satisficing LCOE threshold, also the cost threshold of the economic potential (T-R12, H5), constant 2024 USD (S-07). Primary value: the F6 kernel LCOE of the IRENA 2024 reference plant, TIC per kW DC and solar CF AC-DC as published (DEC-087 a), degradation 0 (L-247). The published IRENA 2024 national LCOE (60 USD/MWh) lies inside the registered range, which is the tau sensitivity of H5 (not a separate run). The Portugal solar CF is the EU average, a regional proxy of the same quantity (Tier 2, L-242).",
             "synthetic": false,
             "proxy": false,
             "currency": "USD",
@@ -217,7 +217,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Share of the F7 set, by count, that forms the top-k (M-F7-05), 0 < p_k <= 100. Primary 10; 5 and 20 are the sensitivities (DEC-085 d, M-F7-19).",
+            "note": "Share of the F7 set, by count, that forms the top-k, 0 < p_k <= 100. Primary 10; 5 and 20 are the sensitivities (DEC-085 d).",
             "synthetic": false,
             "proxy": false
           },
@@ -433,7 +433,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Recomputed with the turbine data: 3.333 / 4.999 / 7.141 MW/km2 with D = 129.82 m, 3.324 / 4.985 / 7.122 with D = 130 m; both within 1 percent of the .tex values, which are kept (docs/_audit/groups1-2_implementation_report.md). Scenario-coupled, not sampled.",
+            "note": "Recomputed with the turbine data: 3.333 / 4.999 / 7.141 MW/km2 with D = 129.82 m, 3.324 / 4.985 / 7.122 with D = 130 m; both within 1 percent of the .tex values, which are kept (tag v1.1: docs/_audit/groups1-2_implementation_report.md). Scenario-coupled, not sampled.",
             "synthetic": false,
             "proxy": false,
             "scenario_values": {
@@ -486,14 +486,14 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Minimum capacity factor of a feasible cell-member (M-F7-01), as a fraction; 0 is no floor. A wind floor is a post hoc sensitivity after the validation of OQ-114 (DEC-088 b; M-F7-20).",
+            "note": "Minimum capacity factor of a feasible cell-member (M-F7-01), as a fraction; 0 is no floor. A wind floor is a post hoc sensitivity after the validation of OQ-114 (DEC-088 b).",
             "synthetic": false,
             "proxy": false
           },
           "tau_lcoe_usd_per_mwh": {
             "value": 49.64,
             "unit": "USD/MWh",
-            "source": "scripts/calibrate_tau_irena.py (COMMAND 159) on config/irena_reference.yaml: the F6 kernel LCOE of the IRENA (2025), Renewable Power Generation Costs in 2024, reference plant (Europe row; TIC 1659 USD/kW, CF 0.34, O&M 45 USD/kW/yr, 25 years; the central discount rate of DEC-072; degradation 0); DEC-085 a",
+            "source": "tag v1.1: scripts/calibrate_tau_irena.py (COMMAND 159) on config/irena_reference.yaml: the F6 kernel LCOE of the IRENA (2025), Renewable Power Generation Costs in 2024, reference plant (Europe row; TIC 1659 USD/kW, CF 0.34, O&M 45 USD/kW/yr, 25 years; the central discount rate of DEC-072; degradation 0); DEC-085 a",
             "tier": 2,
             "range": {
               "min": 34.0,
@@ -506,7 +506,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Satisficing LCOE threshold, also the cost threshold of the economic potential (M-F7-04, T-R12, H5), constant 2024 USD (S-07). Primary value: the F6 kernel LCOE of the IRENA 2024 reference plant, TIC and CF AC-to-AC as published (DEC-087 a), degradation 0 (L-247). The published IRENA 2024 national LCOE (51 USD/MWh) lies inside the registered range, which is the tau sensitivity of H5 (not a separate run).",
+            "note": "Satisficing LCOE threshold, also the cost threshold of the economic potential (T-R12, H5), constant 2024 USD (S-07). Primary value: the F6 kernel LCOE of the IRENA 2024 reference plant, TIC and CF AC-to-AC as published (DEC-087 a), degradation 0 (L-247). The published IRENA 2024 national LCOE (51 USD/MWh) lies inside the registered range, which is the tau sensitivity of H5 (not a separate run).",
             "synthetic": false,
             "proxy": false,
             "currency": "USD",
@@ -522,7 +522,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Share of the F7 set, by count, that forms the top-k (M-F7-05), 0 < p_k <= 100. Primary 10; 5 and 20 are the sensitivities (DEC-085 d, M-F7-19).",
+            "note": "Share of the F7 set, by count, that forms the top-k, 0 < p_k <= 100. Primary 10; 5 and 20 are the sensitivities (DEC-085 d).",
             "synthetic": false,
             "proxy": false
           },
@@ -589,7 +589,7 @@
           "verified_by": null,
           "verified_date": null,
           "verification_method": "unverified",
-          "note": "Author's choice (Tier 2). Evidence: REN Dados Tecnicos 2024 (https://www.ren.pt/media/al3n1imk/ren-dados-tecnicos-2024.pdf, pp. 8-9): the national transmission grid has lines at 150 kV (2,533 km), 220 kV (3,886 km) and 400 kV (3,242 km) at the end of 2024; 150 kV is its lowest voltage. docs/_audit/vth_evidence_85.md.",
+          "note": "Author's choice (Tier 2). Evidence: REN Dados Tecnicos 2024 (https://www.ren.pt/media/al3n1imk/ren-dados-tecnicos-2024.pdf, pp. 8-9): the national transmission grid has lines at 150 kV (2,533 km), 220 kV (3,886 km) and 400 kV (3,242 km) at the end of 2024; 150 kV is its lowest voltage. tag v1.1: docs/_audit/vth_evidence_85.md.",
           "status": "author_choice",
           "synthetic": false,
           "proxy": false
@@ -744,7 +744,7 @@
           "source": null,
           "status": "to_be_sourced",
           "tier": null,
-          "note": "No sourced access-road cost for this country (COMMAND 85): the central scenario bills no road (road_cost_excluded); the cost stays to_be_sourced (OQ-001). See docs/_audit/group3_costs_85.md.",
+          "note": "No sourced access-road cost for this country (COMMAND 85): the central scenario bills no road (road_cost_excluded); the cost stays to_be_sourced (OQ-001). See docs/evidence/costs/group3_costs_85.md.",
           "open_question": "OQ-001"
         },
         "conversion_indices_path": "external/world_bank/conversion_indices.json",
@@ -947,14 +947,14 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Minimum capacity factor of a feasible cell-member (M-F7-01), as a fraction (11.5 percent). Registered by DEC-088 a; M-F7-20.",
+            "note": "Minimum capacity factor of a feasible cell-member (M-F7-01), as a fraction (11.5 percent). Registered by DEC-088 a.",
             "synthetic": false,
             "proxy": false
           },
           "tau_lcoe_usd_per_mwh": {
             "value": 43.97,
             "unit": "USD/MWh",
-            "source": "scripts/calibrate_tau_irena.py (COMMAND 159) on config/irena_reference.yaml: the F6 kernel LCOE of the IRENA (2025), Renewable Power Generation Costs in 2024, reference plant (Brazil row; TIC 724 USD/kW, CF 0.2, O&M 10.95 USD/kW/yr, 25 years; the central discount rate of DEC-072; degradation 0); DEC-085 a",
+            "source": "tag v1.1: scripts/calibrate_tau_irena.py (COMMAND 159) on config/irena_reference.yaml: the F6 kernel LCOE of the IRENA (2025), Renewable Power Generation Costs in 2024, reference plant (Brazil row; TIC 724 USD/kW, CF 0.2, O&M 10.95 USD/kW/yr, 25 years; the central discount rate of DEC-072; degradation 0); DEC-085 a",
             "tier": 1,
             "range": {
               "min": 36.0,
@@ -967,7 +967,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Satisficing LCOE threshold, also the cost threshold of the economic potential (M-F7-04, T-R12, H5), constant 2024 USD (S-07). Primary value: the F6 kernel LCOE of the IRENA 2024 reference plant, TIC per kW DC and solar CF AC-DC as published (DEC-087 a), degradation 0 (L-247). The published IRENA 2024 national LCOE (48 USD/MWh) lies inside the registered range, which is the tau sensitivity of H5 (not a separate run).",
+            "note": "Satisficing LCOE threshold, also the cost threshold of the economic potential (T-R12, H5), constant 2024 USD (S-07). Primary value: the F6 kernel LCOE of the IRENA 2024 reference plant, TIC per kW DC and solar CF AC-DC as published (DEC-087 a), degradation 0 (L-247). The published IRENA 2024 national LCOE (48 USD/MWh) lies inside the registered range, which is the tau sensitivity of H5 (not a separate run).",
             "synthetic": false,
             "proxy": false,
             "currency": "USD",
@@ -983,7 +983,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Share of the F7 set, by count, that forms the top-k (M-F7-05), 0 < p_k <= 100. Primary 10; 5 and 20 are the sensitivities (DEC-085 d, M-F7-19).",
+            "note": "Share of the F7 set, by count, that forms the top-k, 0 < p_k <= 100. Primary 10; 5 and 20 are the sensitivities (DEC-085 d).",
             "synthetic": false,
             "proxy": false
           },
@@ -1199,7 +1199,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Recomputed with the turbine data: 3.333 / 4.999 / 7.141 MW/km2 with D = 129.82 m, 3.324 / 4.985 / 7.122 with D = 130 m; both within 1 percent of the .tex values, which are kept (docs/_audit/groups1-2_implementation_report.md). Scenario-coupled, not sampled.",
+            "note": "Recomputed with the turbine data: 3.333 / 4.999 / 7.141 MW/km2 with D = 129.82 m, 3.324 / 4.985 / 7.122 with D = 130 m; both within 1 percent of the .tex values, which are kept (tag v1.1: docs/_audit/groups1-2_implementation_report.md). Scenario-coupled, not sampled.",
             "synthetic": false,
             "proxy": false,
             "scenario_values": {
@@ -1252,14 +1252,14 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Minimum capacity factor of a feasible cell-member (M-F7-01), as a fraction; 0 is no floor. A wind floor is a post hoc sensitivity after the validation of OQ-114 (DEC-088 b; M-F7-20).",
+            "note": "Minimum capacity factor of a feasible cell-member (M-F7-01), as a fraction; 0 is no floor. A wind floor is a post hoc sensitivity after the validation of OQ-114 (DEC-088 b).",
             "synthetic": false,
             "proxy": false
           },
           "tau_lcoe_usd_per_mwh": {
             "value": 31.95,
             "unit": "USD/MWh",
-            "source": "scripts/calibrate_tau_irena.py (COMMAND 159) on config/irena_reference.yaml: the F6 kernel LCOE of the IRENA (2025), Renewable Power Generation Costs in 2024, reference plant (Brazil row; TIC 1307 USD/kW, CF 0.53, O&M 29 USD/kW/yr, 25 years; the central discount rate of DEC-072; degradation 0); DEC-085 a",
+            "source": "tag v1.1: scripts/calibrate_tau_irena.py (COMMAND 159) on config/irena_reference.yaml: the F6 kernel LCOE of the IRENA (2025), Renewable Power Generation Costs in 2024, reference plant (Brazil row; TIC 1307 USD/kW, CF 0.53, O&M 29 USD/kW/yr, 25 years; the central discount rate of DEC-072; degradation 0); DEC-085 a",
             "tier": 1,
             "range": {
               "min": 24.0,
@@ -1272,7 +1272,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Satisficing LCOE threshold, also the cost threshold of the economic potential (M-F7-04, T-R12, H5), constant 2024 USD (S-07). Primary value: the F6 kernel LCOE of the IRENA 2024 reference plant, TIC and CF AC-to-AC as published (DEC-087 a), degradation 0 (L-247). The published IRENA 2024 national LCOE (30 USD/MWh) lies inside the registered range, which is the tau sensitivity of H5 (not a separate run).",
+            "note": "Satisficing LCOE threshold, also the cost threshold of the economic potential (T-R12, H5), constant 2024 USD (S-07). Primary value: the F6 kernel LCOE of the IRENA 2024 reference plant, TIC and CF AC-to-AC as published (DEC-087 a), degradation 0 (L-247). The published IRENA 2024 national LCOE (30 USD/MWh) lies inside the registered range, which is the tau sensitivity of H5 (not a separate run).",
             "synthetic": false,
             "proxy": false,
             "currency": "USD",
@@ -1288,7 +1288,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Share of the F7 set, by count, that forms the top-k (M-F7-05), 0 < p_k <= 100. Primary 10; 5 and 20 are the sensitivities (DEC-085 d, M-F7-19).",
+            "note": "Share of the F7 set, by count, that forms the top-k, 0 < p_k <= 100. Primary 10; 5 and 20 are the sensitivities (DEC-085 d).",
             "synthetic": false,
             "proxy": false
           },
@@ -1355,7 +1355,7 @@
           "verified_by": null,
           "verified_date": null,
           "verification_method": "unverified",
-          "note": "Author's choice (Tier 2). Evidence: ONS Procedimentos de Rede, Submodulo 3.1, item 1.7 (connection of generation to a distributor's facilities above 69 kV is within the ONS minimum technical requirements); no clause names 138 kV; the Basic Network starts at 230 kV. docs/_audit/vth_evidence_85.md.",
+          "note": "Author's choice (Tier 2). Evidence: ONS Procedimentos de Rede, Submodulo 3.1, item 1.7 (connection of generation to a distributor's facilities above 69 kV is within the ONS minimum technical requirements); no clause names 138 kV; the Basic Network starts at 230 kV. tag v1.1: docs/_audit/vth_evidence_85.md.",
           "status": "author_choice",
           "synthetic": false,
           "proxy": false
@@ -1480,7 +1480,7 @@
           "source": "epeR1ModularCosts",
           "status": "sourced",
           "tier": 2,
-          "note": "ANEEL modular cost per km of a 138 kV single-circuit line (single conductor 336.4 to 954 MCM) as applied in seven cases of three EPE R1 transmission studies (EPE-DEE-RE-043/2023, EPE-DEE-RE-039/2019, EPE-DEE-RE-075/2019), each deflated from its price base (Mar/2023, Jun/2017, May/2019) to 2024 BRL with the World Bank GDP deflator. Median of the 7 cases; range = Q1-Q3. Reference modular costs, not as-built investments. Cases: docs/_audit/bra_line_138_86.md.",
+          "note": "ANEEL modular cost per km of a 138 kV single-circuit line (single conductor 336.4 to 954 MCM) as applied in seven cases of three EPE R1 transmission studies (EPE-DEE-RE-043/2023, EPE-DEE-RE-039/2019, EPE-DEE-RE-075/2019), each deflated from its price base (Mar/2023, Jun/2017, May/2019) to 2024 BRL with the World Bank GDP deflator. Median of the 7 cases; range = Q1-Q3. Reference modular costs, not as-built investments. Cases: tag v1.1: docs/_audit/bra_line_138_86.md.",
           "open_question": "OQ-001"
         },
         "bay_cost": {
@@ -1495,7 +1495,7 @@
           "source": "aneelBPR",
           "status": "verify",
           "tier": 2,
-          "note": "ANEEL BPR open data (generated 2026-11-01): Module Entrada de Linha (EL) 138 kV, arrangement BPT = sum of price x quantity of every item of banco-preco-referencia-item-modulo-manobra.csv (UAR equipment 1,389,043 + COM minor components 396,376 = 1,785,418) + the infrastructure-of-switching module of 138 kV (201,770, banco-preco-referencia-item-infraestrutura-manobra.csv) = BRL 1,987,188. Range = the other arrangements of the same module: BS 1,884,382 (low), BD5 2,061,514 (high). Items carry their own reference index (most 5-6/2017, eight COM items 12/2011, one 5/2007): price_year 2017 is the dominant index, not a single date. Composition (UAR + COM + infrastructure per module) follows the BPR methodology (REH 758/2009, 2514/2019; PRORET 9.1); confirm with bpr@aneel.gov.br. See docs/_audit/group3_costs_85.md.",
+          "note": "ANEEL BPR open data (generated 2026-11-01): Module Entrada de Linha (EL) 138 kV, arrangement BPT = sum of price x quantity of every item of banco-preco-referencia-item-modulo-manobra.csv (UAR equipment 1,389,043 + COM minor components 396,376 = 1,785,418) + the infrastructure-of-switching module of 138 kV (201,770, banco-preco-referencia-item-infraestrutura-manobra.csv) = BRL 1,987,188. Range = the other arrangements of the same module: BS 1,884,382 (low), BD5 2,061,514 (high). Items carry their own reference index (most 5-6/2017, eight COM items 12/2011, one 5/2007): price_year 2017 is the dominant index, not a single date. Composition (UAR + COM + infrastructure per module) follows the BPR methodology (REH 758/2009, 2514/2019; PRORET 9.1); confirm with bpr@aneel.gov.br. See docs/evidence/costs/group3_costs_85.md.",
           "open_question": "OQ-001"
         },
         "road_cost_per_km": {
@@ -1510,7 +1510,7 @@
           "source": null,
           "status": "to_be_sourced",
           "tier": null,
-          "note": "No sourced access-road cost for this country (COMMAND 85): the central scenario bills no road (road_cost_excluded); the cost stays to_be_sourced (OQ-001). See docs/_audit/group3_costs_85.md.",
+          "note": "No sourced access-road cost for this country (COMMAND 85): the central scenario bills no road (road_cost_excluded); the cost stays to_be_sourced (OQ-001). See docs/evidence/costs/group3_costs_85.md.",
           "open_question": "OQ-001"
         },
         "conversion_indices_path": "external/world_bank/conversion_indices.json",
@@ -1713,14 +1713,14 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Minimum capacity factor of a feasible cell-member (M-F7-01), as a fraction (11.5 percent). Registered by DEC-088 a; M-F7-20. Measured on the eligible cells (central scenario, reference member m0, CF per kWp DC): 127 of 93701 cells (0.1355 percent) in IND are below 0.115; none in BRA (190521 cells) and PRT (3415 cells).",
+            "note": "Minimum capacity factor of a feasible cell-member (M-F7-01), as a fraction (11.5 percent). Registered by DEC-088 a. Measured on the eligible cells (central scenario, reference member m0, CF per kWp DC): 127 of 93701 cells (0.1355 percent) in IND are below 0.115; none in BRA (190521 cells) and PRT (3415 cells).",
             "synthetic": false,
             "proxy": false
           },
           "tau_lcoe_usd_per_mwh": {
             "value": 28.26,
             "unit": "USD/MWh",
-            "source": "scripts/calibrate_tau_irena.py (COMMAND 159) on config/irena_reference.yaml: the F6 kernel LCOE of the IRENA (2025), Renewable Power Generation Costs in 2024, reference plant (India row; TIC 525 USD/kW, CF 0.18, O&M 10.95 USD/kW/yr, 25 years; the central discount rate of DEC-072; degradation 0); DEC-085 a",
+            "source": "tag v1.1: scripts/calibrate_tau_irena.py (COMMAND 159) on config/irena_reference.yaml: the F6 kernel LCOE of the IRENA (2025), Renewable Power Generation Costs in 2024, reference plant (India row; TIC 525 USD/kW, CF 0.18, O&M 10.95 USD/kW/yr, 25 years; the central discount rate of DEC-072; degradation 0); DEC-085 a",
             "tier": 1,
             "range": {
               "min": 28.26,
@@ -1733,7 +1733,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Satisficing LCOE threshold, also the cost threshold of the economic potential (M-F7-04, T-R12, H5), constant 2024 USD (S-07). Primary value: the F6 kernel LCOE of the IRENA 2024 reference plant, TIC per kW DC and solar CF AC-DC as published (DEC-087 a), degradation 0 (L-247). The published IRENA 2024 national LCOE (38 USD/MWh) lies inside the registered range, which is the tau sensitivity of H5 (not a separate run). The published p5 and p95 are 32 and 59 USD/MWh; the primary is below the p5, so the registered range was extended down to the primary (DEC-089 a, L-245).",
+            "note": "Satisficing LCOE threshold, also the cost threshold of the economic potential (T-R12, H5), constant 2024 USD (S-07). Primary value: the F6 kernel LCOE of the IRENA 2024 reference plant, TIC per kW DC and solar CF AC-DC as published (DEC-087 a), degradation 0 (L-247). The published IRENA 2024 national LCOE (38 USD/MWh) lies inside the registered range, which is the tau sensitivity of H5 (not a separate run). The published p5 and p95 are 32 and 59 USD/MWh; the primary is below the p5, so the registered range was extended down to the primary (DEC-089 a, L-245).",
             "synthetic": false,
             "proxy": false,
             "currency": "USD",
@@ -1749,7 +1749,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Share of the F7 set, by count, that forms the top-k (M-F7-05), 0 < p_k <= 100. Primary 10; 5 and 20 are the sensitivities (DEC-085 d, M-F7-19).",
+            "note": "Share of the F7 set, by count, that forms the top-k, 0 < p_k <= 100. Primary 10; 5 and 20 are the sensitivities (DEC-085 d).",
             "synthetic": false,
             "proxy": false
           },
@@ -1965,7 +1965,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Recomputed with the turbine data: 3.333 / 4.999 / 7.141 MW/km2 with D = 129.82 m, 3.324 / 4.985 / 7.122 with D = 130 m; both within 1 percent of the .tex values, which are kept (docs/_audit/groups1-2_implementation_report.md). Scenario-coupled, not sampled.",
+            "note": "Recomputed with the turbine data: 3.333 / 4.999 / 7.141 MW/km2 with D = 129.82 m, 3.324 / 4.985 / 7.122 with D = 130 m; both within 1 percent of the .tex values, which are kept (tag v1.1: docs/_audit/groups1-2_implementation_report.md). Scenario-coupled, not sampled.",
             "synthetic": false,
             "proxy": false,
             "scenario_values": {
@@ -2018,14 +2018,14 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Minimum capacity factor of a feasible cell-member (M-F7-01), as a fraction; 0 is no floor. A wind floor is a post hoc sensitivity after the validation of OQ-114 (DEC-088 b; M-F7-20).",
+            "note": "Minimum capacity factor of a feasible cell-member (M-F7-01), as a fraction; 0 is no floor. A wind floor is a post hoc sensitivity after the validation of OQ-114 (DEC-088 b).",
             "synthetic": false,
             "proxy": false
           },
           "tau_lcoe_usd_per_mwh": {
             "value": 36.43,
             "unit": "USD/MWh",
-            "source": "scripts/calibrate_tau_irena.py (COMMAND 159) on config/irena_reference.yaml: the F6 kernel LCOE of the IRENA (2025), Renewable Power Generation Costs in 2024, reference plant (India row; TIC 1110 USD/kW, CF 0.29, O&M 23 USD/kW/yr, 25 years; the central discount rate of DEC-072; degradation 0); DEC-085 a",
+            "source": "tag v1.1: scripts/calibrate_tau_irena.py (COMMAND 159) on config/irena_reference.yaml: the F6 kernel LCOE of the IRENA (2025), Renewable Power Generation Costs in 2024, reference plant (India row; TIC 1110 USD/kW, CF 0.29, O&M 23 USD/kW/yr, 25 years; the central discount rate of DEC-072; degradation 0); DEC-085 a",
             "tier": 1,
             "range": {
               "min": 36.43,
@@ -2038,7 +2038,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Satisficing LCOE threshold, also the cost threshold of the economic potential (M-F7-04, T-R12, H5), constant 2024 USD (S-07). Primary value: the F6 kernel LCOE of the IRENA 2024 reference plant, TIC and CF AC-to-AC as published (DEC-087 a), degradation 0 (L-247). The published IRENA 2024 national LCOE (48 USD/MWh) lies inside the registered range, which is the tau sensitivity of H5 (not a separate run). The published p5 and p95 are 43 and 53 USD/MWh; the primary is below the p5, so the registered range was extended down to the primary (DEC-089 a, L-245).",
+            "note": "Satisficing LCOE threshold, also the cost threshold of the economic potential (T-R12, H5), constant 2024 USD (S-07). Primary value: the F6 kernel LCOE of the IRENA 2024 reference plant, TIC and CF AC-to-AC as published (DEC-087 a), degradation 0 (L-247). The published IRENA 2024 national LCOE (48 USD/MWh) lies inside the registered range, which is the tau sensitivity of H5 (not a separate run). The published p5 and p95 are 43 and 53 USD/MWh; the primary is below the p5, so the registered range was extended down to the primary (DEC-089 a, L-245).",
             "synthetic": false,
             "proxy": false,
             "currency": "USD",
@@ -2054,7 +2054,7 @@
             "verified_by": null,
             "verified_date": null,
             "verification_method": "unverified",
-            "note": "Share of the F7 set, by count, that forms the top-k (M-F7-05), 0 < p_k <= 100. Primary 10; 5 and 20 are the sensitivities (DEC-085 d, M-F7-19).",
+            "note": "Share of the F7 set, by count, that forms the top-k, 0 < p_k <= 100. Primary 10; 5 and 20 are the sensitivities (DEC-085 d).",
             "synthetic": false,
             "proxy": false
           },
@@ -2121,7 +2121,7 @@
           "verified_by": null,
           "verified_date": null,
           "verification_method": "unverified",
-          "note": "Author's choice (Tier 2). Evidence: CERC GNA Regulations 2022, Reg. 4.1(a)-(b): 50 MW and above for Connectivity; Reg. 8.2(a) lists ISTS terminal bays at 132, 220/230, 400 and 765 kV, so no clause fixes 220 kV; the 132 kV sensitivity layer poi_sensitivity covers the lower level. docs/_audit/vth_evidence_85.md.",
+          "note": "Author's choice (Tier 2). Evidence: CERC GNA Regulations 2022, Reg. 4.1(a)-(b): 50 MW and above for Connectivity; Reg. 8.2(a) lists ISTS terminal bays at 132, 220/230, 400 and 765 kV, so no clause fixes 220 kV; the 132 kV sensitivity layer poi_sensitivity covers the lower level. tag v1.1: docs/_audit/vth_evidence_85.md.",
           "status": "author_choice",
           "synthetic": false,
           "proxy": false
@@ -2276,7 +2276,7 @@
           "source": null,
           "status": "to_be_sourced",
           "tier": null,
-          "note": "No sourced access-road cost for this country (COMMAND 85): the central scenario bills no road (road_cost_excluded); the cost stays to_be_sourced (OQ-001). See docs/_audit/group3_costs_85.md.",
+          "note": "No sourced access-road cost for this country (COMMAND 85): the central scenario bills no road (road_cost_excluded); the cost stays to_be_sourced (OQ-001). See docs/evidence/costs/group3_costs_85.md.",
           "open_question": "OQ-001"
         },
         "conversion_indices_path": "external/world_bank/conversion_indices.json",

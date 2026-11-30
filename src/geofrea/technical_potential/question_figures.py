@@ -48,9 +48,11 @@ from geofrea.climate_forcing.figures import (
 from geofrea.climate_forcing.members import REFERENCE_MEMBER_ID
 from geofrea.core import paths as core_paths
 from geofrea.core.constants import HOURS_PER_YEAR
+from geofrea.core.scale import scaled_name
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.charts import ChartFigure, curves, interval_rows, new_chart
 from geofrea.viz.context import MapContext, lattice_of, technology_name, to_grid
+from geofrea.viz.figure_table import figure_path
 from geofrea.viz.panels import PanelFigure, add_panel_colorbar, new_panels, stipple_note
 
 logger = logging.getLogger("geofrea.technical_potential.question_figures")
@@ -101,13 +103,13 @@ def read_tech(
     """The tables of `tech` of the country `iso`. `with_members` also keeps the rows of every climate member of the central scenario (the
     change maps need them; the comparison does not)."""
     potential_dir = Path(
-        potential_dir or core_paths.phase_dir(iso, "technical_potential", "artifacts")
+        potential_dir or core_paths.output_dir(iso, "technical_potential", "data")
     )
-    cells_dir = Path(cells_dir or core_paths.phase_dir(iso, "land_eligibility", "artifacts"))
+    cells_dir = Path(cells_dir or core_paths.output_dir(iso, "land_eligibility", "data"))
     reference: dict[str, pd.DataFrame] = {}
     members: dict[str, pd.DataFrame] = {}
     for scenario in ORDER:
-        path = potential_dir / f"potential_{tech}__{scenario}.parquet"
+        path = potential_dir / scaled_name("technical_potential", f"potential_{tech}__{scenario}.parquet")
         if not path.is_file():
             raise ThesisFiguresError(f"missing input {path}")
         table = pd.read_parquet(path, columns=["cell_id", "member", "P_MW", "CF", "E_MWh"])
@@ -115,13 +117,13 @@ def read_tech(
         reference[scenario] = table[is_reference].reset_index(drop=True)
         if scenario == CENTRAL and with_members:
             members[CENTRAL] = table[~is_reference].reset_index(drop=True)
-    aggregates_path = potential_dir / f"potential_aggregates_{tech}.parquet"
+    aggregates_path = potential_dir / scaled_name("technical_potential", f"potential_aggregates_{tech}.parquet")
     if not aggregates_path.is_file():
         raise ThesisFiguresError(f"missing input {aggregates_path}")
     eligible: dict[str, float] = {}
     area = math.nan
     for scenario in ORDER:
-        path = cells_dir / f"cells_{tech}__{scenario}.parquet"
+        path = cells_dir / scaled_name("land_eligibility", f"cells_{tech}__{scenario}.parquet")
         if not path.is_file():
             raise ThesisFiguresError(f"missing input {path}")
         cells = pd.read_parquet(path, columns=["cell_area_km2", "eligible_area_km2"])
@@ -507,10 +509,6 @@ def _country_name(iso: str) -> str:
         return iso
 
 
-def comparison_dir() -> Path:
-    return Path(core_paths.outputs_dir()) / "comparison" / "figures"
-
-
 def comparison_name(variable: str, tech: str) -> str:
     return ms.figure_filename(ALL_COUNTRIES, FIGURE_PHASE, variable, tech, SCENARIO_FILE, "ref")
 
@@ -708,7 +706,7 @@ def build_question_figures(
     iso: str,
     technologies: Sequence[str],
     ctx: MapContext,
-    out_dir: Path,
+    out_dir: Path | None = None,
     *,
     potential_dir: Path | None = None,
     cells_dir: Path | None = None,
@@ -718,9 +716,8 @@ def build_question_figures(
     preset: str = "thesis",
 ) -> dict[str, Path]:
     """The figures of items 1, 3 and 4 of one country, by artifact key. A technology without candidate cells is left out of every figure."""
-    out_dir = Path(out_dir)
     members_yaml = Path(
-        members_yaml or core_paths.phase_dir(iso, "climate_forcing", "artifacts") / "members.yaml"
+        members_yaml or core_paths.output_path(iso, "climate_forcing", "data", "members.yaml")
     )
     if not members_yaml.is_file():
         raise ThesisFiguresError(f"missing input {members_yaml}")
@@ -735,27 +732,22 @@ def build_question_figures(
     names = question_figure_names(iso, technologies)
     written: dict[str, Path] = {}
     kw = {"preset": preset, "country": country}
+
+    def save(figure, key: str) -> None:
+        written[key] = ms.save_png(figure, figure_path(iso, "potential_maps", names[key], out_dir))
+
     for tech, data in by_tech.items():
         shared = cf_limits(list(data.reference.values()))
         for quantity in ("capacity", "energy"):
             chart = supply_chart(iso, data, quantity, limits=shared, **kw)
-            key = f"potential_supply_curve_{quantity}_{tech}"
-            written[key] = ms.save_png(chart, out_dir / names[key])
+            save(chart, f"potential_supply_curve_{quantity}_{tech}")
         sheet = change_sheet(ctx, iso, data, members, display_smoothing=display_smoothing, **kw)
-        key = f"potential_change_map_{tech}"
-        written[key] = ms.save_png(sheet, out_dir / names[key])
+        save(sheet, f"potential_change_map_{tech}")
         data.members.clear()  # the rows of the members are large: the rest of the figures needs only the aggregates
     if by_tech:
-        chart = land_range_chart(iso, by_tech, **kw)
-        written["potential_land_range"] = ms.save_png(
-            chart, out_dir / names["potential_land_range"]
-        )
-        chart = change_total_chart(iso, by_tech, members, **kw)
-        written["potential_change_total"] = ms.save_png(
-            chart, out_dir / names["potential_change_total"]
-        )
-    if written:
-        ms.write_figures_index(out_dir)
+        save(land_range_chart(iso, by_tech, **kw), "potential_land_range")
+        save(change_total_chart(iso, by_tech, members, **kw), "potential_change_total")
+    ms.write_phase_indexes(iso, "potential_maps", list(written.values()), out_dir)
     return {k: written[k] for k in names if k in written}
 
 
@@ -768,16 +760,13 @@ def build_comparison(
 ) -> list[Path]:
     """The comparison figures of the countries that have the tables of F3, F4 and F5 (a country that lacks them is left out and the log says
     so); nothing is drawn for fewer than two countries. They go to `outputs/comparison/figures/`."""
-    out_dir = Path(out_dir or comparison_dir())
     names = names or {iso: _country_name(iso) for iso in countries}
     available = []
     for iso in countries:
         try:
             for tech in technologies:
                 read_tech(iso, tech, with_members=False)
-            if not (
-                core_paths.phase_dir(iso, "climate_forcing", "artifacts") / "members.yaml"
-            ).is_file():
+            if not core_paths.output_path(iso, "climate_forcing", "data", "members.yaml").is_file():
                 raise ThesisFiguresError("members.yaml")
             available.append(iso)
         except (ThesisFiguresError, FileNotFoundError, OSError) as error:
@@ -786,12 +775,14 @@ def build_comparison(
         logger.warning("fewer than two countries have the tables of F5: no comparison figure")
         return []
     members = {
-        iso: read_members(
-            core_paths.phase_dir(iso, "climate_forcing", "artifacts") / "members.yaml"
-        )
+        iso: read_members(core_paths.output_path(iso, "climate_forcing", "data", "members.yaml"))
         for iso in available
     }
     written: list[Path] = []
+
+    def save(figure, name: str) -> None:
+        written.append(ms.save_png(figure, figure_path(ALL_COUNTRIES, "potential_maps", name, out_dir)))
+
     for tech in technologies:
         by_country = {iso: read_tech(iso, tech, with_members=False) for iso in available}
         by_country = {
@@ -803,9 +794,8 @@ def build_comparison(
         sheet = comparison_sheet(
             by_country, tech, {i: members[i] for i in by_country}, names=names, limits=shared
         )
-        written.append(ms.save_png(sheet, out_dir / comparison_name("comparison", tech)))
+        save(sheet, comparison_name("comparison", tech))
         chart = comparison_supply_chart(by_country, tech, names=names, limits=shared)
-        written.append(ms.save_png(chart, out_dir / comparison_name("supply-curve-per-area", tech)))
-    if written:
-        ms.write_figures_index(out_dir)
+        save(chart, comparison_name("supply-curve-per-area", tech))
+    ms.write_phase_indexes(ALL_COUNTRIES, "potential_maps", written, out_dir)
     return written

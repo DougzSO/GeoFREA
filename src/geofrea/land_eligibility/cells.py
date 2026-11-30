@@ -33,7 +33,7 @@ from geofrea.core.constants import (
     CELL_ORIGIN_LON,
 )
 from geofrea.core.geodesy import wgs84_km_per_degree
-from geofrea.core.scale import active_scale
+from geofrea.core.scale import active_scale, scaled_name
 
 N_COLS: int = round(360.0 / CELL_DEG)  # 7200: the lattice of the default scale
 N_ROWS: int = round(180.0 / CELL_DEG)  # 3600
@@ -168,8 +168,9 @@ def pad_to_window(a: np.ndarray, window: LatticeWindow, fill: float | bool = 0) 
 def eligible_fraction_file(tech: str, scenario: str) -> str:
     """File name of the pixel eligible fraction of a technology in a land scenario: `eligible_fraction_<tech>.tif` for the central one (the
     raster the maps read) and `eligible_fraction_<tech>__<scenario>.tif` for the others, which F5 reads to aggregate the wind pixel capacity
-    factors with the weights of each scenario (D-F5-038)."""
-    return f"eligible_fraction_{tech}.tif" if scenario == "central" else f"eligible_fraction_{tech}__{scenario}.tif"
+    factors with the weights of each scenario (D-F5-038); both with the suffix of the active scale."""
+    name = f"eligible_fraction_{tech}.tif" if scenario == "central" else f"eligible_fraction_{tech}__{scenario}.tif"
+    return scaled_name("land_eligibility", name)
 
 
 _STRIPE_PIXELS = 4_000_000  # pixels of one stripe of cell rows in `aggregate_to_cells` (32 MB as float64)

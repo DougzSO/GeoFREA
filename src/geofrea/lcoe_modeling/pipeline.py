@@ -1,18 +1,18 @@
 """F6 lcoe_modeling end to end for one country: LCOE summaries, design matrix and nominal supply curves per technology.
 
 Reads, per technology, `potential_<tech>__central.parquet` (F5), `candidates_<tech>__central.parquet` (F3: the real distances),
-`forcing.parquet` and `members.yaml` (F4); writes under `outputs/<ISO3>/lcoe_modeling/artifacts/`:
+`forcing.parquet` and `members.yaml` (F4); writes under `outputs/<ISO3>/lcoe_modeling/data/`:
 
-  - `lcoe_summary_<tech>.parquet`: per (cell, member), the nominal LCOE and the mean, variance, p10, p50 and p90 over the draws (M-F6-04);
-  - `design_matrix_<tech>.parquet`: the Latin hypercube design, sample 0 the nominal vector (M-F6-02, M-F6-06);
+  - `lcoe_summary_<tech>.parquet`: per (cell, member), the nominal LCOE and the mean, variance, p10, p50 and p90 over the draws;
+  - `design_matrix_<tech>.parquet`: the Latin hypercube design, sample 0 the nominal vector (M-F6-06);
   - `supply_curve_<tech>.parquet`: per member, the cells in increasing nominal LCOE with cumulative capacity and energy (M-F6-06);
   - `lcoe_nominal_<tech>__<scenario>.parquet`, for the restrictive and permissive land scenarios: the nominal LCOE per cell and member, no
     draws (M-F6-06, D-F6-018).
 
 Nothing is read before every parameter, range and price year is checked: a missing one raises `LcoeMissingInputError` listing all of them
 (A-09). Members are the outer loop and cells are processed in blocks that hold every sample, so the quantiles are exact and the memory
-stays under `memory.max_batch_gb` (A-10, D-F6-002, D-F6-005). No sample-level array is ever written. See docs/phases/F6_lcoe_modeling.md
-D-F6-001 to D-F6-016.
+stays under `memory.max_batch_gb` (A-10, D-F6-005). No sample-level array is ever written. See docs/phases/F6_lcoe_modeling.md
+for the decisions.
 """
 
 from __future__ import annotations
@@ -36,6 +36,7 @@ from geofrea.core.code_fingerprint import cached_code_fingerprint
 from geofrea.core.config_schemas import TechnologiesFile
 from geofrea.core.constants import LCOE_QUANTILES, PRICE_BASE_YEAR_USD
 from geofrea.core.run_logging import PeriodicProgress
+from geofrea.core.scale import scaled_name
 from geofrea.core.schemas import CountryParams
 from geofrea.core.tables import TableWriter, write_table
 from geofrea.land_eligibility.scenarios import LAND_SCENARIOS
@@ -104,7 +105,7 @@ class LcoeSummary(BaseModel):
 
 
 def lcoe_dir(iso: str) -> Path:
-    path = core_paths.phase_dir(iso, "lcoe_modeling", "artifacts")
+    path = core_paths.output_dir(iso, "lcoe_modeling", "data")
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -117,7 +118,7 @@ def iter_member_summaries(
 ) -> Iterator[tuple[slice, np.ndarray, BlockSummary]]:
     """For each block of at most `block_cells` cells: the slice, the nominal LCOE and the summary of the draws.
 
-    Implements: M-F6-04, A-10.
+    Implements: A-10.
 
     Only one block of draws is alive at a time, so the peak is bounded by the block size and not by the number of cells.
     """
@@ -333,7 +334,7 @@ def build_technology_lcoe(
 ) -> TechLcoe:
     """Summary, design matrix and supply curve of one technology.
 
-    Implements: M-F6-01, M-F6-02, M-F6-04, M-F6-05, M-F6-06.
+    Implements: M-F6-01, M-F6-05, M-F6-06.
 
     With `elevation_sensitivity_m` (OQ-058) a second supply curve is written without the candidates above that altitude
     (`supply_curve_<tech>__below_<N>m.parquet`); the summary and the central curve keep every candidate.
@@ -352,12 +353,12 @@ def build_technology_lcoe(
     out_dir = Path(out_dir)
     provenance = _provenance(resolved, n_samples, seed, block_cells, max_batch_gb, production)
 
-    summary_path = out_dir / f"lcoe_summary_{tech}.parquet"
-    supply_path = out_dir / f"supply_curve_{tech}.parquet"
+    summary_path = out_dir / scaled_name("lcoe_modeling", f"lcoe_summary_{tech}.parquet")
+    supply_path = out_dir / scaled_name("lcoe_modeling", f"supply_curve_{tech}.parquet")
     below_path = (
         None
         if elevation_sensitivity_m is None
-        else out_dir / f"supply_curve_{tech}__below_{elevation_sensitivity_m:.0f}m.parquet"
+        else out_dir / scaled_name("lcoe_modeling", f"supply_curve_{tech}__below_{elevation_sensitivity_m:.0f}m.parquet")
     )
     elevation_of = (
         None
@@ -366,7 +367,7 @@ def build_technology_lcoe(
             "cell_id"
         )[ELEVATION_COLUMN]
     )
-    design_path = out_dir / f"design_matrix_{tech}.parquet"
+    design_path = out_dir / scaled_name("lcoe_modeling", f"design_matrix_{tech}.parquet")
     if resolved.group3 is not None and resolved.group3.road_cost_excluded:
         logger.warning(
             "%s %s: the access road is not billed (road_cost_excluded, no sourced cost): the LCOE is a lower bound; see sensitivity road_cost_high", iso, tech
@@ -533,7 +534,7 @@ def build_technology_lcoe(
             candidates_path=candidates,
             forcing_path=forcing_path,
             members=members,
-            out_path=out_dir / f"lcoe_nominal_{tech}__{scenario}.parquet",
+            out_path=out_dir / scaled_name("lcoe_modeling", f"lcoe_nominal_{tech}__{scenario}.parquet"),
             provenance=provenance,
         )
         for scenario, (potential, candidates) in (other_scenarios or {}).items()
@@ -601,17 +602,17 @@ def build_lcoe(
         FileNotFoundError: an F3, F4 or F5 input is absent.
     """
     resolved = resolve_all(iso, technologies, country_params, run_technologies)
-    potential_dir = potential_dir or core_paths.phase_dir(iso, "technical_potential", "artifacts")
-    candidates_dir = candidates_dir or core_paths.phase_dir(iso, "land_eligibility", "artifacts")
-    climate_dir = climate_dir or core_paths.phase_dir(iso, "climate_forcing", "artifacts")
+    potential_dir = potential_dir or core_paths.output_dir(iso, "technical_potential", "data")
+    candidates_dir = candidates_dir or core_paths.output_dir(iso, "land_eligibility", "data")
+    climate_dir = climate_dir or core_paths.output_dir(iso, "climate_forcing", "data")
     out_dir = out_dir or lcoe_dir(iso)
-    members_file = Path(climate_dir) / "members.yaml"
-    forcing_path = Path(climate_dir) / "forcing.parquet"
+    members_file = Path(climate_dir) / scaled_name("climate_forcing", "members.yaml")
+    forcing_path = Path(climate_dir) / scaled_name("climate_forcing", "forcing.parquet")
     needed = [members_file, forcing_path]
     for tech in resolved:
         for scenario in (CENTRAL_SCENARIO, *OTHER_SCENARIOS):
-            needed.append(Path(potential_dir) / f"potential_{tech}__{scenario}.parquet")
-            needed.append(Path(candidates_dir) / f"candidates_{tech}__{scenario}.parquet")
+            needed.append(Path(potential_dir) / scaled_name("technical_potential", f"potential_{tech}__{scenario}.parquet"))
+            needed.append(Path(candidates_dir) / scaled_name("land_eligibility", f"candidates_{tech}__{scenario}.parquet"))
     absent = [str(p) for p in needed if not p.is_file()]
     if absent:
         raise FileNotFoundError(f"F6 input missing (F3, F4 and F5 must have run): {absent}")
@@ -619,8 +620,8 @@ def build_lcoe(
         tech: build_technology_lcoe(
             iso,
             res,
-            potential_path=Path(potential_dir) / f"potential_{tech}__central.parquet",
-            candidates_path=Path(candidates_dir) / f"candidates_{tech}__central.parquet",
+            potential_path=Path(potential_dir) / scaled_name("technical_potential", f"potential_{tech}__central.parquet"),
+            candidates_path=Path(candidates_dir) / scaled_name("land_eligibility", f"candidates_{tech}__central.parquet"),
             forcing_path=forcing_path,
             members=read_member_ids(
                 members_file, required_channels(technologies.technologies[tech].cf_model)
@@ -633,8 +634,8 @@ def build_lcoe(
             elevation_sensitivity_m=(elevation_sensitivity or {}).get(tech),
             other_scenarios={
                 scenario: (
-                    Path(potential_dir) / f"potential_{tech}__{scenario}.parquet",
-                    Path(candidates_dir) / f"candidates_{tech}__{scenario}.parquet",
+                    Path(potential_dir) / scaled_name("technical_potential", f"potential_{tech}__{scenario}.parquet"),
+                    Path(candidates_dir) / scaled_name("land_eligibility", f"candidates_{tech}__{scenario}.parquet"),
                 )
                 for scenario in OTHER_SCENARIOS
             },

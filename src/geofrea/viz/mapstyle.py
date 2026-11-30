@@ -43,9 +43,12 @@ from matplotlib.figure import Figure
 from matplotlib.patches import Polygon as MplPolygon
 from matplotlib.patches import Rectangle
 
+from geofrea.core import paths as core_paths
 from geofrea.core.geo_utils import get_contiguous_mainland_gdf
 from geofrea.core.geodesy import wgs84_km_per_degree
+from geofrea.core.scale import scaled_name, unscaled_name
 from geofrea.viz import display
+from geofrea.viz.figure_table import ALL_COUNTRIES, figure_type, matching_types
 
 Extent = tuple[float, float, float, float]  # (west, east, south, north) in degrees
 BoxMm = tuple[
@@ -2043,10 +2046,12 @@ def figure_filename(
 
 
 def validate_filename(name: str) -> str:
-    """The name itself when it follows the standard; ValueError otherwise (no ISO3 first, an empty field, `na`, a hash-like tail)."""
-    if not FILENAME_RE.match(name):
+    """The name itself when it follows the standard, the suffix of a scale apart (`core.scale`); ValueError otherwise (no ISO3 first, an
+    empty field, `na`, a hash-like tail)."""
+    bare = unscaled_name(name)
+    if not FILENAME_RE.match(bare):
         raise ValueError(f"{name!r} does not follow {{ISO3}}_{{phase}}_{{variable}}[_...].png")
-    stem = name[:-4]
+    stem = bare[:-4]
     for piece in stem.split("_"):
         if piece.lower() in NOT_APPLICABLE:
             raise ValueError(f"{name!r} has a field written as {piece!r}")
@@ -2124,7 +2129,7 @@ def quiet_figure(fig):
 
     `GeoDataFrame.plot` and `GeoSeries.plot` end with `ax.figure.canvas.draw_idle()`, which on the Agg canvas is a full `draw()`: a sheet of 18
     panels rendered the A4 figure 216 times before it was saved once (56 of the 94 s of CPU of the PRT climate maps, COMMAND 77 item 5 and
-    docs/_audit/optimizations_77.md). Nothing reads those renders: `savefig` draws the figure it writes, from the same artists, so the pixels
+    tag v1.1: docs/_audit/optimizations_77.md). Nothing reads those renders: `savefig` draws the figure it writes, from the same artists, so the pixels
     are the same (compared pixel by pixel in tests/unit/test_mapstyle_quiet_figure.py and over the figures of PRT).
     """
     fig.canvas.draw_idle = lambda *args, **kwargs: None
@@ -2136,10 +2141,18 @@ def save_png(canvas_or_fig, path: Path, metadata: dict[str, str] | None = None) 
 
     A `MapFigure` carries its metadata in the text chunks of the file (`png_metadata`): there is no sidecar file per figure.
     `metadata` adds fields, e.g. `{"grid": "0.05 degree analysis grid", "data_source": "F5 potential_wind__central"}`.
+
+    Raises:
+        ValueError: not a PNG, or a figure of the figure table whose phase depends on the cell size, named without the suffix of the active
+        scale (`figure_table.figure_path` gives the name).
     """
     path = Path(path)
     if path.suffix.lower() != ".png":
         raise ValueError(f"maps are written as PNG only, got {path.suffix!r}")
+    bare = unscaled_name(path.name)
+    for row in matching_types(bare):
+        if path.name != scaled_name(row.phase, bare):
+            raise ValueError(f"{path.name!r} lacks the suffix of the active scale: a figure of {row.phase} is {scaled_name(row.phase, bare)!r}")
     is_map = isinstance(canvas_or_fig, MapFigure) or (
         hasattr(canvas_or_fig, "texts") and hasattr(canvas_or_fig, "fig")
     )  # a MapFigure or a PanelFigure
@@ -2161,17 +2174,28 @@ def read_png_metadata(path: Path) -> dict[str, str]:
         return {str(k): str(v) for k, v in im.text.items()}
 
 
-def write_figures_index(folder: Path) -> Path:
+def write_figures_index(folder: Path, phase: str | None = None, *, sources: Sequence[Path] | None = None) -> Path:
     """`figures_index.json` of a folder: for each PNG its file name, size, SHA-256 and the `geofrea_*` text of the file, and the list
-    of the files whose name does not follow the standard. One index per folder, the only file besides the figures."""
+    of the files whose name does not follow the standard. One index per folder, the only file besides the figures.
+
+    With `phase`, one that depends on the cell size, the index is that of the active scale (`figures_index__<scale>.json`): it holds the
+    figures with its suffix, leaves out those of another scale and reports a figure with no suffix as not conforming. With `sources`,
+    the figures are those of these folders and the index is written in `folder`."""
     import hashlib
     import json
 
     from PIL import Image
 
     folder = Path(folder)
+    index_name = "figures_index.json" if phase is None else scaled_name(phase, "figures_index.json")
+    suffix = index_name.removeprefix("figures_index").removesuffix(".json")
     entries, nonconforming = [], []
-    for png in sorted(folder.glob("*.png")):
+    folders = [folder] if sources is None else [Path(s) for s in sources]
+    for png in sorted((p for f in folders for p in f.glob("*.png")), key=lambda p: p.name):
+        if suffix and not png.stem.endswith(suffix):
+            if unscaled_name(png.name) == png.name:
+                nonconforming.append(png.name)
+            continue
         try:
             validate_filename(png.name)
         except ValueError:
@@ -2189,7 +2213,7 @@ def write_figures_index(folder: Path) -> Path:
                 "metadata": {k: v for k, v in sorted(text.items()) if k.startswith(META_PREFIX)},
             }
         )
-    out = folder / "figures_index.json"
+    out = folder / index_name
     out.write_text(
         json.dumps(
             {"figures": entries, "nonconforming": nonconforming}, indent=1, ensure_ascii=False
@@ -2197,6 +2221,22 @@ def write_figures_index(folder: Path) -> Path:
         + "\n",
         encoding="utf-8",
     )
+    return out
+
+
+def write_phase_indexes(iso: str, phase: str, written: Sequence[Path], base: Path | None = None) -> list[Path]:
+    """The indexes of the figures `written` by `phase`, one per subfolder: `<phase>/data[/<sub>]/figures_index<suffix>.json`, which lists
+    the figures of `maps[/<sub>]` and of `figures[/<sub>]`. With `base` (the folder the caller wrote to) and for the comparison of
+    countries (`ALL`), the index stays in the folder of the figures.
+    """
+    if base is not None or iso == ALL_COUNTRIES:
+        return [write_figures_index(folder, phase) for folder in sorted({Path(p).parent for p in written})]
+    out = []
+    for sub in sorted({figure_type(phase, unscaled_name(Path(p).name)).sub for p in written}):
+        sources = [core_paths.output_dir(iso, phase, kind, sub=sub or None) for kind in ("maps", "figures")]
+        folder = core_paths.output_dir(iso, phase, "data", sub=sub or None)
+        folder.mkdir(parents=True, exist_ok=True)
+        out.append(write_figures_index(folder, phase, sources=[s for s in sources if s.is_dir()]))
     return out
 
 

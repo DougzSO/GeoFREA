@@ -91,7 +91,7 @@ def load_conversion_indices(path: Path, iso: str) -> ConversionIndices:
     path = Path(path)
     if not path.is_file():
         raise ConversionError(
-            f"conversion indices not found: {path}; run scripts/fetch_conversion_indices.py (World Bank {DEFLATOR}, {EXCHANGE_RATE})"
+            f"conversion indices not found: {path}; run scripts/data/fetch_conversion_indices.py (World Bank {DEFLATOR}, {EXCHANGE_RATE})"
         )
     data = json.loads(path.read_text(encoding="utf-8"))
     try:
@@ -201,7 +201,7 @@ def group3_problems(iso: str, technology: str, connection: ConnectionParams | No
     if hasattr(tech_params, "degradation_by_zone"):  # a technology whose degradation follows the thermal zone of the cell (A-04: no technology name)
         zones = tech_params.degradation_by_zone
         if zones is None or not zones.zones:
-            problems.append("degradation_by_zone (no zone rates: run scripts/derive_pv_degradation_by_zone.py)")
+            problems.append("degradation_by_zone (no zone rates: run scripts/data/derive_pv_degradation_by_zone.py)")
     else:
         entry = getattr(tech_params, "degradation_rate", None)
         if entry is None or entry.value is None or entry.range is None:

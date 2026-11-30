@@ -1,6 +1,6 @@
 """Row-window inputs and the stripe engine of F3 (COMMAND 91).
 
-F3 of BRA held 2.3 GB between calls and peaked at 3.6 GB (`docs/_audit/f3_memory_90.md`): every input and every exclusion of the grid was a whole
+F3 of BRA held 2.3 GB between calls and peaked at 3.6 GB (`tag v1.1: docs/_audit/f3_memory_90.md`): every input and every exclusion of the grid was a whole
 array, although each operation is a function of one pixel and the cells are summed from whole rows of cells. Here every input is read by a window
 of rows, the exclusions of one window are computed by the same functions as before (`eligible_fraction`, `aggregate_to_cells`), and the eligible
 fraction is written window by window, so that what is resident is a stripe and not the country.
@@ -175,7 +175,7 @@ def prepare_slope_shares(path: Path | None, maxima, out_dir: Path) -> SlopeShare
     """
     if path is None or not Path(path).exists():
         raise LandEligibilityError(
-            "the aligned slope bins (F2a `slope_counts`) are missing: run `python scripts/acquire_dem30.py`, then rerun grid_alignment"
+            "the aligned slope bins (F2a `slope_counts`) are missing: run `python scripts/data/acquire_dem30.py`, then rerun grid_alignment"
         )
     thresholds = sorted({float(t) for t in maxima})
     out_dir.mkdir(parents=True, exist_ok=True)

@@ -51,7 +51,7 @@ class Era5RegistryEntry(BaseModel):
             but registered anyway so a consumer never has to guess
             whether it is current against source_path (checked via
             source_sha256).
-        reference_period_start / _end: 1995 / 2014 (D-F4-008).
+        reference_period_start / _end: 1995 / 2014.
         native_grid: Read from source_path (post-crop), not bbox_path.
         year_sha256: Per-year raw-hourly-download sha256, keyed by
             year as a string (JSON object keys). Populated

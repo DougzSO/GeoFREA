@@ -37,7 +37,7 @@ layers:
     source: "native metadata (GDAL transform) of WorldPop bra_pop_2020.tif, prt_pop_2020.tif and ind_pop_2020.tif, all three agreeing at 1/1200 deg — read 2026-09-24. Absent from this file until this entry; see docs/phases/F1b_data_quality_audit.md Known issues for the prior gap."
     unit: "count (people per pixel)"
     sanity_range: [0, 3692]
-    # unit and sanity_range source: docs/_audit/2026-09_layer_quantities.md section 8
+    # unit and sanity_range source: tag v1.1: docs/_audit/2026-09_layer_quantities.md section 8
     # (ADJ-2, 2026-09-24) — decided by summation, not inference. Summing every valid
     # pixel inside each country's real GADM polygon reproduces the country's 2020
     # reference population within 0.4-2.9% for BRA/PRT/IND (counts signature);

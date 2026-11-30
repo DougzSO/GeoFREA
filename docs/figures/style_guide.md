@@ -129,7 +129,7 @@ ms.write_figures_index(out)
 
 ## Figures that answer the questions of the thesis (COMMAND 69; spec v2 T-15)
 
-Drawn by the phase `potential_maps` (`technical_potential/question_figures.py`) when `figures: all`, in `technical_potential/figures/`, registered as its artifacts (`question_figure_keys`), with `status = thesis` in the PNG metadata. The country comparison is drawn after the countries of a run, once, into `outputs/comparison/figures/` (code `ALL` in the name); it uses the tables of every country that has them and the log names the ones left out.
+Drawn by the phase `potential_maps` (`technical_potential/question_figures.py`) when `figures: all`, in `potential_maps/maps/` and `potential_maps/figures/`, registered as its artifacts (`question_figure_keys`), with `status = thesis` in the PNG metadata. The country comparison is drawn after the countries of a run, once, into `outputs/comparison/figures/` (code `ALL` in the name); it uses the tables of every country that has them and the log names the ones left out.
 
 | Figure | Name | Reading |
 |---|---|---|

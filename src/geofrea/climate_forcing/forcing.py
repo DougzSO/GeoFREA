@@ -318,7 +318,7 @@ def assert_forcing_usable(
     wind_valid_range: tuple[float, float],
     channels: tuple[str, ...] = ("resource_wind",),
 ) -> None:
-    """Guard F5 calls before using the forcing of a country (OQ-042 option C; D-F4-004; M-F4-07).
+    """Guard F5 calls before using the forcing of a country (OQ-042 option C; M-F4-07).
 
     `members` are the members that carry the `channels` the technology reads (M-F4-06); a member without a channel is absent by
     declaration in `members.yaml` and is not asked for. Raises ForcingContractError if (1) a candidate cell-member has no row in

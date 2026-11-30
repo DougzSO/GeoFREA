@@ -16,7 +16,7 @@ from geofrea.core.scale import (
     active_scale,
     get_scale,
     manifest_file_name,
-    phase_directory_name,
+    summary_file_name,
     use_scale,
 )
 from geofrea.land_eligibility import cells
@@ -60,14 +60,13 @@ def test_use_scale_restores_the_previous_scale_even_after_an_error():
 
 
 @pytest.mark.unit
-def test_only_the_phases_that_depend_on_the_cell_size_change_directory_and_the_manifest_is_named_by_the_scale(
+def test_no_folder_changes_with_the_cell_size_and_the_manifest_and_the_summary_are_named_by_the_scale(
     tmp_path,
 ):
-    assert phase_directory_name("land_eligibility") == "land_eligibility"
     assert manifest_file_name() == "manifest.json"
+    assert summary_file_name() == "summary__0p05.json"
+    folder = core_paths.output_dir("ZZZ", "technical_potential", "data")
     with use_scale("0p1deg"):
-        assert phase_directory_name("land_eligibility") == "land_eligibility__0p1deg"
-        assert phase_directory_name("robustness_analysis") == "robustness_analysis__0p1deg"
         for pixel_phase in (
             "data_acquisition",
             "grid_alignment",
@@ -75,14 +74,10 @@ def test_only_the_phases_that_depend_on_the_cell_size_change_directory_and_the_m
             "external_inputs",
         ):
             assert pixel_phase not in SCALE_DEPENDENT_PHASES
-            assert phase_directory_name(pixel_phase) == pixel_phase
-        assert manifest_file_name() == "manifest__0p1deg.json"
-        assert core_paths.phase_dir("ZZZ", "technical_potential", "artifacts").parts[-3:] == (
-            "ZZZ",
-            "technical_potential__0p1deg",
-            "artifacts",
-        )
-        assert core_paths.manifest_path("ZZZ").name == "manifest__0p1deg.json"
+        assert manifest_file_name() == "manifest__0p1.json"
+        assert summary_file_name() == "summary__0p1.json"
+        assert core_paths.output_dir("ZZZ", "technical_potential", "data") == folder
+        assert core_paths.manifest_path("ZZZ").name == "manifest__0p1.json"
     assert core_paths.manifest_path("ZZZ").name == "manifest.json"
 
 

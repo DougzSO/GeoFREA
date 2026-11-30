@@ -44,7 +44,7 @@ class ArtifactReader:
     Args:
         iso: Country code.
         scale_id: The scale whose manifest is read (default: the active scale). The manifest of another scale is
-            `manifest__<scale id>.json` (A-08).
+            `manifest<scale suffix>.json` (A-08).
         manifest_file: A manifest that is not the manifest of a country (not the manifest of a country).
     """
 

@@ -49,7 +49,7 @@ _REPROJECT_WINDOW_BYTES = 64_000_000
 
 # Working memory GDAL may use for one warp chunk, MB (rasterio `warp_mem_limit`). Its default left `Resampling.sum` on the BRA population
 # raster at 1.7 GB for a 49 MB window (2.8 GB for a 400 MB one) and stopped the cold F2a of BRA on a 6 GB machine; with 16 MB the same strip
-# peaks at about 0.5 GB and the output is byte for byte the same (COMMAND 87, docs/_audit/population_memory_87.md).
+# peaks at about 0.5 GB and the output is byte for byte the same (COMMAND 87, tag v1.1: docs/_audit/population_memory_87.md).
 _WARP_MEM_LIMIT_MB = 16
 
 
@@ -227,7 +227,7 @@ def sum_to_grid(
 
     This is the exact form of `reproject_to_grid(..., Resampling.sum)` for a source in the CRS of the grid with north-up axes (M-F2a-05). GDAL's
     warp resolves a source edge that falls within a few thousandths of a pixel of the middle of a source pixel (BRA population: 0.4996 of a pixel,
-    docs/_audit/memory_budget_88.md) according to the origin of its chunk, so the value of that pixel changed with the size of the window; the
+    docs/evidence/infrastructure/memory_budget_88.md) according to the origin of its chunk, so the value of that pixel changed with the size of the window; the
     weights here come from the pixel edges alone, every pixel is computed from the same operands in float64 whatever the strips, and the total is kept.
 
     Source pixels equal to the declared nodata, or not finite, add nothing; a target pixel with no valid source pixel under it is `nodata_out`
@@ -494,7 +494,7 @@ class _TileHandles:
     """Open GLO-30 datasets kept for the strip loop, at most `limit` at a time, the least recently used closed first (COMMAND 77, item 8).
 
     Each strip of the grid reads a block of every tile it touches, and the tiles of one strip are the tiles of the next: opening the file
-    again for each block was 55 opens for 19 tiles in PRT (docs/_audit/profile_76.md B.1). The read itself is unchanged, so the samples are too.
+    again for each block was 55 opens for 19 tiles in PRT (docs/evidence/infrastructure/profile_76.md B.1). The read itself is unchanged, so the samples are too.
     """
 
     def __init__(self, limit: int = 12) -> None:

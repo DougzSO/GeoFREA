@@ -24,12 +24,14 @@ import pandas as pd
 import rasterio
 from matplotlib.colors import Normalize, to_rgba
 
-from geofrea.core.scale import active_scale
+from geofrea.core.scale import active_scale, scaled_name, unscaled_name
+from geofrea.land_eligibility.cells import eligible_fraction_file
 from geofrea.land_eligibility.eligibility import EXCLUSION_NAMES
 from geofrea.viz import display
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.charts import new_chart, stacked_bars
 from geofrea.viz.context import MapContext, lattice_of, lattice_of_extent, technology_name, to_grid
+from geofrea.viz.figure_table import figure_path
 from geofrea.viz.panels import (
     PanelFigure,
     adaptive_grid,
@@ -304,10 +306,11 @@ def layer_name(iso: str, tech: str, code: str) -> str:
 def read_cell_tables(eligibility_dir: Path) -> dict[str, pd.DataFrame]:
     """The F3 cell tables of the central scenario by technology (the 0.1 degree aggregation of V-07 is not one of them)."""
     tables = {}
-    for path in sorted(Path(eligibility_dir).glob("cells_*__central.parquet")):
+    for path in sorted(Path(eligibility_dir).glob(scaled_name("land_eligibility", "cells_*__central.parquet"))):
         if path.name.startswith("cells_0p1deg"):
             continue
-        tables[path.stem.removeprefix("cells_").removesuffix("__central")] = pd.read_parquet(path)
+        stem = unscaled_name(path.name).removesuffix(".parquet")
+        tables[stem.removeprefix("cells_").removesuffix("__central")] = pd.read_parquet(path)
     return tables
 
 
@@ -315,7 +318,7 @@ def draw_country(
     iso: str,
     cell_tables: dict[str, pd.DataFrame],
     ctx: MapContext,
-    out_dir: Path,
+    out_dir: Path | None,
     eligibility_dir: Path | None = None,
     *,
     display_smoothing: str = "auto",
@@ -323,16 +326,20 @@ def draw_country(
     country: str | None = None,
     preset: str = "thesis",
 ) -> list[Path]:
-    """The F3 figures of a country: one sheet per technology and the exclusion chart in `out_dir`, and with `with_layers` one diagnostic map of each
-    exclusion and technology in `out_dir/layers`. The fine layer of the eligible fraction is used when F3 wrote it and it agrees with the cells."""
-    out_dir = Path(out_dir)
+    """The F3 figures of a country: one sheet per technology and the exclusion chart, and with `with_layers` one diagnostic map of each exclusion and
+    technology, each in the folder of the figure table (under `out_dir` when given). The fine layer of the eligible fraction is used when F3 wrote it
+    and it agrees with the cells."""
     written: list[Path] = []
     kw = {"display_smoothing": display_smoothing, "preset": preset, "country": country}
+
+    def save(canvas, name: str) -> None:
+        written.append(ms.save_png(canvas, figure_path(iso, "overview", name, out_dir)))
+
     for tech in sorted(cell_tables):
         cells = cell_tables[tech]
         fraction = None
         if eligibility_dir is not None:
-            fraction = read_fraction_layer(Path(eligibility_dir) / f"eligible_fraction_{tech}.tif")
+            fraction = read_fraction_layer(Path(eligibility_dir) / eligible_fraction_file(tech, "central"))
         if fraction is not None:
             check = check_fraction_layer(fraction, cells)
             if not check.ok:
@@ -345,23 +352,18 @@ def draw_country(
                 )
                 fraction = None
         sheet = eligibility_sheet(ctx, iso, tech, cells, fraction=fraction, **kw)
-        written.append(ms.save_png(sheet, out_dir / sheet_name(iso, tech)))
-    written.append(
-        ms.save_png(
-            exclusion_chart(iso, cell_tables, preset=preset, country=country),
-            out_dir / chart_name(iso),
-        )
-    )
-    ms.write_figures_index(out_dir)
+        save(sheet, sheet_name(iso, tech))
+    save(exclusion_chart(iso, cell_tables, preset=preset, country=country), chart_name(iso))
+    ms.write_phase_indexes(iso, "overview", written, out_dir)
     if with_layers:
-        layers = out_dir / "layers"
+        first_layer = len(written)
         for tech in sorted(cell_tables):
             for code in EXCLUSION_NAMES:
                 canvas = layer_map(
                     ctx, iso, tech, code, cell_tables[tech], preset=preset, country=country
                 )
-                written.append(ms.save_png(canvas, layers / layer_name(iso, tech, code)))
-        ms.write_figures_index(layers)
+                save(canvas, layer_name(iso, tech, code))
+        ms.write_phase_indexes(iso, "overview", written[first_layer:], out_dir)
     return written
 
 

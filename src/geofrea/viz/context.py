@@ -58,7 +58,7 @@ def load_neighbours(iso: str) -> gpd.GeoDataFrame | None:
     path = core_paths.fetched_raw("natural_earth", "_global") / NATURAL_EARTH_FILE
     if not path.is_file():
         logger.warning(
-            "neighbouring countries not drawn: %s is missing (scripts/acquire_natural_earth.py)",
+            "neighbouring countries not drawn: %s is missing (scripts/data/acquire_natural_earth.py)",
             path,
         )
         return None

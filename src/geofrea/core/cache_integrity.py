@@ -28,8 +28,10 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from geofrea.core import paths as core_paths
 from geofrea.core.cache_key import KEY_SUFFIX, file_sha256
 from geofrea.core.content_hash import content_hash_like
+from geofrea.core.scale import DEFAULT_SCALE
 
 OK = "ok"
 PROBLEM_STATUSES = frozenset(
@@ -252,7 +254,7 @@ def _check_file(
 
 
 def _manifest_findings(country: str, data_root: Path, pool: ThreadPoolExecutor) -> list[Finding]:
-    manifest_path = data_root / "outputs" / country / "manifest.json"
+    manifest_path = core_paths.manifest_path(country, scale=DEFAULT_SCALE, outputs=data_root / "outputs")
     if not manifest_path.is_file():
         return [
             Finding(

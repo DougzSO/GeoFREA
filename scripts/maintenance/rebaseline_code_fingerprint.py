@@ -4,7 +4,7 @@ Dry run by default: for every phase and country given, it proves (or refuses) an
 phase of that country is proved and the tree the new fingerprint was computed on is committed. See `geofrea.core.code_rebaseline` for the proof (A to D).
 
     python scripts/maintenance/rebaseline_code_fingerprint.py --countries PRT IND BRA                       # dry run, manifest.json
-    python scripts/maintenance/rebaseline_code_fingerprint.py --countries PRT IND BRA --scale 0p1deg        # dry run, manifest__0p1deg.json
+    python scripts/maintenance/rebaseline_code_fingerprint.py --countries PRT IND BRA --scale 0p1deg        # dry run, manifest__0p1.json
     python scripts/maintenance/rebaseline_code_fingerprint.py --countries PRT --apply                       # writes outputs/PRT/manifest.json
 
 Exit status: 0 when every requested entry is proved or already current, 1 when any is refused (nothing is written for that country).

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from geofrea.core.scale import scaled_name
 from geofrea.technical_potential.absolute_maps import absolute_map_names
 
 SCENARIOS = ("central", "restrictive", "permissive")
@@ -18,22 +19,23 @@ SCENARIOS = ("central", "restrictive", "permissive")
 
 def check_absolute_maps(data: Path, iso: str, tech: str) -> dict:
     out = data / "outputs" / iso
-    figures = out / "technical_potential" / "figures"
-    artifacts = out / "technical_potential" / "artifacts"
-    land = out / "land_eligibility" / "artifacts"
-    names = absolute_map_names(iso, tech)
+    maps = out / "potential_maps"
+    artifacts = out / "technical_potential" / "data"
+    land = out / "land_eligibility" / "data"
+    names = {key: scaled_name("potential_maps", name) for key, name in absolute_map_names(iso, tech).items()}
     assert len(names) == 7  # 2 densities per cell, 2 sheets by state, 2 rankings and the limits file (the maps per cell are off by default)
+    folder = {name: maps / ("data" if name.endswith(".json") else "figures" if "_ranking_" in name else "maps") for name in names.values()}
     for name in names.values():
-        assert (figures / name).is_file() and (figures / name).stat().st_size > 0, name
+        assert (folder[name] / name).is_file() and (folder[name] / name).stat().st_size > 0, name
     pngs = [n for n in names.values() if n.endswith(".png")]
     assert len(pngs) == 6
     from PIL import Image
 
     for name in pngs:
-        with Image.open(figures / name) as image:
+        with Image.open(folder[name] / name) as image:
             assert round(image.info["dpi"][0]) == 300, name
 
-    content = json.loads((figures / names[f"potential_breaks_{tech}"]).read_text(encoding="utf-8"))
+    content = json.loads((maps / "data" / names[f"potential_breaks_{tech}"]).read_text(encoding="utf-8"))
     parts = [content["per_state"]["capacity_density"], content["per_state"]["energy_density"]]
     for part in parts:
         limits = part["upper_limits"]
@@ -50,13 +52,13 @@ def check_absolute_maps(data: Path, iso: str, tech: str) -> dict:
     assert content["resolution"]["cell_deg"] == 0.05
     assert content["per_cell_classed"] is None
 
-    aggregates = pd.read_parquet(artifacts / f"potential_aggregates_{tech}.parquet")
+    aggregates = pd.read_parquet(artifacts / f"potential_aggregates_{tech}__0p05.parquet")
     aggregates = aggregates[aggregates["member"].astype(str) == "m0"].set_index("scenario")
     for scenario in SCENARIOS:
-        table = pd.read_parquet(artifacts / f"potential_{tech}__{scenario}.parquet")
+        table = pd.read_parquet(artifacts / f"potential_{tech}__{scenario}__0p05.parquet")
         m0 = table[table["member"].astype(str) == "m0"]
         cells = pd.read_parquet(
-            land / f"cells_{tech}__{scenario}.parquet",
+            land / f"cells_{tech}__{scenario}__0p05.parquet",
             columns=["cell_id", "admin1_id", "cell_area_km2"],
         )
         joined = m0.merge(cells, on="cell_id", validate="one_to_one")

@@ -1,6 +1,6 @@
 """A cold audit or F2a is not started on a machine that cannot hold it (COMMAND 77, item 6 of the profile 76 list).
 
-The cold rounds of IND died twice at the roads of the audit, without a traceback, with about 1 GB of memory available (docs/_audit/profile_76.md D), and
+The cold rounds of IND died twice at the roads of the audit, without a traceback, with about 1 GB of memory available (docs/evidence/infrastructure/profile_76.md D), and
 the peaks of the cold phases are 2.3 GB (F2a, PRT) to 3.9 GB (F2a, IND). `cold_start_shortfall` returns the message that explains why a run must not start,
 or None. `main.py` checks it before any phase of a country begins, so nothing is written to the manifest and the process leaves with `EXIT_NOT_STARTED`
 (a run that did not start, not a failure of the data or of a phase).

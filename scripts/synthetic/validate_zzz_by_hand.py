@@ -30,6 +30,7 @@ DATA = Path(sys.argv[1])
 TECH = sys.argv[2] if len(sys.argv) > 2 else "wind"
 REPO = Path(__file__).resolve().parents[2]
 OUT = DATA / "outputs" / "ZZZ"
+SFX = "__0p05"  # the suffix of the default scale in the names of the files of F3 onward; written here, the validator imports no pipeline code
 COUNTRY = json.loads(
     (
         DATA / "parameters_synthetic.json"
@@ -108,9 +109,9 @@ CELL_PIXELS: list[tuple[float, float, float]] = []  # (lon, lat, eligible area i
 
 
 def validate_f3() -> pd.Series:
-    cand = table(f"land_eligibility/artifacts/candidates_{TECH}__central.parquet")
+    cand = table(f"land_eligibility/data/candidates_{TECH}__central{SFX}.parquet")
     cell = cand.loc[cand["eligible_area_km2"].idxmax()]
-    with rasterio.open(OUT / f"land_eligibility/artifacts/eligible_fraction_{TECH}.tif") as src:
+    with rasterio.open(OUT / f"land_eligibility/data/eligible_fraction_{TECH}{SFX}.tif") as src:
         data = src.read(1).astype("float64")
         nodata = src.nodata
         t = src.transform
@@ -231,7 +232,7 @@ def validate_f4(cell: pd.Series) -> None:
     d_t = (win["tas"] - ref["tas"]).values
     d_w = nbhd3(win["sfcWind"].values) / nbhd3(ref["sfcWind"].values)
     plat, plon = float(cell["lat_c"]), float(cell["lon_c"])
-    forcing = table("climate_forcing/artifacts/forcing.parquet")
+    forcing = table(f"climate_forcing/data/forcing{SFX}.parquet")
     row = forcing[
         (forcing["cell_id"] == int(cell["cell_id"])) & (forcing["member"] == MEMBER)
     ].iloc[0]
@@ -309,7 +310,7 @@ def wind_cf_pixels(delta_wind: float, curve: dict, d_t: float) -> float:
     h = val("wind", "hub_height_m")
     heights = (100, 150) if h <= 150 else (150, 200)
     names = [f"{p}_{z}m" for p in ("weibull_a", "weibull_k", "air_density") for z in heights]
-    sources = {n: rasterio.open(OUT / f"siting_layers/artifacts/{n}.tif") for n in names}
+    sources = {n: rasterio.open(OUT / f"siting_layers/data/{n}.tif") for n in names}
     try:
         total = weighted = 0.0
         for lon, lat, w in CELL_PIXELS:
@@ -328,8 +329,8 @@ def wind_cf_pixels(delta_wind: float, curve: dict, d_t: float) -> float:
 
 
 def validate_f5(cell: pd.Series) -> dict:
-    forcing = table("climate_forcing/artifacts/forcing.parquet")
-    pot = table(f"technical_potential/artifacts/potential_{TECH}__central.parquet")
+    forcing = table(f"climate_forcing/data/forcing{SFX}.parquet")
+    pot = table(f"technical_potential/data/potential_{TECH}__central{SFX}.parquet")
     cid = int(cell["cell_id"])
     p_mw = (
         float(cell["eligible_area_km2"]) * val(TECH, "luf") * val(TECH, "power_density_mw_per_km2")
@@ -432,8 +433,8 @@ def lcoe_textbook(
 
 def validate_f6(cell: pd.Series, f5: dict) -> None:
     cid = int(cell["cell_id"])
-    design = table(f"lcoe_modeling/artifacts/design_matrix_{TECH}.parquet").set_index("sample")
-    summ = table(f"lcoe_modeling/artifacts/lcoe_summary_{TECH}.parquet")
+    design = table(f"lcoe_modeling/data/design_matrix_{TECH}{SFX}.parquet").set_index("sample")
+    summ = table(f"lcoe_modeling/data/lcoe_summary_{TECH}{SFX}.parquet")
     opex_var = val(TECH, "opex_var_usd_per_mwh")
     for m in ("m0", MEMBER):
         cf, e, p = f5[m]
@@ -452,7 +453,7 @@ def validate_f6(cell: pd.Series, f5: dict) -> None:
     # draws s >= 1: the energy scales with the sampled eta_loss (wind) or gamma (solar) exactly as F5 stores it for the nominal value
     cf0, e0, p = f5[MEMBER]
     draws = []
-    forcing = table("climate_forcing/artifacts/forcing.parquet")
+    forcing = table(f"climate_forcing/data/forcing{SFX}.parquet")
     f = forcing[(forcing["cell_id"] == cid) & (forcing["member"] == MEMBER)].iloc[0]
     for s_idx in design.index[1:]:
         s = design.loc[s_idx].to_dict()

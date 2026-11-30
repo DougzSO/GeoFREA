@@ -97,7 +97,7 @@ def import_snapshot(source_xlsx: Path) -> Path:
 def load_pin() -> dict:
     path = paths.fetched_raw("gem", "_global") / REGISTRY_NAME
     if not path.exists():
-        raise GemSnapshotError(f"{path} missing: run scripts/acquire_gem_trackers.py")
+        raise GemSnapshotError(f"{path} missing: run scripts/data/acquire_gem_trackers.py")
     return json.loads(path.read_text(encoding="utf-8"))
 
 

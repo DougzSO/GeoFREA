@@ -1,7 +1,7 @@
 """Keep the computer awake while a long run is going (V-T; METHODOLOGY A-02 records the wall and CPU time of each phase).
 
 On 2026-10-08 the F4 of India logged 27,764 s in a phase that needs about 140 s: Windows suspended the computer 31 s after the phase started and
-resumed it 7 h 40 min later (docs/_audit/2026-10_data_diagnostics.md, section 6). On Windows `keep_awake` asks the system, through
+resumed it 7 h 40 min later (tag v1.1: docs/_audit/2026-10_data_diagnostics.md, section 6). On Windows `keep_awake` asks the system, through
 `SetThreadExecutionState`, not to suspend while the context is open; on any other system it does nothing.
 """
 

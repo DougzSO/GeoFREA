@@ -5,12 +5,12 @@ implausible is visible at a glance before F3 builds on it. The figures are in th
 `land_eligibility/figures.py`) and the diagnostic ones say so.
 
 Written under `outputs/<ISO3>/overview/`:
-  - `figures/<ISO3>_F2a_aligned-layers_<theme>.png`: the F2a layers that F2b/F3 read in three sheets (terrain and land, distances, resource), and
+  - `maps/<ISO3>_F2a_aligned-layers_<theme>.png`: the F2a layers that F2b/F3 read in three sheets (terrain and land, distances, resource), and
     `<ISO3>_F2a_land-cover.png`;
-  - `figures/<ISO3>_F3_land-eligibility_<tech>_central.png` and `<ISO3>_F3_exclusion-contribution_central.png`: F3 eligible share, dominant
+  - `maps/<ISO3>_F3_land-eligibility_<tech>_central.png` and `figures/<ISO3>_F3_exclusion-contribution_central.png`: F3 eligible share, dominant
     exclusion and the share of each exclusion;
-  - `figures/<ISO3>_F4_hazard-context.png`: ISIMIP3b/ERA5 context indicators, mean over the hazard members, with changes;
-  - `figures/layers/`: one map of each exclusion and technology (F3) and the distances to the grid and to the road (F2b), diagnostics;
+  - `maps/<ISO3>_F4_hazard-context.png`: ISIMIP3b/ERA5 context indicators, mean over the hazard members, with changes;
+  - `maps/layers/`: one map of each exclusion and technology (F3) and the distances to the grid and to the road (F2b), diagnostics;
   - `tables/<ISO3>_overview.md`: per-layer statistics, per-member change-factor ranges and masked counts, per-member hazard means.
 The existing-plant trackers are NOT drawn here (V-06): a one-off script did that outside the pipeline (`scripts/plot_plants_over_grid.py`, removed from `main` on 2026-10-27; it stays in the git history).
 """
@@ -33,8 +33,9 @@ from geofrea.overview.diagnostic import (  # noqa: F401  (read_layer is the read
 )
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.context import country_context
+from geofrea.viz.figure_table import figure_path
 
-# (file stem under grid_alignment/artifacts, title in the table of the overview, kind of colour) in the order of the table
+# (file stem under grid_alignment/data, title in the table of the overview, kind of colour) in the order of the table
 ALIGNED_PANELS = (
     ("elevation", dg.BY_STEM["elevation"].table_title, "elevation", ""),
     ("slope", dg.BY_STEM["slope"].table_title, "slope", ""),
@@ -62,10 +63,6 @@ class OverviewSummary(BaseModel):
     country_code: str
     figures: list[Path]
     table: Path
-
-
-def overview_dir(iso: str) -> Path:
-    return core_paths.phase_dir(iso, "overview", "figures").parent
 
 
 def _aligned_path(iso: str, stem: str) -> Path:
@@ -176,15 +173,18 @@ def build_overview(iso: str, figures_mode: str, display_smoothing: str = "auto")
     the chart (aligned layers, hazard context, F3), `all` also the diagnostic map of each exclusion and the cost drivers."""
     if figures_mode not in ("all", "summary", "none"):
         raise ValueError(f"figures must be all, summary or none, got {figures_mode!r}")
-    art = core_paths.phase_dir(iso, "climate_forcing", "artifacts")
-    forcing = pd.read_parquet(art / "forcing.parquet")
-    masked = pd.read_parquet(art / "forcing_masked.parquet")
-    hazard = pd.read_parquet(art / "hazard_context.parquet")
-    out = overview_dir(iso)
+    forcing, masked, hazard = (
+        pd.read_parquet(core_paths.output_path(iso, phase, "data", name))
+        for phase, name in (
+            ("climate_forcing", "forcing.parquet"),
+            ("climate_forcing", "forcing_masked.parquet"),
+            ("hazard_context", "hazard_context.parquet"),
+        )
+    )
     figures: list[Path] = []
     if figures_mode != "none":
-        figures += draw_diagnostics(iso, hazard, forcing, out / "figures", figures_mode == "all")
-        eligibility_dir = core_paths.phase_dir(iso, "land_eligibility", "artifacts")
+        figures += draw_diagnostics(iso, hazard, forcing, None, figures_mode == "all")
+        eligibility_dir = core_paths.output_dir(iso, "land_eligibility", "data")
         cell_tables = read_cell_tables(eligibility_dir)
         if cell_tables:
             ctx = country_context(
@@ -194,43 +194,45 @@ def build_overview(iso: str, figures_mode: str, display_smoothing: str = "auto")
                 iso,
                 cell_tables,
                 ctx,
-                out / "figures",
+                None,
                 eligibility_dir,
                 display_smoothing=display_smoothing,
                 with_layers=figures_mode == "all",
             )
-    table = out / "tables" / f"{iso}_overview.md"
+    table = core_paths.output_path(iso, "overview", "tables", f"{iso}_overview.md")
     table.parent.mkdir(parents=True, exist_ok=True)
     table.write_text(build_tables(iso, forcing, masked, hazard), encoding="utf-8")
     return OverviewSummary(country_code=iso, figures=figures, table=table)
 
 
 def draw_diagnostics(
-    iso: str, hazard: pd.DataFrame, forcing: pd.DataFrame, out_dir: Path, with_layers: bool
+    iso: str, hazard: pd.DataFrame, forcing: pd.DataFrame, out_dir: Path | None, with_layers: bool
 ) -> list[Path]:
     """The diagnostic sheets of the inputs (F2a layers, land cover, hazard context) and, with `with_layers`, the cost-driver maps of F2b."""
     ctx = country_context(iso, forcing["cell_id"].to_numpy())
     written: list[Path] = []
+
+    def save(canvas, name: str) -> Path:
+        written.append(ms.save_png(canvas, figure_path(iso, "overview", name, out_dir)))
+        return written[-1]
+
     for key, title, stems in dg.SHEETS:
         sheet = dg.aligned_sheet(ctx, iso, key, title, stems)
         if sheet is not None:
-            written.append(ms.save_png(sheet, out_dir / dg.aligned_name(iso, key)))
+            save(sheet, dg.aligned_name(iso, key))
     land_cover = dg.land_cover_map(ctx, iso)
     if land_cover is not None:
-        written.append(ms.save_png(land_cover, out_dir / dg.land_cover_name(iso)))
-    written.append(ms.save_png(dg.hazard_sheet(ctx, iso, hazard), out_dir / dg.hazard_name(iso)))
+        save(land_cover, dg.land_cover_name(iso))
+    save(dg.hazard_sheet(ctx, iso, hazard), dg.hazard_name(iso))
     if with_layers:
-        siting = core_paths.phase_dir(iso, "siting_layers", "artifacts")
         for stem, what, variable in (
             ("dist_grid_km", "grid", "Distance to the transmission grid"),
             ("dist_road_km", "road", "Distance to the nearest road"),
         ):
-            raster = Path(siting) / f"{stem}.tif"
+            raster = core_paths.output_path(iso, "siting_layers", "data", f"{stem}.tif")
             if not raster.is_file():
                 continue
             canvas = dg.cost_driver_map(ctx, iso, raster, variable)
-            written.append(ms.save_png(canvas, out_dir / "layers" / dg.cost_driver_name(iso, what)))
-        if (out_dir / "layers").is_dir():
-            ms.write_figures_index(out_dir / "layers")
-    ms.write_figures_index(out_dir)
+            save(canvas, dg.cost_driver_name(iso, what))
+    ms.write_phase_indexes(iso, "overview", written, out_dir)
     return written

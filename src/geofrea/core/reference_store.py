@@ -10,7 +10,7 @@ Layout under `<data root>/references/`:
     <run_id>/<ISO>/index.json      country, run_id, when accepted, the phases of the run with their verdict, and every file kept
     <run_id>/<ISO>/manifest.json   the manifest of the country as it was when the round was accepted, with the phases that ended `success` only (a phase
                                    that is `stale_upstream` is waiting for a rerun: the next run must not be compared with its old artifacts)
-    <run_id>/<ISO>/files/<path>    the files, at the path they have under the data root (`outputs/BRA/artifacts/land_eligibility.json`); a hard link
+    <run_id>/<ISO>/files/<path>    the files, at the path they have under the data root (`outputs/BRA/land_eligibility/summary__0p05.json`); a hard link
                                    to the object, so a file that did not change between two rounds takes no new space (a copy where the volume cannot link)
     latest.json                    {"BRA": "<run_id>", ...}: the last accepted round of each country
 
@@ -128,12 +128,12 @@ class ReferenceStore:
         return json.loads((self.round_dir(iso, run_id) / INDEX_NAME).read_text(encoding="utf-8"))
 
     def find(self, iso: str, run: str | None, name: str) -> Path | None:
-        """The kept file called `name` (a file name) in round `run` of `iso`, or None; the first one by path if the name is not unique."""
+        """The kept file called `name` (a file name, or the last parts of its path) in round `run` of `iso`, or None; the first one by path if the name is not unique."""
         run_id = self.resolve(iso, run)
         if run_id is None:
             return None
         for rel in sorted(self.index(iso, run_id)["files"]):
-            if Path(rel).name == name:
+            if rel.endswith(f"/{name}") if "/" in name else Path(rel).name == name:
                 path = self.round_dir(iso, run_id) / "files" / rel
                 return path if path.is_file() else None
         return None

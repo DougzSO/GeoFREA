@@ -8,9 +8,7 @@ Checks (the active documents are the text files of `docs/` except `docs/DECISION
 `docs/v1/` and `docs/thesis/`):
 
 * ids: every `D-*` and `M-*` cited in `src`, `tests`, `scripts`, `config` and the active documents is defined
-  (`D-*` in `docs/phases/`, `M-*` in `docs/METHODOLOGY.md`), and none is defined twice; until COMMAND 306 the
-  IDs of v1 listed in `scripts/maintenance/lint_legacy_ids.txt` may still be cited by code, tests and configuration (never
-  by a document);
+  (`D-*` in `docs/phases/`, `M-*` in `docs/METHODOLOGY.md`), and none is defined twice;
 * paths: a path with the prefix `config/`, `docs/`, `src/`, `tests/`, `scripts/` or `.github/` cited in an
   active document exists;
 * tests: a `test_*` name and a `file::name` cited in an active document exist;
@@ -119,19 +117,6 @@ def _lines(
                 yield rel, n, line
 
 
-LEGACY_IDS_FILE = "scripts/maintenance/lint_legacy_ids.txt"
-
-
-def _legacy_ids(corpus: dict[str, str]) -> set[str]:
-    """IDs of v1 that code, tests and configuration still cite and that no document defines any more.
-
-    Transitional (COMMAND 304): the citations are rewritten and the file is deleted at COMMAND 308.
-    An active document never gets this allowance.
-    """
-    text = corpus.get(LEGACY_IDS_FILE, "")
-    return {ln.strip() for ln in text.splitlines() if ln.strip() and not ln.startswith("#")}
-
-
 def check_ids(corpus: dict[str, str]) -> list[Failure]:
     defs: dict[str, list[tuple[str, int]]] = {}
     sources = [r for r in corpus if r.startswith("docs/phases/") or r == "docs/METHODOLOGY.md"]
@@ -161,12 +146,11 @@ def check_ids(corpus: dict[str, str]) -> list[Failure]:
         for r in corpus
         if r.split("/")[0] in ("src", "tests", "scripts", "config") or is_active_doc(r)
     ]
-    legacy = _legacy_ids(corpus)
     for rel, n, line in _lines(corpus, cited_in):
         out.extend(
             ("ids", rel, n, f"{m.group(1)} is cited and defined nowhere")
             for m in ID_TOKEN.finditer(line)
-            if m.group(1) not in defs and not (m.group(1) in legacy and not is_active_doc(rel))
+            if m.group(1) not in defs
         )
     return out
 
@@ -250,11 +234,11 @@ def check_lines(corpus: dict[str, str]) -> list[Failure]:
     ]
 
 
-V1_DEC_FILES = ("docs/v1/inheritance.md", "docs/v1/record.md", LEGACY_IDS_FILE)
+V1_DEC_FILES = ("docs/v1/inheritance.md", "docs/v1/record.md")
 
 
 def v1_decision_numbers(corpus: dict[str, str]) -> set[int]:
-    """The DEC numbers of v1, as the documents of the work tree and the allowance list cite them (`docs/v1/*`, `lint_legacy_ids.txt`)."""
+    """The DEC numbers of v1, as the documents of the work tree cite them (`docs/v1/*`)."""
     return {int(n) for rel in V1_DEC_FILES for n in re.findall(r"\bDEC-(\d+)\b", corpus.get(rel, ""))}
 
 

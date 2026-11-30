@@ -9,6 +9,7 @@ import shapely
 from matplotlib.colors import Normalize
 from matplotlib.transforms import Bbox
 
+from geofrea.core.scale import scaled_name
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.examples import ARCHETYPES, archetype_country
 from geofrea.viz.panels import (
@@ -239,6 +240,6 @@ def test_the_sheet_is_not_taller_than_the_page_and_the_maps_shrink_to_fit():
 def test_the_sheet_png_carries_its_metadata(tmp_path):
     sheet, _ = _sheet("PRT", 1, 3, "each")
     sheet.meta["scale_mode"] = "shared"
-    path = ms.save_png(sheet, tmp_path / "PRT_F4_forcing_solar_SSP3-7.0_2071-2100.png")
+    path = ms.save_png(sheet, tmp_path / scaled_name("climate_maps", "PRT_F4_forcing_solar_SSP3-7.0_2071-2100.png"))
     meta = ms.read_png_metadata(path)
     assert meta["geofrea_scale_mode"] == "shared" and meta["Title"].startswith("Portugal")

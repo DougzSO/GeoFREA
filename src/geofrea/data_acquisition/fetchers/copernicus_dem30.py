@@ -137,7 +137,7 @@ def load_tiles(iso: str) -> list[Path]:
     manifest = dest / MANIFEST
     if not manifest.exists():
         raise FileNotFoundError(
-            f"no Copernicus GLO-30 tiles for {iso}: run `python scripts/acquire_dem30.py` ({manifest} is missing)"
+            f"no Copernicus GLO-30 tiles for {iso}: run `python scripts/data/acquire_dem30.py` ({manifest} is missing)"
         )
     info = json.loads(manifest.read_text(encoding="utf-8"))
     files = [dest / f"{t['name']}.tif" for t in info["tiles"]]

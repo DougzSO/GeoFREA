@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "methodology_version": "2.0.0",
-  "last_updated": "2026-11-29",
+  "methodology_version": "3.0.0",
+  "last_updated": "2026-11-30",
   "current_milestone": "V2-0",
   "milestones": [
     {
@@ -41,7 +41,7 @@
       "module": "core",
       "status": "built_pending_conformance",
       "record": "docs/phases/core.md",
-      "summary": "Orchestration, manifest, fingerprints, configuration and shared utilities; kept from v1. The v1-only decision modules are removed."
+      "summary": "Orchestration, manifest, fingerprints, configuration and shared utilities; kept from v1. v1-only decision modules removed. Outputs in one folder per phase (A-08); real data not rerun."
     },
     {
       "id": "F1",
@@ -55,7 +55,7 @@
       "module": "data_quality_audit",
       "status": "built_pending_conformance",
       "record": "docs/phases/F1b_data_quality_audit.md",
-      "summary": "Kept; sanity ranges of the ISIMIP3b variables enter at COMMAND 305."
+      "summary": "Kept; sanity ranges of the ISIMIP3b variables enter at COMMAND 305. Report in tables/audit.txt."
     },
     {
       "id": "F2a",
@@ -101,9 +101,9 @@
     },
     {
       "id": "F7",
-      "module": "robustness_analysis",
-      "status": "rework_required",
-      "record": "docs/phases/F7_robustness_analysis.md",
+      "module": "climate_evaluation",
+      "status": "not_started",
+      "record": "docs/phases/F7_climate_evaluation.md",
       "summary": "Rebuilt for v2: 15 members with nominal parameters. The v1 code (regret, satisficing, PRIM) is removed."
     },
     {
@@ -152,7 +152,7 @@
       "F4": "ran_clean",
       "F5": "ran_clean",
       "F6": "ran_clean",
-      "F7": "ran_clean",
+      "F7": "not_run",
       "F7b": "ran_clean",
       "F8": "ran_clean"
     },
@@ -165,7 +165,7 @@
       "F4": "ran_clean",
       "F5": "ran_clean",
       "F6": "ran_clean",
-      "F7": "ran_clean",
+      "F7": "not_run",
       "F7b": "ran_clean",
       "F8": "ran_clean"
     },
@@ -178,7 +178,7 @@
       "F4": "ran_clean",
       "F5": "ran_clean",
       "F6": "ran_clean",
-      "F7": "ran_clean",
+      "F7": "not_run",
       "F7b": "ran_clean",
       "F8": "ran_clean"
     },
@@ -191,7 +191,7 @@
       "F4": "ran_clean",
       "F5": "ran_with_issues",
       "F6": "ran_clean",
-      "F7": "ran_with_issues",
+      "F7": "not_run",
       "F7b": "ran_with_issues"
     }
   },

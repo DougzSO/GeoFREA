@@ -166,9 +166,9 @@ def test_resources_are_eligible_area_weighted_means_and_flags_are_eligible_share
 def test_the_pixel_fraction_file_of_the_central_scenario_keeps_its_name_and_the_others_carry_the_scenario():
     from geofrea.land_eligibility.cells import eligible_fraction_file
 
-    assert eligible_fraction_file("wind", "central") == "eligible_fraction_wind.tif"
-    assert eligible_fraction_file("wind", "restrictive") == "eligible_fraction_wind__restrictive.tif"
-    assert eligible_fraction_file("solar", "permissive") == "eligible_fraction_solar__permissive.tif"
+    assert eligible_fraction_file("wind", "central") == "eligible_fraction_wind__0p05.tif"
+    assert eligible_fraction_file("wind", "restrictive") == "eligible_fraction_wind__restrictive__0p05.tif"
+    assert eligible_fraction_file("solar", "permissive") == "eligible_fraction_solar__permissive__0p05.tif"
 
 # --- COMMAND 75: the cells are summed in stripes and give what the whole grid gave ---------------------------------------------------------
 

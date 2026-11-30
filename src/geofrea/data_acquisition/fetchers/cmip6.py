@@ -1,13 +1,13 @@
 """CMIP6 resource-channel acquisition from the Copernicus CDS.
 
 Implements: M-F1-04 (resource channel only — monthly rsds, tas, sfcWind).
-Scope fixed by F3-1 and docs/phases/F4_climate_forcing.md D-F4-001/D-F4-002:
+Scope fixed by F3-1:
 no daily variable (tasmax/pr come from CRAEI's ISIMIP3b archive, OQ tracked
 separately, see docs/OPEN_QUESTIONS.md), historical + 3 SSPs, both windows
 combined into one request per experiment (F3-1 confirmed the CDS accepts a
 multi-year `year` list in a single request).
 
-Approved model set (D-F4-006): only S-04's minimum, GFDL-ESM4 and MIROC6.
+Approved model set: only S-04's minimum, GFDL-ESM4 and MIROC6.
 M-F4-02's remaining ensemble slots are chosen in task J-1 against real
 acquired data (OQ-009) — not expanded here.
 
@@ -46,7 +46,7 @@ CMIP6_EXPERIMENTS: tuple[str, ...] = ("historical", "ssp126", "ssp370", "ssp585"
 
 # S-05 reference climatology for historical; both future windows (core
 # 2041-2070, sensitivity 2071-2100) combined into one request per SSP
-# experiment — M-F7-07's H1 needs the resource channel for both windows,
+# experiment — the H1 test needs the resource channel for both windows,
 # and F3-1 confirmed a multi-year request is accepted in one call.
 YEAR_RANGES: dict[str, tuple[int, int]] = {
     "historical": REFERENCE_PERIOD,

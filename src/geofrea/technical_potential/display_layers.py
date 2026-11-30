@@ -9,7 +9,7 @@ F2a (0.01 degree, 5 x 5 pixels per cell). A *display layer* is the same descript
   - `capacity-density`: MW per km2 of land of the pixel (`capacity_density_mw_km2` times the eligible fraction);
   - `energy-density`: GWh per km2 per year of the pixel (the capacity density times the capacity factor times the hours of the year).
 
-Nothing here replaces an analysis artifact: the layers are `display_<layer>_<tech>.tif` under the artifacts of F5 with `display_layers_<tech>.json`
+Nothing here replaces an analysis artifact: the layers are `display_<layer>_<tech>.tif` under `potential_maps/data/` with `display_layers_<tech>.json`
 (their own fingerprint: the inputs, the parameters and the checks). They are used only by `potential_maps` to draw descriptive maps; no total, no
 LCOE and no ranking reads them. Every layer is checked against the analysis when it is built (`check_aggregation`): the capacity factor
 aggregated back to the 0.05 degree cell (weighted by the eligible area, as F3 does) is the value of the analysis in every cell, and so are the
@@ -34,9 +34,10 @@ import pandas as pd
 import rasterio
 
 from geofrea.climate_forcing.members import REFERENCE_MEMBER_ID
+from geofrea.core import paths as core_paths
 from geofrea.core.equivalence import ABS_TOL, REL_TOL
 from geofrea.core.raster_io import safe_raster_write
-from geofrea.core.scale import active_scale
+from geofrea.core.scale import active_scale, scaled_name
 from geofrea.technical_potential.cf_models import CfModel, CfSettings
 from geofrea.viz import display
 from geofrea.viz import mapstyle as ms
@@ -79,11 +80,11 @@ class DisplayBuild:
 
 
 def display_path(directory: Path, layer: str, tech: str) -> Path:
-    return Path(directory) / f"display_{layer}_{tech}.tif"
+    return Path(directory) / scaled_name("potential_maps", f"display_{layer}_{tech}.tif")
 
 
 def meta_path(directory: Path, tech: str) -> Path:
-    return Path(directory) / f"display_layers_{tech}.json"
+    return Path(directory) / scaled_name("potential_maps", f"display_layers_{tech}.json")
 
 
 def fine_capacity_factor(
@@ -336,41 +337,48 @@ def ensure_display_layers(
     potential_dir: Path,
     cells_dir: Path,
     siting_dir: Path,
+    layers_dir: Path | None = None,
     scenario: str = "central",
 ) -> str:
     """Build the 0.01 degree display layers of `tech` when the thesis map needs them (px per cell rule), check them against the analysis and write them.
 
     The pixels are the F2b resource rasters (`resolved.settings.resource_layers`), the F3 eligible fraction (`eligible_fraction_<tech>.tif`) and the
     F5 parameters of the run (`resolved`: the model, the settings, the capacity density of the scenario). The analysis side is the F3 cell table and the
-    F5 table of the reference member. Returns `not needed`, `built` or `refused: <why>`; a refused layer is removed and the map draws the cells
+    F5 table of the reference member (in `potential_dir`). The layers go to `layers_dir` (default `potential_maps/data/`). Returns `not needed`, `built` or `refused: <why>`; a refused layer is removed and the map draws the cells
     with the declared smoothing.
     """
-    from geofrea.land_eligibility.cells import lattice_window, pixel_row_area_km2
+    from geofrea.land_eligibility.cells import (
+        eligible_fraction_file,
+        lattice_window,
+        pixel_row_area_km2,
+    )
 
     cell_deg = active_scale().cell_deg
     needed, px = country_needs_fine_layer(ctx, iso, cell_deg)
     potential_dir, cells_dir = Path(potential_dir), Path(cells_dir)
+    layers_dir = Path(layers_dir or core_paths.output_dir(iso, "potential_maps", "data"))
+    layers_dir.mkdir(parents=True, exist_ok=True)
     if not needed:
         for name in LAYERS:
-            display_path(potential_dir, name, tech).unlink(missing_ok=True)
-        meta_path(potential_dir, tech).unlink(missing_ok=True)
+            display_path(layers_dir, name, tech).unlink(missing_ok=True)
+        meta_path(layers_dir, tech).unlink(missing_ok=True)
         return "not needed"
-    fraction_path = cells_dir / f"eligible_fraction_{tech}.tif"
+    fraction_path = cells_dir / eligible_fraction_file(tech, "central")
     paths = {name: Path(siting_dir) / f"{name}.tif" for name in resolved.settings.resource_layers}
     missing = [p.name for p in (fraction_path, *paths.values()) if not p.is_file()]
     if missing:
         reason = f"missing pixel inputs {missing}"
-        write_refusal(potential_dir, tech, reason, px)
+        write_refusal(layers_dir, tech, reason, px)
         return f"refused: {reason}"
     fraction, transform = _read_pixels(fraction_path)
     resources = {name: _read_pixels(p)[0] for name, p in paths.items()}
     height, width = fraction.shape
     window = lattice_window(transform, height, width)
     cells = pd.read_parquet(
-        cells_dir / f"cells_{tech}__{scenario}.parquet",
+        cells_dir / scaled_name("land_eligibility", f"cells_{tech}__{scenario}.parquet"),
         columns=["cell_id", "row", "col", "cell_area_km2", "eligible_area_km2"],
     )
-    table = pd.read_parquet(potential_dir / f"potential_{tech}__{scenario}.parquet")
+    table = pd.read_parquet(potential_dir / scaled_name("technical_potential", f"potential_{tech}__{scenario}.parquet"))
     reference = table[table["member"].astype(str) == REFERENCE_MEMBER_ID]
     merged = cells.merge(reference[["cell_id", "P_MW", "CF"]], on="cell_id", how="left")
     shape = (window.n_rows, window.n_cols)
@@ -412,12 +420,12 @@ def ensure_display_layers(
             partial=True,
         )
     except DisplayLayerError as exc:
-        write_refusal(potential_dir, tech, str(exc), px)
+        write_refusal(layers_dir, tech, str(exc), px)
         logger.warning("%s %s: display layers refused (%s)", iso, tech, exc)
         return f"refused: {exc}"
     for name in LAYERS:  # a layer refused now must not survive from an earlier build
-        display_path(potential_dir, name, tech).unlink(missing_ok=True)
-    write_display_layers(potential_dir, tech, build)
+        display_path(layers_dir, name, tech).unlink(missing_ok=True)
+    write_display_layers(layers_dir, tech, build)
     if build.refused:
         logger.warning("%s %s: display layers refused: %s", iso, tech, build.refused)
         return "built, refused " + ", ".join(sorted(build.refused))

@@ -70,3 +70,29 @@ Referência: A6 of `GeoFREA_v2_desenho_e_comandos.md`; author's verdicts on the 
 Fase: all
 Implementa: not applicable
 Substitui: not applicable
+
+## [2026-11-30] DEC-103 - METHODOLOGY 2.0.1 wording fix
+Tipo: STRUCTURAL_PRESERVE
+
+Descrição: `docs/METHODOLOGY.md` goes to version 2.0.1 (PATCH). The sentence of Section 4 on the modules M1, M2 and M3 and the rebuilt F7, written five times in a row, is written once. No item, result definition or phase contract changes.
+
+Justificativa: wording fix under the change protocol of Section 0.
+
+Referência: author's authorization of the METHODOLOGY edit, limited to the repeated sentence, the version, the changelog and this entry (2026-11-29).
+
+Fase: all
+Implementa: not applicable
+Substitui: not applicable
+
+## [2026-11-30] DEC-104 - Layout of the outputs, METHODOLOGY 3.0.0
+Tipo: STRUCTURAL_PRESERVE
+
+Descrição: `docs/METHODOLOGY.md` goes to version 3.0.0. A-08: the outputs of a country are `outputs/<ISO3>/<phase_name>/{data|tables|figures|maps}`, the same folders at every cell size, with the scale as a suffix of the file names (`__0p05`, `__0p1`; none on the data of the phases that do not depend on the cell size), the summary of each phase as `<phase_name>/summary__<scale>.json` and the manifests `manifest.json` and `manifest__0p1.json`. A phase writes only in its own folder. The audit report of F1b is `data_quality_audit/tables/audit.txt`. M-F3-05: the last sentence follows. No result definition changes; the phases whose code changed run again.
+
+Justificativa: one rule for every path, built by `core/paths.py` and `core/scale.py` only; five phases wrote in the folder of another one, and the scale changed the folder of some phases and not of others.
+
+Referência: author's verdicts P-1 to P-6 on the plan of the lots L3 and L4 (2026-11-30); closes OQ-096.
+
+Fase: all
+Implementa: A-08, M-F3-05
+Substitui: not applicable

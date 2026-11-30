@@ -1,4 +1,4 @@
-"""Pure LCOE kernel (M-F6-01, M-F6-05; D-F6-001, D-F6-007, D-F6-010; Group 3, `docs/thesis/methods/group3_connection_degradation.tex`).
+"""Pure LCOE kernel (M-F6-01, M-F6-05; D-F6-007, D-F6-010; Group 3, `docs/thesis/methods/group3_connection_degradation.tex`).
 
 No input or output happens here: the functions take arrays and return arrays, so F6 and F7 import them (M-F6-05). Units: power in
 MW, energy in MWh per year, distances in km, costs in constant 2024 USD (S-07), rates as fractions, the LCOE in USD/MWh.
@@ -29,8 +29,8 @@ parameter that scales the stored energy (`gamma` or `eta_loss`, D-F6-012) and of
 `rescale_terms`. The factor is 1 at the nominal value of that parameter.
 
 Zero energy gives `LCOE = +inf` (D-F6-007). An optional energy floor per cell, `min_energy_mwh`, extends that rule: an entry whose sampled
-energy is below the floor is `+inf` too, so F7 can mark the cell-members that fail `CF_min` without a second energy block (M-F7-01,
-D-F7-007). A negative or non-finite energy or distance (a missing distance is never a zero cost), a non-finite input, a non-integer lifetime
+energy is below the floor is `+inf` too, so F7 can mark the cell-members that fail `CF_min` without a second energy block (M-F7-01).
+ A negative or non-finite energy or distance (a missing distance is never a zero cost), a non-finite input, a non-integer lifetime
 or a rate outside its domain raises `KernelInputError` (A-09). A discount rate of zero is evaluated by the limit of the closed form (D-F6-010).
 """
 

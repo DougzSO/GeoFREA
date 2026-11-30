@@ -4,7 +4,7 @@ Methodology items: M-F7b-01 to M-F7b-04, V-06, L-016
 
 ## Contract
 
-Requires: the aligned layers and siting layers (as F3), `land_eligibility` (the candidate tables), `lcoe_summary_<tech>` (nominal LCOE at `m0`), `potential_<tech>__<scenario>` (F5), the plant inventory `raw/gem/<ISO3>/gem_solar_wind_<ISO3>.parquet` and `config/published_potential.yaml`. Produces, under `external_validation[__<scale id>]/artifacts/`: `exclusion_shares.parquet` (M-F7b-01), `enrichment.parquet` (M-F7b-02), `published_comparison.parquet` (M-F7b-03) and `validation_units.parquet` (one row per operating unit, the basis of T-R9). No other phase requires any of them (V-06).
+Requires: the aligned layers and siting layers (as F3), `land_eligibility` (the candidate tables), `lcoe_summary_<tech>` (nominal LCOE at `m0`), `potential_<tech>__<scenario>` (F5), the plant inventory `raw/gem/<ISO3>/gem_solar_wind_<ISO3>.parquet` and `config/published_potential.yaml`. Produces, under `external_validation/data/` (file names with the scale suffix): `exclusion_shares.parquet` (M-F7b-01), `enrichment.parquet` (M-F7b-02), `published_comparison.parquet` (M-F7b-03) and `validation_units.parquet` (one row per operating unit, the basis of T-R9). No other phase requires any of them (V-06).
 
 ## Conformance
 

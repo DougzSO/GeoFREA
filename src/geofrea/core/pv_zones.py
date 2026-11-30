@@ -117,7 +117,7 @@ def zones_for_cells(lat: np.ndarray, lon: np.ndarray, source: ZoneSource) -> np.
     path = Path(source.csv_path)
     if not path.is_file():
         raise FileNotFoundError(
-            f"PVCZ points not found: {path}; run scripts/export_pvcz_csv.py (pip install pvcz) to write them"
+            f"PVCZ points not found: {path}; run scripts/data/export_pvcz_csv.py (pip install pvcz) to write them"
         )
     point_lat, point_lon, point_zone = _load_points(str(path), path.stat().st_mtime_ns)
     zone, _ = nearest_land_zone(lat, lon, point_lat, point_lon, point_zone, source.max_distance_km)

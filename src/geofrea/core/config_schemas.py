@@ -73,23 +73,23 @@ class UncertainParameterSpec(BaseModel):
 
 
 class SamplerConfig(BaseModel):
-    """Parameter sampler (U-02, U-04, M-F6-02, A-12)."""
+    """Parameter sampler (U-02, U-04, A-12)."""
 
     model_config = ConfigDict(extra="forbid")
 
     method: Literal["latin_hypercube"]
     seed: int
     initial_size: int = Field(gt=0)
-    # the size F6 and F7 run at: the one the convergence protocol adopted (U-04, V182, D-F6-032); `initial_size` only starts the doubling
+    # the size F6 and F7 run at: the one the convergence protocol adopted (U-04, V182); `initial_size` only starts the doubling
     adopted_size: int = Field(gt=0)
-    # ceiling of the doubling of the sample size (U-04, D-F6-004); null until the author sets it
+    # ceiling of the doubling of the sample size (U-04); null until the author sets it
     max_size_for_convergence: int | None
     # the Jaccard distance between the top-k sets of consecutive sizes below which the size is adopted (U-04)
     convergence_tolerance: float = Field(gt=0)
 
 
 class HypothesisRule(BaseModel):
-    """One pre-registered decision rule (M-F7-07, OQ-050): the rule is met when `statistic <comparison> threshold`."""
+    """One pre-registered decision rule (OQ-050): the rule is met when `statistic <comparison> threshold`."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -99,7 +99,7 @@ class HypothesisRule(BaseModel):
 
 
 class H1Rule(BaseModel):
-    """The pre-registered decision rule of H1 (M-F7-07, OQ-050): `C_k >= alpha` (H1a) and `V_k >= beta` (H1b) with the tolerance `m`.
+    """The pre-registered decision rule of H1 (OQ-050): `C_k >= alpha` (H1a) and `V_k >= beta` (H1b) with the tolerance `m`.
 
     `tolerance_multiple_of_k` is `m / k`. `rbo_p` is the persistence of the descriptive rank-biased overlap, written as the formula the
     code evaluates (`1 - 1/k`); no other form is accepted. `source` is the citation of the pre-registration.
@@ -115,7 +115,7 @@ class H1Rule(BaseModel):
 
 
 class H2Rule(BaseModel):
-    """The pre-registered decision rule of H2 (M-F7-07, OQ-050): `O` is the Capacity Overlap Index of the cell selection and the regional one.
+    """The pre-registered decision rule of H2 (OQ-050): `O` is the Capacity Overlap Index of the cell selection and the regional one.
 
     H2 is not testable when `O_ref = T / Q_max` is at least `gamma`, supported when `O < gamma` and not supported when `O >= gamma`. The
     partition, the regional ranking statistic and the target are named so that no other form is read by accident. `source` is the citation
@@ -132,7 +132,7 @@ class H2Rule(BaseModel):
 
 
 class H3Rule(BaseModel):
-    """The pre-registered decision rule of H3 (M-F7-07, OQ-050): `D` is the share of the robust capacity outside the reach of the nominal plan.
+    """The pre-registered decision rule of H3 (OQ-050): `D` is the share of the robust capacity outside the reach of the nominal plan.
 
     H3 is not testable when `D_ref = 1 - (k + m) / |I|` is below `delta`, supported when `D >= delta` and not supported when `D < delta`, with
     the tolerance `m = tolerance_multiple_of_k * k`. The domain of both rankings and the weight are named so that no other form is read by
@@ -149,7 +149,7 @@ class H3Rule(BaseModel):
 
 
 class H4Rule(BaseModel):
-    """The pre-registered decision rule of H4 (M-F7-07, OQ-050): the dominance ratio `rho = D_clim / (D_clim + D_tec)` and its profile.
+    """The pre-registered decision rule of H4 (OQ-050): the dominance ratio `rho = D_clim / (D_clim + D_tec)` and its profile.
 
     A country and technology is Climate-Dominated when `rho > upper`, Techno-Economic-Dominated when `rho < lower`, Mixed when
     `lower <= rho <= upper` and has No Displacement when `D_clim + D_tec = 0`. The verdict of a technology is `strict_per_technology`: supported
@@ -172,7 +172,7 @@ class H4Rule(BaseModel):
 
 
 class H5Rule(BaseModel):
-    """The pre-registered decision rule of H5 (M-F7-07, OQ-050): the pressure of climate change on the margin of the economic potential over the target.
+    """The pre-registered decision rule of H5 (OQ-050): the pressure of climate change on the margin of the economic potential over the target.
 
     H5a (resource) holds when `R_loss >= lambda` and H5b (exposure) when `R_exp >= lambda`, with `lambda` in the YAML key `lambda`.
     `sensitivity_lambda` is the second materiality threshold that is reported beside the primary one. `domain` (the economic domain is
@@ -295,7 +295,7 @@ class HazardIndicators(BaseModel):
 
 
 class PrimSensitivity(BaseModel):
-    """The other values of the PRIM settings that are reported beside the primary result (M-F7-08)."""
+    """The other values of the PRIM settings that are reported beside the primary result."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -312,7 +312,7 @@ class PrimSensitivity(BaseModel):
 
 
 class PrimConfig(BaseModel):
-    """The pre-registered PRIM settings (M-F7-08, OQ-056): outcome, peeling, box choice, bootstrap and sensitivities.
+    """The pre-registered PRIM settings (OQ-056): outcome, peeling, box choice, bootstrap and sensitivities.
 
     A future is a case of interest when the capacity share `V_f` of the nominal shortlist beyond the tolerance `m = tolerance_multiple_of_k * k`
     is at least `outcome_threshold`. The box is the densest one with coverage of at least `min_coverage` and at most
@@ -346,7 +346,7 @@ class SynthesisLabels(BaseModel):
 
 
 class SynthesisConfig(BaseModel):
-    """The pre-registered rule of the cross-country synthesis (M-F8-03, OQ-050): labels, the minimum number of testable cases, no aggregate verdict."""
+    """The pre-registered rule of the cross-country synthesis (OQ-050): labels, the minimum number of testable cases, no aggregate verdict."""
 
     model_config = ConfigDict(extra="forbid")
 

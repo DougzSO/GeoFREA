@@ -190,7 +190,7 @@ def test_run_audit_phase_writes_report_under_outputs_dir(tmp_path):
     assert result.report_path is not None
     report_path = Path(result.report_path)
     assert report_path.exists()
-    assert report_path.parent == tmp_path / "PRT" / "audit"
+    assert report_path.parent == tmp_path / "PRT" / "data_quality_audit" / "tables"
     assert "DATA AUDIT REPORT" in report_path.read_text(encoding="utf-8")
 
 

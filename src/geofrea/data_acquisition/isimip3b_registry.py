@@ -1,4 +1,4 @@
-"""JSON-backed registry for the ISIMIP3b hazard-channel data (M-F4-05, D-F4-001).
+"""JSON-backed registry for the ISIMIP3b hazard-channel data (M-F4-05).
 
 OQ-036 (resolved 2026-10-05, route b): the hazard channel's per-country
 ISIMIP3b crops are reused from CRAEI (A-11, code-and-data copy of the
@@ -28,7 +28,7 @@ class Isimip3bRegistryEntry(BaseModel):
 
     Args:
         gcm: Lowercase, hyphenated model name as CRAEI names it (e.g. "gfdl-esm4").
-            Note (D-F4-004/members.yaml): GFDL-ESM4 also exists in the C1
+            Note (members.yaml): GFDL-ESM4 also exists in the C1
             resource channel as a raw CMIP6 file -- the two are distinct
             source files for the same `gcm` label, one per channel.
         scenario: "historical", "ssp126", "ssp370", or "ssp585".

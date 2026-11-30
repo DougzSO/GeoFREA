@@ -405,7 +405,7 @@ def run_audit_phase(
 
     report_text = _format_report(result, audit_config)
     print(report_text)
-    report_path = _save_report(report_text, context.country_code, started_at, context.outputs_dir)
+    report_path = _save_report(report_text, context.country_code, context.outputs_dir)
     logger.info("Report saved: %s", report_path)
 
     return result.model_copy(update={"report_path": str(report_path)})
@@ -706,19 +706,18 @@ def _format_report(result: AuditResult, audit_config: AuditConfig) -> str:
     return "\n".join(lines)
 
 
-def _save_report(text: str, code: str, ts: datetime, outputs_dir: Path) -> Path:
-    """Save the audit report to outputs/<code>/audit/audit_<code>_<timestamp>.txt.
+def _save_report(text: str, code: str, outputs_dir: Path) -> Path:
+    """Save the audit report to outputs/<code>/data_quality_audit/tables/audit.txt; the last run overwrites it.
 
     Legacy saved to a repo-root outputs/reports/ directory, which its own
-    skip-check glob (outputs/<code>/audit/) never matched — a real bug
+    skip-check glob (the folder of the country) never matched — a real bug
     flagged in the legacy audit notes (BLOCKER-015).
     GeoFREA doesn't inherit this bug: the manifest-based resumability in
     core/orchestrator.py replaces the glob-based skip-check entirely, and
     the report is saved under the same outputs/<code>/ tree the manifest
     itself uses.
     """
-    reports_dir = outputs_dir / code / "audit"
-    reports_dir.mkdir(parents=True, exist_ok=True)
-    p = reports_dir / f"audit_{code}_{ts.strftime('%Y%m%dT%H%M%S')}.txt"
+    p = core_paths.output_path(code, "data_quality_audit", "tables", "audit.txt", outputs=outputs_dir)
+    p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(text, encoding="utf-8")
     return p

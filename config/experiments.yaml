@@ -23,9 +23,9 @@ members:
   #   ssp: "SSP3-7.0"
   #   window: "2041-2070"
 
-# GCM ensemble (M-F4-02, OQ-009 verdict 2026-10-06, option C; evidence docs/_audit/2026-10_gcm_selection_j1.md).
+# GCM ensemble (M-F4-02, OQ-009 verdict 2026-10-06, option C; evidence tag v1.1: docs/_audit/2026-10_gcm_selection_j1.md).
 # Members are the full factorial gcm x ssp x window (U-01): 6 x 3 x 2 = 36. F4 expands this list into
-# members.yaml (M-F4-06) with provenance. `hazard_channel` = ISIMIP3b counterpart exists (D-F4-003/004).
+# members.yaml (M-F4-06) with provenance. `hazard_channel` = ISIMIP3b counterpart exists.
 gcm_ensemble:
   # OQ-042 option A (Douglas, 2026-10-06): delta_wind is the ratio of n x n native-cell neighbourhood means of the
   # window and reference annual means, so a near-zero reference wind in one cell (MIROC6 over the Amazon) cannot
@@ -35,20 +35,20 @@ gcm_ensemble:
   # in forcing.parquet, the member is absent in that cell, and the cell-member is listed in forcing_masked.parquet
   # with the value that was rejected. No value is invented. The range is a plausibility bound for a 30-year change in
   # mean wind speed and has NO source (flagged unsourced, like distance_cap_km; tracked as OQ-043 with its sensitivity,
-  D-F4-018: only BRA is sensitive, 1.0% masked at 0.4-1.6 to 4.3% at 0.7-1.3); revisit if a better option is chosen.
+  # only BRA is sensitive, 1.0% masked at 0.4-1.6 to 4.3% at 0.7-1.3); revisit if a better option is chosen.
   wind_factor_valid_range: [0.5, 1.5]
   # V-82 (Douglas, 2026-10-14): a native cell whose dT departs from the median of its eight neighbours by more than this many K is flagged,
   # and every cell interpolated from it carries `dT_isolated_native_cell` in forcing.parquet; nothing is corrected (METHODOLOGY M-F4-06).
   dt_isolated_native_cell_threshold_k: 1.0
-  # Hazard channel (ISIMIP3b tasmax/pr, D-F4-001/002): windows whose daily data are on disk. 2071-2100 was accepted in
-  # D-F4-002 but has NOT been acquired (the CRAEI archive holds 2041-2070 only; ~183 GB), so members of that window have
-  # a resource row and NO hazard row, declared per member in members.yaml (D-F4-004).
+  # Hazard channel (ISIMIP3b tasmax/pr): windows whose daily data are on disk. 2071-2100 was accepted
+  # but has NOT been acquired (the CRAEI archive holds 2041-2070 only; ~183 GB), so members of that window have
+  # a resource row and NO hazard row, declared per member in members.yaml.
   hazard_windows_available: ["2041-2070"]
   ssps: ["SSP1-2.6", "SSP3-7.0", "SSP5-8.5"]
   windows: ["2041-2070", "2071-2100"]
   gcms:
     - {name: "GFDL-ESM4",    cds_name: "gfdl_esm4",    tcr_ar6_k: null, hazard_channel: true,  note: "S-04 mandatory; no TCR in AR6 Table 7.SM.5"}
-    - {name: "MIROC6",       cds_name: "miroc6",       tcr_ar6_k: 1.55, hazard_channel: false, wind_channel: false, note: "S-04 mandatory; wind channel excluded by M-F4-02 item 6 (reference 10 m wind over Brazil is not physically plausible: docs/_audit/2026-10_data_diagnostics.md section 2); rsds and tas are kept"}
+    - {name: "MIROC6",       cds_name: "miroc6",       tcr_ar6_k: 1.55, hazard_channel: false, wind_channel: false, note: "S-04 mandatory; wind channel excluded by M-F4-02 item 6 (reference 10 m wind over Brazil is not physically plausible: tag v1.1: docs/_audit/2026-10_data_diagnostics.md section 2); rsds and tas are kept"}
     - {name: "ACCESS-CM2",   cds_name: "access_cm2",   tcr_ar6_k: 2.10, hazard_channel: false}
     - {name: "IPSL-CM6A-LR", cds_name: "ipsl_cm6a_lr", tcr_ar6_k: 2.32, hazard_channel: true,  tcr_exception: true, note: "above the likely TCR range; kept by M-F4-02 item 5"}
     - {name: "CNRM-CM6-1",   cds_name: "cnrm_cm6_1",   tcr_ar6_k: 2.14, hazard_channel: false}
@@ -107,7 +107,7 @@ sampler:
   # Method: Latin hypercube sampling (U-02)
   method: "latin_hypercube"
 
-  # Seed for reproducibility (A-12, M-F6-02)
+  # Seed for reproducibility (A-12)
   # Fixed seed ensures determinism across reruns (same configuration, same samples)
   seed: 42
 
@@ -116,10 +116,10 @@ sampler:
   # Once converged, record the adopted size here (along with the convergence analysis
   # in the F6 phase record)
   initial_size: 500
-  # Sample size of F6 and F7 (U-04, V182; D-F6-032). Adopted from the convergence runs of COMMANDS 179 to 181: BRA and IND solar and wind and PRT wind
+  # Sample size of F6 and F7 (U-04, V182). Adopted from the convergence runs of COMMANDS 179 to 181: BRA and IND solar and wind and PRT wind
   # converge at 1000; PRT solar does not converge up to the ceiling, so the largest tested size is adopted (L-252). `initial_size` only starts the doubling.
   adopted_size: 4000
-  # Ceiling of the doubling (D-F6-004): no phase reads it
+  # Ceiling of the doubling (U-04): no phase reads it
   # if the criterion was not met. The value is the author's; null makes the phase refuse to run.
   # 4000: the doubling sequence is 500, 1000, 2000, 4000. Source: author judgment, Tier 3 (V182b, COMMAND 177); recorded as L-251.
   max_size_for_convergence: 4000
@@ -136,7 +136,7 @@ land_availability:
   # technology and every land scenario; it is counted under the reason `missing_elevation`. The altitude limit of a technology (`elevation_max_m`)
   # is then evaluated only on cells that have an elevation (reason `elevation_max`). Eligible area is not changed; the rule acts on the candidate set.
   missing_elevation: ineligible
-  # WorldCover classes of permanent water: the river corridor is the union with them, not the sum (decision C1 of docs/_audit/group6_audit_97.md, Douglas 2026-11-05)
+  # WorldCover classes of permanent water: the river corridor is the union with them, not the sum (decision C1 of docs/evidence/land_and_potential/group6_audit_97.md, Douglas 2026-11-05)
   water_classes: [80]
   riparian:
     # W = a Q^b (eq:g6_width): channel width of a HydroRIVERS reach from its long-term mean discharge DIS_AV_CMS (Andreadis et al. 2013, fitted to bankfull
@@ -241,7 +241,7 @@ land_availability:
         source: "lopez2012 (NREL, 3 %: conservative limit; 20 % for wind), tao2024 (design slopes of about 3 to 7 %), blm2024westernsolar (excludes land steeper than 10 %)"
         tier: 2
         status: sourced
-        note: "Computed from the 30 m GLO-30 samples: the share of the pixel steeper than the threshold (percent = tangent; 3 / 5 / 10 % = 1.72 / 2.86 / 5.71 deg). The 1-degree bins of F2a give an error of at most 0.33 % in the slope-eligible area (docs/_audit/group6_audit_97.md)."
+        note: "Computed from the 30 m GLO-30 samples: the share of the pixel steeper than the threshold (percent = tangent; 3 / 5 / 10 % = 1.72 / 2.86 / 5.71 deg). The 1-degree bins of F2a give an error of at most 0.33 % in the slope-eligible area (docs/evidence/land_and_potential/group6_audit_97.md)."
       settlement_setback_m:
         restrictive: 1000.0
         central: 500.0
@@ -373,7 +373,7 @@ thesis_figures:
   gcm_agreement:
     rule: sign_of_change
     min_share: "2/3"
-    source: "D2 of docs/_audit/2026-10_F8_design.md; IPCC AR6 WGI Atlas (verify)"
+    source: "D2 of tag v1.1: docs/_audit/2026-10_F8_design.md; IPCC AR6 WGI Atlas (verify)"
   dag_axes:
     member: [climate_forcing, technical_potential, lcoe_modeling]
     sample: [lcoe_modeling]

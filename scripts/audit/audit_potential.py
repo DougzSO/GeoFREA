@@ -26,6 +26,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(os.environ.get("GEOFREA_DATA_DIR", "D:/Douglas/DOUTORADO/GeoFREA_data")) / "outputs"
+SFX = "__0p05"  # the suffix of the default scale in the names of the files of F3 onward; this script imports no pipeline code
 SCENARIOS = ("restrictive", "central", "permissive")
 HOURS = 8760.0
 EARTH_RADIUS_KM = 6371.0088  # mean radius; the spec's R^2 * dlon * (sin lat2 - sin lat1)
@@ -102,17 +103,17 @@ class Country:
     def __init__(self, iso: str):
         self.iso = iso
         self.root = DATA / iso
-        self.f3 = self.root / "land_eligibility" / "artifacts"
-        self.f4 = self.root / "climate_forcing" / "artifacts"
-        self.f5 = self.root / "technical_potential" / "artifacts"
+        self.f3 = self.root / "land_eligibility" / "data"
+        self.f4 = self.root / "climate_forcing" / "data"
+        self.f5 = self.root / "technical_potential" / "data"
         self.params = parameters(iso)
 
     def cells(self, tech: str, scenario: str) -> pd.DataFrame:
-        return pd.read_parquet(self.f3 / f"cells_{tech}__{scenario}.parquet")
+        return pd.read_parquet(self.f3 / f"cells_{tech}__{scenario}{SFX}.parquet")
 
     def potential(self, tech: str, scenario: str, member: str = "m0") -> pd.DataFrame:
         df = pd.read_parquet(
-            self.f5 / f"potential_{tech}__{scenario}.parquet",
+            self.f5 / f"potential_{tech}__{scenario}{SFX}.parquet",
             filters=[("member", "==", member)],
         )
         df["member"] = df["member"].astype(str)
@@ -447,9 +448,9 @@ def item5(c: Country) -> dict:
     import rasterio
 
     out: dict = {"rasters": {}, "figures": {}}
-    for phase_dir in sorted(p for p in c.root.iterdir() if (p / "artifacts").is_dir()):
+    for phase_dir in sorted(p for p in c.root.iterdir() if (p / "data").is_dir()):
         res = {}
-        for tif in sorted((phase_dir / "artifacts").glob("*.tif")):
+        for tif in sorted((phase_dir / "data").glob("*.tif")):
             with rasterio.open(tif) as r:
                 res[tif.name] = {
                     "res_deg": [round(abs(r.res[0]), 6), round(abs(r.res[1]), 6)],
@@ -460,13 +461,13 @@ def item5(c: Country) -> dict:
             out["rasters"][phase_dir.name] = res
     shapes = {
         name: v["shape"]
-        for name, v in out["rasters"].get("technical_potential", {}).items()
+        for name, v in out["rasters"].get("potential_maps", {}).items()
         if name.startswith("potential_density")
     }
     ncols = next(iter(shapes.values()))[1] if shapes else None
     out["analysis_grid_columns"] = ncols
-    for phase_dir in sorted(p for p in c.root.iterdir() if (p / "figures").is_dir()):
-        pngs = sorted((phase_dir / "figures").glob("*.png"))
+    for phase_dir in sorted(p for p in c.root.iterdir() if p.is_dir()):
+        pngs = sorted(p for kind in ("figures", "maps") for p in (phase_dir / kind).glob("*.png"))
         if not pngs:
             continue
         sizes = {p.name: png_size(p) for p in pngs}
@@ -490,10 +491,10 @@ def item5(c: Country) -> dict:
 
 
 def item6(c: Country) -> dict:
-    members = yaml.safe_load((c.f4 / "members.yaml").read_text(encoding="utf-8"))["members"]
+    members = yaml.safe_load((c.f4 / f"members{SFX}.yaml").read_text(encoding="utf-8"))["members"]
     meta = {m["member"]: m for m in members}
     f = pd.read_parquet(
-        c.f4 / "forcing.parquet", columns=["member", "delta_rsds", "dT", "delta_wind"]
+        c.f4 / f"forcing{SFX}.parquet", columns=["member", "delta_rsds", "dT", "delta_wind"]
     )
     f["member"] = f["member"].astype(str)
     # cells at the ends of the valid range of the wind factor [0.5, 1.5] (F4 contract)
@@ -520,7 +521,7 @@ def item6(c: Country) -> dict:
     )
     del f
     aggs = {
-        t: pd.read_parquet(c.f5 / f"potential_aggregates_{t}.parquet") for t in ("solar", "wind")
+        t: pd.read_parquet(c.f5 / f"potential_aggregates_{t}{SFX}.parquet") for t in ("solar", "wind")
     }
     for name, r in agg.iterrows():
         m = meta.get(name, {})

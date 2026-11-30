@@ -196,8 +196,8 @@ def test_named_land_scenarios_are_ordered_and_differ_in_every_parameter_the_spec
         assert list(tech_summary.scenarios) == ["central", "restrictive", "permissive"]
         area = {}
         for scenario, s in tech_summary.scenarios.items():
-            assert s.cells.name == f"cells_{tech}__{scenario}.parquet" and s.cells.exists()
-            assert s.candidates.name == f"candidates_{tech}__{scenario}.parquet" and s.candidates.exists()
+            assert s.cells.name == f"cells_{tech}__{scenario}__0p05.parquet" and s.cells.exists()
+            assert s.candidates.name == f"candidates_{tech}__{scenario}__0p05.parquet" and s.candidates.exists()
             area[scenario] = pd.read_parquet(s.cells).set_index("cell_id")["eligible_area_km2"].sort_index()
         assert (area["restrictive"] <= area["central"] + 1e-9).all()
         assert (area["central"] <= area["permissive"] + 1e-9).all()
@@ -229,7 +229,7 @@ def test_candidate_stability_table_counts_the_scenarios_in_which_a_cell_is_a_can
     summary = _run(world, ("solar",))
     solar = summary.technologies["solar"]
     stab = pd.read_parquet(solar.stability)
-    assert solar.stability.name == "candidate_stability_solar.parquet"
+    assert solar.stability.name == "candidate_stability_solar__0p05.parquet"
     assert set(stab["n_scenarios"]) <= {1, 2, 3}
     assert (stab["share_of_scenarios"] == stab["n_scenarios"] / 3).all()
     central = set(pd.read_parquet(solar.candidates)["cell_id"])

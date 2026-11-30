@@ -49,7 +49,7 @@ def _phase(tmp_path):
 
 
 def _artifacts(context) -> Path:
-    return context.outputs_dir / context.country_code / "grid_alignment" / "artifacts"
+    return context.outputs_dir / context.country_code / "grid_alignment" / "data"
 
 
 def _calls(run) -> int:

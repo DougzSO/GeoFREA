@@ -237,8 +237,8 @@ def _write_inputs(
         wind_cols[f"weibull_k_{h}m"] = k
         wind_cols[f"air_density_{h}m"] = rho
     for scenario in SCENARIO_AREAS:
-        _candidates(scenario, solar_cols).to_parquet(land / f"candidates_solar__{scenario}.parquet")
-        _candidates(scenario, wind_cols).to_parquet(land / f"candidates_wind__{scenario}.parquet")
+        _candidates(scenario, solar_cols).to_parquet(land / f"candidates_solar__{scenario}__0p05.parquet")
+        _candidates(scenario, wind_cols).to_parquet(land / f"candidates_wind__{scenario}__0p05.parquet")
     # the F3 cell table holds every country cell: the candidates and two cells that are not candidates
     for tech, cols in (("solar", solar_cols), ("wind", wind_cols)):
         central = _candidates("central", cols)
@@ -246,7 +246,7 @@ def _write_inputs(
             cell_id=CELL_IDS[-1] + np.array([1, 2]), eligible_area_km2=0.0
         )
         pd.concat([central, extra], ignore_index=True).to_parquet(
-            land / f"cells_{tech}__central.parquet"
+            land / f"cells_{tech}__central__0p05.parquet"
         )
     rows, masked = [], []
     for member in MEMBERS:
@@ -275,9 +275,9 @@ def _write_inputs(
                     "delta_wind": delta_wind,
                 }
             )
-    pd.DataFrame(rows).to_parquet(climate / "forcing.parquet")
-    pd.DataFrame(masked).to_parquet(climate / "forcing_masked.parquet")
-    (climate / "members.yaml").write_text(
+    pd.DataFrame(rows).to_parquet(climate / "forcing__0p05.parquet")
+    pd.DataFrame(masked).to_parquet(climate / "forcing_masked__0p05.parquet")
+    (climate / "members__0p05.yaml").write_text(
         yaml.safe_dump(
             {
                 "members": [
@@ -362,12 +362,12 @@ def test_zzz_produces_the_potential_files_for_three_scenarios_and_the_aggregates
     summary, out = run_ok
     for tech in ("solar", "wind"):
         for scenario in ("central", "restrictive", "permissive"):
-            path = out / f"potential_{tech}__{scenario}.parquet"
+            path = out / f"potential_{tech}__{scenario}__0p05.parquet"
             assert path.is_file() and read_schema_version(path) == POTENTIAL_TABLE_SCHEMA_VERSION
             table = pd.read_parquet(path)
             assert list(table.columns) == ["cell_id", "member", "P_MW", "CF", "E_MWh"]
             assert table["P_MW"].dtype == "float64" and table["CF"].dtype == "float64"
-        agg = pd.read_parquet(out / f"potential_aggregates_{tech}.parquet")
+        agg = pd.read_parquet(out / f"potential_aggregates_{tech}__0p05.parquet")
         # wind also has the rows without the cells above its altitude sensitivity (OQ-058), solar has none
         assert len(agg) == (4 if tech == "wind" else 3) * len(MEMBERS)
         assert {"P_GW", "E_TWh", "P_GW_like_for_like", "E_TWh_like_for_like"} <= set(agg.columns)
@@ -377,7 +377,7 @@ def test_zzz_produces_the_potential_files_for_three_scenarios_and_the_aggregates
 @pytest.mark.unit
 def test_solar_values_follow_the_method(run_ok, synthetic_params):
     _, out = run_ok
-    table = pd.read_parquet(out / "potential_solar__central.parquet")
+    table = pd.read_parquet(out / "potential_solar__central__0p05.parquet")
     gamma = synthetic_params.technologies.solar.gamma.value
     luf = synthetic_params.technologies.solar.luf.value
     density = synthetic_params.technologies.solar.power_density_mw_per_km2.value
@@ -400,7 +400,7 @@ def test_solar_values_follow_the_method(run_ok, synthetic_params):
 def test_wind_values_follow_the_method(run_ok, synthetic_params):
     """M-F5-03, D-F5-038: the model on every pixel, the cell value the eligible-area-weighted mean of the pixel values."""
     _, out = run_ok
-    table = pd.read_parquet(out / "potential_wind__central.parquet")
+    table = pd.read_parquet(out / "potential_wind__central__0p05.parquet")
     hub = synthetic_params.technologies.wind.hub_height_m.value
     for member, (_r, d_t, wind) in FACTORS.items():
         part = table[table["member"].astype(str) == member].sort_values("cell_id")
@@ -417,7 +417,7 @@ def test_the_wind_capacity_factor_of_a_cell_is_the_mean_of_its_pixels_and_not_th
 ):
     """The cell-mean resources (the old input) give another capacity factor: the power curve is not linear on the spread."""
     _, out = run_ok
-    table = pd.read_parquet(out / "potential_wind__central.parquet")
+    table = pd.read_parquet(out / "potential_wind__central__0p05.parquet")
     m0 = table[table["member"].astype(str) == "m0"].sort_values("cell_id")
     eta = synthetic_params.technologies.wind.eta_loss.value
     hub = synthetic_params.technologies.wind.hub_height_m.value
@@ -440,7 +440,7 @@ def test_the_wind_capacity_factor_of_a_cell_is_the_mean_of_its_pixels_and_not_th
 def test_every_land_scenario_aggregates_with_its_own_pixel_weights(run_ok, synthetic_params):
     _, out = run_ok
     for scenario in SCENARIO_AREAS:
-        table = pd.read_parquet(out / f"potential_wind__{scenario}.parquet")
+        table = pd.read_parquet(out / f"potential_wind__{scenario}__0p05.parquet")
         m0 = table[table["member"].astype(str) == "m0"].sort_values("cell_id")
         np.testing.assert_allclose(
             m0["CF"], _expected_wind_cf(scenario, 0.0, 1.0, synthetic_params), rtol=1e-12
@@ -451,7 +451,7 @@ def test_every_land_scenario_aggregates_with_its_own_pixel_weights(run_ok, synth
 def test_the_provenance_of_the_table_records_the_aggregation_of_each_technology(run_ok):
     _, out = run_ok
     for tech, aggregation in (("solar", "cell"), ("wind", "pixel")):
-        meta = pq.read_metadata(out / f"potential_{tech}__central.parquet").metadata
+        meta = pq.read_metadata(out / f"potential_{tech}__central__0p05.parquet").metadata
         assert json.loads(meta[PROVENANCE_KEY.encode()])["cf_aggregation"] == aggregation
 
 
@@ -470,7 +470,7 @@ def test_a_pixel_raster_of_another_scenario_is_refused(tmp_path, registry, synth
 @pytest.mark.unit
 def test_reference_member_is_the_unperturbed_cf(run_ok):
     _, out = run_ok
-    table = pd.read_parquet(out / "potential_solar__central.parquet")
+    table = pd.read_parquet(out / "potential_solar__central__0p05.parquet")
     m0 = table[table["member"].astype(str) == "m0"].sort_values("cell_id")
     np.testing.assert_allclose(m0["CF"], PVOUT / 24.0, rtol=1e-14)
 
@@ -483,23 +483,23 @@ def test_a_wind_ratio_masked_cell_member_is_absent_for_wind_only_and_solar_keeps
     """M-F4-07 (V-B1): the cell-member whose wind ratio is masked has no wind row and is counted; solar, which does not read it, keeps the row."""
     _, out = run_ok
     masked_cell = int(CELL_IDS[MASKED_CELL_INDEX])
-    solar = pd.read_parquet(out / "potential_solar__central.parquet")
+    solar = pd.read_parquet(out / "potential_solar__central__0p05.parquet")
     assert masked_cell in set(solar[solar["member"].astype(str) == MEMBERS[2]]["cell_id"])
     assert len(solar) == len(MEMBERS) * N_CELLS
-    table = pd.read_parquet(out / "potential_wind__central.parquet")
+    table = pd.read_parquet(out / "potential_wind__central__0p05.parquet")
     member_rows = table[table["member"].astype(str) == MEMBERS[2]]
     assert masked_cell not in set(member_rows["cell_id"])
     assert masked_cell in set(table[table["member"].astype(str) == "m0"]["cell_id"])
     assert len(table) == len(MEMBERS) * N_CELLS - 1
-    agg = pd.read_parquet(out / "potential_aggregates_wind.parquet")
+    agg = pd.read_parquet(out / "potential_aggregates_wind__0p05.parquet")
     row = agg[(agg["scenario"] == "central") & (agg["member"] == MEMBERS[2])].iloc[0]
     assert (row["n_cells"], row["n_cells_absent"], row["n_cells_like_for_like"]) == (7, 1, 7)
     meta = json.loads(
-        pq.read_schema(out / "potential_wind__central.parquet").metadata[PROVENANCE_KEY.encode()]
+        pq.read_schema(out / "potential_wind__central__0p05.parquet").metadata[PROVENANCE_KEY.encode()]
     )
     assert meta["absent_cell_members"] == {MEMBERS[2]: 1}
     solar_meta = json.loads(
-        pq.read_schema(out / "potential_solar__central.parquet").metadata[PROVENANCE_KEY.encode()]
+        pq.read_schema(out / "potential_solar__central__0p05.parquet").metadata[PROVENANCE_KEY.encode()]
     )
     assert solar_meta["absent_cell_members"] == {}
 
@@ -510,25 +510,25 @@ def test_a_cell_with_a_masked_wind_member_is_flagged_incomplete_and_kept_and_a_c
     member fewer, is flagged `incomplete_ensemble`, and stays in the potential with the members it has. Solar keeps every member: nothing is flagged."""
     _, out = run_ok
     masked_cell = int(CELL_IDS[MASKED_CELL_INDEX])
-    wind = pd.read_parquet(out / "ensemble_wind__central.parquet")
+    wind = pd.read_parquet(out / "ensemble_wind__central__0p05.parquet")
     assert list(wind.columns) == ["cell_id", "n_members", "n_expected", "incomplete_ensemble"] and len(wind) == N_CELLS
     flagged = wind[wind["incomplete_ensemble"]]
     assert list(flagged["cell_id"]) == [masked_cell] and list(flagged["n_members"]) == [len(MEMBERS) - 1]
     assert (wind["n_expected"] == len(MEMBERS)).all() and (wind.loc[~wind["incomplete_ensemble"], "n_members"] == len(MEMBERS)).all()
-    table = pd.read_parquet(out / "potential_wind__central.parquet")  # the cell is kept, with the members it has
+    table = pd.read_parquet(out / "potential_wind__central__0p05.parquet")  # the cell is kept, with the members it has
     assert (table["cell_id"] == masked_cell).sum() == len(MEMBERS) - 1
-    solar = pd.read_parquet(out / "ensemble_solar__central.parquet")
+    solar = pd.read_parquet(out / "ensemble_solar__central__0p05.parquet")
     assert not solar["incomplete_ensemble"].any() and (solar["n_members"] == len(MEMBERS)).all()
     for scenario in ("restrictive", "permissive"):  # every land scenario has its table
-        assert (out / f"ensemble_wind__{scenario}.parquet").is_file()
+        assert (out / f"ensemble_wind__{scenario}__0p05.parquet").is_file()
 
 
 @pytest.mark.unit
 def test_the_capacity_and_the_energy_of_the_incomplete_cells_are_reported_with_the_scenario(run_ok):
     result, out = run_ok
     wind = result.technologies["wind"].scenarios["central"]
-    assert wind.n_incomplete_ensemble_cells == 1 and wind.ensemble_path == out / "ensemble_wind__central.parquet"
-    table = pd.read_parquet(out / "potential_wind__central.parquet")
+    assert wind.n_incomplete_ensemble_cells == 1 and wind.ensemble_path == out / "ensemble_wind__central__0p05.parquet"
+    table = pd.read_parquet(out / "potential_wind__central__0p05.parquet")
     masked_cell = int(CELL_IDS[MASKED_CELL_INDEX])
     m0 = table[(table["member"].astype(str) == "m0") & (table["cell_id"] == masked_cell)].iloc[0]
     assert wind.p_gw_incomplete_ensemble == pytest.approx(m0["P_MW"] / 1e3) and wind.e_twh_incomplete_ensemble_m0 == pytest.approx(m0["E_MWh"] / 1e6)
@@ -542,16 +542,16 @@ def test_a_member_without_a_wind_channel_is_absent_for_wind_by_declaration_and_p
 ):
     """M-F4-02 item 6 (V-B1): a MIROC6-like member has no wind rows and is not counted as masked; its solar rows are all there."""
     _, out = _run(tmp_path, registry, synthetic_params, no_wind=(MEMBERS[1],))
-    solar = pd.read_parquet(out / "potential_solar__central.parquet")
-    wind = pd.read_parquet(out / "potential_wind__central.parquet")
+    solar = pd.read_parquet(out / "potential_solar__central__0p05.parquet")
+    wind = pd.read_parquet(out / "potential_wind__central__0p05.parquet")
     assert len(solar[solar["member"].astype(str) == MEMBERS[1]]) == N_CELLS
     assert MEMBERS[1] not in set(wind["member"].astype(str))
     assert set(wind["member"].astype(str)) == {MEMBERS[0], MEMBERS[2]}
-    wind_agg = pd.read_parquet(out / "potential_aggregates_wind.parquet")
-    solar_agg = pd.read_parquet(out / "potential_aggregates_solar.parquet")
+    wind_agg = pd.read_parquet(out / "potential_aggregates_wind__0p05.parquet")
+    solar_agg = pd.read_parquet(out / "potential_aggregates_solar__0p05.parquet")
     assert MEMBERS[1] not in set(wind_agg["member"]) and MEMBERS[1] in set(solar_agg["member"])
     meta = json.loads(
-        pq.read_schema(out / "potential_wind__central.parquet").metadata[PROVENANCE_KEY.encode()]
+        pq.read_schema(out / "potential_wind__central__0p05.parquet").metadata[PROVENANCE_KEY.encode()]
     )
     assert MEMBERS[1] not in meta["absent_cell_members"]  # absent by declaration, not by mask
 
@@ -562,12 +562,12 @@ def test_the_aggregates_of_wind_repeat_the_central_totals_without_the_cells_abov
 ):
     """OQ-058: rows `central__below_3000m` of the wind aggregates sum the cells not above 3000 m (cells 6 and 7 of the fixture are); solar has none."""
     _, out = run_ok
-    agg = pd.read_parquet(out / "potential_aggregates_wind.parquet")
+    agg = pd.read_parquet(out / "potential_aggregates_wind__0p05.parquet")
     assert "central__below_3000m" in set(agg["scenario"])
     assert "central__below_3000m" not in set(
-        pd.read_parquet(out / "potential_aggregates_solar.parquet")["scenario"]
+        pd.read_parquet(out / "potential_aggregates_solar__0p05.parquet")["scenario"]
     )
-    table = pd.read_parquet(out / "potential_wind__central.parquet")
+    table = pd.read_parquet(out / "potential_wind__central__0p05.parquet")
     kept = CELL_IDS[ELEVATION <= 3000.0]
     assert 0 < len(kept) < N_CELLS
     below = agg[agg["scenario"] == "central__below_3000m"].set_index("member")
@@ -582,8 +582,8 @@ def test_the_aggregates_of_wind_repeat_the_central_totals_without_the_cells_abov
 @pytest.mark.unit
 def test_like_for_like_series_excludes_the_masked_cell_and_the_climate_effect_uses_it(run_ok):
     _, out = run_ok
-    table = pd.read_parquet(out / "potential_wind__central.parquet")
-    agg = pd.read_parquet(out / "potential_aggregates_wind.parquet")
+    table = pd.read_parquet(out / "potential_wind__central__0p05.parquet")
+    agg = pd.read_parquet(out / "potential_aggregates_wind__0p05.parquet")
     agg = agg[agg["scenario"] == "central"].set_index("member")
     masked_cell = int(CELL_IDS[MASKED_CELL_INDEX])
     kept = table[table["cell_id"] != masked_cell]
@@ -658,9 +658,9 @@ def test_wind_factor_out_of_range_in_a_candidate_cell_raises_for_wind_and_not_fo
 def test_invariants_cf_range_capacity_constant_across_members_and_sum_equals_aggregate(run_ok):
     _, out = run_ok
     for tech in ("solar", "wind"):
-        agg = pd.read_parquet(out / f"potential_aggregates_{tech}.parquet")
+        agg = pd.read_parquet(out / f"potential_aggregates_{tech}__0p05.parquet")
         for scenario, area in SCENARIO_AREAS.items():
-            table = pd.read_parquet(out / f"potential_{tech}__{scenario}.parquet")
+            table = pd.read_parquet(out / f"potential_{tech}__{scenario}__0p05.parquet")
             assert ((table["CF"] >= 0) & (table["CF"] <= 1)).all()
             per_cell = table.groupby("cell_id")["P_MW"].nunique()
             assert (per_cell == 1).all()  # P_MW is the same in every member of a cell
@@ -676,7 +676,7 @@ def test_invariants_cf_range_capacity_constant_across_members_and_sum_equals_agg
 @pytest.mark.unit
 def test_land_range_is_ordered_across_scenarios(run_ok):
     _, out = run_ok
-    agg = pd.read_parquet(out / "potential_aggregates_solar.parquet")
+    agg = pd.read_parquet(out / "potential_aggregates_solar__0p05.parquet")
     p = agg[agg["member"] == "m0"].set_index("scenario")["P_GW"]
     assert p["restrictive"] < p["central"] < p["permissive"]
 
@@ -684,7 +684,7 @@ def test_land_range_is_ordered_across_scenarios(run_ok):
 @pytest.mark.unit
 def test_a_capacity_factor_above_one_raises(tmp_path, registry, synthetic_params):
     land, climate = _write_inputs(tmp_path / "in")
-    path = land / "candidates_solar__central.parquet"
+    path = land / "candidates_solar__central__0p05.parquet"
     frame = pd.read_parquet(path)
     frame.loc[0, "pvout_kwh_kwp_day"] = 30.0  # CF0 = 1.25
     frame.to_parquet(path)
@@ -719,7 +719,7 @@ def test_a_hub_height_outside_the_data_heights_raises(tmp_path, registry, synthe
 def test_table_metadata_records_the_parameters_curve_hash_and_that_c2_is_not_applied(run_ok):
     _, out = run_ok
     meta = json.loads(
-        pq.read_schema(out / "potential_wind__central.parquet").metadata[PROVENANCE_KEY.encode()]
+        pq.read_schema(out / "potential_wind__central__0p05.parquet").metadata[PROVENANCE_KEY.encode()]
     )
     assert meta["c2_applied"] is False and meta["scenario"] == "central"
     assert meta["parameters"]["hub_height_m"] == 125.0
@@ -870,7 +870,7 @@ def test_the_flag_is_written_per_cell_fixed_across_members_and_changes_no_capaci
 ):
     """The flag reads the 100 m layer in the reference climate; the cells and the capacity factor are those of a run without it."""
     summary, out = run_ok
-    flag = pd.read_parquet(out / "class_flag_wind__central.parquet").sort_values("cell_id")
+    flag = pd.read_parquet(out / "class_flag_wind__central__0p05.parquet").sort_values("cell_id")
     assert list(flag.columns) == [
         "cell_id",
         "v_ave_ms",
@@ -883,7 +883,7 @@ def test_the_flag_is_written_per_cell_fixed_across_members_and_changes_no_capaci
     assert flag["exceeds_class"].tolist() == (expected > FLAG_THRESHOLD_MS).tolist()
     assert 0 < flag["exceeds_class"].sum() < len(flag), "the synthetic world must have flagged and unflagged cells"
     entry = summary.technologies["wind"].scenarios["central"]
-    table = pd.read_parquet(out / "potential_wind__central.parquet")
+    table = pd.read_parquet(out / "potential_wind__central__0p05.parquet")
     p_by_cell = table[table["member"].astype(str) == "m0"].set_index("cell_id")["P_MW"]
     flagged = flag.loc[flag["exceeds_class"], "cell_id"]
     assert entry.p_gw_class_flag == pytest.approx(p_by_cell.loc[flagged].sum() / 1e3, rel=1e-13)
@@ -891,8 +891,8 @@ def test_the_flag_is_written_per_cell_fixed_across_members_and_changes_no_capaci
     wind = registry.technologies["wind"].model_copy(update={"class_flag": None})
     reg = registry.model_copy(update={"technologies": {**registry.technologies, "wind": wind}})
     _, out2 = _run(tmp_path_factory.mktemp("noflag"), reg, synthetic_params, techs=("wind",))
-    assert not (out2 / "class_flag_wind__central.parquet").exists()
-    other = pd.read_parquet(out2 / "potential_wind__central.parquet")
+    assert not (out2 / "class_flag_wind__central__0p05.parquet").exists()
+    other = pd.read_parquet(out2 / "potential_wind__central__0p05.parquet")
     pd.testing.assert_frame_equal(table, other)
 
 
@@ -939,7 +939,7 @@ def test_a_technology_without_candidate_cells_gives_empty_tables_and_zero_totals
     """A scenario with no candidate cells is a valid zero potential, written as an empty table and zero aggregates."""
     land, climate = _write_inputs(tmp_path / "in")
     for scenario in SCENARIO_AREAS:
-        path = land / f"candidates_solar__{scenario}.parquet"
+        path = land / f"candidates_solar__{scenario}__0p05.parquet"
         pd.read_parquet(path).iloc[0:0].to_parquet(path)
     out = tmp_path / "out"
     summary = build_potential(
@@ -947,8 +947,8 @@ def test_a_technology_without_candidate_cells_gives_empty_tables_and_zero_totals
         candidates_dir=land, siting_dir=land, climate_dir=climate, out_dir=out, **RANGE_ARGS,
     )  # fmt: skip
     assert summary.technologies["solar"].scenarios["central"].n_rows == 0
-    assert len(pd.read_parquet(out / "potential_solar__central.parquet")) == 0
-    agg = pd.read_parquet(out / "potential_aggregates_solar.parquet")
+    assert len(pd.read_parquet(out / "potential_solar__central__0p05.parquet")) == 0
+    agg = pd.read_parquet(out / "potential_aggregates_solar__0p05.parquet")
     assert (agg["P_GW"] == 0).all() and (agg["E_TWh"] == 0).all() and (agg["n_cells"] == 0).all()
     assert (
         agg["cf_energy_weighted"].isna().all()
@@ -961,7 +961,7 @@ def test_a_technology_without_candidate_cells_gives_empty_tables_and_zero_totals
 
 def _corrupt(land: Path, tech: str, column: str, value, rows=(0,)) -> None:
     for scenario in SCENARIO_AREAS:
-        path = land / f"candidates_{tech}__{scenario}.parquet"
+        path = land / f"candidates_{tech}__{scenario}__0p05.parquet"
         frame = pd.read_parquet(path)
         frame.loc[list(rows), column] = value
         frame.to_parquet(path)
@@ -1088,7 +1088,7 @@ def test_the_distribution_report_is_written_with_the_percentiles_and_the_k_count
         tmp_path, registry, synthetic_params, caplog, "weibull_k_100m", 4.5, rows=(0,)
     )
     path = summary.technologies["wind"].weibull_distribution
-    assert path is not None and path.name == "weibull_distribution_wind.csv" and path.is_file()
+    assert path is not None and path.name == "weibull_distribution_wind__0p05.csv" and path.is_file()
     table = pd.read_csv(path)
     assert list(table.columns) == [
         "variable", "height_m", "n_cells", "p1", "p50", "p99", "min", "max", "n_k_below_1", "n_k_above_4",
@@ -1165,7 +1165,7 @@ def test_luf_and_power_density_take_the_value_of_each_land_scenario(
     summary, out = _run(tmp_path, registry, params, techs=("solar",))
     expected = {"restrictive": (0.2, 45.0), "central": (0.4, 50.0), "permissive": (0.6, 75.0)}
     for scenario, (luf, density) in expected.items():
-        table = pd.read_parquet(out / f"potential_solar__{scenario}.parquet")
+        table = pd.read_parquet(out / f"potential_solar__{scenario}__0p05.parquet")
         m0 = table[table["member"].astype(str) == "m0"].sort_values("cell_id")
         np.testing.assert_allclose(
             m0["P_MW"], np.array(SCENARIO_AREAS[scenario]) * luf * density, rtol=1e-14
@@ -1173,7 +1173,7 @@ def test_luf_and_power_density_take_the_value_of_each_land_scenario(
         entry = summary.technologies["solar"].scenarios[scenario]
         assert (entry.luf, entry.power_density_mw_per_km2) == (luf, density)
         meta = json.loads(
-            pq.read_schema(out / f"potential_solar__{scenario}.parquet").metadata[
+            pq.read_schema(out / f"potential_solar__{scenario}__0p05.parquet").metadata[
                 PROVENANCE_KEY.encode()
             ]
         )
@@ -1197,7 +1197,7 @@ def test_eta_loss_multiplies_the_wind_capacity_factor_once(tmp_path, registry, s
     _, out_a = _run(tmp_path / "a", registry, synthetic_params, techs=("wind",))
     other = _with(synthetic_params, "wind", "eta_loss", 0.85)
     _, out_b = _run(tmp_path / "b", registry, other, techs=("wind",))
-    a = pd.read_parquet(out_a / "potential_wind__central.parquet")
-    b = pd.read_parquet(out_b / "potential_wind__central.parquet")
+    a = pd.read_parquet(out_a / "potential_wind__central__0p05.parquet")
+    b = pd.read_parquet(out_b / "potential_wind__central__0p05.parquet")
     eta_a = synthetic_params.technologies.wind.eta_loss.value
     np.testing.assert_allclose(b["CF"].to_numpy() / a["CF"].to_numpy(), 0.85 / eta_a, rtol=1e-13)

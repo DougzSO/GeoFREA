@@ -14,6 +14,7 @@ from shapely.geometry import box
 
 from geofrea.core.config_schemas import AbsoluteMapsConfig
 from geofrea.core.constants import CELL_ORIGIN_LAT, CELL_ORIGIN_LON
+from geofrea.core.scale import scaled_name
 from geofrea.land_eligibility.cells import cell_id
 from geofrea.technical_potential.absolute_maps import (
     AbsoluteMapsError,
@@ -196,9 +197,9 @@ def _world(tmp_path: Path):
                         }
                     )
                 )
-            pd.concat(tables).to_parquet(pot / f"potential_{tech}__{scenario}.parquet")
+            pd.concat(tables).to_parquet(pot / f"potential_{tech}__{scenario}__0p05.parquet")
             pd.DataFrame({"cell_id": ids, "admin1_id": state, "cell_area_km2": 20.0}).to_parquet(
-                land / f"cells_{tech}__{scenario}.parquet"
+                land / f"cells_{tech}__{scenario}__0p05.parquet"
             )
             aggregates.append(
                 {
@@ -208,7 +209,7 @@ def _world(tmp_path: Path):
                     "E_TWh": float(p_mw[candidate].sum() * 1900.0 / 1e6),
                 }
             )
-        pd.DataFrame(aggregates).to_parquet(pot / f"potential_aggregates_{tech}.parquet")
+        pd.DataFrame(aggregates).to_parquet(pot / f"potential_aggregates_{tech}__0p05.parquet")
     west = CELL_ORIGIN_LON + 2000 * 0.05
     north = CELL_ORIGIN_LAT - 100 * 0.05
     units = gpd.GeoDataFrame(
@@ -226,11 +227,13 @@ def _world(tmp_path: Path):
 def test_eight_maps_and_the_limits_file_per_technology_with_sums_that_match_f5(tmp_path, tech):
     pot, land, units = _world(tmp_path)
     figures = tmp_path / "figures"
-    written, content = build_absolute_maps("ZZZ", tech, pot, land, figures, units, CFG)
-    names = absolute_map_names("ZZZ", tech)
+    data = tmp_path / "data"
+    written, content = build_absolute_maps("ZZZ", tech, pot, land, figures, units, CFG, data_dir=data)
+    names = {key: scaled_name("potential_maps", name) for key, name in absolute_map_names("ZZZ", tech).items()}
     assert set(written) == set(names) and len(names) == 7
     for key, name in names.items():
-        assert written[key] == figures / name and (figures / name).stat().st_size > 0
+        folder = data if name.endswith(".json") else figures
+        assert written[key] == folder / name and (folder / name).stat().st_size > 0
     pngs = [n for n in names.values() if n.endswith(".png")]
     assert (
         len(pngs) == 6
@@ -238,7 +241,7 @@ def test_eight_maps_and_the_limits_file_per_technology_with_sums_that_match_f5(t
     assert not any(
         "_cell_" in n for n in pngs
     )  # the maps of MW and GWh per cell are off by default
-    on_disk = json.loads((figures / names[f"potential_breaks_{tech}"]).read_text(encoding="utf-8"))
+    on_disk = json.loads((data / names[f"potential_breaks_{tech}"]).read_text(encoding="utf-8"))
     assert on_disk == json.loads(json.dumps(content))
     for scenario in SCENARIO_SCALE:
         checks = content["sum_checks"][scenario]
@@ -276,7 +279,7 @@ def test_the_per_cell_maps_are_drawn_only_when_the_configuration_asks_for_them(t
         "ZZZ", "solar", pot, land, tmp_path / "f", units, CFG_WITH_CELLS
     )
     assert {"potential_capacity_cell_solar", "potential_energy_cell_solar"} <= set(written)
-    assert (tmp_path / "f" / "ZZZ_F5_capacity-per-cell_solar_central_ref.png").stat().st_size > 0
+    assert (tmp_path / "f" / "ZZZ_F5_capacity-per-cell_solar_central_ref__0p05.png").stat().st_size > 0
     cell = content["per_cell_classed"]
     assert cell["capacity"]["method"] == "quantile" and not cell["capacity"]["last_class_open"]
 
@@ -285,9 +288,9 @@ def test_the_per_cell_maps_are_drawn_only_when_the_configuration_asks_for_them(t
 def test_the_state_density_is_the_total_over_the_land_area_not_the_total(tmp_path):
     pot, land, units = _world(tmp_path)
     _, content = build_absolute_maps("ZZZ", "solar", pot, land, tmp_path / "f", units, CFG)
-    reference = pd.read_parquet(pot / "potential_solar__central.parquet").query("member == 'm0'")
+    reference = pd.read_parquet(pot / "potential_solar__central__0p05.parquet").query("member == 'm0'")
     cells = pd.read_parquet(
-        land / "cells_solar__central.parquet"
+        land / "cells_solar__central__0p05.parquet"
     )  # every cell of the state counts in its area, candidate or not
     joined = cells.merge(reference, on="cell_id", how="left")
     by_state = joined.groupby("admin1_id").agg(p=("P_MW", "sum"), area=("cell_area_km2", "sum"))
@@ -307,9 +310,9 @@ def test_the_state_density_is_the_total_over_the_land_area_not_the_total(tmp_pat
 def test_the_state_totals_are_the_sum_of_their_cells(tmp_path):
     pot, land, units = _world(tmp_path)
     _, content = build_absolute_maps("ZZZ", "solar", pot, land, tmp_path / "f", units, CFG)
-    table = pd.read_parquet(pot / "potential_solar__central.parquet")
+    table = pd.read_parquet(pot / "potential_solar__central__0p05.parquet")
     table = table[table["member"] == "m0"].merge(
-        pd.read_parquet(land / "cells_solar__central.parquet"), on="cell_id"
+        pd.read_parquet(land / "cells_solar__central__0p05.parquet"), on="cell_id"
     )
     by_state = table.groupby("admin1_id")["P_MW"].sum() / 1e3
     assert by_state.sum() == pytest.approx(
@@ -319,9 +322,9 @@ def test_the_state_totals_are_the_sum_of_their_cells(tmp_path):
     # the classes are those of the central scenario and the permissive scenario has states above the last limit (the open class)
     def densities(scenario):
         t = (
-            pd.read_parquet(pot / f"potential_solar__{scenario}.parquet")
+            pd.read_parquet(pot / f"potential_solar__{scenario}__0p05.parquet")
             .query("member == 'm0'")
-            .merge(pd.read_parquet(land / f"cells_{'solar'}__{scenario}.parquet"), on="cell_id")
+            .merge(pd.read_parquet(land / f"cells_{'solar'}__{scenario}__0p05.parquet"), on="cell_id")
         )
         g = t.groupby("admin1_id").agg(p=("P_MW", "sum"), a=("cell_area_km2", "sum"))
         return g["p"] / g["a"]
@@ -334,11 +337,11 @@ def test_the_state_totals_are_the_sum_of_their_cells(tmp_path):
 @pytest.mark.unit
 def test_a_total_that_does_not_add_up_stops_the_maps(tmp_path):
     pot, land, units = _world(tmp_path)
-    aggregates = pd.read_parquet(pot / "potential_aggregates_solar.parquet")
+    aggregates = pd.read_parquet(pot / "potential_aggregates_solar__0p05.parquet")
     aggregates.loc[aggregates["scenario"] == "restrictive", "P_GW"] *= (
         1.01  # 1% against the 0.1% tolerance
     )
-    aggregates.to_parquet(pot / "potential_aggregates_solar.parquet")
+    aggregates.to_parquet(pot / "potential_aggregates_solar__0p05.parquet")
     with pytest.raises(AbsoluteMapsError, match="do not add up"):
         build_absolute_maps("ZZZ", "solar", pot, land, tmp_path / "f", units, CFG)
     assert not (tmp_path / "f").exists() or not list((tmp_path / "f").glob("*.png"))

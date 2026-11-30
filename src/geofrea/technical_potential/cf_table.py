@@ -6,7 +6,7 @@ and a fixed curve. `weibull_cf.weibull_capacity_factor` evaluates `I` exactly (a
 function once on a grid and interpolates it with a cubic spline (about 0.2 microseconds a point). The grid is fixed (`A_STEP_MS`, `K_STEP`), and a
 point outside it (`A` above `A_MAX_MS` or `k` outside `[K_MIN, K_MAX]`) is evaluated exactly, so the table never extrapolates.
 
-The measured error of the table against the exact integral is in `docs/_audit/performance_75.md`; the tolerance (1e-5 absolute in the capacity
+The measured error of the table against the exact integral is in `docs/evidence/infrastructure/performance_75.md`; the tolerance (1e-5 absolute in the capacity
 factor) is checked by `tests/unit/test_cf_table.py`. The option `settings.yaml` `technical_potential.wind_cf_integral` chooses `table` or `exact`
 (the validation mode).
 

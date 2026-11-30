@@ -6,7 +6,7 @@ What the figures of F4 show is the ensemble, not a model:
     the temperature (K) against 1995-2014, with dots where fewer than two thirds of the models agree on the sign of the change. Solar and
     temperature use the 6 GCMs of the ensemble, wind the 5 that have a wind channel (M-F4-02 item 6);
   - one sheet per variable with the SSPs in the rows and the windows in the columns (`grid_sheet`), on one scale shared by all its maps;
-  - one sheet per member (`member_sheet`), supplementary material under `figures/members/`: the same three panels for one GCM, SSP and window.
+  - one sheet per member (`member_sheet`), supplementary material under `climate_maps/maps/members/`: the same three panels for one GCM, SSP and window.
 
 A ratio is drawn as a percentage change (`(ratio - 1) x 100`), the temperature in K. The colour limits of a variable are shared by every sheet of
 the country (the percentiles of all the ensemble means, symmetric about zero for a change of a ratio), so the same colour means the same change in
@@ -27,6 +27,7 @@ import pandas as pd
 from geofrea.core.scale import active_scale
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.context import Lattice, MapContext, lattice_of, to_grid
+from geofrea.viz.figure_table import figure_path
 from geofrea.viz.panels import PanelFigure, add_panel_colorbar, new_panels, stipple_note
 
 AGREEMENT = 2.0 / 3.0  # the dots: fewer than this share of the models agree on the sign
@@ -474,7 +475,7 @@ def draw_country(
     forcing: pd.DataFrame,
     members: Sequence[MemberInfo],
     ctx: MapContext,
-    out_dir: Path,
+    out_dir: Path | None = None,
     *,
     display_smoothing: str = "auto",
     with_members: bool = True,
@@ -482,25 +483,29 @@ def draw_country(
     preset: str = "thesis",
 ) -> list[Path]:
     """Every figure of F4 of one country: the ensemble sheets (one per SSP and window), the three summary grids and, under `members/`, the
-    supplementary sheets of the members. Returns the files written, the index of each folder included."""
+    supplementary sheets of the members, each in the folder of the figure table (under `out_dir` when given). Returns the files written; the index
+    of each folder is written too."""
     lattice = lattice_of(forcing["cell_id"].to_numpy())
     grids = member_grids(forcing, members, lattice)
     fields = ensemble_fields(members, grids)
     limits = {v.key: shared_scale(fields, v.key) for v in VARIABLES}
-    out_dir = Path(out_dir)
     written: list[Path] = []
     kw = {"display_smoothing": display_smoothing, "preset": preset, "country": country}
+
+    def save(sheet, name: str) -> None:
+        written.append(ms.save_png(sheet, figure_path(iso, "climate_maps", name, out_dir)))
+
     for (ssp, window), by_variable in fields.items():
         sheet = ensemble_sheet(ctx, iso, ssp, window, by_variable, limits, members, lattice, **kw)
-        written.append(ms.save_png(sheet, out_dir / ensemble_name(iso, ssp, window)))
+        save(sheet, ensemble_name(iso, ssp, window))
     for v in VARIABLES:
         sheet = grid_sheet(ctx, iso, v.key, fields, limits[v.key], members, lattice, **kw)
-        written.append(ms.save_png(sheet, out_dir / grid_name(iso, v.key)))
-    ms.write_figures_index(out_dir)
+        save(sheet, grid_name(iso, v.key))
+    ms.write_phase_indexes(iso, "climate_maps", written, out_dir)
     if with_members:
-        member_dir = out_dir / "members"
+        first_member = len(written)
         for info in members:
             sheet = member_sheet(ctx, iso, info, grids[info.member], limits, lattice, **kw)
-            written.append(ms.save_png(sheet, member_dir / member_name(iso, info)))
-        ms.write_figures_index(member_dir)
+            save(sheet, member_name(iso, info))
+        ms.write_phase_indexes(iso, "climate_maps", written[first_member:], out_dir)
     return written

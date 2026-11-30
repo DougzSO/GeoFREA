@@ -127,7 +127,16 @@ from geofrea.core.orchestrator import (
     compute_run_id,
     phase_graph,
 )
-from geofrea.core.paths import data_root, interim, log_path, outputs_dir, phase_dir
+from geofrea.core.paths import (
+    data_root,
+    interim,
+    log_path,
+    manifest_path,
+    output_dir,
+    output_path,
+    outputs_dir,
+    summary_path,
+)
 from geofrea.core.phase_registry import phase_label, validate_against
 from geofrea.core.power import keep_awake
 from geofrea.core.preregistration import verify as verify_preregistration
@@ -141,7 +150,7 @@ from geofrea.core.production import (
 )
 from geofrea.core.pv_zones import ZoneSource
 from geofrea.core.run_logging import configure_logging, render_run_table
-from geofrea.core.scale import DEFAULT_SCALE, SCALES, active_scale, use_scale
+from geofrea.core.scale import DEFAULT_SCALE, SCALES, active_scale, scaled_name, use_scale
 from geofrea.core.schemas import ResolutionsConfig, SettingsFile
 from geofrea.data_acquisition.adapter import acquisition_result_to_audit_inputs
 from geofrea.data_acquisition.fetchers.wind import GWA_HEIGHTS_M, GWA_PRODUCTS
@@ -185,22 +194,19 @@ from geofrea.siting_layers.physical_layers import (
     SitingLayersResult,
     build_physical_layers,
 )
-from geofrea.technical_potential.absolute_maps import absolute_map_keys
 from geofrea.technical_potential.maps import PotentialMapsSummary, build_potential_maps
 from geofrea.technical_potential.pipeline import (
     PotentialSummary,
     build_potential,
     resolve_technology,
 )
-from geofrea.technical_potential.question_figures import (
-    build_comparison,
-    question_figure_keys,
-)
+from geofrea.technical_potential.question_figures import build_comparison
 from geofrea.technical_potential.table_schemas import (
     CLASS_FLAG_TABLE_SCHEMA_VERSION,
     ENSEMBLE_TABLE_SCHEMA_VERSION,
     POTENTIAL_TABLE_SCHEMA_VERSION,
 )
+from geofrea.viz.figure_table import artifact_keys
 
 logger = logging.getLogger("geofrea.main")
 
@@ -235,15 +241,8 @@ def _read_methodology_version(path: Path) -> str:
     return match.group(1)
 
 
-def _summary_artifacts_dir(context: PhaseContext) -> Path:
-    """Where the phase summaries (`<key>.json`) of a country go: `artifacts` at the default scale, `artifacts__<scale id>` at another.
-
-    Every phase writes one, including the ones that do not depend on the cell size, so a run at another scale never overwrites the
-    file a manifest of the default scale hashes (A-08, D-core of COMMAND 190A).
-    """
-    scale = active_scale()
-    name = "artifacts" if scale.is_default else f"artifacts__{scale.scale_id}"
-    return context.outputs_dir / context.country_code / name
+# the phase of a summary whose artifact key is not the name of its phase
+_SUMMARY_PHASES = {"layer_registry": "data_acquisition", "audit_report": "data_quality_audit", "aligned_rasters": "grid_alignment"}
 
 
 def _register_json_artifact(
@@ -258,9 +257,8 @@ def _register_json_artifact(
     registry (METHODOLOGY A-02) — it does not replace or duplicate the
     underlying raster/vector writers.
     """
-    artifact_dir = _summary_artifacts_dir(context)
-    artifact_dir.mkdir(parents=True, exist_ok=True)
-    path = artifact_dir / f"{key}.json"
+    path = summary_path(context.country_code, _SUMMARY_PHASES.get(key, key), outputs=context.outputs_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
     write_text_atomic(
         path, dump_artifact(output)
     )  # deterministic: the volatile fields stay in the manifest entry; whole or absent (COMMAND 98)
@@ -279,16 +277,20 @@ def eligibility_artifact_files(
 
     The 0.1 degree check tables exist only at the default scale (`land_eligibility/pipeline.py`).
     """
-    files = {"eligibility/admin1_units": "admin1_units.parquet"}
+    def table(stem: str) -> str:
+        return scaled_name("land_eligibility", f"{stem}.parquet")
+
+    files = {"eligibility/admin1_units": table("admin1_units")}
     for tech in sorted(technologies):
         stems = [f"candidate_stability_{tech}"]
         for scenario in LAND_SCENARIOS:
             stems += [f"cells_{tech}__{scenario}", f"candidates_{tech}__{scenario}"]
         if default_scale:
             stems.append(f"cells_0p1deg_{tech}")
-        files.update({f"eligibility/{stem}": f"{stem}.parquet" for stem in stems})
-        for raster in ("eligible_fraction", "eligible_area_km2", "dominant_exclusion"):
-            files[f"eligibility/{raster}_{tech}"] = f"{raster}_{tech}.tif"
+        files.update({f"eligibility/{stem}": table(stem) for stem in stems})
+        files[f"eligibility/eligible_fraction_{tech}"] = eligible_fraction_file(tech, "central")
+        for raster in ("eligible_area_km2", "dominant_exclusion"):
+            files[f"eligibility/{raster}_{tech}"] = scaled_name("land_eligibility", f"{raster}_{tech}.tif")
         for scenario in LAND_SCENARIOS:
             if scenario != "central":
                 files[f"eligibility/eligible_fraction_{tech}__{scenario}"] = eligible_fraction_file(
@@ -545,10 +547,9 @@ def _register_aligned_rasters(context: PhaseContext, result: GridAlignmentResult
     if (
         result.grid is not None
     ):  # absent only in a stub; the phase's `produces` makes a missing key fail loud
-        grid_definition = write_reference_grid_artifact(
-            result.grid,
-            _summary_artifacts_dir(context) / "reference_grid.json",
-        )
+        grid_file = output_path(context.country_code, "grid_alignment", "data", "reference_grid.json", outputs=context.outputs_dir)
+        grid_file.parent.mkdir(parents=True, exist_ok=True)
+        grid_definition = write_reference_grid_artifact(result.grid, grid_file)
         context.register_artifact("reference_grid", grid_definition, "1.0")
 
 
@@ -631,9 +632,7 @@ def _build_phase_specs(
     def siting_layers_run(context: PhaseContext) -> SitingLayersResult:
         """F2b (H-4): cost-driver and resource layers in physical units, from the aligned rasters."""
         grid_output = context.prior_results["grid_alignment"].output
-        layers = build_physical_layers(
-            grid_output, phase_dir(context.country_code, "siting_layers", "artifacts")
-        )
+        layers = build_physical_layers(grid_output, output_dir(context.country_code, "siting_layers", "data"))
         result = SitingLayersResult(country_code=context.country_code, layers=layers)
         for name, path in layers.items():
             context.register_artifact(f"siting/{name}", path, "1.0")
@@ -1137,15 +1136,13 @@ def _build_phase_specs(
             produces=frozenset({"potential_maps"})
             | {f"potential_density_{tech}" for tech in technologies}
             | {f"capacity_factor_{tech}" for tech in technologies}
-            | {
-                key
-                for tech in technologies
-                if figures == "all"
-                for key in absolute_map_keys(
-                    tech, load_experiments(EXPERIMENTS_YAML).absolute_maps.per_cell
-                )
-            }
-            | (set(question_figure_keys(technologies)) if figures == "all" else set()),
+            | artifact_keys(
+                "potential_maps",
+                technologies,
+                figures,
+                load_experiments(EXPERIMENTS_YAML).absolute_maps.per_cell,
+            )
+            | {f"potential_breaks_{tech}" for tech in technologies if figures == "all"},
             summarize=lambda out: f"{len(out.rasters)} rasters and {len(out.figures)} figures",
         ),
         PhaseSpec(
@@ -1520,7 +1517,7 @@ def _parse_args(argv: list[str]):
         "--scale",
         choices=sorted(SCALES),
         default=DEFAULT_SCALE.scale_id,
-        help="cell size of the run: 0p05deg (default, S-06) or 0p1deg, the scale check of V-07 (same code, files under <phase>__0p1deg)",
+        help="cell size of the run: 0p05deg (default, S-06) or 0p1deg, the scale check of V-07 (same code, same folders, file names with __0p1)",
     )
     parser.add_argument(
         "--publish-reference",
@@ -1769,11 +1766,11 @@ def _main(argv: list[str] | None = None) -> int:
     if args.publish_reference:
         store = reference_store_for(DEFERRED_CHECKS_YAML, data_root())
         for country_code in countries:
-            manifest_path = outputs_dir() / country_code / "manifest.json"
+            published = manifest_path(country_code, scale=DEFAULT_SCALE, outputs=outputs_dir())
             try:
-                manifest = RunManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
+                manifest = RunManifest.model_validate_json(published.read_text(encoding="utf-8"))
                 run_dir, gate = publish_with_gate(
-                    manifest, manifest_path, store, DEFERRED_CHECKS_YAML, data_root(), note=f"--publish-reference of the run {run_id}"
+                    manifest, published, store, DEFERRED_CHECKS_YAML, data_root(), note=f"--publish-reference of the run {run_id}"
                 )
                 logger.info("reference kept for %s at %s; verdicts %s", country_code, run_dir, gate.verdicts())
             except (PublicationRefused, ValueError, OSError) as exc:

@@ -7,6 +7,7 @@ import json
 
 import pytest
 
+from geofrea.core.scale import scaled_name
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.examples import synthetic_country
 
@@ -103,7 +104,7 @@ def test_the_png_carries_commit_config_date_grid_source_and_scale(tmp_path):
     canvas = _figure()
     path = ms.save_png(
         canvas,
-        folder / "BRA_F5_capacity-factor_wind_central_ref.png",
+        folder / scaled_name("potential_maps", "BRA_F5_capacity-factor_wind_central_ref.png"),
         {"grid": "0.05 degree analysis grid", "data_source": "F5 potential_wind central"},
     )
     meta = ms.read_png_metadata(path)
@@ -129,13 +130,13 @@ def test_the_commit_and_the_config_hash_are_read_from_the_repository():
 
 def test_the_index_lists_every_figure_of_the_folder_and_flags_the_old_names(tmp_path):
     ms.save_png(
-        _figure(), tmp_path / "BRA_F5_capacity-factor_wind_central_ref.png", {"grid": "0.05 degree"}
+        _figure(), tmp_path / scaled_name("potential_maps", "BRA_F5_capacity-factor_wind_central_ref.png"), {"grid": "0.05 degree"}
     )
     ms.save_png(_figure(variable="Density"), tmp_path / "BRA_F5_density_wind_central_ref.png")
     ms.save_png(_figure(), tmp_path / "capacity_factor_wind__ref__na__na.png")
     index = json.loads(ms.write_figures_index(tmp_path).read_text(encoding="utf-8"))
     assert [f["file"] for f in index["figures"]] == [
-        "BRA_F5_capacity-factor_wind_central_ref.png",
+        scaled_name("potential_maps", "BRA_F5_capacity-factor_wind_central_ref.png"),
         "BRA_F5_density_wind_central_ref.png",
         "capacity_factor_wind__ref__na__na.png",
     ]

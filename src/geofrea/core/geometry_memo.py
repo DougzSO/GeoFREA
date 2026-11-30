@@ -24,7 +24,7 @@ def country_union(geometry: gpd.GeoSeries | gpd.GeoDataFrame) -> Any:
     """`union_all()` of a country layer, computed once per process for the same coordinates.
 
     The phases ask for the union of the country polygon again and again (the audit, the clip, every raster inspection; 11 to 47 s of CPU
-    per phase in PRT in docs/_audit/profile_76.md B.3). The memo is keyed by the WKB of the features, so a polygon with other coordinates
+    per phase in PRT in docs/evidence/infrastructure/profile_76.md B.3). The memo is keyed by the WKB of the features, so a polygon with other coordinates
     is another entry, and the result is the object `union_all()` returned the first time (shapely geometries are immutable).
     """
     series = geometry.geometry if isinstance(geometry, gpd.GeoDataFrame) else geometry

@@ -518,8 +518,8 @@ class SolarParams(_RejectsRenamedKeys, _TechnologyEconomicParams, _TechnologySit
     gamma: VerifiedValue[float | None]  # M-F5-02 (OQ-023), 1/K, negative
     degradation_by_zone: PvDegradationByZone | None  # Group 3: rates by thermal zone T1-T7 (the PV zone of the cell picks the rate)
     cf_min: VerifiedValue[UnitInterval | None]  # M-F7-01 (OQ-008), fraction
-    tau_lcoe_usd_per_mwh: VerifiedValue[NonNegativeFloat | None]  # M-F7-04 (OQ-008), 2024 USD
-    top_k_percent: VerifiedValue[PositiveFloat | None]  # M-F7-05 (OQ-021), 0 < p_k <= 100
+    tau_lcoe_usd_per_mwh: VerifiedValue[NonNegativeFloat | None]  # OQ-008, 2024 USD
+    top_k_percent: VerifiedValue[PositiveFloat | None]  # OQ-021, 0 < p_k <= 100
 
 
 class WindParams(_RejectsRenamedKeys, _TechnologyEconomicParams, _TechnologySitingParams):
@@ -543,8 +543,8 @@ class WindParams(_RejectsRenamedKeys, _TechnologyEconomicParams, _TechnologySiti
     degradation_rate: VerifiedValue[UnitInterval | None]  # Group 3: central = newer vintages, range up to older vintages, fraction per year
     wind_degradation_complex_terrain: VerifiedValue[UnitInterval | None]  # Group 3: deterministic sensitivity, not sampled
     cf_min: VerifiedValue[UnitInterval | None]  # M-F7-01 (OQ-008), fraction
-    tau_lcoe_usd_per_mwh: VerifiedValue[NonNegativeFloat | None]  # M-F7-04 (OQ-008), 2024 USD
-    top_k_percent: VerifiedValue[PositiveFloat | None]  # M-F7-05 (OQ-021), 0 < p_k <= 100
+    tau_lcoe_usd_per_mwh: VerifiedValue[NonNegativeFloat | None]  # OQ-008, 2024 USD
+    top_k_percent: VerifiedValue[PositiveFloat | None]  # OQ-021, 0 < p_k <= 100
 
 
 class TechnologyParams(BaseModel):
@@ -698,7 +698,7 @@ class GeospatialConfig(BaseModel):
         gdal_cachemax_mb: Size (MB) of the GDAL block cache, set as `GDAL_CACHEMAX` for the process and for every layer child (COMMAND 88). Fixed, so
             that the cache does not grow with the physical memory of the machine.
         warp_mem_limit_mb: Working memory (MB) GDAL may use for one warp chunk in `reproject_to_grid` (rasterio `warp_mem_limit`). The warp of a
-            sum (population) held 1.7 GB for a 49 MB window at the GDAL default and about 0.5 GB at 16 MB (docs/_audit/population_memory_87.md).
+            sum (population) held 1.7 GB for a 49 MB window at the GDAL default and about 0.5 GB at 16 MB (tag v1.1: docs/_audit/population_memory_87.md).
     """
 
     model_config = ConfigDict(extra="forbid")

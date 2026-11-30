@@ -168,7 +168,7 @@ class LandAvailability(BaseModel):
 
     # a cell with no elevation is not a candidate (OQ-060); the only rule, written in the configuration so that it is explicit and fingerprinted
     missing_elevation: Literal["ineligible"] = "ineligible"
-    water_classes: list[int]  # land-cover classes whose share the river corridor is merged with (union, not sum; C1 of docs/_audit/group6_audit_97.md)
+    water_classes: list[int]  # land-cover classes whose share the river corridor is merged with (union, not sum; C1 of docs/evidence/land_and_potential/group6_audit_97.md)
     riparian: Riparian
     settlements: Settlements
     sensitivities: dict[str, Sensitivity] = {}
