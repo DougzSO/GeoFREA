@@ -45,6 +45,7 @@ from matplotlib.patches import Rectangle
 
 from geofrea.core.geo_utils import get_contiguous_mainland_gdf
 from geofrea.core.geodesy import wgs84_km_per_degree
+from geofrea.core.scale import scaled_name, unscaled_name
 from geofrea.viz import display
 
 Extent = tuple[float, float, float, float]  # (west, east, south, north) in degrees
@@ -2043,10 +2044,12 @@ def figure_filename(
 
 
 def validate_filename(name: str) -> str:
-    """The name itself when it follows the standard; ValueError otherwise (no ISO3 first, an empty field, `na`, a hash-like tail)."""
-    if not FILENAME_RE.match(name):
+    """The name itself when it follows the standard, the suffix of a scale apart (`core.scale`); ValueError otherwise (no ISO3 first, an
+    empty field, `na`, a hash-like tail)."""
+    bare = unscaled_name(name)
+    if not FILENAME_RE.match(bare):
         raise ValueError(f"{name!r} does not follow {{ISO3}}_{{phase}}_{{variable}}[_...].png")
-    stem = name[:-4]
+    stem = bare[:-4]
     for piece in stem.split("_"):
         if piece.lower() in NOT_APPLICABLE:
             raise ValueError(f"{name!r} has a field written as {piece!r}")
@@ -2161,17 +2164,26 @@ def read_png_metadata(path: Path) -> dict[str, str]:
         return {str(k): str(v) for k, v in im.text.items()}
 
 
-def write_figures_index(folder: Path) -> Path:
+def write_figures_index(folder: Path, phase: str | None = None) -> Path:
     """`figures_index.json` of a folder: for each PNG its file name, size, SHA-256 and the `geofrea_*` text of the file, and the list
-    of the files whose name does not follow the standard. One index per folder, the only file besides the figures."""
+    of the files whose name does not follow the standard. One index per folder, the only file besides the figures.
+
+    With `phase`, one that depends on the cell size, the index is that of the active scale (`figures_index__<scale>.json`): it holds the
+    figures with its suffix, leaves out those of another scale and reports a figure with no suffix as not conforming."""
     import hashlib
     import json
 
     from PIL import Image
 
     folder = Path(folder)
+    index_name = "figures_index.json" if phase is None else scaled_name(phase, "figures_index.json")
+    suffix = index_name.removeprefix("figures_index").removesuffix(".json")
     entries, nonconforming = [], []
     for png in sorted(folder.glob("*.png")):
+        if suffix and not png.stem.endswith(suffix):
+            if unscaled_name(png.name) == png.name:
+                nonconforming.append(png.name)
+            continue
         try:
             validate_filename(png.name)
         except ValueError:
@@ -2189,7 +2201,7 @@ def write_figures_index(folder: Path) -> Path:
                 "metadata": {k: v for k, v in sorted(text.items()) if k.startswith(META_PREFIX)},
             }
         )
-    out = folder / "figures_index.json"
+    out = folder / index_name
     out.write_text(
         json.dumps(
             {"figures": entries, "nonconforming": nonconforming}, indent=1, ensure_ascii=False

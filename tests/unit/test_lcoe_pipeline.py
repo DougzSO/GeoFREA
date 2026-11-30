@@ -145,26 +145,26 @@ def _stage(tmp_path, tech, restrictive_drop=(), **kw):
     pdir, cdir, kdir = tmp_path / "potential", tmp_path / "candidates", tmp_path / "climate"
     for d in (pdir, cdir, kdir):
         d.mkdir()
-    potential.replace(pdir / f"potential_{tech}__central.parquet")
-    candidates.replace(cdir / f"candidates_{tech}__central.parquet")
+    potential.replace(pdir / f"potential_{tech}__central__0p05.parquet")
+    candidates.replace(cdir / f"candidates_{tech}__central__0p05.parquet")
     # the other land scenarios: the same tables, the restrictive one without the cells in `restrictive_drop`
-    central = pd.read_parquet(pdir / f"potential_{tech}__central.parquet")
-    meta = pq.read_schema(pdir / f"potential_{tech}__central.parquet").metadata
+    central = pd.read_parquet(pdir / f"potential_{tech}__central__0p05.parquet")
+    meta = pq.read_schema(pdir / f"potential_{tech}__central__0p05.parquet").metadata
     for scenario in ("restrictive", "permissive"):
         keep = ~central["cell_id"].isin(restrictive_drop if scenario == "restrictive" else ())
         write_table(
             central[keep].reset_index(drop=True),
-            pdir / f"potential_{tech}__{scenario}.parquet",
+            pdir / f"potential_{tech}__{scenario}__0p05.parquet",
             schema_version=POTENTIAL_TABLE_SCHEMA_VERSION,
             row_model=PotentialRow,
             extra_metadata={POTENTIAL_KEY: meta[POTENTIAL_KEY.encode()].decode()},
         )
         shutil.copy(
-            cdir / f"candidates_{tech}__central.parquet",
-            cdir / f"candidates_{tech}__{scenario}.parquet",
+            cdir / f"candidates_{tech}__central__0p05.parquet",
+            cdir / f"candidates_{tech}__{scenario}__0p05.parquet",
         )
-    forcing.replace(kdir / "forcing.parquet")
-    (kdir / "members.yaml").write_text(
+    forcing.replace(kdir / "forcing__0p05.parquet")
+    (kdir / "members__0p05.yaml").write_text(
         yaml.safe_dump({"members": [{"member": m} for m in MEMBERS]}), encoding="utf-8"
     )
     return {"potential_dir": pdir, "candidates_dir": cdir, "climate_dir": kdir}
@@ -234,7 +234,7 @@ def test_the_other_land_scenarios_get_a_nominal_lcoe_table_with_no_draws(tmp_pat
         pd.read_parquet(entry.lcoe_summary).astype({"member": str}).set_index(["cell_id", "member"])
     )
     for scenario, path in entry.lcoe_nominal_scenarios.items():
-        assert path.name == f"lcoe_nominal_{tech}__{scenario}.parquet"
+        assert path.name == f"lcoe_nominal_{tech}__{scenario}__0p05.parquet"
         table = pd.read_parquet(path).astype({"member": str})
         assert list(table.columns) == ["cell_id", "member", "lcoe_nominal"]  # no statistic, no draw
         expect = central.reset_index()
@@ -254,7 +254,7 @@ def test_the_other_land_scenarios_get_a_nominal_lcoe_table_with_no_draws(tmp_pat
 @pytest.mark.unit
 def test_a_missing_table_of_another_land_scenario_is_refused_before_the_run(tmp_path):
     dirs = _stage(tmp_path, "wind")
-    (dirs["potential_dir"] / "potential_wind__permissive.parquet").unlink()
+    (dirs["potential_dir"] / "potential_wind__permissive__0p05.parquet").unlink()
     registry = load_technologies(TECHNOLOGIES)
     zzz = load_parameters(PARAMETERS).countries["ZZZ"]
     with pytest.raises(FileNotFoundError, match="permissive"):
@@ -402,12 +402,12 @@ def test_a_summary_row_is_reproduced_by_recomputing_the_kernel_by_hand(tmp_path,
     summary = pd.read_parquet(result.lcoe_summary)
     design = pd.read_parquet(result.design_matrix).set_index("sample")
     potential = pd.read_parquet(
-        tmp_path / "potential" / f"potential_{tech}__central.parquet"
+        tmp_path / "potential" / f"potential_{tech}__central__0p05.parquet"
     ).astype({"member": str})
     candidates = pd.read_parquet(
-        tmp_path / "candidates" / f"candidates_{tech}__central.parquet"
+        tmp_path / "candidates" / f"candidates_{tech}__central__0p05.parquet"
     ).set_index("cell_id")
-    forcing = pd.read_parquet(tmp_path / "climate" / "forcing.parquet").astype({"member": str})
+    forcing = pd.read_parquet(tmp_path / "climate" / "forcing__0p05.parquet").astype({"member": str})
     registry = load_technologies(TECHNOLOGIES)
     zzz = _tech_params(load_parameters(PARAMETERS), "ZZZ", tech)
     resolved = resolve_technology_costs(
@@ -453,10 +453,10 @@ def test_nominal_lcoe_equals_the_direct_lcoe_of_the_f5_table_and_the_rescale_is_
     result, _ = _run(tmp_path, tech, n=10)
     summary = pd.read_parquet(result.lcoe_summary).astype({"member": str})
     potential = pd.read_parquet(
-        tmp_path / "potential" / f"potential_{tech}__central.parquet"
+        tmp_path / "potential" / f"potential_{tech}__central__0p05.parquet"
     ).astype({"member": str})
     candidates = pd.read_parquet(
-        tmp_path / "candidates" / f"candidates_{tech}__central.parquet"
+        tmp_path / "candidates" / f"candidates_{tech}__central__0p05.parquet"
     ).set_index("cell_id")
     registry = load_technologies(TECHNOLOGIES)
     resolved = resolve_technology_costs(
@@ -537,11 +537,11 @@ def test_the_design_matrix_is_nominal_first_in_range_integer_lifetime_and_reprod
 def test_no_sample_level_array_is_persisted_and_the_metadata_records_the_run(tmp_path):
     result, out = _run(tmp_path, "wind", n=64)
     assert sorted(p.name for p in out.iterdir()) == [
-        "design_matrix_wind.parquet",
-        "lcoe_nominal_wind__permissive.parquet",
-        "lcoe_nominal_wind__restrictive.parquet",
-        "lcoe_summary_wind.parquet",
-        "supply_curve_wind.parquet",
+        "design_matrix_wind__0p05.parquet",
+        "lcoe_nominal_wind__permissive__0p05.parquet",
+        "lcoe_nominal_wind__restrictive__0p05.parquet",
+        "lcoe_summary_wind__0p05.parquet",
+        "supply_curve_wind__0p05.parquet",
     ]
     summary = pq.read_table(result.lcoe_summary)
     assert summary.column_names == [
@@ -597,7 +597,7 @@ def test_supply_curve_orders_cells_by_nominal_lcoe_with_cumulative_totals(tmp_pa
     result, _ = _run(tmp_path, "solar", n=10)
     supply = pd.read_parquet(result.supply_curve).astype({"member": str})
     summary = pd.read_parquet(result.lcoe_summary).astype({"member": str})
-    potential = pd.read_parquet(tmp_path / "potential" / "potential_solar__central.parquet").astype(
+    potential = pd.read_parquet(tmp_path / "potential" / "potential_solar__central__0p05.parquet").astype(
         {"member": str}
     )
     for member, curve in supply.groupby("member"):
@@ -694,7 +694,7 @@ def test_a_range_outside_the_kernel_domain_is_refused_not_clipped(registry, para
 @pytest.mark.unit
 def test_a_stale_f5_table_is_refused(tmp_path):
     dirs = _stage(tmp_path, "solar")
-    path = dirs["potential_dir"] / "potential_solar__central.parquet"
+    path = dirs["potential_dir"] / "potential_solar__central__0p05.parquet"
     table = pq.read_table(path)
     meta = dict(table.schema.metadata)
     meta[POTENTIAL_KEY.encode()] = json.dumps({"parameters": {"gamma": -0.0123}}).encode()
@@ -711,7 +711,7 @@ def test_a_stale_f5_table_is_refused(tmp_path):
 @pytest.mark.unit
 def test_a_cell_missing_from_the_candidates_or_the_forcing_is_refused(tmp_path):
     dirs = _stage(tmp_path, "wind")
-    cpath = dirs["candidates_dir"] / "candidates_wind__central.parquet"
+    cpath = dirs["candidates_dir"] / "candidates_wind__central__0p05.parquet"
     pd.read_parquet(cpath).query("cell_id != 110").to_parquet(cpath)
     registry = load_technologies(TECHNOLOGIES)
     with pytest.raises(LcoeInputError, match="not in candidates_wind__central"):
@@ -720,7 +720,7 @@ def test_a_cell_missing_from_the_candidates_or_the_forcing_is_refused(tmp_path):
             sampler_seed=1, sampler_size=10, max_batch_gb=1.0, out_dir=tmp_path / "out", **dirs,
         )  # fmt: skip
     dirs = _stage(tmp_path / "again", "wind")
-    fpath = dirs["climate_dir"] / "forcing.parquet"
+    fpath = dirs["climate_dir"] / "forcing__0p05.parquet"
     forcing = pd.read_parquet(fpath)
     forcing[~((forcing.cell_id == 111) & (forcing.member.astype(str) == "m_b"))].to_parquet(fpath)
     with pytest.raises(LcoeInputError, match="forcing.parquet lacks"):
@@ -747,7 +747,7 @@ def test_a_missing_f3_f4_or_f5_input_raises_file_not_found_after_the_parameter_c
 def test_a_failed_run_leaves_no_table_that_looks_complete(tmp_path):
     """The writers drop their partial files on an error (A-09): a capacity factor above 1 under the sampled `eta_loss`."""
     dirs = _stage(tmp_path, "wind")
-    path = dirs["potential_dir"] / "potential_wind__central.parquet"
+    path = dirs["potential_dir"] / "potential_wind__central__0p05.parquet"
     table = pd.read_parquet(path)
     table.loc[table.index[3], "CF"] = 0.999  # times eta_max / eta_nominal > 1
     meta = pq.read_schema(path).metadata
@@ -876,10 +876,10 @@ def test_a_technology_with_an_altitude_sensitivity_also_gets_the_supply_curve_wi
     central = pd.read_parquet(entry.supply_curve)
     assert (
         entry.supply_curve_below_elevation_sensitivity.name
-        == "supply_curve_wind__below_3000m.parquet"
+        == "supply_curve_wind__below_3000m__0p05.parquet"
     )
     elevation = pd.read_parquet(
-        dirs["candidates_dir"] / "candidates_wind__central.parquet"
+        dirs["candidates_dir"] / "candidates_wind__central__0p05.parquet"
     ).set_index("cell_id")["elevation_m"]
     kept = set(elevation.index[elevation <= 3000.0])
     assert 0 < len(kept) < len(elevation)
@@ -894,7 +894,7 @@ def test_a_technology_with_an_altitude_sensitivity_also_gets_the_supply_curve_wi
         assert (curve["rank"] == range(1, len(curve) + 1)).all() and curve[
             "cum_E_TWh"
         ].is_monotonic_increasing
-    assert (tmp_path / "out" / "supply_curve_wind.parquet").is_file()
+    assert (tmp_path / "out" / "supply_curve_wind__0p05.parquet").is_file()
     # without the argument no second curve is written (solar has no sensitivity)
     solar_dirs = _stage(tmp_path / "s", "solar")
     solar = build_lcoe(
@@ -923,7 +923,7 @@ def test_f6_computes_only_the_members_that_carry_the_channels_of_the_technology(
         for m in MEMBERS
     ]
     for dirs in (wind_dirs, solar_dirs):
-        (dirs["climate_dir"] / "members.yaml").write_text(
+        (dirs["climate_dir"] / "members__0p05.yaml").write_text(
             yaml.safe_dump({"members": members}), encoding="utf-8"
         )
     registry = load_technologies(TECHNOLOGIES)
@@ -1083,7 +1083,7 @@ def test_a_member_checkpoint_of_other_inputs_is_not_used(tmp_path, monkeypatch, 
     with pytest.raises(_PowerLoss):
         _build_twice(tmp_path, "wind", "a", dirs)
     monkeypatch.undo()
-    potential = dirs["potential_dir"] / "potential_wind__central.parquet"
+    potential = dirs["potential_dir"] / "potential_wind__central__0p05.parquet"
     table = pd.read_parquet(potential)
     meta = pq.read_schema(potential).metadata
     table["P_MW"] = table["P_MW"] * 1.0001  # another F5 table: the stored members were computed from this one's predecessor

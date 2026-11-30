@@ -48,7 +48,7 @@ def _members_yaml(folder):
             }
         )
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / "members.yaml"
+    path = folder / "members__0p05.yaml"
     path.write_text(yaml.safe_dump({"members": entries}), encoding="utf-8")
     return path
 
@@ -61,8 +61,8 @@ def _land(out, folder):
     for tech in ("solar", "wind"):
         for scenario in ("restrictive", "central", "permissive"):
             shutil.copy(
-                land / f"cells_{tech}__central.parquet",
-                folder / f"cells_{tech}__{scenario}.parquet",
+                land / f"cells_{tech}__central__0p05.parquet",
+                folder / f"cells_{tech}__{scenario}__0p05.parquet",
             )
     return folder
 
@@ -112,14 +112,14 @@ def test_rasters_are_cog_on_the_cell_lattice_and_hold_the_m0_values(run_ok, tmp_
 def test_cells_outside_the_candidate_set_are_nodata_in_the_raster(run_ok, tmp_path):
     result = _maps(run_ok, tmp_path, "none")
     out = run_ok[1]
-    table = pd.read_parquet(out / "potential_solar__central.parquet")
+    table = pd.read_parquet(out / "potential_solar__central__0p05.parquet")
     keep = CELL_IDS[
         [0, 3]
     ]  # cells 1 and 2 lie between them on the lattice and are not in this table
     # a hole: rebuild the central table without some cells and map again
     reduced = out.parent / "reduced"
     reduced.mkdir()
-    table[table["cell_id"].isin(keep)].to_parquet(reduced / "potential_solar__central.parquet")
+    table[table["cell_id"].isin(keep)].to_parquet(reduced / "potential_solar__central__0p05.parquet")
     land = out.parent / "in" / "land"
     mapped = build_potential_maps(
         "ZZZ",
@@ -141,13 +141,13 @@ def test_a_technology_without_candidates_gets_an_all_nodata_raster_and_no_figure
     out = run_ok[1]
     empty = out.parent / "empty"
     empty.mkdir()
-    pd.read_parquet(out / "potential_solar__central.parquet").iloc[0:0].to_parquet(
-        empty / "potential_solar__central.parquet"
+    pd.read_parquet(out / "potential_solar__central__0p05.parquet").iloc[0:0].to_parquet(
+        empty / "potential_solar__central__0p05.parquet"
     )
     for other in (
-        "potential_solar__restrictive.parquet",
-        "potential_solar__permissive.parquet",
-        "potential_aggregates_solar.parquet",
+        "potential_solar__restrictive__0p05.parquet",
+        "potential_solar__permissive__0p05.parquet",
+        "potential_aggregates_solar__0p05.parquet",
     ):  # the figures of the questions read the three scenarios; the empty central one leaves the technology out of them
         shutil.copy(out / other, empty / other)
     mapped = build_potential_maps(
@@ -167,17 +167,17 @@ def test_figures_follow_the_figures_setting(run_ok, tmp_path):
 
     summary = _maps(run_ok, tmp_path / "summary", "summary")
     assert sorted(p.name for p in summary.figures) == [
-        "ZZZ_F5_capacity-density_solar_central_ref.png",
-        "ZZZ_F5_capacity-density_wind_central_ref.png",
-        "ZZZ_F5_energy-density_solar_central_ref.png",
-        "ZZZ_F5_energy-density_wind_central_ref.png",
+        "ZZZ_F5_capacity-density_solar_central_ref__0p05.png",
+        "ZZZ_F5_capacity-density_wind_central_ref__0p05.png",
+        "ZZZ_F5_energy-density_solar_central_ref__0p05.png",
+        "ZZZ_F5_energy-density_wind_central_ref__0p05.png",
     ]
 
     # without the admin1 units the state maps are not drawn: `all` adds the capacity-factor maps to the same two densities
     everything = _maps(run_ok, tmp_path / "all", "all")
     assert sorted(p.name for p in everything.figures) == [
-        "ZZZ_F5_capacity-factor_solar_central_ref.png",
-        "ZZZ_F5_capacity-factor_wind_central_ref.png",
+        "ZZZ_F5_capacity-factor_solar_central_ref__0p05.png",
+        "ZZZ_F5_capacity-factor_wind_central_ref__0p05.png",
     ]
     assert not everything.absolute_figures
     assert all(p.stat().st_size > 1000 for p in (*summary.figures, *everything.figures))

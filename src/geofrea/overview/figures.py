@@ -33,7 +33,7 @@ from geofrea.overview.diagnostic import (  # noqa: F401  (read_layer is the read
 )
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.context import country_context
-from geofrea.viz.figure_table import figure_target
+from geofrea.viz.figure_table import figure_path, figure_target
 
 # (file stem under grid_alignment/artifacts, title in the table of the overview, kind of colour) in the order of the table
 ALIGNED_PANELS = (
@@ -63,10 +63,6 @@ class OverviewSummary(BaseModel):
     country_code: str
     figures: list[Path]
     table: Path
-
-
-def overview_dir(iso: str) -> Path:
-    return core_paths.phase_dir(iso, "overview", "figures").parent
 
 
 def _aligned_path(iso: str, stem: str) -> Path:
@@ -177,15 +173,14 @@ def build_overview(iso: str, figures_mode: str, display_smoothing: str = "auto")
     the chart (aligned layers, hazard context, F3), `all` also the diagnostic map of each exclusion and the cost drivers."""
     if figures_mode not in ("all", "summary", "none"):
         raise ValueError(f"figures must be all, summary or none, got {figures_mode!r}")
-    art = core_paths.phase_dir(iso, "climate_forcing", "artifacts")
-    forcing = pd.read_parquet(art / "forcing.parquet")
-    masked = pd.read_parquet(art / "forcing_masked.parquet")
-    hazard = pd.read_parquet(art / "hazard_context.parquet")
-    out = overview_dir(iso)
+    forcing, masked, hazard = (
+        pd.read_parquet(core_paths.output_path(iso, "climate_forcing", "data", name))
+        for name in ("forcing.parquet", "forcing_masked.parquet", "hazard_context.parquet")
+    )
     figures: list[Path] = []
     if figures_mode != "none":
         figures += draw_diagnostics(iso, hazard, forcing, None, figures_mode == "all")
-        eligibility_dir = core_paths.phase_dir(iso, "land_eligibility", "artifacts")
+        eligibility_dir = core_paths.output_dir(iso, "land_eligibility", "data")
         cell_tables = read_cell_tables(eligibility_dir)
         if cell_tables:
             ctx = country_context(
@@ -200,7 +195,7 @@ def build_overview(iso: str, figures_mode: str, display_smoothing: str = "auto")
                 display_smoothing=display_smoothing,
                 with_layers=figures_mode == "all",
             )
-    table = out / "tables" / f"{iso}_overview.md"
+    table = core_paths.output_path(iso, "overview", "tables", f"{iso}_overview.md")
     table.parent.mkdir(parents=True, exist_ok=True)
     table.write_text(build_tables(iso, forcing, masked, hazard), encoding="utf-8")
     return OverviewSummary(country_code=iso, figures=figures, table=table)
@@ -214,7 +209,7 @@ def draw_diagnostics(
     written: list[Path] = []
 
     def save(canvas, name: str) -> Path:
-        written.append(ms.save_png(canvas, figure_target(iso, "overview", name, out_dir) / name))
+        written.append(ms.save_png(canvas, figure_path(iso, "overview", name, out_dir)))
         return written[-1]
 
     for key, title, stems in dg.SHEETS:
@@ -226,18 +221,17 @@ def draw_diagnostics(
         save(land_cover, dg.land_cover_name(iso))
     hazard_figure = save(dg.hazard_sheet(ctx, iso, hazard), dg.hazard_name(iso))
     if with_layers:
-        siting = core_paths.phase_dir(iso, "siting_layers", "artifacts")
         for stem, what, variable in (
             ("dist_grid_km", "grid", "Distance to the transmission grid"),
             ("dist_road_km", "road", "Distance to the nearest road"),
         ):
-            raster = Path(siting) / f"{stem}.tif"
+            raster = core_paths.output_path(iso, "siting_layers", "data", f"{stem}.tif")
             if not raster.is_file():
                 continue
             canvas = dg.cost_driver_map(ctx, iso, raster, variable)
             save(canvas, dg.cost_driver_name(iso, what))
         layers = figure_target(iso, "overview", dg.cost_driver_name(iso, "grid"), out_dir)
         if layers.is_dir():
-            ms.write_figures_index(layers)
-    ms.write_figures_index(hazard_figure.parent)
+            ms.write_figures_index(layers, "overview")
+    ms.write_figures_index(hazard_figure.parent, "overview")
     return written

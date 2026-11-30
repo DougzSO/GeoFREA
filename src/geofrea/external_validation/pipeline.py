@@ -32,7 +32,7 @@ from geofrea.config_models.land_availability import load_land_availability
 from geofrea.core import paths as core_paths
 from geofrea.core.config_loader import load_experiments
 from geofrea.core.config_schemas import TechnologiesFile
-from geofrea.core.scale import active_scale
+from geofrea.core.scale import active_scale, scaled_name
 from geofrea.core.tables import write_table
 from geofrea.external_validation.enrichment import enrichment_rows, weighted_deciles
 from geofrea.external_validation.exclusion import exclusion_rows
@@ -121,7 +121,7 @@ class ValidationSummary(BaseModel):
 
 
 def validation_dir(iso: str) -> Path:
-    path = core_paths.phase_dir(iso, "external_validation", "artifacts")
+    path = core_paths.output_dir(iso, "external_validation", "data")
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -226,17 +226,17 @@ def build_external_validation(
         raise ValidationInputError(f"technologies not in the registry: {unknown}")
     config = load_experiments(experiments_yaml).external_validation
     potential_dir = Path(
-        potential_dir or core_paths.phase_dir(iso, "technical_potential", "artifacts")
+        potential_dir or core_paths.output_dir(iso, "technical_potential", "data")
     )
     candidates_dir = Path(
-        candidates_dir or core_paths.phase_dir(iso, "land_eligibility", "artifacts")
+        candidates_dir or core_paths.output_dir(iso, "land_eligibility", "data")
     )
-    lcoe_dir = Path(lcoe_dir or core_paths.phase_dir(iso, "lcoe_modeling", "artifacts"))
+    lcoe_dir = Path(lcoe_dir or core_paths.output_dir(iso, "lcoe_modeling", "data"))
     needed = [inventory_path(iso)]
     for tech in run_technologies:
-        needed.append(candidates_dir / f"candidates_{tech}__central.parquet")
-        needed.append(lcoe_dir / f"lcoe_summary_{tech}.parquet")
-        needed += [potential_dir / f"potential_{tech}__{s}.parquet" for s in LAND_SCENARIOS]
+        needed.append(candidates_dir / scaled_name("land_eligibility", f"candidates_{tech}__central.parquet"))
+        needed.append(lcoe_dir / scaled_name("lcoe_modeling", f"lcoe_summary_{tech}.parquet"))
+        needed += [potential_dir / scaled_name("technical_potential", f"potential_{tech}__{s}.parquet") for s in LAND_SCENARIOS]
     absent = [str(p) for p in needed if not p.is_file()]
     if absent:
         raise ValidationMissingInputError(iso, absent)
@@ -318,11 +318,11 @@ def _validate(
             inputs, resources, central_sets[tech], pixel_rows, pixel_cols
         )
         candidates = pd.read_parquet(
-            candidates_dir / f"candidates_{tech}__central.parquet",
+            candidates_dir / scaled_name("land_eligibility", f"candidates_{tech}__central.parquet"),
             columns=["cell_id", "eligible_area_km2"],
         )
         lcoe_all = pd.read_parquet(
-            lcoe_dir / f"lcoe_summary_{tech}.parquet", columns=["cell_id", "member", "lcoe_nominal"]
+            lcoe_dir / scaled_name("lcoe_modeling", f"lcoe_summary_{tech}.parquet"), columns=["cell_id", "member", "lcoe_nominal"]
         )
         all_candidates = candidates  # M-F7b-01 and M-F7b-03 keep every candidate cell
         candidates, left_out = merge_candidate_lcoe(candidates, lcoe_all, tech)
@@ -359,7 +359,7 @@ def _validate(
 
     potentials = {
         tech: {
-            s: pd.read_parquet(potential_dir / f"potential_{tech}__{s}.parquet")
+            s: pd.read_parquet(potential_dir / scaled_name("technical_potential", f"potential_{tech}__{s}.parquet"))
             for s in LAND_SCENARIOS
         }
         for tech in run_technologies
@@ -414,7 +414,7 @@ def _validate(
             logger.warning("%s: skipped %s (%s)", iso, skips[kind]["output"], skips[kind]["reason"])
         tables[kind] = write_table(
             frame,
-            out_dir / f"{kind}.parquet",
+            out_dir / scaled_name("external_validation", f"{kind}.parquet"),
             schema_version=VALIDATION_TABLE_SCHEMA_VERSION,
             row_model=ROW_MODELS[kind],
             compression="zstd",

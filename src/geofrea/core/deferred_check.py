@@ -12,7 +12,9 @@ only resumes from its manifest entry proves nothing about the new code), the con
                      its difference is explained in the file (BRA `audit_report`); it is flagged for a manual look
   EQUIVALENTE        some differ in hash, and each of them is a raster that has a reference file (the reference store, `core.reference_store`) and is equal to it
                      within the tolerance of CONVENTIONS (`core.equivalence`: |d| <= 1e-6 |ref| + 1e-9, same grid, same missing pixels): a last-bit
-                     difference of a float, decided by the numbers and not by an entry in `expected` (COMMAND 91)
+                     difference of a float, decided by the numbers and not by an entry in `expected` (COMMAND 91). A JSON summary is equivalent too when it
+                    differs from a kept one that names no file with a scale suffix only by the suffix of the file names it records (`core.scale`);
+                    a kept file is looked up under the name of the artifact and under that name without the suffix
   DIFERENTE          some differ with no change of configuration and no entry in `expected`: the run stops before the phases that follow and
                      the artifacts, the probable cause (`suspects` of the phase) and the reference are written in the report
 
@@ -41,6 +43,7 @@ import yaml
 
 from geofrea.core.atomic_io import replace_durable
 from geofrea.core.reference_store import ReferenceStore, StoreConfig
+from geofrea.core.scale import unscaled_name
 
 logger = logging.getLogger(__name__)
 
@@ -168,13 +171,14 @@ _WIND_LAYER = re.compile(r"(weibull_a|weibull_k|air_density)_\d+m")
 
 
 def reference_names(key: str, after: Path, iso: str) -> list[str]:
-    """The file names under which the reference of artifact `key` (the raster `after`) can be kept, in order.
+    """The file names under which the reference of artifact `key` (the file `after`) can be kept, in order.
 
-    The same name (the aligned layers `<ISO>_<layer>_aligned.tif`) and, for the resource layers of F2b, the aligned layer they are a copy of
+    The same name (the aligned layers `<ISO>_<layer>_aligned.tif`), that name without the scale suffix (a reference that has none) and, for
+    the resource layers of F2b, the aligned layer they are a copy of
     (M-F2b-04: the values are kept, only the missing pixels take the F2b nodata): `pvout_kwh_kwp_day` is `<ISO>_solar_aligned.tif` and
     `weibull_a_100m` is `<ISO>_wind_weibull_a_100m_aligned.tif`.
     """
-    names = [after.name]
+    names = list(dict.fromkeys((after.name, unscaled_name(after.name))))
     layer = key.split("/", 1)[1] if key.startswith("siting/") else None
     if layer == "pvout_kwh_kwp_day":
         names.append(f"{iso}_solar_aligned.tif")
@@ -184,12 +188,45 @@ def reference_names(key: str, after: Path, iso: str) -> list[str]:
 
 
 def reference_file(key: str, after: Path, iso: str, find: Callable[[str], Path | None]) -> Path | None:
-    """The kept file that `after` (the raster of artifact `key`) is to be compared with, or None; `find(name)` looks a file name up in the store."""
+    """The kept file that `after` (the file of artifact `key`) is to be compared with, or None; `find(name)` looks a file name up in the store."""
     for name in reference_names(key, after, iso):
         found = find(name)
         if found is not None:
             return found
     return None
+
+
+def _strings(node: Any):
+    """Every text value of a parsed JSON document."""
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, (dict, list)):
+        for child in node.values() if isinstance(node, dict) else node:
+            yield from _strings(child)
+
+
+def _without_suffix(node: Any) -> Any:
+    """The document with the scale suffix removed from every text value."""
+    if isinstance(node, str):
+        return unscaled_name(node)
+    if isinstance(node, dict):
+        return {key: _without_suffix(value) for key, value in node.items()}
+    if isinstance(node, list):
+        return [_without_suffix(value) for value in node]
+    return node
+
+
+def same_but_for_the_suffix(reference: Path, after: Path) -> bool:
+    """Whether the JSON file `after` is the document of `reference`, which names no file with a scale suffix, once the suffix is removed from the
+    texts of `after`. Every other value must be equal; a file that cannot be read as JSON is not.
+    """
+    try:
+        old, new = (json.loads(Path(p).read_text(encoding="utf-8")) for p in (reference, after))
+    except (OSError, ValueError):
+        return False
+    if any(unscaled_name(text) != text for text in _strings(old)):
+        return False
+    return json.dumps(old, sort_keys=True) == json.dumps(_without_suffix(new), sort_keys=True)
 
 
 class DeferredCheck:
@@ -252,9 +289,10 @@ class DeferredCheck:
         return {"artifacts": artifacts, "phases": {phase: {"config_fingerprint": manifest.phases[phase].config_fingerprint}}}
 
     def _by_tolerance(self, manifest: Any, keys: list[str]) -> tuple[dict[str, dict], dict[str, dict]]:
-        """Compare the rasters among `keys` that have a reference file with it by tolerance: (the equivalent ones, every comparison made).
+        """Compare the rasters among `keys` that have a reference file with it by tolerance, and the JSON files with it apart from the scale suffix:
+        (the equivalent ones, every comparison of rasters and the equivalent JSON files).
 
-        An artifact with no reference file, or that is not a raster, is not decided here and stays among the differences nobody explained.
+        An artifact with no reference file, or that is neither, is not decided here and stays among the differences nobody explained.
         """
         equivalent: dict[str, dict] = {}
         compared: dict[str, dict] = {}
@@ -267,10 +305,14 @@ class DeferredCheck:
             if entry is None:
                 continue
             after = Path(entry.path.resolve())
-            if after.suffix.lower() not in (".tif", ".tiff"):
+            if after.suffix.lower() not in (".tif", ".tiff", ".json"):
                 continue
             reference = reference_file(key, after, self.check.iso, lambda name: self.store.find(self.check.iso, self.check.reference_run, name))
             if reference is None:
+                continue
+            if after.suffix.lower() == ".json":
+                if same_but_for_the_suffix(reference, after):
+                    equivalent[key] = compared[key] = {"equivalent": True, "rule": "scale suffix", "reference": reference.name}
                 continue
             result = compare_rasters(reference, after).as_dict()
             result["reference"] = reference.name

@@ -180,7 +180,7 @@ def _as_f4_writes_it(monkeypatch, categories_reversed: bool):
 
     def read(path, *a, **k):
         frame = real(path, *a, **k)
-        if Path(path).name == "forcing.parquet":
+        if Path(path).name == "forcing__0p05.parquet":
             names = list(dict.fromkeys(frame["member"].astype(str)))
             categories = names[::-1] if categories_reversed else names
             frame["member"] = pd.Categorical(frame["member"].astype(str), categories=[*categories, "unused_member"])
@@ -223,7 +223,7 @@ def test_a_member_not_in_members_yaml_is_still_refused_with_the_same_message(tmp
 
     def read(path, *a, **k):
         frame = real(path, *a, **k)
-        if Path(path).name == "forcing.parquet":
+        if Path(path).name == "forcing__0p05.parquet":
             frame["member"] = pd.Categorical(frame["member"].astype(str).where(frame["member"].astype(str) != "m_gcmA_ssp245_2041-2070", "m_stranger"))
         return frame
 

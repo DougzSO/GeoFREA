@@ -48,10 +48,11 @@ from geofrea.climate_forcing.figures import (
 from geofrea.climate_forcing.members import REFERENCE_MEMBER_ID
 from geofrea.core import paths as core_paths
 from geofrea.core.constants import HOURS_PER_YEAR
+from geofrea.core.scale import scaled_name
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.charts import ChartFigure, curves, interval_rows, new_chart
 from geofrea.viz.context import MapContext, lattice_of, technology_name, to_grid
-from geofrea.viz.figure_table import figure_target
+from geofrea.viz.figure_table import figure_path
 from geofrea.viz.panels import PanelFigure, add_panel_colorbar, new_panels, stipple_note
 
 logger = logging.getLogger("geofrea.technical_potential.question_figures")
@@ -102,13 +103,13 @@ def read_tech(
     """The tables of `tech` of the country `iso`. `with_members` also keeps the rows of every climate member of the central scenario (the
     change maps need them; the comparison does not)."""
     potential_dir = Path(
-        potential_dir or core_paths.phase_dir(iso, "technical_potential", "artifacts")
+        potential_dir or core_paths.output_dir(iso, "technical_potential", "data")
     )
-    cells_dir = Path(cells_dir or core_paths.phase_dir(iso, "land_eligibility", "artifacts"))
+    cells_dir = Path(cells_dir or core_paths.output_dir(iso, "land_eligibility", "data"))
     reference: dict[str, pd.DataFrame] = {}
     members: dict[str, pd.DataFrame] = {}
     for scenario in ORDER:
-        path = potential_dir / f"potential_{tech}__{scenario}.parquet"
+        path = potential_dir / scaled_name("technical_potential", f"potential_{tech}__{scenario}.parquet")
         if not path.is_file():
             raise ThesisFiguresError(f"missing input {path}")
         table = pd.read_parquet(path, columns=["cell_id", "member", "P_MW", "CF", "E_MWh"])
@@ -116,13 +117,13 @@ def read_tech(
         reference[scenario] = table[is_reference].reset_index(drop=True)
         if scenario == CENTRAL and with_members:
             members[CENTRAL] = table[~is_reference].reset_index(drop=True)
-    aggregates_path = potential_dir / f"potential_aggregates_{tech}.parquet"
+    aggregates_path = potential_dir / scaled_name("technical_potential", f"potential_aggregates_{tech}.parquet")
     if not aggregates_path.is_file():
         raise ThesisFiguresError(f"missing input {aggregates_path}")
     eligible: dict[str, float] = {}
     area = math.nan
     for scenario in ORDER:
-        path = cells_dir / f"cells_{tech}__{scenario}.parquet"
+        path = cells_dir / scaled_name("land_eligibility", f"cells_{tech}__{scenario}.parquet")
         if not path.is_file():
             raise ThesisFiguresError(f"missing input {path}")
         cells = pd.read_parquet(path, columns=["cell_area_km2", "eligible_area_km2"])
@@ -716,7 +717,7 @@ def build_question_figures(
 ) -> dict[str, Path]:
     """The figures of items 1, 3 and 4 of one country, by artifact key. A technology without candidate cells is left out of every figure."""
     members_yaml = Path(
-        members_yaml or core_paths.phase_dir(iso, "climate_forcing", "artifacts") / "members.yaml"
+        members_yaml or core_paths.output_path(iso, "climate_forcing", "data", "members.yaml")
     )
     if not members_yaml.is_file():
         raise ThesisFiguresError(f"missing input {members_yaml}")
@@ -733,8 +734,7 @@ def build_question_figures(
     kw = {"preset": preset, "country": country}
 
     def save(figure, key: str) -> None:
-        folder = figure_target(iso, "potential_maps", names[key], out_dir)
-        written[key] = ms.save_png(figure, folder / names[key])
+        written[key] = ms.save_png(figure, figure_path(iso, "potential_maps", names[key], out_dir))
 
     for tech, data in by_tech.items():
         shared = cf_limits(list(data.reference.values()))
@@ -748,7 +748,7 @@ def build_question_figures(
         save(land_range_chart(iso, by_tech, **kw), "potential_land_range")
         save(change_total_chart(iso, by_tech, members, **kw), "potential_change_total")
     for folder in sorted({p.parent for p in written.values()}):
-        ms.write_figures_index(folder)
+        ms.write_figures_index(folder, "potential_maps")
     return {k: written[k] for k in names if k in written}
 
 
@@ -767,9 +767,7 @@ def build_comparison(
         try:
             for tech in technologies:
                 read_tech(iso, tech, with_members=False)
-            if not (
-                core_paths.phase_dir(iso, "climate_forcing", "artifacts") / "members.yaml"
-            ).is_file():
+            if not core_paths.output_path(iso, "climate_forcing", "data", "members.yaml").is_file():
                 raise ThesisFiguresError("members.yaml")
             available.append(iso)
         except (ThesisFiguresError, FileNotFoundError, OSError) as error:
@@ -778,16 +776,13 @@ def build_comparison(
         logger.warning("fewer than two countries have the tables of F5: no comparison figure")
         return []
     members = {
-        iso: read_members(
-            core_paths.phase_dir(iso, "climate_forcing", "artifacts") / "members.yaml"
-        )
+        iso: read_members(core_paths.output_path(iso, "climate_forcing", "data", "members.yaml"))
         for iso in available
     }
     written: list[Path] = []
 
     def save(figure, name: str) -> None:
-        folder = figure_target(ALL_COUNTRIES, "potential_maps", name, out_dir)
-        written.append(ms.save_png(figure, folder / name))
+        written.append(ms.save_png(figure, figure_path(ALL_COUNTRIES, "potential_maps", name, out_dir)))
 
     for tech in technologies:
         by_country = {iso: read_tech(iso, tech, with_members=False) for iso in available}
@@ -804,5 +799,5 @@ def build_comparison(
         chart = comparison_supply_chart(by_country, tech, names=names, limits=shared)
         save(chart, comparison_name("supply-curve-per-area", tech))
     for folder in sorted({p.parent for p in written}):
-        ms.write_figures_index(folder)
+        ms.write_figures_index(folder, "potential_maps")
     return written

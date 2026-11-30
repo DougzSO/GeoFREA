@@ -69,12 +69,12 @@ def _write_climate(base):
             for m in members
         ]
     )
-    forcing.to_parquet(art / "forcing.parquet", index=False)
+    forcing.to_parquet(art / "forcing__0p05.parquet", index=False)
     pd.DataFrame(
         {"cell_id": ids[:2], "member": "m_a_ssp370_2041_2070", "delta_wind": 3.0, "reason": "test"}
-    ).to_parquet(art / "forcing_masked.parquet", index=False)
+    ).to_parquet(art / "forcing_masked__0p05.parquet", index=False)
     grid = {"lat_resolution_deg": 1.0, "lon_resolution_deg": 1.25}
-    (art / "members.yaml").write_text(
+    (art / "members__0p05.yaml").write_text(
         yaml.safe_dump(
             {
                 "members": [
@@ -118,7 +118,7 @@ def _write_climate(base):
             for m in members[1:]
         ]
     )
-    hazard.to_parquet(art / "hazard_context.parquet", index=False)
+    hazard.to_parquet(art / "hazard_context__0p05.parquet", index=False)
 
 
 @pytest.fixture
@@ -132,11 +132,11 @@ def test_overview_writes_two_figures_and_a_table(data_dir):
     _write_climate(data_dir)
     result = build_overview(ISO, "all")
     assert [p.name for p in result.figures] == [
-        f"{ISO}_F2a_aligned-layers_terrain-and-land.png",
-        f"{ISO}_F2a_aligned-layers_distances.png",
-        f"{ISO}_F2a_aligned-layers_resource.png",
-        f"{ISO}_F2a_land-cover.png",
-        f"{ISO}_F4_hazard-context.png",
+        f"{ISO}_F2a_aligned-layers_terrain-and-land__0p05.png",
+        f"{ISO}_F2a_aligned-layers_distances__0p05.png",
+        f"{ISO}_F2a_aligned-layers_resource__0p05.png",
+        f"{ISO}_F2a_land-cover__0p05.png",
+        f"{ISO}_F4_hazard-context__0p05.png",
     ]
     assert all(p.exists() and p.stat().st_size > 5000 for p in result.figures)
     text = result.table.read_text(encoding="utf-8")
@@ -173,15 +173,15 @@ def test_eligibility_figure_is_added_when_f3_cell_tables_exist(data_dir):
                 **{f"excluded_area_km2_E{i}": 0.5 * i for i in range(1, 7)},
                 "dominant_exclusion": ["E5"] * 10 + [None] * 5 + ["E3"] * 5,
             }
-        ).to_parquet(art / f"cells_{tech}__central.parquet", index=False)
+        ).to_parquet(art / f"cells_{tech}__central__0p05.parquet", index=False)
     pd.DataFrame({"cell_0p1deg_id": [0]}).to_parquet(
-        art / "cells_0p1deg_solar.parquet", index=False
+        art / "cells_0p1deg_solar__0p05.parquet", index=False
     )  # must be ignored
     result = build_overview(ISO, "all")
     names = [p.name for p in result.figures]
-    assert f"{ISO}_F3_land-eligibility_solar_central.png" in names
-    assert f"{ISO}_F3_land-eligibility_wind_central.png" in names
-    assert f"{ISO}_F3_exclusion-contribution_central.png" in names
+    assert f"{ISO}_F3_land-eligibility_solar_central__0p05.png" in names
+    assert f"{ISO}_F3_land-eligibility_wind_central__0p05.png" in names
+    assert f"{ISO}_F3_exclusion-contribution_central__0p05.png" in names
 
 
 # --- COMMAND 75: the tables of the overview group by member without copying the table or turning the member ids into strings -----------------

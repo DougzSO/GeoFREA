@@ -14,11 +14,14 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 from pydantic import BaseModel
 
-from geofrea.core.scale import manifest_file_name, phase_directory_name
+from geofrea.core.scale import manifest_file_name, phase_directory_name, scaled_name
+
+OutputKind = Literal["data", "tables", "figures", "maps"]
+_KIND_FOLDERS = {"data": "artifacts", "tables": "tables", "figures": "figures", "maps": "figures"}
 
 
 class MissingPathEnvironmentError(RuntimeError):
@@ -158,6 +161,36 @@ def phase_dir(iso3: str, phase: str, kind: str) -> Path:
         MissingPathEnvironmentError: If GEOFREA_DATA_DIR is not set.
     """
     return _ensure_data_env() / "outputs" / iso3 / phase_directory_name(phase) / kind
+
+
+def output_dir(iso3: str, phase: str, kind: OutputKind, *, sub: str | None = None, outputs: Path | None = None) -> Path:
+    """The folder of the outputs of one kind of a phase at the active scale, for a caller that works on a folder.
+
+    Args:
+        iso3: ISO-3166-alpha-3 country code.
+        phase: Phase that owns the files.
+        kind: `data`, `tables`, `figures` or `maps`.
+        sub: Subfolder under the folder of the kind.
+        outputs: Root of the outputs (default: GEOFREA_DATA_DIR / outputs).
+
+    Raises:
+        ValueError: unknown kind.
+        MissingPathEnvironmentError: If GEOFREA_DATA_DIR is not set and `outputs` is not given.
+    """
+    if kind not in get_args(OutputKind):
+        raise ValueError(f"unknown output kind {kind!r}; known: {list(get_args(OutputKind))}")
+    root = outputs_dir() if outputs is None else Path(outputs)
+    folder = root / iso3 / phase_directory_name(phase) / _KIND_FOLDERS[kind]
+    return folder / sub if sub else folder
+
+
+def output_path(
+    iso3: str, phase: str, kind: OutputKind, filename: str, *, sub: str | None = None, outputs: Path | None = None
+) -> Path:
+    """The path of an output file of a phase, with the suffix of the scale where the phase depends on it (`core.scale.scaled_name`); the
+    writer and the readers of a file ask this one function. The other arguments are those of `output_dir`.
+    """
+    return output_dir(iso3, phase, kind, sub=sub, outputs=outputs) / scaled_name(phase, filename)
 
 
 def manifest_path(iso3: str) -> Path:

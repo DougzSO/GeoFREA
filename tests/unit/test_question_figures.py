@@ -11,6 +11,7 @@ import yaml
 
 from geofrea.core import paths as core_paths
 from geofrea.core.constants import HOURS_PER_YEAR
+from geofrea.core.scale import scaled_name
 from geofrea.land_eligibility.cells import cell_id
 from geofrea.technical_potential import question_figures as T
 from geofrea.viz import mapstyle as ms
@@ -71,7 +72,7 @@ def stage(iso: str, tech: str = "solar", scale: float = 1.0, shift: float = 0.0)
             )
         table = pd.concat(pieces, ignore_index=True)
         table["member"] = table["member"].astype("category")
-        table.to_parquet(potential / f"potential_{tech}__{scenario}.parquet")
+        table.to_parquet(potential / f"potential_{tech}__{scenario}__0p05.parquet")
         reference = table[table["member"] == "m0"]
         for member, group in table.groupby("member", observed=True):
             aggregates.append(
@@ -86,8 +87,8 @@ def stage(iso: str, tech: str = "solar", scale: float = 1.0, shift: float = 0.0)
             )
         pd.DataFrame(
             {"cell_id": IDS, "cell_area_km2": AREA, "eligible_area_km2": share * AREA}
-        ).to_parquet(land / f"cells_{tech}__{scenario}.parquet")
-    pd.DataFrame(aggregates).to_parquet(potential / f"potential_aggregates_{tech}.parquet")
+        ).to_parquet(land / f"cells_{tech}__{scenario}__0p05.parquet")
+    pd.DataFrame(aggregates).to_parquet(potential / f"potential_aggregates_{tech}__0p05.parquet")
     document = {
         "members": [{"member": "m0"}]
         + [
@@ -101,12 +102,12 @@ def stage(iso: str, tech: str = "solar", scale: float = 1.0, shift: float = 0.0)
             for m, g, s, w in members
         ]
     }
-    (climate / "members.yaml").write_text(yaml.safe_dump(document), encoding="utf-8")
+    (climate / "members__0p05.yaml").write_text(yaml.safe_dump(document), encoding="utf-8")
 
 
 def members_of(iso: str):
     return T.read_members(
-        core_paths.phase_dir(iso, "climate_forcing", "artifacts") / "members.yaml"
+        core_paths.phase_dir(iso, "climate_forcing", "artifacts") / "members__0p05.yaml"
     )
 
 
@@ -200,10 +201,10 @@ def test_the_figures_of_a_country_are_named_after_the_keys_of_the_phase(tmp_path
     stage("ZZZ", "wind", scale=0.2)
     written = T.build_question_figures("ZZZ", ("solar", "wind"), ctx(), tmp_path / "figures")
     assert list(written) == list(T.question_figure_keys(("solar", "wind")))
-    assert {p.name for p in written.values()} == set(
-        T.question_figure_names("ZZZ", ("solar", "wind")).values()
-    )
-    assert (tmp_path / "figures" / "figures_index.json").is_file()
+    assert {p.name for p in written.values()} == {
+        scaled_name("potential_maps", name) for name in T.question_figure_names("ZZZ", ("solar", "wind")).values()
+    }
+    assert (tmp_path / "figures" / "figures_index__0p05.json").is_file()
     for path in written.values():
         meta = ms.read_png_metadata(path)
         assert meta["geofrea_data_source"].startswith("F5")
@@ -216,8 +217,8 @@ def test_the_comparison_puts_the_countries_on_shared_axes_and_skips_a_lone_count
     stage("XXX", scale=2.0, shift=0.05)
     written = T.build_comparison(["ZZZ", "XXX", "YYY"], ("solar",), out_dir=tmp_path / "cmp")
     assert [p.name for p in written] == [
-        "ALL_F5_comparison_solar_land-scenarios_ref.png",
-        "ALL_F5_supply-curve-per-area_solar_land-scenarios_ref.png",
+        "ALL_F5_comparison_solar_land-scenarios_ref__0p05.png",
+        "ALL_F5_supply-curve-per-area_solar_land-scenarios_ref__0p05.png",
     ]
     meta = ms.read_png_metadata(written[0])
     assert meta["geofrea_countries"] == "ZZZ,XXX"  # YYY has no tables: left out

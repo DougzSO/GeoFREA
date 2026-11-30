@@ -2,10 +2,11 @@
 
 The cell size is a parameter of the run. The default is the 0.05 degree cell of S-06 (`constants.CELL_DEG`, 5 x 5 pixels of the 0.01
 degree analysis grid); the scale check of V-07 runs the same code on 0.1 degree cells (10 x 10 pixels). Nothing branches on the scale:
-the functions that need the cell size read the active scale, and the only other consequence is where the files go (A-08): the phases
-that depend on the cell size write under `<phase>__<scale id>` and the manifest is `manifest__<scale id>.json`, so a 0.1 degree run
-never overwrites a 0.05 degree result. The pixel-level phases (F1 to F2b) and `external_inputs` do not depend on the cell size and
-keep their directories.
+the functions that need the cell size read the active scale, and the only other consequence is where the files go and how they are
+named (A-08): the phases that depend on the cell size write under `<phase>__<scale id>` at a scale other than the default one, every
+data file, table and figure of theirs carries the suffix of the scale before its extension (`scaled_name`: `__0p05`, `__0p1`), and the
+manifest is `manifest__<scale id>.json`, so a 0.1 degree run never overwrites a 0.05 degree result. The pixel-level phases (F1 to F2b)
+and `external_inputs` do not depend on the cell size and keep their directories and names.
 
 The active scale is process-wide state set once by the entry point (`use_scale`), the same way the data directory is read from the
 environment (`core/paths.py`); it is not a hidden input of a computation, because every cell table carries the lattice it was built
@@ -14,6 +15,7 @@ on in its `row`, `col` and `cell_id`.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -64,6 +66,10 @@ class CellScale:
 
 DEFAULT_SCALE = CellScale("0p05deg", 1)
 SCALES: dict[str, CellScale] = {s.scale_id: s for s in (DEFAULT_SCALE, CellScale("0p1deg", 2))}
+
+# The suffix of a file name at each scale (A-08); the scale id of the command line is another string.
+SCALE_SUFFIX = {"0p05deg": "__0p05", "0p1deg": "__0p1"}
+_SUFFIX_RE = re.compile(rf"(?:{'|'.join(SCALE_SUFFIX.values())})(?=(?:\.[^.]*)?$)")
 
 # Phases whose output depends on the cell size: F3 onward, their maps and the overview (A-08).
 SCALE_DEPENDENT_PHASES = frozenset(
@@ -127,6 +133,29 @@ def phase_directory_name(phase: str) -> str:
     if scale.is_default or phase not in SCALE_DEPENDENT_PHASES:
         return phase
     return f"{phase}__{scale.scale_id}"
+
+
+def scaled_name(phase: str, filename: str) -> str:
+    """The name of a file of `phase` at the active scale: the suffix of the scale before the last extension for a scale-dependent phase, the
+    name unchanged for the others. The suffix comes after every other part of the name (`potential_wind__central__0p05.parquet`).
+
+    Raises:
+        ValueError: the name already carries the suffix of a scale.
+
+    Implements: M-F3-06, V-07.
+    """
+    if phase not in SCALE_DEPENDENT_PHASES:
+        return filename
+    if _SUFFIX_RE.search(filename):
+        raise ValueError(f"{filename!r} already carries the suffix of a scale")
+    stem, dot, extension = filename.rpartition(".")
+    suffix = SCALE_SUFFIX[_active.scale_id]
+    return f"{stem}{suffix}.{extension}" if dot else f"{filename}{suffix}"
+
+
+def unscaled_name(filename: str) -> str:
+    """The name without the suffix of a registered scale; a name that has none is returned as it is."""
+    return _SUFFIX_RE.sub("", filename, count=1)
 
 
 def manifest_file_name() -> str:

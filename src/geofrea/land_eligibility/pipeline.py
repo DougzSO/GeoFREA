@@ -57,7 +57,7 @@ from geofrea.core.geo_utils import (
 )
 from geofrea.core.pv_zones import ZoneSource, zones_for_cells
 from geofrea.core.raster_io import open_raster_stream, safe_raster_open, safe_raster_write
-from geofrea.core.scale import active_scale
+from geofrea.core.scale import active_scale, scaled_name
 from geofrea.core.tables import write_table
 from geofrea.grid_alignment.schemas import GridAlignmentResult
 from geofrea.land_eligibility.admin1 import assign_admin1, read_units
@@ -179,7 +179,7 @@ class EligibilitySummary(BaseModel):
 
 
 def artifacts_dir(iso: str) -> Path:
-    path = core_paths.phase_dir(iso, "land_eligibility", "artifacts")
+    path = core_paths.output_dir(iso, "land_eligibility", "data")
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -891,7 +891,7 @@ def _build_tables(
 ) -> EligibilitySummary:
     transform, country_mask = inputs.transform, inputs.country_mask
     admin1_by_cell: dict[int, str] = {}
-    units_path = Path(str(out / "admin1_units") + ".parquet")
+    units_path = out / scaled_name("land_eligibility", "admin1_units.parquet")
 
     summaries: dict[str, TechSummary] = {}
     for tech in techs:
@@ -996,7 +996,7 @@ def _build_tables(
                 100 * float(cells["eligible_area_km2"].sum() / cells["cell_area_km2"].sum()),
             )
         check_scenario_order(tech, cells_by_scenario)
-        stability_path = Path(str(out / f"candidate_stability_{tech}") + ".parquet")
+        stability_path = out / scaled_name("land_eligibility", f"candidate_stability_{tech}.parquet")
         write_table(
             candidate_stability(cells_by_scenario, {s: p.elevation_max_m for s, p in sets.items()}),
             stability_path,
@@ -1007,7 +1007,7 @@ def _build_tables(
         cells, candidates = central["cells"], central["candidates"]
         coarse_path: Path | None = None
         if active_scale().is_default:
-            coarse_path = Path(str(out / f"cells_0p1deg_{tech}") + ".parquet")
+            coarse_path = out / scaled_name("land_eligibility", f"cells_0p1deg_{tech}.parquet")
             write_table(
                 _coarse(cells),
                 coarse_path,
@@ -1162,8 +1162,8 @@ def _admin1_units(cells: pd.DataFrame, units: pd.DataFrame) -> pd.DataFrame:
 
 
 def _table_path(out: Path, kind: str, tech: str, scenario: str) -> Path:
-    """`<kind>_<tech>__<scenario>.parquet` under the F3 artifacts directory (the scenario is part of the file name, V2)."""
-    return out / f"{kind}_{tech}__{scenario}.parquet"
+    """`<kind>_<tech>__<scenario>.parquet`, with the suffix of the scale, under the F3 artifacts directory (the scenario is part of the file name, V2)."""
+    return out / scaled_name("land_eligibility", f"{kind}_{tech}__{scenario}.parquet")
 
 
 def _check_invariants(tech: str, cells: pd.DataFrame, pixel_total: float) -> None:
@@ -1201,9 +1201,9 @@ def _write_rasters(out: Path, tech: str, eligible_path: Path, cells: pd.DataFram
     return {
         "eligible_fraction": eligible_path,  # written by stripes while the cells were summed
         "eligible_area_km2": _cell_raster(
-            out / f"eligible_area_km2_{tech}.tif", area, row0, col0, "float32", NODATA_FLOAT
+            out / scaled_name("land_eligibility", f"eligible_area_km2_{tech}.tif"), area, row0, col0, "float32", NODATA_FLOAT
         ),
         "dominant_exclusion": _cell_raster(
-            out / f"dominant_exclusion_{tech}.tif", dominant, row0, col0, "uint8", 255
+            out / scaled_name("land_eligibility", f"dominant_exclusion_{tech}.tif"), dominant, row0, col0, "uint8", 255
         ),
     }

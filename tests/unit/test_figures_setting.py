@@ -35,9 +35,9 @@ def _write_cells(base, technologies=("solar", "wind")):
                 "eligible_area_km2": np.linspace(0, 30, len(ids)),
                 **{f"excluded_area_km2_E{i}": 1.0 * i for i in range(1, 7)},
             }
-        ).to_parquet(art / f"cells_{tech}__central.parquet", index=False)
+        ).to_parquet(art / f"cells_{tech}__central__0p05.parquet", index=False)
     pd.DataFrame({"cell_0p1deg_id": [0]}).to_parquet(
-        art / "cells_0p1deg_solar.parquet", index=False
+        art / "cells_0p1deg_solar__0p05.parquet", index=False
     )  # not a cell table of the 0.05 degree lattice: ignored
 
 

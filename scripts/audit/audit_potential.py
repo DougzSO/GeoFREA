@@ -26,6 +26,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(os.environ.get("GEOFREA_DATA_DIR", "D:/Douglas/DOUTORADO/GeoFREA_data")) / "outputs"
+SFX = "__0p05"  # the suffix of the default scale in the names of the files of F3 onward; this script imports no pipeline code
 SCENARIOS = ("restrictive", "central", "permissive")
 HOURS = 8760.0
 EARTH_RADIUS_KM = 6371.0088  # mean radius; the spec's R^2 * dlon * (sin lat2 - sin lat1)
@@ -108,11 +109,11 @@ class Country:
         self.params = parameters(iso)
 
     def cells(self, tech: str, scenario: str) -> pd.DataFrame:
-        return pd.read_parquet(self.f3 / f"cells_{tech}__{scenario}.parquet")
+        return pd.read_parquet(self.f3 / f"cells_{tech}__{scenario}{SFX}.parquet")
 
     def potential(self, tech: str, scenario: str, member: str = "m0") -> pd.DataFrame:
         df = pd.read_parquet(
-            self.f5 / f"potential_{tech}__{scenario}.parquet",
+            self.f5 / f"potential_{tech}__{scenario}{SFX}.parquet",
             filters=[("member", "==", member)],
         )
         df["member"] = df["member"].astype(str)
@@ -490,10 +491,10 @@ def item5(c: Country) -> dict:
 
 
 def item6(c: Country) -> dict:
-    members = yaml.safe_load((c.f4 / "members.yaml").read_text(encoding="utf-8"))["members"]
+    members = yaml.safe_load((c.f4 / f"members{SFX}.yaml").read_text(encoding="utf-8"))["members"]
     meta = {m["member"]: m for m in members}
     f = pd.read_parquet(
-        c.f4 / "forcing.parquet", columns=["member", "delta_rsds", "dT", "delta_wind"]
+        c.f4 / f"forcing{SFX}.parquet", columns=["member", "delta_rsds", "dT", "delta_wind"]
     )
     f["member"] = f["member"].astype(str)
     # cells at the ends of the valid range of the wind factor [0.5, 1.5] (F4 contract)
@@ -520,7 +521,7 @@ def item6(c: Country) -> dict:
     )
     del f
     aggs = {
-        t: pd.read_parquet(c.f5 / f"potential_aggregates_{t}.parquet") for t in ("solar", "wind")
+        t: pd.read_parquet(c.f5 / f"potential_aggregates_{t}{SFX}.parquet") for t in ("solar", "wind")
     }
     for name, r in agg.iterrows():
         m = meta.get(name, {})

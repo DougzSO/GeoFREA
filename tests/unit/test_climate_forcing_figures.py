@@ -167,18 +167,18 @@ def test_the_ensemble_sheets_the_grids_and_the_members_are_written_with_standard
     names = sorted(p.name for p in files)
     ensemble = sorted(n for n in names if "climate-forcing_" in n)
     assert ensemble == sorted(
-        f"ZZZ_F4_climate-forcing_{s}_{w}.png"
+        f"ZZZ_F4_climate-forcing_{s}_{w}__0p05.png"
         for s in ("SSP1-2.6", "SSP3-7.0")
         for w in ("2041-2070", "2071-2100")
     )
     assert sorted(n for n in names if "climate-forcing-grid" in n) == [
-        f"ZZZ_F4_climate-forcing-grid_{v}.png" for v in ("solar", "temperature", "wind")
+        f"ZZZ_F4_climate-forcing-grid_{v}__0p05.png" for v in ("solar", "temperature", "wind")
     ]
     member_files = sorted((out / "members").glob("*.png"))
     assert len(member_files) == len(members) == 12
     assert all(ms.validate_filename(p.name) for p in files)
-    assert (out / "figures_index.json").exists() and (
-        out / "members" / "figures_index.json"
+    assert (out / "figures_index__0p05.json").exists() and (
+        out / "members" / "figures_index__0p05.json"
     ).exists()
     # the folder holds the ensemble and the grids; the members are supplementary and live under members/
     assert len(list(out.glob("*.png"))) == 4 + 3
@@ -186,7 +186,7 @@ def test_the_ensemble_sheets_the_grids_and_the_members_are_written_with_standard
 
 def test_a_sheet_says_what_it_shows_in_its_title_subtitle_and_metadata(drawn):
     out, *_ = drawn
-    meta = ms.read_png_metadata(out / "ZZZ_F4_climate-forcing_SSP3-7.0_2071-2100.png")
+    meta = ms.read_png_metadata(out / "ZZZ_F4_climate-forcing_SSP3-7.0_2071-2100__0p05.png")
     assert meta["Title"].endswith("Climate forcing · SSP3-7.0 · 2071–2100 vs 1995–2014")
     text = meta["Description"]
     assert "Ensemble mean of 3 GCMs (2 for wind)" in text and "GCM fields ~" in text
@@ -210,11 +210,11 @@ def test_every_sheet_of_a_country_shares_the_limits_of_each_variable(drawn):
 
 def test_a_gcm_without_a_wind_channel_says_why_its_wind_panel_is_grey(drawn):
     out, *_ = drawn
-    path = out / "members" / "ZZZ_F4_forcing_GCM-C_SSP1-2.6_2041-2070.png"
+    path = out / "members" / "ZZZ_F4_forcing_GCM-C_SSP1-2.6_2041-2070__0p05.png"
     meta = ms.read_png_metadata(path)
     assert "Climate forcing · GCM-C · SSP1-2.6" in meta["Title"]
     assert "supplementary" in meta["Description"]
-    ok = ms.read_png_metadata(out / "members" / "ZZZ_F4_forcing_GCM-A_SSP1-2.6_2041-2070.png")
+    ok = ms.read_png_metadata(out / "members" / "ZZZ_F4_forcing_GCM-A_SSP1-2.6_2041-2070__0p05.png")
     assert ok["geofrea_gcm"] == "GCM-A" and ok["geofrea_ssp"] == "SSP1-2.6"
 
 

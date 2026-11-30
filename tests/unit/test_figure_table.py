@@ -14,7 +14,7 @@ import yaml
 import main as geofrea_main
 from geofrea.climate_forcing import figures as F4
 from geofrea.core import paths as core_paths
-from geofrea.core.scale import use_scale
+from geofrea.core.scale import unscaled_name, use_scale
 from geofrea.land_eligibility import figures as F3
 from geofrea.lcoe_modeling.maps import build_lcoe_maps
 from geofrea.overview import diagnostic as dg
@@ -142,7 +142,7 @@ def test_the_potential_maps_writer_agrees_with_the_modes_of_the_table(run_ok, tm
     pngs = [p for p in written if p.suffix == ".png"]
     assert pngs
     for path in pngs:
-        assert mode in T.figure_type("potential_maps", path.name).modes
+        assert mode in T.figure_type("potential_maps", unscaled_name(path.name)).modes
         assert path.parent == tmp_path / "figures"
     for key, path in result.question_figures.items():
         assert key in T.artifact_keys("potential_maps", TECHS, mode)
@@ -154,18 +154,18 @@ def test_the_lcoe_maps_writer_agrees_with_the_modes_of_the_table(tmp_path, mode)
     values = np.linspace(40.0, 90.0, len(ids))
     pd.DataFrame(
         {"cell_id": ids, "member": "m0", **{f"lcoe_{s}": values for s in ("nominal", "p10", "p50", "p90")}}
-    ).to_parquet(tmp_path / "lcoe_summary_wind.parquet")
+    ).to_parquet(tmp_path / "lcoe_summary_wind__0p05.parquet")
     pd.concat(
         [
-            pd.read_parquet(tmp_path / "lcoe_summary_wind.parquet"),
-            pd.read_parquet(tmp_path / "lcoe_summary_wind.parquet").assign(member="m1"),
+            pd.read_parquet(tmp_path / "lcoe_summary_wind__0p05.parquet"),
+            pd.read_parquet(tmp_path / "lcoe_summary_wind__0p05.parquet").assign(member="m1"),
         ]
-    ).to_parquet(tmp_path / "lcoe_summary_wind.parquet")
+    ).to_parquet(tmp_path / "lcoe_summary_wind__0p05.parquet")
     pd.DataFrame({"member": "m0", "cum_P_GW": np.arange(1.0, 6.0), "lcoe_nominal": np.linspace(40, 60, 5)}).to_parquet(
-        tmp_path / "supply_curve_wind.parquet"
+        tmp_path / "supply_curve_wind__0p05.parquet"
     )
-    pd.DataFrame({"cell_id": ids}).to_parquet(tmp_path / "cells_wind__central.parquet")
-    members = tmp_path / "members.yaml"
+    pd.DataFrame({"cell_id": ids}).to_parquet(tmp_path / "cells_wind__central__0p05.parquet")
+    members = tmp_path / "members__0p05.yaml"
     members.write_text(
         yaml.safe_dump(
             {"members": [{"member": "m0", "window": "ref"}, {"member": "m1", "ssp": "SSP3-7.0", "window": "2041-2070"}]}
@@ -184,7 +184,7 @@ def test_the_lcoe_maps_writer_agrees_with_the_modes_of_the_table(tmp_path, mode)
     )
     assert len(result.figures) == {"summary": 1, "all": 6}[mode]
     for path in result.figures:
-        assert mode in T.figure_type("lcoe_maps", path.name).modes
+        assert mode in T.figure_type("lcoe_maps", unscaled_name(path.name)).modes
         assert path.parent == tmp_path / "figures"
 
 

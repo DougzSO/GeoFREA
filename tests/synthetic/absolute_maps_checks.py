@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from geofrea.core.scale import scaled_name
 from geofrea.technical_potential.absolute_maps import absolute_map_names
 
 SCENARIOS = ("central", "restrictive", "permissive")
@@ -21,7 +22,7 @@ def check_absolute_maps(data: Path, iso: str, tech: str) -> dict:
     figures = out / "technical_potential" / "figures"
     artifacts = out / "technical_potential" / "artifacts"
     land = out / "land_eligibility" / "artifacts"
-    names = absolute_map_names(iso, tech)
+    names = {key: scaled_name("potential_maps", name) for key, name in absolute_map_names(iso, tech).items()}
     assert len(names) == 7  # 2 densities per cell, 2 sheets by state, 2 rankings and the limits file (the maps per cell are off by default)
     for name in names.values():
         assert (figures / name).is_file() and (figures / name).stat().st_size > 0, name
@@ -50,13 +51,13 @@ def check_absolute_maps(data: Path, iso: str, tech: str) -> dict:
     assert content["resolution"]["cell_deg"] == 0.05
     assert content["per_cell_classed"] is None
 
-    aggregates = pd.read_parquet(artifacts / f"potential_aggregates_{tech}.parquet")
+    aggregates = pd.read_parquet(artifacts / f"potential_aggregates_{tech}__0p05.parquet")
     aggregates = aggregates[aggregates["member"].astype(str) == "m0"].set_index("scenario")
     for scenario in SCENARIOS:
-        table = pd.read_parquet(artifacts / f"potential_{tech}__{scenario}.parquet")
+        table = pd.read_parquet(artifacts / f"potential_{tech}__{scenario}__0p05.parquet")
         m0 = table[table["member"].astype(str) == "m0"]
         cells = pd.read_parquet(
-            land / f"cells_{tech}__{scenario}.parquet",
+            land / f"cells_{tech}__{scenario}__0p05.parquet",
             columns=["cell_id", "admin1_id", "cell_area_km2"],
         )
         joined = m0.merge(cells, on="cell_id", validate="one_to_one")

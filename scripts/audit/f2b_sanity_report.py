@@ -24,6 +24,7 @@ import rasterio
 import yaml
 
 from geofrea.core import paths as core_paths
+from geofrea.core.scale import scaled_name
 from geofrea.siting_layers.sanity import CountryGeometry, country_geometry, derived_range
 
 REPO = Path(__file__).resolve().parents[2]
@@ -78,10 +79,10 @@ def _range_for(audit, name, audit_key, derived_kind, geometry: CountryGeometry):
 
 def _candidate_density(iso: str) -> tuple[float, float] | None:
     """Lowest air density at 100 m among the wind candidate cells and among the wind cells with any eligible area (F3, central)."""
-    folder = core_paths.phase_dir(iso, "land_eligibility", "artifacts")
+    folder = core_paths.output_dir(iso, "land_eligibility", "data")
     cells_path, cand_path = (
-        folder / "cells_wind__central.parquet",
-        folder / "candidates_wind__central.parquet",
+        folder / scaled_name("land_eligibility", "cells_wind__central.parquet"),
+        folder / scaled_name("land_eligibility", "candidates_wind__central.parquet"),
     )
     if not (cells_path.is_file() and cand_path.is_file()):
         return None

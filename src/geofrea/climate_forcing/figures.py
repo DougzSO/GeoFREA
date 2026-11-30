@@ -27,7 +27,7 @@ import pandas as pd
 from geofrea.core.scale import active_scale
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.context import Lattice, MapContext, lattice_of, to_grid
-from geofrea.viz.figure_table import figure_target
+from geofrea.viz.figure_table import figure_path
 from geofrea.viz.panels import PanelFigure, add_panel_colorbar, new_panels, stipple_note
 
 AGREEMENT = 2.0 / 3.0  # the dots: fewer than this share of the models agree on the sign
@@ -493,7 +493,7 @@ def draw_country(
     kw = {"display_smoothing": display_smoothing, "preset": preset, "country": country}
 
     def save(sheet, name: str) -> None:
-        written.append(ms.save_png(sheet, figure_target(iso, "climate_maps", name, out_dir) / name))
+        written.append(ms.save_png(sheet, figure_path(iso, "climate_maps", name, out_dir)))
 
     for (ssp, window), by_variable in fields.items():
         sheet = ensemble_sheet(ctx, iso, ssp, window, by_variable, limits, members, lattice, **kw)
@@ -502,12 +502,12 @@ def draw_country(
         sheet = grid_sheet(ctx, iso, v.key, fields, limits[v.key], members, lattice, **kw)
         save(sheet, grid_name(iso, v.key))
     for folder in sorted({p.parent for p in written}):
-        ms.write_figures_index(folder)
+        ms.write_figures_index(folder, "climate_maps")
     if with_members:
         first_member = len(written)
         for info in members:
             sheet = member_sheet(ctx, iso, info, grids[info.member], limits, lattice, **kw)
             save(sheet, member_name(iso, info))
         for folder in sorted({p.parent for p in written[first_member:]}):
-            ms.write_figures_index(folder)
+            ms.write_figures_index(folder, "climate_maps")
     return written

@@ -104,20 +104,20 @@ def drawn(tmp_path_factory):
 def test_one_sheet_per_technology_a_chart_and_a_map_of_each_exclusion_are_written(drawn):
     out, files = drawn
     names = sorted(p.name for p in files)
-    assert f"{ISO}_F3_land-eligibility_solar_central.png" in names
-    assert f"{ISO}_F3_land-eligibility_wind_central.png" in names
-    assert f"{ISO}_F3_exclusion-contribution_central.png" in names
+    assert f"{ISO}_F3_land-eligibility_solar_central__0p05.png" in names
+    assert f"{ISO}_F3_land-eligibility_wind_central__0p05.png" in names
+    assert f"{ISO}_F3_exclusion-contribution_central__0p05.png" in names
     layers = sorted(p.name for p in (out / "layers").glob("*.png"))
-    assert len(layers) == 12 and f"{ISO}_F3_excluded-share_E5-land-cover_wind_central.png" in layers
+    assert len(layers) == 12 and f"{ISO}_F3_excluded-share_E5-land-cover_wind_central__0p05.png" in layers
     assert all(ms.validate_filename(p.name) for p in files)
-    assert (out / "figures_index.json").exists() and (
-        out / "layers" / "figures_index.json"
+    assert (out / "figures_index__0p05.json").exists() and (
+        out / "layers" / "figures_index__0p05.json"
     ).exists()
 
 
 def test_the_sheet_declares_the_denominator_and_the_rule_of_the_dominant_exclusion(drawn):
     out, _ = drawn
-    meta = ms.read_png_metadata(out / f"{ISO}_F3_land-eligibility_solar_central.png")
+    meta = ms.read_png_metadata(out / f"{ISO}_F3_land-eligibility_solar_central__0p05.png")
     assert meta["Title"].endswith("Solar · Land eligibility")
     assert meta["geofrea_denominator"] == "land area of the cell"
     assert "ties to the lower number" in meta["geofrea_dominant_rule"]
@@ -127,12 +127,12 @@ def test_the_sheet_declares_the_denominator_and_the_rule_of_the_dominant_exclusi
 
 def test_the_chart_and_the_diagnostic_maps_say_what_they_are(drawn):
     out, _ = drawn
-    chart = ms.read_png_metadata(out / f"{ISO}_F3_exclusion-contribution_central.png")
+    chart = ms.read_png_metadata(out / f"{ISO}_F3_exclusion-contribution_central__0p05.png")
     assert "Contribution of each exclusion" in chart["Title"]
     assert "overlap" in chart["Description"]
     assert chart["geofrea_denominator"] == "sum of the excluded areas of E1 to E6"
     layer = ms.read_png_metadata(
-        out / "layers" / f"{ISO}_F3_excluded-share_E1-protected_solar_central.png"
+        out / "layers" / f"{ISO}_F3_excluded-share_E1-protected_solar_central__0p05.png"
     )
     assert layer["geofrea_status"] == "diagnostic" and "Diagnostic" in layer["Description"]
 
@@ -171,24 +171,24 @@ def test_the_fine_layer_is_drawn_when_it_agrees_with_the_cells_and_left_out_when
 ):
     cells = _cells()
     ctx = _context(cells)
-    good = _fraction_tif(tmp_path / "eligible_fraction_solar.tif", cells)
+    good = _fraction_tif(tmp_path / "eligible_fraction_solar__0p05.tif", cells)
     layer = F.read_fraction_layer(good)
     assert layer.cell_deg == pytest.approx(0.01) and lattice_of_extent(layer.extent).shape == (6, 8)
     assert F.check_fraction_layer(layer, cells).ok
     out = tmp_path / "ok"
     F.draw_country(ISO, {"solar": cells}, ctx, out, tmp_path, with_layers=False)
-    meta = ms.read_png_metadata(out / f"{ISO}_F3_land-eligibility_solar_central.png")
+    meta = ms.read_png_metadata(out / f"{ISO}_F3_land-eligibility_solar_central__0p05.png")
     assert meta["geofrea_display_source"] == "0.01° display layer"
 
     bad_dir = tmp_path / "bad"
     bad_dir.mkdir()
-    _fraction_tif(bad_dir / "eligible_fraction_solar.tif", cells, deviation=0.2)
+    _fraction_tif(bad_dir / "eligible_fraction_solar__0p05.tif", cells, deviation=0.2)
     assert not F.check_fraction_layer(
-        F.read_fraction_layer(bad_dir / "eligible_fraction_solar.tif"), cells
+        F.read_fraction_layer(bad_dir / "eligible_fraction_solar__0p05.tif"), cells
     ).ok
     out2 = tmp_path / "out2"
     F.draw_country(ISO, {"solar": cells}, ctx, out2, bad_dir, with_layers=False)
-    meta2 = ms.read_png_metadata(out2 / f"{ISO}_F3_land-eligibility_solar_central.png")
+    meta2 = ms.read_png_metadata(out2 / f"{ISO}_F3_land-eligibility_solar_central__0p05.png")
     assert meta2["geofrea_display_source"] == "0.05° analysis grid"
     assert "differs from the cells" in caplog.text
     assert display.MAX_PX_PER_CELL == 4.0

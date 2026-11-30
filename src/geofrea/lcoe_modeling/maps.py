@@ -25,6 +25,7 @@ from pydantic import BaseModel, ConfigDict
 
 from geofrea.climate_forcing.members import REFERENCE_MEMBER_ID
 from geofrea.core import paths as core_paths
+from geofrea.core.scale import scaled_name
 from geofrea.land_eligibility.map_raster import (
     MapError,
     cell_grid,
@@ -35,7 +36,7 @@ from geofrea.land_eligibility.map_raster import (
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.charts import new_chart, step_curve
 from geofrea.viz.context import technology_name
-from geofrea.viz.figure_table import figure_target
+from geofrea.viz.figure_table import figure_path
 
 CENTRAL = "central"
 STATISTICS = {"nominal": "lcoe_nominal", "p10": "lcoe_p10", "p50": "lcoe_p50", "p90": "lcoe_p90"}
@@ -113,11 +114,9 @@ def build_lcoe_maps(
         MapError: unknown `figures_mode`, a missing table, rows of cells the F3 table lacks, or a core window with no member.
     """
     check_figures_mode(figures_mode)
-    artifacts = Path(lcoe_dir or core_paths.phase_dir(iso, "lcoe_modeling", "artifacts"))
-    cells_dir = Path(cells_dir or core_paths.phase_dir(iso, "land_eligibility", "artifacts"))
-    members_file = Path(
-        members_file or core_paths.phase_dir(iso, "climate_forcing", "artifacts") / "members.yaml"
-    )
+    artifacts = Path(lcoe_dir or core_paths.output_dir(iso, "lcoe_modeling", "data"))
+    cells_dir = Path(cells_dir or core_paths.output_dir(iso, "land_eligibility", "data"))
+    members_file = Path(members_file or core_paths.output_path(iso, "climate_forcing", "data", "members.yaml"))
     if not members_file.is_file():
         raise MapError(f"missing input {members_file}")
     entries = yaml.safe_load(members_file.read_text(encoding="utf-8"))["members"]
@@ -131,12 +130,12 @@ def build_lcoe_maps(
     figures: list[Path] = []
 
     def target(name: str) -> Path:
-        return figure_target(iso, "lcoe_maps", name, figures_dir) / name
+        return figure_path(iso, "lcoe_maps", name, figures_dir)
 
     for tech in technologies:
-        summary_path = artifacts / f"lcoe_summary_{tech}.parquet"
-        curve_path = artifacts / f"supply_curve_{tech}.parquet"
-        cells_path = cells_dir / f"cells_{tech}__{CENTRAL}.parquet"
+        summary_path = artifacts / scaled_name("lcoe_modeling", f"lcoe_summary_{tech}.parquet")
+        curve_path = artifacts / scaled_name("lcoe_modeling", f"supply_curve_{tech}.parquet")
+        cells_path = cells_dir / scaled_name("land_eligibility", f"cells_{tech}__{CENTRAL}.parquet")
         for needed in (summary_path, curve_path, cells_path):
             if not needed.is_file():
                 raise MapError(f"missing input {needed}")
@@ -151,7 +150,7 @@ def build_lcoe_maps(
             values = _finite(reference[column].reindex(cell_ids).to_numpy())
             grid, row0, col0 = cell_grid(cell_ids, values)
             rasters[f"lcoe_{stat}_{tech}"] = write_cog(
-                artifacts / f"lcoe_{stat}_{tech}.tif", grid, row0, col0
+                artifacts / scaled_name("lcoe_modeling", f"lcoe_{stat}_{tech}.tif"), grid, row0, col0
             )
             wanted = (stat == "nominal" and figures_mode in ("all", "summary")) or (
                 stat != "nominal" and figures_mode == "all"
@@ -178,7 +177,7 @@ def build_lcoe_maps(
             median = rows.groupby("cell_id")["lcoe_nominal"].median().reindex(cell_ids)
             grid, row0, col0 = cell_grid(cell_ids, _finite(median.to_numpy()))
             rasters[f"lcoe_nominal_{tech}__{slug(ssp)}"] = write_cog(
-                artifacts / f"lcoe_nominal_{tech}__{slug(ssp)}.tif", grid, row0, col0
+                artifacts / scaled_name("lcoe_modeling", f"lcoe_nominal_{tech}__{slug(ssp)}.tif"), grid, row0, col0
             )
             if figures_mode == "all" and np.isfinite(grid).any():
                 figures.append(

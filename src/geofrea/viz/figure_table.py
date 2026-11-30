@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from geofrea.core import paths as core_paths
+from geofrea.core.scale import scaled_name
 
 ALL_COUNTRIES = "ALL"  # the code in the name of a figure that compares countries
 
@@ -144,8 +145,17 @@ def figure_target(iso: str, phase: str, name: str, base: Path | None = None) -> 
         if row.comparison:
             base = core_paths.outputs_dir() / "comparison" / "figures"
         else:
-            base = core_paths.phase_dir(iso, _FOLDER_PHASE[phase], "figures")
+            base = core_paths.output_dir(iso, _FOLDER_PHASE[phase], "figures")
     return Path(base) / row.sub
+
+
+def figure_path(iso: str, phase: str, name: str, base: Path | None = None) -> Path:
+    """The file of the figure `name` of `phase`: the folder of `figure_target` and the name with the suffix of the scale (`core.scale`).
+
+    Raises:
+        FigureTableError: as `figure_target`.
+    """
+    return figure_target(iso, phase, name, base) / scaled_name(phase, name)
 
 
 def artifact_keys(phase: str, technologies: Sequence[str], figures_mode: str, per_cell: bool = False) -> set[str]:

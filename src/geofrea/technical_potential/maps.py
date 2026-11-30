@@ -28,6 +28,7 @@ from pydantic import BaseModel, ConfigDict
 from geofrea.climate_forcing.members import REFERENCE_MEMBER_ID
 from geofrea.core import paths as core_paths
 from geofrea.core.config_schemas import AbsoluteMapsConfig
+from geofrea.core.scale import scaled_name
 from geofrea.land_eligibility.map_raster import FIGURE_MODES, cell_grid, write_cog
 from geofrea.technical_potential.absolute_maps import (
     SUBTITLE_CLIMATE,
@@ -42,7 +43,7 @@ from geofrea.technical_potential.absolute_maps import (
 from geofrea.technical_potential.display_layers import ensure_display_layers, load_display_layer
 from geofrea.technical_potential.question_figures import build_question_figures
 from geofrea.viz.context import country_context
-from geofrea.viz.figure_table import figure_target
+from geofrea.viz.figure_table import figure_path
 
 CENTRAL = "central"
 
@@ -106,16 +107,16 @@ def build_potential_maps(
     """
     if figures_mode not in FIGURE_MODES:
         raise PotentialMapsError(f"figures must be one of {FIGURE_MODES}, got {figures_mode!r}")
-    artifacts = potential_dir or core_paths.phase_dir(iso, "technical_potential", "artifacts")
-    cells_dir = cells_dir or core_paths.phase_dir(iso, "land_eligibility", "artifacts")
+    artifacts = potential_dir or core_paths.output_dir(iso, "technical_potential", "data")
+    cells_dir = cells_dir or core_paths.output_dir(iso, "land_eligibility", "data")
     rasters: dict[str, Path] = {}
     figures: list[Path] = []
     display_layers: dict[str, str] = {}
     neighbours = load_neighbours(iso) if figures_mode != "none" else None
     ctx = None  # the contiguous territory, the extent and the neighbours cut to it: found once per country, used by every map
     for tech in technologies:
-        potential_path = Path(artifacts) / f"potential_{tech}__{CENTRAL}.parquet"
-        cells_path = Path(cells_dir) / f"cells_{tech}__{CENTRAL}.parquet"
+        potential_path = Path(artifacts) / scaled_name("technical_potential", f"potential_{tech}__{CENTRAL}.parquet")
+        cells_path = Path(cells_dir) / scaled_name("land_eligibility", f"cells_{tech}__{CENTRAL}.parquet")
         for needed in (potential_path, cells_path):
             if not needed.is_file():
                 raise PotentialMapsError(f"missing input {needed}")
@@ -134,10 +135,10 @@ def build_potential_maps(
         cf, _, _ = cell_grid(cell_ids, merged["CF"].to_numpy())
         has_values = bool(np.isfinite(density).any())
         rasters[f"potential_density_{tech}"] = write_cog(
-            Path(artifacts) / f"potential_density_{tech}.tif", density, row0, col0
+            Path(artifacts) / scaled_name("technical_potential", f"potential_density_{tech}.tif"), density, row0, col0
         )
         rasters[f"capacity_factor_{tech}"] = write_cog(
-            Path(artifacts) / f"capacity_factor_{tech}.tif", cf, row0, col0
+            Path(artifacts) / scaled_name("technical_potential", f"capacity_factor_{tech}.tif"), cf, row0, col0
         )
         if has_values and figures_mode in ("all", "summary"):  # the display layers follow the potential in both modes (COMMAND 75, R73)
             ctx = ctx or map_context(country_geometry(units, cell_ids), neighbours)
@@ -150,7 +151,7 @@ def build_potential_maps(
                     potential_dir=Path(artifacts),
                     cells_dir=Path(cells_dir),
                     siting_dir=siting_dir
-                    or core_paths.phase_dir(iso, "siting_layers", "artifacts"),
+                    or core_paths.output_dir(iso, "siting_layers", "data"),
                 )
         if has_values and figures_mode == "all":
             figures.append(
@@ -165,10 +166,9 @@ def build_potential_maps(
                     kind="capacity_factor",
                     subtitle=f"Central scenario · {SUBTITLE_CLIMATE}",
                     total_text=None,
-                    path=figure_target(
+                    path=figure_path(
                         iso, "potential_maps", capacity_factor_name(iso, tech), figures_dir
-                    )
-                    / capacity_factor_name(iso, tech),
+                    ),
                     data_source=f"F5 potential_{tech}__{CENTRAL}, member m0",
                     display_layer=load_display_layer(artifacts, "capacity-factor", tech),
                     display_smoothing=(
@@ -213,7 +213,7 @@ def build_potential_maps(
     if figures_mode == "all":
         if ctx is None:
             ids = pd.read_parquet(
-                Path(cells_dir) / f"cells_{technologies[0]}__{CENTRAL}.parquet", columns=["cell_id"]
+                Path(cells_dir) / scaled_name("land_eligibility", f"cells_{technologies[0]}__{CENTRAL}.parquet"), columns=["cell_id"]
             )["cell_id"].to_numpy()
             ctx = country_context(iso, ids)
         question_figures = build_question_figures(

@@ -36,7 +36,7 @@ import rasterio
 from geofrea.climate_forcing.members import REFERENCE_MEMBER_ID
 from geofrea.core.equivalence import ABS_TOL, REL_TOL
 from geofrea.core.raster_io import safe_raster_write
-from geofrea.core.scale import active_scale
+from geofrea.core.scale import active_scale, scaled_name
 from geofrea.technical_potential.cf_models import CfModel, CfSettings
 from geofrea.viz import display
 from geofrea.viz import mapstyle as ms
@@ -79,11 +79,11 @@ class DisplayBuild:
 
 
 def display_path(directory: Path, layer: str, tech: str) -> Path:
-    return Path(directory) / f"display_{layer}_{tech}.tif"
+    return Path(directory) / scaled_name("potential_maps", f"display_{layer}_{tech}.tif")
 
 
 def meta_path(directory: Path, tech: str) -> Path:
-    return Path(directory) / f"display_layers_{tech}.json"
+    return Path(directory) / scaled_name("potential_maps", f"display_layers_{tech}.json")
 
 
 def fine_capacity_factor(
@@ -345,7 +345,11 @@ def ensure_display_layers(
     F5 table of the reference member. Returns `not needed`, `built` or `refused: <why>`; a refused layer is removed and the map draws the cells
     with the declared smoothing.
     """
-    from geofrea.land_eligibility.cells import lattice_window, pixel_row_area_km2
+    from geofrea.land_eligibility.cells import (
+        eligible_fraction_file,
+        lattice_window,
+        pixel_row_area_km2,
+    )
 
     cell_deg = active_scale().cell_deg
     needed, px = country_needs_fine_layer(ctx, iso, cell_deg)
@@ -355,7 +359,7 @@ def ensure_display_layers(
             display_path(potential_dir, name, tech).unlink(missing_ok=True)
         meta_path(potential_dir, tech).unlink(missing_ok=True)
         return "not needed"
-    fraction_path = cells_dir / f"eligible_fraction_{tech}.tif"
+    fraction_path = cells_dir / eligible_fraction_file(tech, "central")
     paths = {name: Path(siting_dir) / f"{name}.tif" for name in resolved.settings.resource_layers}
     missing = [p.name for p in (fraction_path, *paths.values()) if not p.is_file()]
     if missing:
@@ -367,10 +371,10 @@ def ensure_display_layers(
     height, width = fraction.shape
     window = lattice_window(transform, height, width)
     cells = pd.read_parquet(
-        cells_dir / f"cells_{tech}__{scenario}.parquet",
+        cells_dir / scaled_name("land_eligibility", f"cells_{tech}__{scenario}.parquet"),
         columns=["cell_id", "row", "col", "cell_area_km2", "eligible_area_km2"],
     )
-    table = pd.read_parquet(potential_dir / f"potential_{tech}__{scenario}.parquet")
+    table = pd.read_parquet(potential_dir / scaled_name("technical_potential", f"potential_{tech}__{scenario}.parquet"))
     reference = table[table["member"].astype(str) == REFERENCE_MEMBER_ID]
     merged = cells.merge(reference[["cell_id", "P_MW", "CF"]], on="cell_id", how="left")
     shape = (window.n_rows, window.n_cols)

@@ -35,6 +35,7 @@ from geofrea.climate_forcing.table_schemas import (
 )
 from geofrea.core import paths as core_paths
 from geofrea.core.config_loader import load_experiments
+from geofrea.core.scale import scaled_name
 from geofrea.core.tables import write_table
 from geofrea.data_acquisition.cmip6_registry import Cmip6Registry
 from geofrea.viz.context import country_context
@@ -78,11 +79,11 @@ class MapsSummary(BaseModel):
 
 def aligned_mask_path(iso: str) -> Path:
     """The F2a raster whose valid pixels are the in-country pixels (grid_alignment must have run)."""
-    return core_paths.phase_dir(iso, "grid_alignment", "artifacts") / f"{iso}_grid_aligned.tif"
+    return core_paths.output_path(iso, "grid_alignment", "data", f"{iso}_grid_aligned.tif")
 
 
 def artifacts_dir(iso: str) -> Path:
-    path = core_paths.phase_dir(iso, "climate_forcing", "artifacts")
+    path = core_paths.output_dir(iso, "climate_forcing", "data")
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -131,6 +132,8 @@ def build_forcing(
 
     cells = country_cells(aligned_mask_path(iso))
     out_dir = artifacts_dir(iso)
+    forcing_path = out_dir / scaled_name("climate_forcing", "forcing.parquet")
+    masked_path = out_dir / scaled_name("climate_forcing", "forcing_masked.parquet")
     masked: list[pd.DataFrame] = []
     n_rows = write_forcing(
         forcing_frames(
@@ -142,7 +145,7 @@ def build_forcing(
             masked,
             ensemble.dt_isolated_native_cell_threshold_k,
         ),
-        out_dir / "forcing.parquet",
+        forcing_path,
     )
     masked_df = (
         pd.concat(masked, ignore_index=True)
@@ -160,7 +163,7 @@ def build_forcing(
     masked_df["delta_wind"] = masked_df["delta_wind"].astype("float32")
     write_table(
         masked_df,
-        out_dir / "forcing_masked.parquet",
+        masked_path,
         schema_version=CLIMATE_TABLE_SCHEMA_VERSION,
         row_model=ForcingMaskedRow,
     )
@@ -177,12 +180,12 @@ def build_forcing(
             "masked_cell_members": {
                 k: int(v) for k, v in masked_df.groupby("member").size().items()
             },
-            "qc_factor_ranges_after_masking": _ratio_qc(out_dir / "forcing.parquet"),
+            "qc_factor_ranges_after_masking": _ratio_qc(forcing_path),
             "dt_isolated_native_cell_threshold_k": ensemble.dt_isolated_native_cell_threshold_k,
-            "dt_isolated_cell_members": _isolated_counts(out_dir / "forcing.parquet"),
+            "dt_isolated_cell_members": _isolated_counts(forcing_path),
         }
     )
-    members_path = out_dir / "members.yaml"
+    members_path = out_dir / scaled_name("climate_forcing", "members.yaml")
     members_path.write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
     return ForcingSummary(
         country_code=iso,
@@ -191,8 +194,8 @@ def build_forcing(
         n_rows=n_rows,
         n_masked_cell_members=len(masked_df),
         n_isolated_dt_cell_members=int(sum(manifest["dt_isolated_cell_members"].values())),
-        forcing=out_dir / "forcing.parquet",
-        forcing_masked=out_dir / "forcing_masked.parquet",
+        forcing=forcing_path,
+        forcing_masked=masked_path,
         members=members_path,
         wind_ratio_neighbourhood_cells=ensemble.wind_ratio_neighbourhood_cells,
         wind_factor_valid_range=ensemble.wind_factor_valid_range,
@@ -241,7 +244,7 @@ def build_hazard_context(iso: str, experiments_yaml: Path) -> HazardSummary:
         frames.append(hazard_frame(cells, m.member_id, fields, gust, ISIMIP_MAX_DISTANCE_DEG))
     out = pd.concat(frames, ignore_index=True)
     out["member"] = out["member"].astype("category")
-    path = artifacts_dir(iso) / "hazard_context.parquet"
+    path = artifacts_dir(iso) / scaled_name("hazard_context", "hazard_context.parquet")
     write_table(
         out,
         path,
@@ -272,8 +275,8 @@ def build_maps(iso: str, figures_mode: str, display_smoothing: str = "auto") -> 
     if figures_mode == "none":
         return MapsSummary(country_code=iso, n_figures=0, figures=[])
     art = artifacts_dir(iso)
-    forcing = pd.read_parquet(art / "forcing.parquet")
-    members = read_members(art / "members.yaml")
+    forcing = pd.read_parquet(art / scaled_name("climate_forcing", "forcing.parquet"))
+    members = read_members(art / scaled_name("climate_forcing", "members.yaml"))
     ctx = country_context(iso, forcing["cell_id"].to_numpy())
     figures = draw_country(
         iso,

@@ -39,6 +39,7 @@ from geofrea.config_models.land_availability import (
 from geofrea.core import paths as core_paths
 from geofrea.core.config_schemas import TechnologiesFile, TechnologyConfig
 from geofrea.core.constants import HOURS_PER_DAY, HOURS_PER_YEAR, ISA_T0_K, RHO0_KG_M3
+from geofrea.core.scale import scaled_name
 from geofrea.core.schemas import CountryParams
 from geofrea.core.tables import TableWriter, write_table
 from geofrea.land_eligibility.cells import eligible_fraction_file
@@ -217,7 +218,7 @@ def elevation_sensitivity_scenario(elevation_m: float) -> str:
 
 
 def potential_dir(iso: str) -> Path:
-    path = core_paths.phase_dir(iso, "technical_potential", "artifacts")
+    path = core_paths.output_dir(iso, "technical_potential", "data")
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -662,7 +663,7 @@ def build_technology_potential(
             logger.warning(
                 "%s %s [%s]: no candidate cells, the potential is zero", iso, tech, scenario
             )
-        path = Path(out_dir) / f"potential_{tech}__{scenario}.parquet"
+        path = Path(out_dir) / scaled_name("technical_potential", f"potential_{tech}__{scenario}.parquet")
         n_rows = _write_potential_in_blocks(
             pieces,
             path,
@@ -670,7 +671,7 @@ def build_technology_potential(
             extra_metadata=_provenance(resolved, scenario, absent_by_member, production),
         )
         incomplete = n_present < len(members)
-        ensemble_path = Path(out_dir) / f"ensemble_{tech}__{scenario}.parquet"
+        ensemble_path = Path(out_dir) / scaled_name("technical_potential", f"ensemble_{tech}__{scenario}.parquet")
         write_table(
             pd.DataFrame(
                 {
@@ -704,7 +705,7 @@ def build_technology_potential(
         flag_path: Path | None = None
         p_gw_flag: float | None = None
         if prepared.class_flag is not None and qc is not None:
-            flag_path = Path(out_dir) / f"class_flag_{tech}__{scenario}.parquet"
+            flag_path = Path(out_dir) / scaled_name("technical_potential", f"class_flag_{tech}__{scenario}.parquet")
             write_table(
                 pd.DataFrame(
                     {
@@ -789,7 +790,7 @@ def build_technology_potential(
     weibull_path: Path | None = None
     report = weibull_distribution_report(candidates[CENTRAL_SCENARIO])
     if len(report):
-        weibull_path = Path(out_dir) / f"weibull_distribution_{tech}.csv"
+        weibull_path = Path(out_dir) / scaled_name("technical_potential", f"weibull_distribution_{tech}.csv")
         report.to_csv(weibull_path, index=False)
         logger.info(
             "%s %s: Weibull distribution of the central candidates written to %s (information): %s",
@@ -802,7 +803,7 @@ def build_technology_potential(
                 for r in report.itertuples()
             ),
         )
-    aggregates_path = Path(out_dir) / f"potential_aggregates_{tech}.parquet"
+    aggregates_path = Path(out_dir) / scaled_name("technical_potential", f"potential_aggregates_{tech}.parquet")
     write_table(
         pd.concat(aggregate_frames, ignore_index=True),
         aggregates_path,
@@ -868,16 +869,14 @@ def build_potential(
     land_availability = load_land_availability(experiments_yaml)
     if ensemble.wind_factor_valid_range is None:
         raise CfModelError("experiments.yaml has no wind_factor_valid_range (M-F4-07)")
-    candidates_dir = candidates_dir or core_paths.phase_dir(iso, "land_eligibility", "artifacts")
-    climate_dir = climate_dir or core_paths.phase_dir(iso, "climate_forcing", "artifacts")
-    siting_dir = siting_dir or core_paths.phase_dir(iso, "siting_layers", "artifacts")
+    candidates_dir = candidates_dir or core_paths.output_dir(iso, "land_eligibility", "data")
+    climate_dir = climate_dir or core_paths.output_dir(iso, "climate_forcing", "data")
+    siting_dir = siting_dir or core_paths.output_dir(iso, "siting_layers", "data")
     out_dir = out_dir or potential_dir(iso)
-    members_file = Path(climate_dir) / "members.yaml"
-    for needed in (
-        members_file,
-        Path(climate_dir) / "forcing.parquet",
-        Path(climate_dir) / "forcing_masked.parquet",
-    ):
+    members_file = Path(climate_dir) / scaled_name("climate_forcing", "members.yaml")
+    forcing_path = Path(climate_dir) / scaled_name("climate_forcing", "forcing.parquet")
+    masked_path = Path(climate_dir) / scaled_name("climate_forcing", "forcing_masked.parquet")
+    for needed in (members_file, forcing_path, masked_path):
         if not needed.is_file():
             raise FileNotFoundError(f"F5 input missing (F4 must have run): {needed}")
     member_entries = yaml.safe_load(members_file.read_text(encoding="utf-8"))["members"]
@@ -894,7 +893,8 @@ def build_potential(
             [*technologies.technologies[tech].resource_layers, *DISTANCE_COLUMNS],
         )
         paths = {
-            s: Path(candidates_dir) / f"candidates_{tech}__{s}.parquet" for s in LAND_SCENARIOS
+            s: Path(candidates_dir) / scaled_name("land_eligibility", f"candidates_{tech}__{s}.parquet")
+            for s in LAND_SCENARIOS
         }
         absent = [p.name for p in paths.values() if not p.is_file()]
         if absent:
@@ -903,8 +903,8 @@ def build_potential(
             iso,
             res,
             candidates_paths=paths,
-            forcing_path=Path(climate_dir) / "forcing.parquet",
-            forcing_masked_path=Path(climate_dir) / "forcing_masked.parquet",
+            forcing_path=forcing_path,
+            forcing_masked_path=masked_path,
             members=members,
             wind_valid_range=ensemble.wind_factor_valid_range,
             out_dir=Path(out_dir),

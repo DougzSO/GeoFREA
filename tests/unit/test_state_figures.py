@@ -31,9 +31,9 @@ def test_one_sheet_of_the_three_scenarios_and_one_ranking_per_quantity(built):
     figures, written, _, _ = built
     for quantity in ("capacity", "energy"):
         sheet = written[f"potential_{quantity}_density_state_solar"]
-        assert sheet.name == f"ZZZ_F5_{quantity}-density_state_solar_land-scenarios_ref.png"
+        assert sheet.name == f"ZZZ_F5_{quantity}-density_state_solar_land-scenarios_ref__0p05.png"
         assert written[f"potential_{quantity}_density_ranking_solar"].name == (
-            f"ZZZ_F5_{quantity}-density_ranking_solar_land-scenarios_ref.png"
+            f"ZZZ_F5_{quantity}-density_ranking_solar_land-scenarios_ref__0p05.png"
         )
     assert ms.validate_filename(written["potential_capacity_density_state_solar"].name)
     # the six maps of the three scenarios of the earlier version are not drawn any more: one sheet each shows them side by side

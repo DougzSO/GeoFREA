@@ -141,7 +141,7 @@ from geofrea.core.production import (
 )
 from geofrea.core.pv_zones import ZoneSource
 from geofrea.core.run_logging import configure_logging, render_run_table
-from geofrea.core.scale import DEFAULT_SCALE, SCALES, active_scale, use_scale
+from geofrea.core.scale import DEFAULT_SCALE, SCALES, active_scale, scaled_name, use_scale
 from geofrea.core.schemas import ResolutionsConfig, SettingsFile
 from geofrea.data_acquisition.adapter import acquisition_result_to_audit_inputs
 from geofrea.data_acquisition.fetchers.wind import GWA_HEIGHTS_M, GWA_PRODUCTS
@@ -276,16 +276,20 @@ def eligibility_artifact_files(
 
     The 0.1 degree check tables exist only at the default scale (`land_eligibility/pipeline.py`).
     """
-    files = {"eligibility/admin1_units": "admin1_units.parquet"}
+    def table(stem: str) -> str:
+        return scaled_name("land_eligibility", f"{stem}.parquet")
+
+    files = {"eligibility/admin1_units": table("admin1_units")}
     for tech in sorted(technologies):
         stems = [f"candidate_stability_{tech}"]
         for scenario in LAND_SCENARIOS:
             stems += [f"cells_{tech}__{scenario}", f"candidates_{tech}__{scenario}"]
         if default_scale:
             stems.append(f"cells_0p1deg_{tech}")
-        files.update({f"eligibility/{stem}": f"{stem}.parquet" for stem in stems})
-        for raster in ("eligible_fraction", "eligible_area_km2", "dominant_exclusion"):
-            files[f"eligibility/{raster}_{tech}"] = f"{raster}_{tech}.tif"
+        files.update({f"eligibility/{stem}": table(stem) for stem in stems})
+        files[f"eligibility/eligible_fraction_{tech}"] = eligible_fraction_file(tech, "central")
+        for raster in ("eligible_area_km2", "dominant_exclusion"):
+            files[f"eligibility/{raster}_{tech}"] = scaled_name("land_eligibility", f"{raster}_{tech}.tif")
         for scenario in LAND_SCENARIOS:
             if scenario != "central":
                 files[f"eligibility/eligible_fraction_{tech}__{scenario}"] = eligible_fraction_file(

@@ -24,13 +24,14 @@ import pandas as pd
 import rasterio
 from matplotlib.colors import Normalize, to_rgba
 
-from geofrea.core.scale import active_scale
+from geofrea.core.scale import active_scale, scaled_name, unscaled_name
+from geofrea.land_eligibility.cells import eligible_fraction_file
 from geofrea.land_eligibility.eligibility import EXCLUSION_NAMES
 from geofrea.viz import display
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.charts import new_chart, stacked_bars
 from geofrea.viz.context import MapContext, lattice_of, lattice_of_extent, technology_name, to_grid
-from geofrea.viz.figure_table import figure_target
+from geofrea.viz.figure_table import figure_path
 from geofrea.viz.panels import (
     PanelFigure,
     adaptive_grid,
@@ -305,10 +306,11 @@ def layer_name(iso: str, tech: str, code: str) -> str:
 def read_cell_tables(eligibility_dir: Path) -> dict[str, pd.DataFrame]:
     """The F3 cell tables of the central scenario by technology (the 0.1 degree aggregation of V-07 is not one of them)."""
     tables = {}
-    for path in sorted(Path(eligibility_dir).glob("cells_*__central.parquet")):
+    for path in sorted(Path(eligibility_dir).glob(scaled_name("land_eligibility", "cells_*__central.parquet"))):
         if path.name.startswith("cells_0p1deg"):
             continue
-        tables[path.stem.removeprefix("cells_").removesuffix("__central")] = pd.read_parquet(path)
+        stem = unscaled_name(path.name).removesuffix(".parquet")
+        tables[stem.removeprefix("cells_").removesuffix("__central")] = pd.read_parquet(path)
     return tables
 
 
@@ -331,13 +333,13 @@ def draw_country(
     kw = {"display_smoothing": display_smoothing, "preset": preset, "country": country}
 
     def save(canvas, name: str) -> None:
-        written.append(ms.save_png(canvas, figure_target(iso, "overview", name, out_dir) / name))
+        written.append(ms.save_png(canvas, figure_path(iso, "overview", name, out_dir)))
 
     for tech in sorted(cell_tables):
         cells = cell_tables[tech]
         fraction = None
         if eligibility_dir is not None:
-            fraction = read_fraction_layer(Path(eligibility_dir) / f"eligible_fraction_{tech}.tif")
+            fraction = read_fraction_layer(Path(eligibility_dir) / eligible_fraction_file(tech, "central"))
         if fraction is not None:
             check = check_fraction_layer(fraction, cells)
             if not check.ok:
@@ -353,7 +355,7 @@ def draw_country(
         save(sheet, sheet_name(iso, tech))
     save(exclusion_chart(iso, cell_tables, preset=preset, country=country), chart_name(iso))
     for folder in sorted({p.parent for p in written}):
-        ms.write_figures_index(folder)
+        ms.write_figures_index(folder, "overview")
     if with_layers:
         first_layer = len(written)
         for tech in sorted(cell_tables):
@@ -363,7 +365,7 @@ def draw_country(
                 )
                 save(canvas, layer_name(iso, tech, code))
         for folder in sorted({p.parent for p in written[first_layer:]}):
-            ms.write_figures_index(folder)
+            ms.write_figures_index(folder, "overview")
     return written
 
 

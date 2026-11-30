@@ -30,6 +30,7 @@ import rasterio
 import yaml
 
 from geofrea.core.config_loader import load_audit_config, load_settings
+from geofrea.core.scale import SCALE_DEPENDENT_PHASES, SCALE_SUFFIX, unscaled_name
 from geofrea.land_eligibility.cells import pixel_row_area_km2
 from tests.synthetic.config_trace import ConfigTrace, uncovered
 
@@ -160,7 +161,7 @@ def _phase(zzz, phase, kind="artifacts"):
 
 
 def _eligibility(zzz, tech, scenario):
-    return pd.read_parquet(_phase(zzz, "land_eligibility") / f"cells_{tech}__{scenario}.parquet")
+    return pd.read_parquet(_phase(zzz, "land_eligibility") / f"cells_{tech}__{scenario}__0p05.parquet")
 
 
 @pytest.mark.synthetic
@@ -228,7 +229,7 @@ def test_the_pixel_fraction_of_every_scenario_adds_up_to_the_eligible_area_of_ea
 def test_the_sum_of_cell_eligible_areas_equals_the_pixel_total(zzz, tech):
     """Independent of F3's own check: read the eligible-fraction raster and weight each pixel by its geodesic area."""
     art = _phase(zzz, "land_eligibility")
-    with rasterio.open(art / f"eligible_fraction_{tech}.tif") as src:
+    with rasterio.open(art / f"eligible_fraction_{tech}__0p05.tif") as src:
         fraction = src.read(1, masked=True).astype("float64")
         area = pixel_row_area_km2(src.transform, src.height)[:, None]
     pixel_total = float(np.ma.filled(fraction * area, 0.0).sum())
@@ -253,10 +254,10 @@ def test_every_cell_carries_the_admin1_unit_of_its_half_of_the_country(zzz, tech
     west = cells["admin1_id"] == "ZZZ.1_1"
     assert west.sum() == N_CELLS // 2 and (cells["admin1_id"] == "ZZZ.2_1").sum() == N_CELLS // 2
     assert cells.loc[west, "col"].max() < cells.loc[~west, "col"].min()
-    units = pd.read_parquet(_phase(zzz, "land_eligibility") / "admin1_units.parquet")
+    units = pd.read_parquet(_phase(zzz, "land_eligibility") / "admin1_units__0p05.parquet")
     assert units.set_index("admin1_id")["n_cells"].to_dict() == {"ZZZ.1_1": 12, "ZZZ.2_1": 12}
     candidates = pd.read_parquet(
-        _phase(zzz, "land_eligibility") / f"candidates_{tech}__{scenario}.parquet"
+        _phase(zzz, "land_eligibility") / f"candidates_{tech}__{scenario}__0p05.parquet"
     )
     merged = candidates.merge(
         cells[["cell_id", "admin1_id"]], on="cell_id", suffixes=("", "_cells")
@@ -271,8 +272,8 @@ def test_every_cell_carries_the_admin1_unit_of_its_half_of_the_country(zzz, tech
 def test_the_forcing_comes_from_the_miniature_cmip6_files_and_declares_its_masked_cell_members(zzz):
     art = _phase(zzz, "climate_forcing")
     forcing, masked = (
-        pd.read_parquet(art / "forcing.parquet"),
-        pd.read_parquet(art / "forcing_masked.parquet"),
+        pd.read_parquet(art / "forcing__0p05.parquet"),
+        pd.read_parquet(art / "forcing_masked__0p05.parquet"),
     )
     assert (
         len(forcing) == N_CELLS * N_MEMBERS
@@ -287,7 +288,7 @@ def test_the_forcing_comes_from_the_miniature_cmip6_files_and_declares_its_maske
         zip(masked["cell_id"], masked["member"].astype(str), strict=True)
     )  # every other NaN is a declared mask
     assert forcing["dT_isolated_native_cell"].dtype == bool
-    members = yaml.safe_load((art / "members.yaml").read_text(encoding="utf-8"))
+    members = yaml.safe_load((art / "members__0p05.yaml").read_text(encoding="utf-8"))
     channels = {m["member"]: m["channels"] for m in members["members"]}
     assert channels["m_miroc6_ssp370_2041_2070"] == {
         "resource_rsds": True,
@@ -317,8 +318,8 @@ def test_f5_writes_the_tables_for_three_scenarios_and_the_aggregates_with_both_s
     art = _phase(zzz, "technical_potential")
     for tech in ("solar", "wind"):
         for scenario in SCENARIOS:
-            assert (art / f"potential_{tech}__{scenario}.parquet").is_file()
-        agg = pd.read_parquet(art / f"potential_aggregates_{tech}.parquet")
+            assert (art / f"potential_{tech}__{scenario}__0p05.parquet").is_file()
+        agg = pd.read_parquet(art / f"potential_aggregates_{tech}__0p05.parquet")
         # wind: no MIROC6 member (no altitude-sensitivity rows: the cells above 3000 m are not candidates, OQ-058)
         assert len(agg) == (3 * (N_MEMBERS - N_NO_WIND) if tech == "wind" else 3 * N_MEMBERS)
         assert {"P_GW", "P_GW_like_for_like", "E_TWh", "E_TWh_like_for_like"} <= set(agg.columns)
@@ -328,7 +329,7 @@ def test_f5_writes_the_tables_for_three_scenarios_and_the_aggregates_with_both_s
 def test_solar_has_candidates_only_in_the_grassland_band(zzz):
     for scenario in SCENARIOS:
         candidates = pd.read_parquet(
-            _phase(zzz, "land_eligibility") / f"candidates_solar__{scenario}.parquet"
+            _phase(zzz, "land_eligibility") / f"candidates_solar__{scenario}__0p05.parquet"
         )
         assert len(candidates) == 6  # one decision-cell row of the grassland band, six cells
         assert candidates["row"].nunique() == 1
@@ -346,11 +347,11 @@ def test_solar_has_candidates_only_in_the_grassland_band(zzz):
 def test_solar_follows_m_f5_02_with_the_forcing_f4_wrote(zzz, scenario):
     """Every solar row: `CF = pvout / 24 * delta_rsds * (1 + gamma * dT)` with the F4 factors of its cell and member (M-F5-02)."""
     art = _phase(zzz, "technical_potential")
-    table = pd.read_parquet(art / f"potential_solar__{scenario}.parquet")
+    table = pd.read_parquet(art / f"potential_solar__{scenario}__0p05.parquet")
     candidates = pd.read_parquet(
-        _phase(zzz, "land_eligibility") / f"candidates_solar__{scenario}.parquet"
+        _phase(zzz, "land_eligibility") / f"candidates_solar__{scenario}__0p05.parquet"
     )
-    forcing = pd.read_parquet(_phase(zzz, "climate_forcing") / "forcing.parquet").astype(
+    forcing = pd.read_parquet(_phase(zzz, "climate_forcing") / "forcing__0p05.parquet").astype(
         {"delta_rsds": "float64", "dT": "float64"}  # F4 stores float32; F5 computes in float64
     )
     table["member"] = table["member"].astype(str)
@@ -386,11 +387,11 @@ def test_wind_potential_has_no_row_for_a_declared_masked_cell_member_and_a_row_f
     zzz, scenario
 ):
     art = _phase(zzz, "technical_potential")
-    table = pd.read_parquet(art / f"potential_wind__{scenario}.parquet")
+    table = pd.read_parquet(art / f"potential_wind__{scenario}__0p05.parquet")
     candidates = pd.read_parquet(
-        _phase(zzz, "land_eligibility") / f"candidates_wind__{scenario}.parquet"
+        _phase(zzz, "land_eligibility") / f"candidates_wind__{scenario}__0p05.parquet"
     )
-    masked = pd.read_parquet(_phase(zzz, "climate_forcing") / "forcing_masked.parquet")
+    masked = pd.read_parquet(_phase(zzz, "climate_forcing") / "forcing_masked__0p05.parquet")
     masked_candidates = masked[masked["cell_id"].isin(candidates["cell_id"])]
     assert len(table) == len(candidates) * (N_MEMBERS - N_NO_WIND) - len(masked_candidates)
     assert not table["member"].astype(str).str.startswith("m_miroc6").any()  # absent by declaration
@@ -399,7 +400,7 @@ def test_wind_potential_has_no_row_for_a_declared_masked_cell_member_and_a_row_f
         masked_candidates["cell_id"], masked_candidates["member"].astype(str), strict=True
     ):
         assert (cell, member) not in present
-    agg = pd.read_parquet(art / "potential_aggregates_wind.parquet")
+    agg = pd.read_parquet(art / "potential_aggregates_wind__0p05.parquet")
     row = agg[(agg["scenario"] == scenario) & (agg["member"] == MASKED_MEMBER)].iloc[0]
     assert row["n_cells_absent"] == len(masked_candidates)
     assert row["n_cells_like_for_like"] == len(candidates) - masked_candidates["cell_id"].nunique()
@@ -408,16 +409,16 @@ def test_wind_potential_has_no_row_for_a_declared_masked_cell_member_and_a_row_f
 @pytest.mark.synthetic
 def test_wind_invariants_cf_range_capacity_constant_and_country_equals_sum_of_cells(zzz):
     art = _phase(zzz, "technical_potential")
-    table = pd.read_parquet(art / "potential_wind__central.parquet")
+    table = pd.read_parquet(art / "potential_wind__central__0p05.parquet")
     assert ((table["CF"] > 0) & (table["CF"] <= 1)).all()
     assert (table.groupby("cell_id")["P_MW"].nunique() == 1).all()
     m0 = table[table["member"].astype(str) == "m0"]
-    agg = pd.read_parquet(art / "potential_aggregates_wind.parquet")
+    agg = pd.read_parquet(art / "potential_aggregates_wind__0p05.parquet")
     row = agg[(agg["scenario"] == "central") & (agg["member"] == "m0")].iloc[0]
     assert row["P_GW"] * 1e3 == pytest.approx(m0["P_MW"].sum(), rel=1e-12)
     # capacity follows M-F5-01 with the ZZZ test values luf 0.5 and 10 MW/km2
     candidates = pd.read_parquet(
-        _phase(zzz, "land_eligibility") / "candidates_wind__central.parquet"
+        _phase(zzz, "land_eligibility") / "candidates_wind__central__0p05.parquet"
     )
     np.testing.assert_allclose(
         m0.sort_values("cell_id")["P_MW"].to_numpy(),
@@ -429,33 +430,33 @@ def test_wind_invariants_cf_range_capacity_constant_and_country_equals_sum_of_ce
 @pytest.mark.synthetic
 def test_potential_maps_write_cog_rasters_and_the_figures_the_setting_allows(zzz):
     art = _phase(zzz, "technical_potential")
-    with rasterio.open(art / "potential_density_wind.tif") as src:
+    with rasterio.open(art / "potential_density_wind__0p05.tif") as src:
         data = src.read(1, masked=True)
         assert src.crs.to_epsg() == 4326 and src.profile["tiled"] is True
     candidates = pd.read_parquet(
-        _phase(zzz, "land_eligibility") / "candidates_wind__central.parquet"
+        _phase(zzz, "land_eligibility") / "candidates_wind__central__0p05.parquet"
     )
     assert data.count() == len(candidates)
     expected = (
         candidates["eligible_area_km2"] * 5.0 / candidates["cell_area_km2"]
     )  # luf 0.5 x 10 MW/km2
     assert float(data.max()) == pytest.approx(float(expected.max()), rel=1e-5)
-    with rasterio.open(art / "potential_density_solar.tif") as src:
+    with rasterio.open(art / "potential_density_solar__0p05.tif") as src:
         assert src.read(1, masked=True).count() == 6  # the six solar candidate cells
     figures = _phase(zzz, "technical_potential", "figures")
     for tech in (
         "wind",
         "solar",
     ):  # COMMAND 60: the density maps of the cells, the capacity factor, in the common style
-        assert (figures / f"ZZZ_F5_capacity-density_{tech}_central_ref.png").is_file()
-        assert (figures / f"ZZZ_F5_energy-density_{tech}_central_ref.png").is_file()
-        assert (figures / f"ZZZ_F5_capacity-factor_{tech}_central_ref.png").is_file()
+        assert (figures / f"ZZZ_F5_capacity-density_{tech}_central_ref__0p05.png").is_file()
+        assert (figures / f"ZZZ_F5_energy-density_{tech}_central_ref__0p05.png").is_file()
+        assert (figures / f"ZZZ_F5_capacity-factor_{tech}_central_ref__0p05.png").is_file()
         # COMMAND 69 (T-15): the figures that answer the questions of the thesis, drawn by the phase and registered as its artifacts
-        assert (figures / f"ZZZ_F5_supply-curve-capacity_{tech}_land-scenarios_ref.png").is_file()
-        assert (figures / f"ZZZ_F5_supply-curve-energy_{tech}_land-scenarios_ref.png").is_file()
-        assert (figures / f"ZZZ_F5_change-capacity-factor_{tech}_central_ssp-window.png").is_file()
-    assert (figures / "ZZZ_F5_land-availability_land-scenarios_ref.png").is_file()
-    assert (figures / "ZZZ_F5_change-energy_central_ssp-window.png").is_file()
+        assert (figures / f"ZZZ_F5_supply-curve-capacity_{tech}_land-scenarios_ref__0p05.png").is_file()
+        assert (figures / f"ZZZ_F5_supply-curve-energy_{tech}_land-scenarios_ref__0p05.png").is_file()
+        assert (figures / f"ZZZ_F5_change-capacity-factor_{tech}_central_ssp-window__0p05.png").is_file()
+    assert (figures / "ZZZ_F5_land-availability_land-scenarios_ref__0p05.png").is_file()
+    assert (figures / "ZZZ_F5_change-energy_central_ssp-window__0p05.png").is_file()
 
 
 @pytest.mark.synthetic
@@ -519,11 +520,11 @@ def _hand_lcoe(p, dist_sub, dist_road, e_year1, s, d_bounds):
 def test_f6_produces_the_summary_design_matrix_and_supply_curve_from_the_f5_table(zzz, tech):
     art = _phase(zzz, "lcoe_modeling")
     potential = pd.read_parquet(
-        _phase(zzz, "technical_potential") / f"potential_{tech}__central.parquet"
+        _phase(zzz, "technical_potential") / f"potential_{tech}__central__0p05.parquet"
     )
-    summary = pd.read_parquet(art / f"lcoe_summary_{tech}.parquet")
-    design = pd.read_parquet(art / f"design_matrix_{tech}.parquet")
-    supply = pd.read_parquet(art / f"supply_curve_{tech}.parquet")
+    summary = pd.read_parquet(art / f"lcoe_summary_{tech}__0p05.parquet")
+    design = pd.read_parquet(art / f"design_matrix_{tech}__0p05.parquet")
+    supply = pd.read_parquet(art / f"supply_curve_{tech}__0p05.parquet")
     assert len(summary) == len(potential) == len(supply)  # one row per cell-member, in every table
     assert len(design) == INITIAL_SIZE + 1 and design["sample"].iloc[0] == 0
     assert (
@@ -547,10 +548,10 @@ def test_f6_produces_the_summary_design_matrix_and_supply_curve_from_the_f5_tabl
 def test_f6_writes_the_nominal_lcoe_of_the_other_land_scenarios_with_no_draws(zzz, tech, scenario):
     """D-F6-018: one row per cell and member of the scenario's F5 table, only the nominal LCOE, finite and positive."""
     table = pd.read_parquet(
-        _phase(zzz, "lcoe_modeling") / f"lcoe_nominal_{tech}__{scenario}.parquet"
+        _phase(zzz, "lcoe_modeling") / f"lcoe_nominal_{tech}__{scenario}__0p05.parquet"
     )
     potential = pd.read_parquet(
-        _phase(zzz, "technical_potential") / f"potential_{tech}__{scenario}.parquet"
+        _phase(zzz, "technical_potential") / f"potential_{tech}__{scenario}__0p05.parquet"
     )
     assert list(table.columns) == ["cell_id", "member", "lcoe_nominal"]
     assert len(table) == len(potential)
@@ -565,15 +566,15 @@ def test_f6_summary_row_is_reproduced_by_hand_from_the_pipeline_tables(zzz, tech
     """A row of the F6 summary, recomputed from the F5 and F3 tables, the F4 forcing and the stored design matrix by plain arithmetic."""
 
     art = _phase(zzz, "lcoe_modeling")
-    summary = pd.read_parquet(art / f"lcoe_summary_{tech}.parquet").astype({"member": str})
-    design = pd.read_parquet(art / f"design_matrix_{tech}.parquet").set_index("sample")
+    summary = pd.read_parquet(art / f"lcoe_summary_{tech}__0p05.parquet").astype({"member": str})
+    design = pd.read_parquet(art / f"design_matrix_{tech}__0p05.parquet").set_index("sample")
     potential = pd.read_parquet(
-        _phase(zzz, "technical_potential") / f"potential_{tech}__central.parquet"
+        _phase(zzz, "technical_potential") / f"potential_{tech}__central__0p05.parquet"
     ).astype({"member": str})
     candidates = pd.read_parquet(
-        _phase(zzz, "land_eligibility") / f"candidates_{tech}__central.parquet"
+        _phase(zzz, "land_eligibility") / f"candidates_{tech}__central__0p05.parquet"
     ).set_index("cell_id")
-    forcing = pd.read_parquet(_phase(zzz, "climate_forcing") / "forcing.parquet").astype(
+    forcing = pd.read_parquet(_phase(zzz, "climate_forcing") / "forcing__0p05.parquet").astype(
         {"member": str}
     )
     nominal, degradation_model = _group3_nominal(tech)
@@ -657,6 +658,27 @@ def test_a_run_at_another_scale_changes_no_sha256_recorded_by_the_default_scale_
 
 
 @pytest.mark.synthetic
+def test_every_file_of_a_scale_phase_carries_the_suffix_of_its_scale_and_no_other_file_does(zzz, zzz_fine):
+    """In the folders of the phases that depend on the cell size every data file, table and figure ends with the suffix of the run that wrote
+    it; the files of the other phases carry none. The summaries and the manifests keep their names."""
+    country = zzz_fine[0] / "outputs" / "ZZZ"
+    wrong, seen = [], set()
+    for folder in sorted(p for p in country.iterdir() if p.is_dir() and not p.name.startswith("artifacts")):
+        phase, _, scale_id = folder.name.partition("__")
+        scale_id = scale_id or "0p05deg"
+        for path in (p for p in folder.rglob("*") if p.is_file()):
+            if phase in SCALE_DEPENDENT_PHASES:
+                seen.add((phase, scale_id))
+                if not path.stem.endswith(SCALE_SUFFIX[scale_id]):
+                    wrong.append(path.relative_to(country).as_posix())
+            elif any(s in path.name for s in SCALE_SUFFIX.values()):
+                wrong.append(path.relative_to(country).as_posix())
+    assert not wrong, wrong
+    for phase in ("land_eligibility", "climate_forcing", "technical_potential", "lcoe_modeling"):
+        assert {(phase, "0p05deg"), (phase, "0p1deg")} <= seen
+
+
+@pytest.mark.synthetic
 @pytest.mark.parametrize("tech", ["solar", "wind"])
 @pytest.mark.parametrize("scenario", SCENARIOS)
 def test_the_coarse_cells_hold_the_same_land_and_eligible_area_as_the_fine_cells(
@@ -666,7 +688,7 @@ def test_the_coarse_cells_hold_the_same_land_and_eligible_area_as_the_fine_cells
 
     fine = _eligibility(zzz, tech, scenario)
     coarse = pd.read_parquet(
-        _fine(zzz_fine, "land_eligibility") / f"cells_{tech}__{scenario}.parquet"
+        _fine(zzz_fine, "land_eligibility") / f"cells_{tech}__{scenario}__0p1.parquet"
     )
     assert set(coarse["cell_id"]) == set(coarse_cell_id(fine["cell_id"].to_numpy()))
     assert len(coarse) < len(fine)
@@ -680,8 +702,8 @@ def test_the_coarse_cells_hold_the_same_land_and_eligible_area_as_the_fine_cells
 
 @pytest.mark.synthetic
 def test_the_forcing_is_interpolated_at_the_coarse_centers_for_every_member(zzz, zzz_fine):
-    forcing = pd.read_parquet(_fine(zzz_fine, "climate_forcing") / "forcing.parquet")
-    masked = pd.read_parquet(_fine(zzz_fine, "climate_forcing") / "forcing_masked.parquet")
+    forcing = pd.read_parquet(_fine(zzz_fine, "climate_forcing") / "forcing__0p1.parquet")
+    masked = pd.read_parquet(_fine(zzz_fine, "climate_forcing") / "forcing_masked__0p1.parquet")
     cells = _eligibility_fine(zzz_fine, "wind", "central")
     assert set(forcing["cell_id"]) == set(cells["cell_id"])
     assert len(forcing) == len(cells) * N_MEMBERS
@@ -690,7 +712,7 @@ def test_the_forcing_is_interpolated_at_the_coarse_centers_for_every_member(zzz,
 
 def _eligibility_fine(zzz_fine, tech, scenario):
     return pd.read_parquet(
-        _fine(zzz_fine, "land_eligibility") / f"cells_{tech}__{scenario}.parquet"
+        _fine(zzz_fine, "land_eligibility") / f"cells_{tech}__{scenario}__0p1.parquet"
     )
 
 
@@ -698,12 +720,12 @@ def _eligibility_fine(zzz_fine, tech, scenario):
 @pytest.mark.parametrize("tech", ["solar", "wind"])
 def test_f5_and_f6_run_on_the_coarse_cells_with_the_same_files(zzz, zzz_fine, tech):
     candidates = pd.read_parquet(
-        _fine(zzz_fine, "land_eligibility") / f"candidates_{tech}__central.parquet"
+        _fine(zzz_fine, "land_eligibility") / f"candidates_{tech}__central__0p1.parquet"
     )
     potential = pd.read_parquet(
-        _fine(zzz_fine, "technical_potential") / f"potential_{tech}__central.parquet"
+        _fine(zzz_fine, "technical_potential") / f"potential_{tech}__central__0p1.parquet"
     )
-    summary = pd.read_parquet(_fine(zzz_fine, "lcoe_modeling") / f"lcoe_summary_{tech}.parquet")
+    summary = pd.read_parquet(_fine(zzz_fine, "lcoe_modeling") / f"lcoe_summary_{tech}__0p1.parquet")
     assert set(potential["cell_id"]) <= set(candidates["cell_id"])
     assert len(summary) == len(potential) > 0
     assert set(zip(summary["cell_id"], summary["member"].astype(str), strict=True)) == set(
@@ -723,19 +745,19 @@ class _HandWorld:
 
         self.tech = tech
         art = _phase(zzz, "lcoe_modeling")
-        self.design = pd.read_parquet(art / f"design_matrix_{tech}.parquet").set_index("sample")
+        self.design = pd.read_parquet(art / f"design_matrix_{tech}__0p05.parquet").set_index("sample")
         self.potential = (
             pd.read_parquet(
-                _phase(zzz, "technical_potential") / f"potential_{tech}__central.parquet"
+                _phase(zzz, "technical_potential") / f"potential_{tech}__central__0p05.parquet"
             )
             .astype({"member": str})
             .set_index(["cell_id", "member"])
         )
         self.candidates = pd.read_parquet(
-            _phase(zzz, "land_eligibility") / f"candidates_{tech}__central.parquet"
+            _phase(zzz, "land_eligibility") / f"candidates_{tech}__central__0p05.parquet"
         ).set_index("cell_id")
         self.forcing = (
-            pd.read_parquet(_phase(zzz, "climate_forcing") / "forcing.parquet")
+            pd.read_parquet(_phase(zzz, "climate_forcing") / "forcing__0p05.parquet")
             .astype({"member": str})
             .set_index(["cell_id", "member"])
         )
@@ -768,7 +790,7 @@ def _carries(entry, tech):
 
 def _core_members(zzz, tech=None):
     entries = yaml.safe_load(
-        (_phase(zzz, "climate_forcing") / "members.yaml").read_text(encoding="utf-8")
+        (_phase(zzz, "climate_forcing") / "members__0p05.yaml").read_text(encoding="utf-8")
     )["members"]
     return [e["member"] for e in entries if e["window"] == "2041-2070" and _carries(e, tech)]
 
@@ -843,7 +865,7 @@ def test_the_run_used_no_network(zzz):
 
 def _validation(zzz, name, fine=False):
     base = _fine(zzz, "external_validation") if fine else _phase(zzz, "external_validation")
-    return pd.read_parquet(base / f"{name}.parquet")
+    return pd.read_parquet(base / f"{name}__{'0p1' if fine else '0p05'}.parquet")
 
 
 # hand values of `generate_zzz_fixture.GEM_UNITS`: capacity in valid pixels and the excluded share each constraint gives
@@ -920,9 +942,9 @@ def test_f7b_enrichment_equals_a_hand_recomputation_from_the_candidates_and_the_
     zzz, tech
 ):
     candidates = pd.read_parquet(
-        _phase(zzz, "land_eligibility") / f"candidates_{tech}__central.parquet"
+        _phase(zzz, "land_eligibility") / f"candidates_{tech}__central__0p05.parquet"
     )
-    lcoe = pd.read_parquet(_phase(zzz, "lcoe_modeling") / f"lcoe_summary_{tech}.parquet")
+    lcoe = pd.read_parquet(_phase(zzz, "lcoe_modeling") / f"lcoe_summary_{tech}__0p05.parquet")
     lcoe = lcoe[lcoe["member"].astype(str) == "m0"]
     decile = _hand_deciles(candidates, lcoe)
     units = _validation(zzz, "validation_units")
@@ -958,7 +980,7 @@ def test_f7b_enrichment_equals_a_hand_recomputation_from_the_candidates_and_the_
 
 @pytest.mark.synthetic
 def test_f7b_published_comparison_is_empty_and_flagged_while_there_are_no_entries(zzz):
-    path = _phase(zzz, "external_validation") / "published_comparison.parquet"
+    path = _phase(zzz, "external_validation") / "published_comparison__0p05.parquet"
     assert len(pd.read_parquet(path)) == 0
     flag = json.loads(pq.read_schema(path).metadata[b"geofrea_validation_skipped"])
     assert flag["open_question"] == "OQ-057"
@@ -1043,12 +1065,12 @@ def test_v06_f5_and_f6_do_not_change_when_the_plant_inventory_is_absent(zzz_fine
 def test_the_lcoe_map_of_the_reference_member_equals_the_f6_table_cell_by_cell(zzz, tech):
     import rasterio
 
-    summary = pd.read_parquet(_phase(zzz, "lcoe_modeling") / f"lcoe_summary_{tech}.parquet")
+    summary = pd.read_parquet(_phase(zzz, "lcoe_modeling") / f"lcoe_summary_{tech}__0p05.parquet")
     reference = summary[summary["member"].astype(str) == "m0"].set_index("cell_id")["lcoe_nominal"]
-    with rasterio.open(_phase(zzz, "lcoe_modeling") / f"lcoe_nominal_{tech}.tif") as src:
+    with rasterio.open(_phase(zzz, "lcoe_modeling") / f"lcoe_nominal_{tech}__0p05.tif") as src:
         raster, transform = src.read(1), src.transform
     lat, lon = (
-        pd.read_parquet(_phase(zzz, "land_eligibility") / f"candidates_{tech}__central.parquet")
+        pd.read_parquet(_phase(zzz, "land_eligibility") / f"candidates_{tech}__central__0p05.parquet")
         .set_index("cell_id")
         .loc[reference.index, ["lat_c", "lon_c"]]
         .to_numpy()
@@ -1057,9 +1079,9 @@ def test_the_lcoe_map_of_the_reference_member_equals_the_f6_table_cell_by_cell(z
     rows, cols = rasterio.transform.rowcol(transform, lon, lat)
     np.testing.assert_allclose(raster[rows, cols], reference.to_numpy(), rtol=1e-6)
     figures = {p.name for p in (_phase(zzz, "lcoe_modeling", "figures")).glob("*.png")}
-    assert f"ZZZ_F6_lcoe-nominal_{tech}_central_ref.png" in figures
-    assert f"ZZZ_F6_supply-curve_{tech}_central_ref.png" in figures
-    assert {f"ZZZ_F6_lcoe-nominal_{tech}_SSP1-2.6_2041-2070.png"} <= figures
+    assert f"ZZZ_F6_lcoe-nominal_{tech}_central_ref__0p05.png" in figures
+    assert f"ZZZ_F6_supply-curve_{tech}_central_ref__0p05.png" in figures
+    assert {f"ZZZ_F6_lcoe-nominal_{tech}_SSP1-2.6_2041-2070__0p05.png"} <= figures
 
 
 
@@ -1247,7 +1269,7 @@ def test_f8_numbers_equal_the_rows_they_were_read_from(zzz):
     thesis = _thesis(zzz)
     for tech in ("solar", "wind"):
         aggregates = pd.read_parquet(
-            _phase(zzz, "technical_potential") / f"potential_aggregates_{tech}.parquet"
+            _phase(zzz, "technical_potential") / f"potential_aggregates_{tech}__0p05.parquet"
         )
         table = pd.read_csv(thesis / f"T-R2_potential_ZZZ_{tech}.csv")
         row = table[(table["scenario"] == "central") & (table["quantity"] == "P_GW")].iloc[0]
@@ -1264,7 +1286,7 @@ def test_f8_numbers_equal_the_rows_they_were_read_from(zzz):
 def _core_members(zzz, tech=None):
     """The members of the core window that carry the channels of `tech`, from `members.yaml` of the climate phase."""
     entries = yaml.safe_load(
-        (_phase(zzz, "climate_forcing") / "members.yaml").read_text(encoding="utf-8")
+        (_phase(zzz, "climate_forcing") / "members__0p05.yaml").read_text(encoding="utf-8")
     )["members"]
     return {e["member"] for e in entries if str(e["window"]) == "2041-2070" and _carries(e, tech)}
 
@@ -1277,7 +1299,7 @@ def test_f8_shows_the_empty_published_comparison_as_empty_and_says_why(zzz):
     provenance = json.loads(
         (_thesis(zzz) / "T-R9_published_comparison_ZZZ.provenance.json").read_text(encoding="utf-8")
     )
-    stored = pd.read_parquet(_phase(zzz, "external_validation") / "published_comparison.parquet")
+    stored = pd.read_parquet(_phase(zzz, "external_validation") / "published_comparison__0p05.parquet")
     assert len(published) == len(stored)
     assert "M-F7b-04" in provenance["caption"]
     if stored.empty:
@@ -1322,7 +1344,7 @@ def test_f8_refuses_an_artifact_that_changed_after_it_was_registered(zzz, tmp_pa
         / "ZZZ"
         / "technical_potential"
         / "artifacts"
-        / "potential_aggregates_solar.parquet"
+        / "potential_aggregates_solar__0p05.parquet"
     )
     target.write_bytes(target.read_bytes() + b"\0")
     with pytest.raises(ThesisInputError, match="changed since it was registered"):
@@ -1371,11 +1393,11 @@ def test_f8_t_r3_share_in_agreement_equals_the_share_recomputed_from_the_potenti
 
     members = pd.DataFrame(
         yaml.safe_load(
-            (_phase(zzz, "climate_forcing") / "members.yaml").read_text(encoding="utf-8")
+            (_phase(zzz, "climate_forcing") / "members__0p05.yaml").read_text(encoding="utf-8")
         )["members"]
     )
     potential = pd.read_parquet(
-        _phase(zzz, "technical_potential") / f"potential_{tech}__central.parquet"
+        _phase(zzz, "technical_potential") / f"potential_{tech}__central__0p05.parquet"
     )
     wide = potential.pivot(index="cell_id", columns="member", values="CF")
     core = members[
@@ -1412,7 +1434,8 @@ def test_the_manifest_2_7_registers_every_file_of_f2b_and_f3_and_records_the_pea
     assert len(siting) == 13
 
     eligibility = {k for k in artifacts if k.startswith("eligibility/")}
-    files_on_disk = {p.stem for p in _phase(zzz, "land_eligibility").iterdir() if p.is_file()}
+    # the keys of the manifest carry no scale: only the file names do
+    files_on_disk = {Path(unscaled_name(p.name)).stem for p in _phase(zzz, "land_eligibility").iterdir() if p.is_file()}
     assert eligibility == {f"eligibility/{stem}" for stem in files_on_disk}
     assert len(eligibility) == 27  # 23 and the pixel eligible fraction of the restrictive and permissive scenarios of the two technologies
 
