@@ -89,7 +89,7 @@ Last verification of the CI on `main`. The evidence is bound to the commit liste
 
 | Commit | Date | Regression | Synthetic fixture (ZZZ) | Unit tests and lint |
 |---|---|---|---|---|
-| `8eadfaa` | 2026-12-02 | success | success | success |
+| `ed54d72` | 2026-12-02 | success | success | success |
 
 ## Documentation sync hooks
 
