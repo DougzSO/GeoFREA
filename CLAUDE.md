@@ -61,12 +61,14 @@ At the end of every session that changed code or documents:
 2. Update `docs/STATUS.md` (last-updated date, phase status, country status, summaries of at most 200 characters).
 3. Add any new Tier 3 value or limitation to `docs/LIMITATIONS.md`.
 4. Close the documentation sync cycle (next section). A normal end of task with the sync pending is forbidden; the `Stop` hook blocks it.
+5. The project continuity index in the assistant memory (outside the repository) holds only paths of the official sources, the document hierarchy, permanent resume rules, startup instructions and lasting architecture references. Update it only when one of those changed (the `finalize` reminder flags the likely cases); never copy state, commits, CI or pending items into it, and do not sync it on every task.
 
 ## Documentation sync
 
 Tooling: `scripts/maintenance/doc_sync.py`, map `docs/DOC_SYNC_MAP.json`, policy `docs/DOC_SYNC_POLICY.md`, hooks in `.claude/settings.local.json` (`SessionStart`, `Stop`; wrapper `scripts/maintenance/doc_sync_hook.ps1`). Run it without being asked:
 
 - During a task, after each logical batch: `doc_sync.py impact`; analyze the documents the map lists; update only those whose authority or content really changed; record what depends on evidence or on Douglas in `docs/STATUS.md` or `docs/OPEN_QUESTIONS.md`.
+- Listing the impacts does not end the cycle. For each candidate document: evaluate individually whether it was really affected; update those whose authority or content changed; record `NO_UPDATE_REQUIRED` with a justification when no edit is needed; keep scientific and methodological decisions under Douglas's approval; check the coherence between sources before `finalize`. No indiscriminate cascade and no duplicated content.
 - Before ending: `doc_sync.py report`; check STATUS, methodology (only with authorization), OQs, limitations and phase records; `review` each change (`UPDATED`, `NO_UPDATE_REQUIRED`, `OWNER_DECISION_REQUIRED`, `EVIDENCE_PENDING`, with a justification); `validate`; the relevant documentation tests; `finalize`.
 - The hooks watch the repository only. Evidence from an external run (such as COMMAND 308) enters through `doc_sync.py ingest-external` with explicit file paths.
 - Never infer an approval of Douglas to close a pending item.
@@ -80,7 +82,7 @@ Tooling: `scripts/maintenance/doc_sync.py`, map `docs/DOC_SYNC_MAP.json`, policy
 - Review and approval of a change and the commit itself happen in separate steps.
 - `docs/thesis/cap1_introduction.tex` is a tracked file like any other (committed in `90f2629` by the author's express authorization); no file of `docs/thesis` is excluded from commits by rule: the usual rule applies, an explicit authorization for each commit.
 - Temporary CI infrastructure or debug scripts (even gated to `workflow_dispatch` and planned for removal) need approval before each commit or push, and their creation and removal (with commit SHAs) are recorded in the related phase record.
-- Before every commit or push, read the state of the CI on `main` with `gh run list --branch main --limit 6` and report to the author the conclusion of each workflow for the current HEAD and the last green commit of each. A red workflow is never carried silently: say which commit turned it red. After each push, wait for the workflows of the new HEAD and report them before the next command.
+- Before every commit or push, read the state of the CI on `main` with `gh run list --branch main --limit 6` and report to the author the conclusion of each workflow for the current HEAD and the last green commit of each. A red workflow is never carried silently: say which commit turned it red. After each push, wait for the workflows of the new HEAD and report them before the next command, then record the verified SHA, the date and the conclusion of each workflow in the `CI verification` section of `docs/STATUS.md`; a green result of one commit is never stated for another.
 - Before a commit that changes code under `src`, run locally what the local suite does not cover: the synthetic end-to-end test (`tests/synthetic/test_zzz_end_to_end.py::test_every_phase_from_f1_to_f6_runs_and_succeeds`, as in the `synthetic-fixture` workflow) and the hand validator of the two cases (`scripts/synthetic/validate_zzz_by_hand.py <dir> <wind|solar> zzz`, as in the `hand-validation` job), and report the result with the diff.
 
 ## Read-only locations

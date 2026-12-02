@@ -418,3 +418,19 @@ def test_the_map_covers_the_required_areas_and_points_to_existing_documents():
         for doc in rule["docs"]:
             if not any(c in doc["path"] for c in "*{<"):
                 assert (REPO / doc["path"]).exists(), doc["path"]
+
+
+def test_finalize_reminds_about_the_memory_index_only_for_governance_changes(repo, capsys):
+    write(repo, "CLAUDE.md", "rules\n")
+    run(repo, "impact")
+    review_all(repo)
+    capsys.readouterr()
+    assert run(repo, "finalize") == 0
+    assert "memory index:" in capsys.readouterr().out
+    write(repo, "config/x.yaml", "k: 9\n")
+    run(repo, "impact")
+    review_all(repo)
+    capsys.readouterr()
+    assert run(repo, "finalize") == 0
+    assert "memory index:" not in capsys.readouterr().out
+    assert not (repo / "memory").exists()

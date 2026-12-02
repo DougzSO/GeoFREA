@@ -83,6 +83,14 @@ Execution is in an external shell, outside the repository; its evidence is broug
 - The 1.11 GB RAM measurement is historical (2026-12-02), never a current condition: free RAM is measured before each execution.
 - Not modified by this record: `.ok`, `.divergencia`, `*_liberado.txt`, manifests and evidence of the execution.
 
+## CI verification
+
+Last verification of the CI on `main`. The evidence is bound to the commit listed; it is never extended to a later HEAD.
+
+| Commit | Date | Regression | Synthetic fixture (ZZZ) | Unit tests and lint |
+|---|---|---|---|---|
+| `8eadfaa` | 2026-12-02 | success | success | success |
+
 ## Documentation sync hooks
 
 The hook wrapper writes `.claude/doc-sync-events.jsonl` (local, untracked) at every `SessionStart` and `Stop`. `Stop` and `SessionStart` observed (2026-12-02): log lines written by a natural end of turn and by the opening of a new session, with no manual run of the wrapper. Both hooks are proved to be invoked by Claude Code with the current settings. Policy: `docs/DOC_SYNC_POLICY.md`.

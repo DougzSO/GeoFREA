@@ -83,7 +83,8 @@
       "docs": [
         {"path": "docs/CONVENTIONS.md", "when": "a documented maintenance command changed"},
         {"path": "docs/README.md", "when": "an index entry changed"},
-        {"path": "docs/DOC_SYNC_POLICY.md", "when": "the documentation sync workflow changed"}
+        {"path": "docs/DOC_SYNC_POLICY.md", "when": "the documentation sync workflow changed"},
+        {"path": "docs/STATUS.md", "when": "only if the documentation sync hooks section changed"}
       ],
       "validation": ["tests/unit tests of the script", "lint_docs.py"]
     },
@@ -149,7 +150,8 @@
       "impact": "state",
       "docs": [
         {"path": "docs/README.md", "when": "the role of STATUS in the index changed"},
-        {"path": "docs/OPEN_QUESTIONS.md", "when": "a blocker cited in STATUS opened or closed"}
+        {"path": "docs/OPEN_QUESTIONS.md", "when": "a blocker cited in STATUS opened or closed"},
+        {"path": "docs/phases/**", "when": "only if a phase summary or status row changed"}
       ],
       "validation": ["test_state_terms_stay_out_of_methodology_section_12_and_config_comments"]
     },

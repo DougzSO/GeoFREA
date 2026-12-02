@@ -32,6 +32,22 @@ STATE_REL = ".claude/doc-sync-state.json"
 PENDING_REL = ".claude/doc-sync-pending.json"
 DECISIONS = ("UPDATED", "NO_UPDATE_REQUIRED", "OWNER_DECISION_REQUIRED", "EVIDENCE_PENDING")
 OPEN_DECISIONS = ("OWNER_DECISION_REQUIRED", "EVIDENCE_PENDING")
+# Paths whose change may alter the continuity index kept outside the repository (non-blocking reminder at finalize).
+CONTINUITY_PATHS = (
+    "CLAUDE.md",
+    "docs/CONVENTIONS.md",
+    "docs/README.md",
+    "docs/DOC_SYNC_POLICY.md",
+    "docs/DOC_SYNC_MAP.json",
+    "scripts/maintenance/",
+    ".claude/settings",
+)
+
+
+def touches_continuity(paths) -> bool:
+    return any(str(p).startswith(CONTINUITY_PATHS) for p in paths)
+
+
 OPEN_DECISION_DOCS = ("docs/STATUS.md", "docs/OPEN_QUESTIONS.md")
 BINARY_EXT = {
     ".npz",
@@ -556,6 +572,10 @@ def cmd_finalize(args) -> int:
     print(
         f"doc_sync finalize: cycle closed, {len(changes)} change(s) synchronized, {len(carried)} open item(s) carried in STATUS/OQ"
     )
+    if touches_continuity(items):
+        print(
+            "memory index: review the project continuity index if paths, rules, architecture or the resume procedure changed (reminder only; nothing is read or written)"
+        )
     return 0
 
 

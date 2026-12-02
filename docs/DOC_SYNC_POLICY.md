@@ -16,6 +16,10 @@ How documentation stays synchronized with the repository. The mechanism is `scri
 3. **Before ending**: `report`, check STATUS, METHODOLOGY (only with the owner's authorization), OQs, limitations and phase records; then record one decision per changed file with `review --path <path or glob> --decision <D> --justification <text> [--evidence <ref>]`; `validate`; the relevant documentation tests; `finalize`.
 4. **Stop gate**: `doc_sync.py stop-check` blocks the end of the task while a change is unsynchronized or a decision is invalid. With `stop_hook_active` it does not block again (no loop); the pending state is reported at the next session start. A failing script is reported as an unconfirmed sync, never as a completed one.
 
+Listing the impacts does not end the cycle. For each candidate document the session evaluates individually whether it was really affected, updates those whose authority or content changed, records `NO_UPDATE_REQUIRED` with a justification when no edit is needed, keeps scientific and methodological decisions under the owner's approval, and checks the coherence between sources before `finalize`. There is no indiscriminate cascade and no duplicated content.
+
+`finalize` prints a non-blocking reminder to review the project continuity index (assistant memory, outside the repository) when a synchronized change touches governance or continuity files. The tool never reads or writes that memory, and the memory is not a source of state: it holds paths, hierarchy and resume rules only.
+
 Decisions: `UPDATED` (a candidate document changed), `NO_UPDATE_REQUIRED` (the analysis shows no documentary content changed), `OWNER_DECISION_REQUIRED` and `EVIDENCE_PENDING` (the item must be reflected in `docs/STATUS.md` or `docs/OPEN_QUESTIONS.md`, cited in `--evidence`; never inferred or approved automatically).
 
 ## Local state
