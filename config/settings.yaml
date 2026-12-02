@@ -36,7 +36,7 @@ run:
   # LUF, power density, gamma, eta_loss, hub height or power curves have no value; name it with
   # `python main.py <ISO3> --phases technical_potential,potential_maps`. F6 lcoe_modeling is
   # registered and needs the same F5 values plus the F6 parameters and ranges (OQ-001, OQ-016 to OQ-019); F7b external_validation and
-  # the map phases are registered the same way. Phase and country status is recorded only in docs/PROGRESS.json.
+  # the map phases are registered the same way. Phase and country status is recorded only in docs/STATUS.md.
   # The legacy `suitability_criteria` phase was retired (V16).
   target_phases:
     - data_acquisition

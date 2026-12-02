@@ -493,7 +493,7 @@ def _data_acquisition_run(context: PhaseContext) -> AcquisitionResult:
 # GridAlignmentResult's raster fields registered individually (METHODOLOGY
 # A-02, 2026-09-21 — see docs/phases/core.md D-core-003). All 11 fields,
 # which real F1 data resolves for every country currently in scope (PRT,
-# BRA; see docs/PROGRESS.json). The seismic hazard layer was removed
+# BRA; see docs/STATUS.md). The seismic hazard layer was removed
 # entirely per METHODOLOGY S-08 (see docs/phases/core.md F6-2).
 _ALIGNED_RASTER_LAYER_KEYS = (
     "elevation",

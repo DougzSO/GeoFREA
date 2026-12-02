@@ -4,13 +4,15 @@ Index of the documents of GeoFREA v2. The documents describe the current state o
 
 | Document | What it is |
 |---|---|
-| `METHODOLOGY.md` | The method and the architecture, version 3.0.0: the single source of truth. Rules `M-`, `U-`, `A-`, `V-`, `S-`, thesis outputs `T-`. |
+| `METHODOLOGY.md` | The method and the architecture, version 3.0.1: the single source of truth. Rules `M-`, `U-`, `A-`, `V-`, `S-`, thesis outputs `T-`. |
 | `DECISIONS.md` | Decisions of v2, append-only, from DEC-001 ("GeoFREA v2 adopted"). |
 | `OPEN_QUESTIONS.md` | Unresolved items only. |
 | `LIMITATIONS.md` | Declared limitations and every Tier 3 value, one line each. |
 | `CONVENTIONS.md` | How code, records and tests are written. |
 | `PIPELINE_GUIDE.md` | How the pipeline runs: the graph, when a phase resumes, what each phase costs, the commands. |
-| `PROGRESS.json` | Status per phase, country and milestone. |
+| `STATUS.md` | The central panel: the only manual source of operational state (milestones, phases, country runs, COMMAND 308 matrix). Start here. |
+| `DOC_SYNC_POLICY.md` | How documentation is kept synchronized with the repository (cycle, hooks, external evidence). |
+| `DOC_SYNC_MAP.json` | Routing rules of the sync tool: changed file pattern to the documents to evaluate. |
 | `phases/` | One record per phase (`F1` to `F8`, `core`): the contract, the conformance table and the active implementation decisions `D-`. The records of F4 and F7 start empty and the modules M1 to M3 get theirs when they are built. |
 | `data/` | Provenance of data: grid and coverage. |
 | `figures/` | Style guide, the single specification of the figures and examples. |

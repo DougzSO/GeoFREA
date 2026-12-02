@@ -47,7 +47,7 @@ The CF of a cell in F5 is the model applied to the eligible-area-weighted *mean*
 
 The first five folders were archived on 2026-10-27 (COMMAND 72) in `GeoFREA_data/archive/docs_figures_<folder>/` and removed from the repository; the other three stay (style guide and reports of the standard in force).
 
-## Pending items (recorded in PROGRESS.json and the inventory)
+## Pending items (recorded in docs/STATUS.md and the inventory)
 
 - Migration of the F8 thesis figures (`results_synthesis`) and of the audit charts (`scripts/audit/audit_potential.py`) to `viz/`.
 - F6 and F7 figures: checked only on synthetic data; to check on the first real run.

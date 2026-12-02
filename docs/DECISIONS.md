@@ -96,3 +96,16 @@ Referência: author's verdicts P-1 to P-6 on the plan of the lots L3 and L4 (202
 Fase: all
 Implementa: A-08, M-F3-05
 Substitui: not applicable
+
+## [2026-12-02] DEC-105 - METHODOLOGY 3.0.1 reference fix
+Tipo: STRUCTURAL_PRESERVE
+
+Descrição: `docs/METHODOLOGY.md` goes to version 3.0.1 (PATCH). The sentence of Section 12 on the location of the operational state names `docs/STATUS.md` (the only manual source of operational state) instead of the retired progress file. No item, result definition, parameter or phase contract changes.
+
+Justificativa: reference fix under the change protocol of Section 0, which bumps the version at every change.
+
+Referência: author's authorization of the version bump, limited to this reference, the version, the changelog and this entry (2026-12-02). Consequence checked by reading `main.py` and `core/orchestrator.py`: the version enters the run ID (which already changes with every commit) and is recorded in each phase entry of the manifest; no manifest is regenerated and no comparison of it with the methodology version was found in the staleness logic (to be proved with `--plan`, reserved for a separate task).
+
+Fase: all
+Implementa: not applicable
+Substitui: not applicable

@@ -10,10 +10,12 @@ All documentation, code, comments, docstrings, and commit messages are in US Eng
 
 Read, in this order, before proposing or doing anything:
 
-1. `docs/README.md` (index) and `docs/PROGRESS.json`
+1. `docs/STATUS.md` (the only manual source of operational state) and `docs/README.md` (index)
 2. The sections of `docs/METHODOLOGY.md` referenced by the task (at least the phase specification and the related A-, U-, V- items)
 3. `docs/phases/<phase>.md` for the phase being touched
 4. `docs/OPEN_QUESTIONS.md` entries that block the phase
+
+Then run `python scripts/maintenance/doc_sync.py session-start` (the `SessionStart` hook does it) and review any pending sync report before new implementation.
 
 The documents describe the current state only; the history is in git and in the tags. Reports that the documents cite are in `docs/evidence/`.
 
@@ -36,7 +38,8 @@ Where things are recorded:
 | `docs/DECISIONS.md` | Decisions of v2, from DEC-001 | Append-only |
 | `docs/OPEN_QUESTIONS.md` | Unresolved items only | Items leave when resolved |
 | `docs/LIMITATIONS.md` | Declared limitations and every Tier 3 value | Append and maintain |
-| `docs/PROGRESS.json` | Status per phase and country | Rewritten in place |
+| `docs/STATUS.md` | Operational state: milestones, phases, country runs, COMMAND 308 matrix | Rewritten in place |
+| `docs/DOC_SYNC_POLICY.md`, `docs/DOC_SYNC_MAP.json` | Documentation sync cycle and impact map | Maintained |
 | `docs/CONVENTIONS.md` | Coding conventions | Maintained |
 
 What triggers a record in `docs/phases/<phase>.md`:
@@ -55,8 +58,18 @@ When an open question is resolved: move the resolution into the relevant phase r
 At the end of every session that changed code or documents:
 
 1. Update the conformance table and decisions of the touched phase record.
-2. Update `docs/PROGRESS.json` (`last_updated`, phase status, country status, `summary` of at most 200 characters).
+2. Update `docs/STATUS.md` (last-updated date, phase status, country status, summaries of at most 200 characters).
 3. Add any new Tier 3 value or limitation to `docs/LIMITATIONS.md`.
+4. Close the documentation sync cycle (next section). A normal end of task with the sync pending is forbidden; the `Stop` hook blocks it.
+
+## Documentation sync
+
+Tooling: `scripts/maintenance/doc_sync.py`, map `docs/DOC_SYNC_MAP.json`, policy `docs/DOC_SYNC_POLICY.md`, hooks in `.claude/settings.local.json` (`SessionStart`, `Stop`; wrapper `scripts/maintenance/doc_sync_hook.ps1`). Run it without being asked:
+
+- During a task, after each logical batch: `doc_sync.py impact`; analyze the documents the map lists; update only those whose authority or content really changed; record what depends on evidence or on Douglas in `docs/STATUS.md` or `docs/OPEN_QUESTIONS.md`.
+- Before ending: `doc_sync.py report`; check STATUS, methodology (only with authorization), OQs, limitations and phase records; `review` each change (`UPDATED`, `NO_UPDATE_REQUIRED`, `OWNER_DECISION_REQUIRED`, `EVIDENCE_PENDING`, with a justification); `validate`; the relevant documentation tests; `finalize`.
+- The hooks watch the repository only. Evidence from an external run (such as COMMAND 308) enters through `doc_sync.py ingest-external` with explicit file paths.
+- Never infer an approval of Douglas to close a pending item.
 
 ## Commits
 
@@ -89,7 +102,7 @@ Note: All pipeline data lives in GEOFREA_DATA_DIR (external directory). No data 
 
 ## Concurrency
 
-Before writing shared documents (`docs/METHODOLOGY.md`, `docs/phases/`, `docs/PROGRESS.json`, `docs/OPEN_QUESTIONS.md`, `docs/LIMITATIONS.md`), check for `.session-lock` at the repository root. If present, treat it as a concurrent session and do not write without coordination.
+Before writing shared documents (`docs/METHODOLOGY.md`, `docs/phases/`, `docs/STATUS.md`, `docs/OPEN_QUESTIONS.md`, `docs/LIMITATIONS.md`), check for `.session-lock` at the repository root. If present, treat it as a concurrent session and do not write without coordination.
 
 ## Delegation policy
 

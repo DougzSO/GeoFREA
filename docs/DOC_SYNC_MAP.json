@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "description": "Routing rules of scripts/maintenance/doc_sync.py: changed file pattern -> documents to evaluate. The map lists candidates; the session decides the semantic relation. Unmatched paths are REVIEW_REQUIRED.",
+  "large_file_bytes": 5000000,
+  "exclude_dirs": [".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache", ".hypothesis", "node_modules", ".idea"],
+  "exclude_files": [".claude/doc-sync-state.json", ".claude/doc-sync-pending.json", ".claude/doc-sync-events.jsonl", ".claude/settings.local.json", ".session-lock"],
+  "module_phase_records": {
+    "data_acquisition": "docs/phases/F1_data_acquisition.md",
+    "data_quality_audit": "docs/phases/F1b_data_quality_audit.md",
+    "grid_alignment": "docs/phases/F2a_grid_alignment.md",
+    "siting_layers": "docs/phases/F2b_siting_layers.md",
+    "land_eligibility": "docs/phases/F3_land_eligibility.md",
+    "climate_forcing": "docs/phases/F4_climate_forcing.md",
+    "technical_potential": "docs/phases/F5_technical_potential.md",
+    "lcoe_modeling": "docs/phases/F6_lcoe_modeling.md",
+    "climate_evaluation": "docs/phases/F7_climate_evaluation.md",
+    "external_validation": "docs/phases/F7b_external_validation.md",
+    "results_synthesis": "docs/phases/F8_results_synthesis.md",
+    "core": "docs/phases/core.md"
+  },
+  "rules": [
+    {
+      "id": "src-phase-code",
+      "patterns": ["src/geofrea/**"],
+      "impact": "code",
+      "docs": [
+        {"path": "{phase_record}", "when": "the implementation, a contract, a conformance row or a D- decision changed"},
+        {"path": "docs/METHODOLOGY.md", "when": "only if the change has a scientific effect (never edited without the owner's authorization)"},
+        {"path": "docs/STATUS.md", "when": "only if the state of a phase or run changed"}
+      ],
+      "validation": ["ruff on the changed files", "tests of the touched phase"]
+    },
+    {
+      "id": "main-entry",
+      "patterns": ["main.py"],
+      "impact": "pipeline",
+      "docs": [
+        {"path": "docs/PIPELINE_GUIDE.md", "when": "a command, option, dependency or cost changed"},
+        {"path": "docs/phases/**", "when": "a phase contract changed"},
+        {"path": "docs/STATUS.md", "when": "the state of a phase or run changed"}
+      ],
+      "validation": ["python main.py <ISO> --phases <phase> --plan"]
+    },
+    {
+      "id": "core",
+      "patterns": ["src/geofrea/core/**"],
+      "impact": "architecture",
+      "docs": [
+        {"path": "docs/phases/core.md", "when": "a shared contract changed"},
+        {"path": "docs/CONVENTIONS.md", "when": "a coding or documentation convention changed"},
+        {"path": "docs/PIPELINE_GUIDE.md", "when": "execution, dependencies or costs changed"},
+        {"path": "docs/phases/**", "when": "an affected phase relies on the changed utility"}
+      ],
+      "validation": ["tests of core", "--plan of F1 to F3 shows no new stale phase"]
+    },
+    {
+      "id": "config",
+      "patterns": ["config/**"],
+      "impact": "configuration",
+      "docs": [
+        {"path": "docs/METHODOLOGY.md", "when": "a methodological value or its source changed (owner authorization required)"},
+        {"path": "docs/OPEN_QUESTIONS.md", "when": "a value lacks a documented primary source"},
+        {"path": "docs/LIMITATIONS.md", "when": "a Tier 3 value entered or changed"},
+        {"path": "docs/phases/**", "when": "a phase contract or decision changed"},
+        {"path": "docs/STATUS.md", "when": "the state changed"}
+      ],
+      "validation": ["--plan of F1 to F3", "tests that read the configuration"]
+    },
+    {
+      "id": "tests",
+      "patterns": ["tests/**"],
+      "impact": "evidence",
+      "docs": [
+        {"path": "docs/phases/**", "when": "the test is evidence of a conformance row"},
+        {"path": "docs/evidence/**", "when": "a cited report depends on the test"}
+      ],
+      "validation": ["run the changed test files"]
+    },
+    {
+      "id": "maintenance-scripts",
+      "patterns": ["scripts/maintenance/**"],
+      "impact": "governance",
+      "docs": [
+        {"path": "docs/CONVENTIONS.md", "when": "a documented maintenance command changed"},
+        {"path": "docs/README.md", "when": "an index entry changed"},
+        {"path": "docs/DOC_SYNC_POLICY.md", "when": "the documentation sync workflow changed"}
+      ],
+      "validation": ["tests/unit tests of the script", "lint_docs.py"]
+    },
+    {
+      "id": "other-scripts",
+      "patterns": ["scripts/**"],
+      "impact": "tooling",
+      "docs": [
+        {"path": "docs/PIPELINE_GUIDE.md", "when": "a documented command changed"},
+        {"path": "docs/CONVENTIONS.md", "when": "a convention changed"}
+      ],
+      "validation": ["run the script on synthetic input if it has tests"]
+    },
+    {
+      "id": "doc-methodology",
+      "patterns": ["docs/METHODOLOGY.md"],
+      "impact": "method",
+      "docs": [
+        {"path": "docs/DECISIONS.md", "when": "the change is a decision of the owner"},
+        {"path": "docs/OPEN_QUESTIONS.md", "when": "an item opened or resolved"},
+        {"path": "docs/LIMITATIONS.md", "when": "a limitation follows"},
+        {"path": "docs/phases/**", "when": "a phase contract or conformance row follows"},
+        {"path": "docs/STATUS.md", "when": "the conformance state of a phase follows"}
+      ],
+      "validation": ["lint_docs.py", "a METHODOLOGY change needs the owner's authorization (Section 0)"]
+    },
+    {
+      "id": "doc-decisions",
+      "patterns": ["docs/DECISIONS.md"],
+      "impact": "decision",
+      "docs": [
+        {"path": "docs/METHODOLOGY.md", "when": "the decision changes a method item (authorization required)"},
+        {"path": "docs/OPEN_QUESTIONS.md", "when": "the decision resolves an item"},
+        {"path": "docs/STATUS.md", "when": "the decision changes the operational state"}
+      ],
+      "validation": ["lint_docs.py"]
+    },
+    {
+      "id": "doc-open-questions",
+      "patterns": ["docs/OPEN_QUESTIONS.md"],
+      "impact": "open-question",
+      "docs": [
+        {"path": "docs/METHODOLOGY.md", "when": "a resolution changes a method item (authorization required)"},
+        {"path": "docs/STATUS.md", "when": "a blocker opened or closed"},
+        {"path": "docs/phases/**", "when": "a resolution lands in a phase record"}
+      ],
+      "validation": ["lint_docs.py"]
+    },
+    {
+      "id": "doc-limitations",
+      "patterns": ["docs/LIMITATIONS.md"],
+      "impact": "limitation",
+      "docs": [
+        {"path": "docs/METHODOLOGY.md", "when": "the limitation is a declared scope boundary"},
+        {"path": "docs/OPEN_QUESTIONS.md", "when": "the limitation depends on an open question"},
+        {"path": "docs/STATUS.md", "when": "the limitation changes the operational state"}
+      ],
+      "validation": ["lint_docs.py"]
+    },
+    {
+      "id": "doc-status",
+      "patterns": ["docs/STATUS.md"],
+      "impact": "state",
+      "docs": [
+        {"path": "docs/README.md", "when": "the role of STATUS in the index changed"},
+        {"path": "docs/OPEN_QUESTIONS.md", "when": "a blocker cited in STATUS opened or closed"}
+      ],
+      "validation": ["test_state_terms_stay_out_of_methodology_section_12_and_config_comments"]
+    },
+    {
+      "id": "doc-phases",
+      "patterns": ["docs/phases/**"],
+      "impact": "phase-record",
+      "docs": [
+        {"path": "docs/STATUS.md", "when": "the implementation or conformance state of the phase changed"},
+        {"path": "docs/METHODOLOGY.md", "when": "an interpretation of a method item changed (authorization required)"}
+      ],
+      "validation": ["lint_docs.py", "phase records carry no status line"]
+    },
+    {
+      "id": "doc-evidence",
+      "patterns": ["docs/evidence/**"],
+      "impact": "evidence",
+      "docs": [
+        {"path": "docs/phases/**", "when": "a conformance row or decision cites the evidence"},
+        {"path": "docs/STATUS.md", "when": "the evidence changes a run result"}
+      ],
+      "validation": ["the documents that cite the report still match it"]
+    },
+    {
+      "id": "doc-governance",
+      "patterns": ["docs/CONVENTIONS.md", "docs/DOC_SYNC_POLICY.md", "docs/DOC_SYNC_MAP.json", "CLAUDE.md", ".claude/settings.json"],
+      "impact": "governance",
+      "docs": [
+        {"path": "docs/README.md", "when": "an index entry changed"},
+        {"path": "docs/CONVENTIONS.md", "when": "a rule of documentation changed"},
+        {"path": "CLAUDE.md", "when": "the session workflow changed"}
+      ],
+      "validation": ["lint_docs.py", "tests/unit/test_doc_sync.py"]
+    },
+    {
+      "id": "doc-pipeline-guide",
+      "patterns": ["docs/PIPELINE_GUIDE.md"],
+      "impact": "pipeline",
+      "docs": [
+        {"path": "README.md", "when": "the run instructions changed"}
+      ],
+      "validation": ["lint_docs.py"]
+    },
+    {
+      "id": "readmes",
+      "patterns": ["README.md", "docs/README.md"],
+      "impact": "navigation",
+      "docs": [
+        {"path": "docs/STATUS.md", "when": "only if the pointer to STATUS changed"}
+      ],
+      "validation": ["lint_docs.py"]
+    }
+  ]
+}

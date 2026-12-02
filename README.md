@@ -1,12 +1,12 @@
 # GeoFREA
 
-GeoFREA is a spatially explicit, open-data framework for the climate adaptation of power supply planning. It measures how climate change redistributes the generation of the existing and planned fleet of a country (hydro, solar, wind), the supply gap this creates and where to add solar and wind, at the lowest cost and risk, to compensate for it. Brazil, India and Portugal are the test cases; the code serves any country with data (PhD thesis, Douglas). The method is `docs/METHODOLOGY.md` (v2.0.0).
+GeoFREA is a spatially explicit, open-data framework for the climate adaptation of power supply planning. It measures how climate change redistributes the generation of the existing and planned fleet of a country (hydro, solar, wind), the supply gap this creates and where to add solar and wind, at the lowest cost and risk, to compensate for it. Brazil, India and Portugal are the test cases; the code serves any country with data (PhD thesis, Douglas). The method is `docs/METHODOLOGY.md` (v3.0.1). The operational state (phases, country runs, the COMMAND 308 matrix) is in [`docs/STATUS.md`](docs/STATUS.md).
 
 The results of v1 (tags `v1.0`, `v1.1`) are summarised in [`docs/v1/record.md`](docs/v1/record.md); `git checkout v1.1` with `ci/constraints.txt` reproduces them.
 
 ## Phases
 
-The chain F1 to F6, F7b and F8 comes from v1 and is kept; F4 and F7 are rebuilt and the modules M1 (fleet risk), M2 (supply gap) and M3 (adaptive expansion) are new, as specified in `docs/METHODOLOGY.md`. The code still holds the v1 versions of F4, F7 and F8 until they are rebuilt. Each phase is a package under `src/geofrea/` and writes its artifacts to the per-country manifest.
+The chain F1 to F6, F7b and F8 comes from v1; F4 and F7 are rebuilt and the modules M1 (fleet risk), M2 (supply gap) and M3 (adaptive expansion) are new, as specified in `docs/METHODOLOGY.md`. The decision machinery of v1 (F7 regret, satisficing and PRIM, the 4000-draw convergence) is out of the tree (DEC-102), so there is no F7 package yet, and F8 keeps only the synthesis outputs that DEC-102 lists. The v1 code of F4 stays until it is rebuilt; what each phase has reached is in `docs/STATUS.md`. Each phase is a package under `src/geofrea/` and writes its artifacts to the per-country manifest.
 
 The names of the phases (the id is what the code, the manifests and the output folders use; the English name is what the plan and the log print) are kept in `config/phases.yaml`; this table is generated from it by `scripts/maintenance/render_phase_tables.py`.
 
@@ -70,6 +70,6 @@ It compares every `year_sha256` and `reduced_sha256` of `era5_registry.json` and
 
 - Index of the documents: [`docs/README.md`](docs/README.md).
 - Method: [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md), the only place the method is defined. How the pipeline works and what it costs: [`docs/PIPELINE_GUIDE.md`](docs/PIPELINE_GUIDE.md).
-- Status per phase and country: [`docs/PROGRESS.json`](docs/PROGRESS.json); open items in [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md); limits in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md); decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md) and per phase in `docs/phases/`.
+- Status per phase and country: [`docs/STATUS.md`](docs/STATUS.md); documentation sync: [`docs/DOC_SYNC_POLICY.md`](docs/DOC_SYNC_POLICY.md); open items in [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md); limits in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md); decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md) and per phase in `docs/phases/`.
 - Conventions: [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) and [`CLAUDE.md`](CLAUDE.md).
 - Data and outputs live outside the repository, in `GeoFREA_data/` (`raw`, `interim`, `outputs`, `logs`, `archive`). Measurement and audit reports that the documents cite are in `docs/evidence/`.

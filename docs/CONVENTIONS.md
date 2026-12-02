@@ -27,7 +27,7 @@ The modules M1, M2 and M3 of v2 get their package and record when they are built
 
 ## Status vocabulary
 
-Used in `docs/PROGRESS.json` only (phase records carry no status line):
+Used in `docs/STATUS.md` only (phase records carry no status line):
 
 - `not_started`
 - `in_progress`
@@ -39,12 +39,26 @@ Country run status per phase: `not_run`, `ran_with_issues`, `ran_clean`. They de
 
 ## Where status lives
 
-The status of a phase, of a country run and of a milestone lives only in `docs/PROGRESS.json`.
+The status of a phase, of a country run, of a milestone and of an external execution (COMMAND 308) lives only in `docs/STATUS.md`, the only manual source of operational state. Keep apart code implementation, methodological conformance, run result, scientific validation and the owner's authorization; a `.ok` marker alone does not make a phase conformant.
+
+| Document | Authority |
+|---|---|
+| `METHODOLOGY.md` | Method, scientific architecture, specifications |
+| `DECISIONS.md` | Formal decisions of v2 |
+| `OPEN_QUESTIONS.md` | Open scientific and methodological questions |
+| `LIMITATIONS.md` | Demonstrated or accepted limitations |
+| `STATUS.md` | Current operational state |
+| `phases/*.md` | Implementation, technical decisions, conformance evidence |
+| `CONVENTIONS.md` | Development and documentation rules |
+| `PIPELINE_GUIDE.md` | Execution, dependencies, commands, costs |
+| `evidence/` | Referenced technical evidence |
+
+Documentation sync: every change is routed by `docs/DOC_SYNC_MAP.json` and closed by the cycle of `docs/DOC_SYNC_POLICY.md` (`scripts/maintenance/doc_sync.py`: `session-start`, `impact`, `report`, `review`, `validate`, `finalize`); the `Stop` hook blocks the end of a task while it is open. Update only the documents whose content or authority really changed.
 
 - METHODOLOGY Section 12 holds the milestones and their content, with no state column and no sentence about the state.
 - Comments in `config/*.yaml` and docstrings in `src/` do not assert state: no "not built yet", "pending", "in progress" or a date of state. They say what a key or function does and which question (OQ) sets a value.
 - Phase records (`docs/phases/`) record implementation decisions (`D-*`), their reasons and their tests, not the current status of the phase. The place of each kind of record is in the table of the section Decision records.
-- `test_status_lives_only_in_progress` enforces this for METHODOLOGY Section 12 and the config files.
+- `test_state_terms_stay_out_of_methodology_section_12_and_config_comments` enforces this for METHODOLOGY Section 12 and the config files, and checks STATUS itself.
 
 ## Decision records
 
@@ -57,7 +71,7 @@ Each kind of record has one place:
 | Implementation decision | `docs/phases/<phase>.md`, not copied to `docs/DECISIONS.md` | `D-<phase>-<number>` |
 | Open question | `docs/OPEN_QUESTIONS.md`; a resolved one leaves the table and a pointer stays | `OQ-nnn` |
 | Limitation | `docs/LIMITATIONS.md`, with its origin | `L-nnn` |
-| State | `docs/PROGRESS.json` | none |
+| State | `docs/STATUS.md` | none |
 | Reports | `docs/evidence/`, only the ones the documents cite | none |
 
 Rules that go with the table:
