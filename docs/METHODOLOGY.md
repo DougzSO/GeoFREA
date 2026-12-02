@@ -5,7 +5,7 @@
 | Document | `docs/METHODOLOGY.md` |
 | Version | 3.0.1 |
 | Adopted | 2026-11-24 |
-| Updated | 2026-11-30 |
+| Updated | 2026-12-02 |
 | Owner | Douglas |
 | Status | Adopted as the specification of GeoFREA v2. Items marked *awaiting author verdict* are not implemented until Douglas decides them. |
 
