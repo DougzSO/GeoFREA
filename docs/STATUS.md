@@ -80,8 +80,8 @@ Execution is in an external shell, outside the repository; its evidence is broug
 - IND 0p05deg: 14 phases `success`, `.ok` at 2026-12-02T18:45:11. Action 6: 277 keys (123 equal, 10 different, 138 only_old, 6 phase_not_run, 0 only_new); the 10 different are 9 summaries (class i) and `forcing_masked` (class iv), the only_old are the four legacy phases (class v). Evidence preserved with SHA-256 in `docs/evidence/execution/308-IND-0p05deg/` (the `.ok` and the action 6 CSV); the release file `IND_liberado.txt` is the owner's and is pending.
 - IND 0p1deg: 10 phases `success`, `.ok` at 2026-12-03T17:01, exit 0, no power event and no change in raw/. Action 6: 193 keys (104 equal, 5 different, 84 only_old, 0 only_new); the 5 different are summaries (class i), the only_old are the four legacy phases (class v). Evidence in `docs/evidence/execution/308-IND-0p1deg/`. Both IND scales are complete; `IND_liberado.txt` is the owner's and is pending.
 - Dependency of each scale on the previous one: IND 0p1deg on IND 0p05deg; BRA 0p05deg on the release of IND and the owner's explicit authorization; BRA 0p1deg on BRA 0p05deg.
-- Prerequisites for IND: at least 3.5 GB of free RAM and the Protected Planet API key present in the environment or in `.env`.
-- Prerequisites for BRA: the owner's explicit authorization, 3.5 GB free, `GEOFREA_MEMORY_CAPS=0`, and the release of IND.
+- Prerequisites for IND: at least 1.5 GB of free RAM (owner decision, 2026-12-02) and the Protected Planet API key present in the environment or in `.env`.
+- Prerequisites for BRA: the owner's explicit authorization, 1.5 GB free (owner decision, 2026-12-03), `GEOFREA_MEMORY_CAPS=0`, and the release of IND.
 - The 1.11 GB RAM measurement is historical (2026-12-02), never a current condition: free RAM is measured before each execution.
 - Not modified by this record: `.ok`, `.divergencia`, `*_liberado.txt`, manifests and evidence of the execution.
 
