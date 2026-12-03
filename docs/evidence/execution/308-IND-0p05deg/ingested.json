@@ -1,0 +1,19 @@
+{
+ "files": [
+  {
+   "ingested_at": "2026-12-02T21:51:07Z",
+   "name": "IND_0p05deg.ok",
+   "note": "COMMAND 308 IND 0p05deg: .ok 2026-12-02T18:45:11 and action 6 CSV (277 keys: 123 equal, 10 different, 138 only_old, 6 phase_not_run, 0 only_new); external run, outside the repository",
+   "sha256": "e4972af343fbf3de3e346596a06ddf7e5ef2ba1c12acc30f85b51ed8efa97f4c",
+   "size": 21
+  },
+  {
+   "ingested_at": "2026-12-02T21:51:07Z",
+   "name": "IND_0p05deg.csv",
+   "note": "COMMAND 308 IND 0p05deg: .ok 2026-12-02T18:45:11 and action 6 CSV (277 keys: 123 equal, 10 different, 138 only_old, 6 phase_not_run, 0 only_new); external run, outside the repository",
+   "sha256": "3c258e01562d8fee5a8abe8adc7444a943593bedc97e79352b30995c00dcb2e6",
+   "size": 72978
+  }
+ ],
+ "run_id": "308-IND-0p05deg"
+}

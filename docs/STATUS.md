@@ -71,12 +71,13 @@ Execution is in an external shell, outside the repository; its evidence is broug
 |---|---|---|
 | PRT | 0p05deg | Completed; `.ok` confirmed |
 | PRT | 0p1deg | Completed; `.ok` confirmed |
-| IND | 0p05deg | Prepared; not executed |
-| IND | 0p1deg | Pending IND 0p05deg |
+| IND | 0p05deg | Completed; `.ok` confirmed |
+| IND | 0p1deg | Prerequisite IND 0p05deg satisfied; not executed |
 | BRA | 0p05deg | Pending IND release and owner authorization |
 | BRA | 0p1deg | Pending BRA 0p05deg |
 
 - PRT: classes (i), (iv) and (v) of the expected differences were accepted by the owner. Evidence: the preflight report and the CSVs of action 6 (external execution folder, not in the repository).
+- IND 0p05deg: 14 phases `success`, `.ok` at 2026-12-02T18:45:11. Action 6: 277 keys (123 equal, 10 different, 138 only_old, 6 phase_not_run, 0 only_new); the 10 different are 9 summaries (class i) and `forcing_masked` (class iv), the only_old are the four legacy phases (class v). Evidence preserved with SHA-256 in `docs/evidence/execution/308-IND-0p05deg/` (the `.ok` and the action 6 CSV); the release file `IND_liberado.txt` is the owner's and is pending.
 - Dependency of each scale on the previous one: IND 0p1deg on IND 0p05deg; BRA 0p05deg on the release of IND and the owner's explicit authorization; BRA 0p1deg on BRA 0p05deg.
 - Prerequisites for IND: at least 3.5 GB of free RAM and the Protected Planet API key present in the environment or in `.env`.
 - Prerequisites for BRA: the owner's explicit authorization, 3.5 GB free, `GEOFREA_MEMORY_CAPS=0`, and the release of IND.
