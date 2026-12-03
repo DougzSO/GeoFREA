@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-02. Methodology version: 3.0.1. Current milestone: V2-0.
+Last updated: 2026-12-03. Methodology version: 3.0.1. Current milestone: V2-0.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -72,12 +72,13 @@ Execution is in an external shell, outside the repository; its evidence is broug
 | PRT | 0p05deg | Completed; `.ok` confirmed |
 | PRT | 0p1deg | Completed; `.ok` confirmed |
 | IND | 0p05deg | Completed; `.ok` confirmed |
-| IND | 0p1deg | Prerequisite IND 0p05deg satisfied; not executed |
+| IND | 0p1deg | Completed; `.ok` confirmed |
 | BRA | 0p05deg | Pending IND release and owner authorization |
 | BRA | 0p1deg | Pending BRA 0p05deg |
 
 - PRT: classes (i), (iv) and (v) of the expected differences were accepted by the owner. Evidence: the preflight report and the CSVs of action 6 (external execution folder, not in the repository).
 - IND 0p05deg: 14 phases `success`, `.ok` at 2026-12-02T18:45:11. Action 6: 277 keys (123 equal, 10 different, 138 only_old, 6 phase_not_run, 0 only_new); the 10 different are 9 summaries (class i) and `forcing_masked` (class iv), the only_old are the four legacy phases (class v). Evidence preserved with SHA-256 in `docs/evidence/execution/308-IND-0p05deg/` (the `.ok` and the action 6 CSV); the release file `IND_liberado.txt` is the owner's and is pending.
+- IND 0p1deg: 10 phases `success`, `.ok` at 2026-12-03T17:01, exit 0, no power event and no change in raw/. Action 6: 193 keys (104 equal, 5 different, 84 only_old, 0 only_new); the 5 different are summaries (class i), the only_old are the four legacy phases (class v). Evidence in `docs/evidence/execution/308-IND-0p1deg/`. Both IND scales are complete; `IND_liberado.txt` is the owner's and is pending.
 - Dependency of each scale on the previous one: IND 0p1deg on IND 0p05deg; BRA 0p05deg on the release of IND and the owner's explicit authorization; BRA 0p1deg on BRA 0p05deg.
 - Prerequisites for IND: at least 3.5 GB of free RAM and the Protected Planet API key present in the environment or in `.env`.
 - Prerequisites for BRA: the owner's explicit authorization, 3.5 GB free, `GEOFREA_MEMORY_CAPS=0`, and the release of IND.
