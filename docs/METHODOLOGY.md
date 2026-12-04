@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document | `docs/METHODOLOGY.md` |
-| Version | 3.0.1 |
+| Version | 3.1.0 |
 | Adopted | 2026-11-24 |
-| Updated | 2026-12-02 |
+| Updated | 2026-12-04 |
 | Owner | Douglas |
 | Status | Adopted as the specification of GeoFREA v2. Items marked *awaiting author verdict* are not implemented until Douglas decides them. |
 
@@ -90,7 +90,7 @@ The decision rules, thresholds and statistics of H1 to H5 are pre-registered in 
 | S-02 | Technologies | Fleet: hydro, solar, wind. Expansion: utility-scale ground-mounted solar PV and onshore wind. Thermal plants are v2.1 (they need cooling data that GEM does not hold). |
 | S-03 | Climate scenarios | SSP1-2.6, SSP3-7.0, SSP5-8.5. |
 | S-04 | Climate models | Five ISIMIP3b models, bias adjusted: GFDL-ESM4, IPSL-CM6A-LR, MPI-ESM1-2-HR, MRI-ESM2-0, UKESM1-0-LL, one set for every channel (M-F4-02). |
-| S-05 | Time windows | Main window 2041-2070; reference 1995-2014. The 2071-2100 window is not part of v2.0 (OQ-118). |
+| S-05 | Time windows | Main window 2041-2070; reference 1995-2014. The window 2071-2100 enters the `climate_maps` only, at 0.05 degrees (D-11), as a sensitivity window; no other phase, member set or result uses it (OQ-118, DEC-106). |
 | S-06 | Decision unit | 0.05 degree cell, exactly 5 x 5 pixels of the 0.01 degree analysis grid (M-F3-03); 0.1 degree is a documented sensitivity (V-07). |
 | S-07 | Currency | Constant 2024 USD. |
 | S-08 | Excluded from scope | GHG abatement; biomass; thermal plants (v2.1); seismic hazard layer; transport decarbonisation; sea-level rise; wildfire. |
@@ -463,6 +463,7 @@ Full bibliographic details must be confirmed during the literature review before
 
 | Version | Date | Change |
 |---|---|---|
+| 3.1.0 | 2026-12-04 | MINOR (DEC-106): S-05 admits the window 2071-2100 in the `climate_maps` at 0.05 degrees (D-11) as a sensitivity window, by the owner's decision on OQ-118; no existing result, member set or phase contract changes. Item altered: S-05. |
 | 3.0.1 | 2026-12-02 | PATCH (DEC-105): the sentence of Section 12 on where the operational state lives names `docs/STATUS.md` instead of the retired progress file. No item, result definition or phase contract altered. |
 | 3.0.0 | 2026-11-30 | MAJOR (DEC-104): layout of the outputs: one folder per phase with `data`, `tables`, `figures` and `maps`, the same at every cell size; the scale is a suffix of the file names; the summary of a phase lives in its folder; the 0.1 degree manifest is `manifest__0p1.json`. No result definition changes. Items altered: A-08, M-F3-05. <!-- lint: skip --> |
 | 2.0.1 | 2026-11-30 | PATCH (DEC-103): the sentence of Section 4 on the modules M1, M2 and M3 and the rebuilt F7, written five times in a row, is written once. No item altered. |

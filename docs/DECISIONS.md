@@ -109,3 +109,16 @@ Referência: author's authorization of the version bump, limited to this referen
 Fase: all
 Implementa: not applicable
 Substitui: not applicable
+
+## [2026-12-04] DEC-106 - Window 2071-2100 enters the climate maps; outputs architecture
+Tipo: STRUCTURAL_EXTEND
+
+Descrição: (a) OQ-118, owner verdict: the window 2071-2100 enters the `climate_maps` at 0.05 degrees only (D-11 unchanged: no 0.1 degree figures); it stays out of every other phase, member set and result. S-05 is edited (METHODOLOGY 3.1.0). The inputs rsds, tas and sfcWind of 2071-2100 are not on disk (ISIMIP3b blocks 2041-2070 only; the discharge already reaches 2100), so the maps wait for their acquisition. (b) Outputs: active outputs keep their canonical paths (no mass move of the 2,933 files: it would change the paths the manifests and the resumption read); proven historical, superseded or unused artifacts go to an archive tree `_archive/<ISO>/<scale>/<phase>/<run_id>/` with one movement manifest per batch (origin, destination, country, scale, phase, size, SHA-256, reason, consumers, substitute, date); a file leaves the archive only when it is redundant, has no consumer, its substitute is regenerated and validated, and the removal is recorded. Proposal A-08 is used as reference only where it respects these rules.
+
+Justificativa: owner decisions of 2026-12-04 after COMMAND 308.
+
+Referência: OQ-118; METHODOLOGY S-05 and A-08; `docs/STATUS.md` (post-308 items).
+
+Fase: F4
+Implementa: S-05
+Substitui: not applicable

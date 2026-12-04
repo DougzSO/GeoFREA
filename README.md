@@ -1,6 +1,6 @@
 # GeoFREA
 
-GeoFREA is a spatially explicit, open-data framework for the climate adaptation of power supply planning. It measures how climate change redistributes the generation of the existing and planned fleet of a country (hydro, solar, wind), the supply gap this creates and where to add solar and wind, at the lowest cost and risk, to compensate for it. Brazil, India and Portugal are the test cases; the code serves any country with data (PhD thesis, Douglas). The method is `docs/METHODOLOGY.md` (v3.0.1). The operational state (phases, country runs, the COMMAND 308 matrix) is in [`docs/STATUS.md`](docs/STATUS.md).
+GeoFREA is a spatially explicit, open-data framework for the climate adaptation of power supply planning. It measures how climate change redistributes the generation of the existing and planned fleet of a country (hydro, solar, wind), the supply gap this creates and where to add solar and wind, at the lowest cost and risk, to compensate for it. Brazil, India and Portugal are the test cases; the code serves any country with data (PhD thesis, Douglas). The method is `docs/METHODOLOGY.md` (v3.1.0). The operational state (phases, country runs, the COMMAND 308 matrix) is in [`docs/STATUS.md`](docs/STATUS.md).
 
 The results of v1 (tags `v1.0`, `v1.1`) are summarised in [`docs/v1/record.md`](docs/v1/record.md); `git checkout v1.1` with `ci/constraints.txt` reproduces them.
 

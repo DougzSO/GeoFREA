@@ -122,4 +122,4 @@ Any tile, extent, or coverage claim about a country is decided by intersection w
 
 ## Scope reminders
 
-In scope (v2.0): BRA, PRT, IND; hydro, solar and wind fleet; solar PV and onshore wind expansion; five ISIMIP3b models; SSP1-2.6, SSP3-7.0, SSP5-8.5; window 2041-2070 (reference 1995-2014). Out of scope: GHG abatement, biomass, thermal plants (v2.1), seismic, transport decarbonisation, sea-level rise, wildfire, the window 2071-2100 (OQ-118). Do not add code for out-of-scope items.
+In scope (v2.0): BRA, PRT, IND; hydro, solar and wind fleet; solar PV and onshore wind expansion; five ISIMIP3b models; SSP1-2.6, SSP3-7.0, SSP5-8.5; window 2041-2070 (reference 1995-2014). Out of scope: GHG abatement, biomass, thermal plants (v2.1), seismic, transport decarbonisation, sea-level rise, wildfire. The window 2071-2100 is in scope only for the `climate_maps` at 0.05 degrees (OQ-118, DEC-106); it is out of scope for every other phase. Do not add code for out-of-scope items.
