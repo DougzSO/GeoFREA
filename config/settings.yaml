@@ -114,7 +114,7 @@ memory:
 #   none     no PNG at all (the overview table is still written)
 # `summary` is the setting of the development rounds (the member-level maps and the per-layer maps cost most of the time of the map phases);
 # `all` is set for the build of the thesis, and only then. Changing it reruns the map phases and no other.
-figures: summary
+figures: all
 
 # How F5 evaluates the wind capacity factor integral I(A, k) (D-F5-039), a numerical option that does not change the method:
 #   table  the exact integral on a fixed grid (A 0 to 45 m/s every 0.05, k 0.5 to 10 every 0.02), cubic spline; the error against the exact one is
