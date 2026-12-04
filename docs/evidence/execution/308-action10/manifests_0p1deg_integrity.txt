@@ -1,0 +1,4 @@
+﻿Manifest integrity (archived manifest__0p1deg.json), 2026-12-04T15:36:27
+BRA: INTEGRITY_PASS bytes=350244 dst=D:\Douglas\DOUTORADO\_arquivo_GeoFREA\v1\data\outputs\BRA\manifest__0p1deg.json
+IND: INTEGRITY_PASS bytes=291466 dst=D:\Douglas\DOUTORADO\_arquivo_GeoFREA\v1\data\outputs\IND\manifest__0p1deg.json
+PRT: INTEGRITY_PASS bytes=274137 dst=D:\Douglas\DOUTORADO\_arquivo_GeoFREA\v1\data\outputs\PRT\manifest__0p1deg.json

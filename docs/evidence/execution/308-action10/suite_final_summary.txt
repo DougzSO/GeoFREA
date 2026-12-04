@@ -1,0 +1,7 @@
+﻿Full suite after the fix of the 3 stale tests (COMMAND 308, Action 10)
+start 2026-12-04T15:36:55 HEAD 011acbe free_GB=1.38 workers=1(no xdist)
+exit=0 end 2026-12-04T16:24:23
+end 2026-12-04T16:24 (exit 0)
+2578 passed, 2 skipped, 1819 warnings in 2834.79s (0:47:14)
+command: .venv\Scripts\python.exe -m pytest -q -p no:cacheprovider (1 process, no xdist; free RAM 1.38 GB)
+log: _notas_geofrea/v2/308/acao10/20261204_suite_final/pytest_full.txt (external)

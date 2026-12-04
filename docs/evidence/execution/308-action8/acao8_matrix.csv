@@ -1,0 +1,10 @@
+phase,BRA_0p05deg,BRA_0p1deg,IND_0p05deg,IND_0p1deg,PRT_0p05deg,PRT_0p1deg
+climate_forcing,7,3,7,3,7,3
+exploratory_analysis,20,0,20,0,20,0
+external_validation,4,0,4,0,4,0
+hazard_context,2,0,2,0,2,0
+land_eligibility,49,15,49,15,49,15
+lcoe_modeling,30,10,30,10,30,10
+robustness_analysis,120,120,80,80,80,80
+sample_size_convergence,2,2,2,2,2,2
+technical_potential,62,18,70,18,62,18

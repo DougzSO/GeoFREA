@@ -1,0 +1,53 @@
+﻿[
+    {
+        "country":  "BRA",
+        "moved_json_entries":  1,
+        "src":  "D:\\Douglas\\DOUTORADO\\GeoFREA_data\\outputs\\BRA\\manifest__0p1deg.json",
+        "dst":  "D:\\Douglas\\DOUTORADO\\_arquivo_GeoFREA\\v1\\data\\outputs\\BRA\\manifest__0p1deg.json",
+        "bytes":  350244,
+        "sha256_moved_json":  "24c84dc85febb82b38cdf0133b0d28f111dce90cd6d44287bb3d6a00f70fa8a4",
+        "sha256_dst":  "24c84dc85febb82b38cdf0133b0d28f111dce90cd6d44287bb3d6a00f70fa8a4",
+        "sha256_backup":  "24c84dc85febb82b38cdf0133b0d28f111dce90cd6d44287bb3d6a00f70fa8a4",
+        "sha256_pre308":  "24c84dc85febb82b38cdf0133b0d28f111dce90cd6d44287bb3d6a00f70fa8a4",
+        "sha256_snapshot":  "24c84dc85febb82b38cdf0133b0d28f111dce90cd6d44287bb3d6a00f70fa8a4",
+        "dst_eq_moved":  true,
+        "dst_eq_backup":  true,
+        "dst_eq_pre308":  true,
+        "dst_eq_snapshot":  true,
+        "result":  "INTEGRITY_PASS"
+    },
+    {
+        "country":  "IND",
+        "moved_json_entries":  1,
+        "src":  "D:\\Douglas\\DOUTORADO\\GeoFREA_data\\outputs\\IND\\manifest__0p1deg.json",
+        "dst":  "D:\\Douglas\\DOUTORADO\\_arquivo_GeoFREA\\v1\\data\\outputs\\IND\\manifest__0p1deg.json",
+        "bytes":  291466,
+        "sha256_moved_json":  "6edb0e2de6e28fd138b6e5eaeb0a356faf1c929dee3e44caf52d5d9e10b5bf29",
+        "sha256_dst":  "6edb0e2de6e28fd138b6e5eaeb0a356faf1c929dee3e44caf52d5d9e10b5bf29",
+        "sha256_backup":  "6edb0e2de6e28fd138b6e5eaeb0a356faf1c929dee3e44caf52d5d9e10b5bf29",
+        "sha256_pre308":  "6edb0e2de6e28fd138b6e5eaeb0a356faf1c929dee3e44caf52d5d9e10b5bf29",
+        "sha256_snapshot":  "6edb0e2de6e28fd138b6e5eaeb0a356faf1c929dee3e44caf52d5d9e10b5bf29",
+        "dst_eq_moved":  true,
+        "dst_eq_backup":  true,
+        "dst_eq_pre308":  true,
+        "dst_eq_snapshot":  true,
+        "result":  "INTEGRITY_PASS"
+    },
+    {
+        "country":  "PRT",
+        "moved_json_entries":  1,
+        "src":  "D:\\Douglas\\DOUTORADO\\GeoFREA_data\\outputs\\PRT\\manifest__0p1deg.json",
+        "dst":  "D:\\Douglas\\DOUTORADO\\_arquivo_GeoFREA\\v1\\data\\outputs\\PRT\\manifest__0p1deg.json",
+        "bytes":  274137,
+        "sha256_moved_json":  "8de0a500b5e57c881f0078d8101ef053345f650aea6b84844cedef18b2e224b5",
+        "sha256_dst":  "8de0a500b5e57c881f0078d8101ef053345f650aea6b84844cedef18b2e224b5",
+        "sha256_backup":  "8de0a500b5e57c881f0078d8101ef053345f650aea6b84844cedef18b2e224b5",
+        "sha256_pre308":  "8de0a500b5e57c881f0078d8101ef053345f650aea6b84844cedef18b2e224b5",
+        "sha256_snapshot":  "8de0a500b5e57c881f0078d8101ef053345f650aea6b84844cedef18b2e224b5",
+        "dst_eq_moved":  true,
+        "dst_eq_backup":  true,
+        "dst_eq_pre308":  true,
+        "dst_eq_snapshot":  true,
+        "result":  "INTEGRITY_PASS"
+    }
+]

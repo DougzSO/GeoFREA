@@ -1,0 +1,19 @@
+{
+ "files": [
+  {
+   "ingested_at": "2026-12-04T16:29:17Z",
+   "name": "etapa1_pngs.csv",
+   "note": "Action 7 closure: PNG inventory and outputs inventory (CSV)",
+   "sha256": "afd016ddad26234f247cb5c6959ef4d52f35b5e929c0f414f240b560edaae4ad",
+   "size": 84194
+  },
+  {
+   "ingested_at": "2026-12-04T16:29:17Z",
+   "name": "etapa4_inventario_outputs.csv",
+   "note": "Action 7 closure: PNG inventory and outputs inventory (CSV)",
+   "sha256": "e66ed938d6d95e034007a16ae85c8c8064ae89bea4a2d8c22417f19dcfeb0131",
+   "size": 1333953
+  }
+ ],
+ "run_id": "308-action7"
+}

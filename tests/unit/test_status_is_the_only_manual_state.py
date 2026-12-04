@@ -221,7 +221,8 @@ def test_the_308_matrix_is_complete_and_dependency_consistent():
 def test_the_308_section_keeps_prerequisites_and_marks_the_ram_measurement_historical():
     text = text_of_status().split("## COMMAND 308 execution", 1)[1]
     for needle in (
-        "3.5 GB",
+        "1.5 GB",
+        "0.6 GB",
         "Protected Planet API key",
         "GEOFREA_MEMORY_CAPS=0",
         "(i), (iv) and (v)",
@@ -234,8 +235,8 @@ def test_the_308_section_keeps_prerequisites_and_marks_the_ram_measurement_histo
 
 def test_the_308_matrix_check_catches_an_inconsistent_state():
     broken = text_of_status().replace(
-        "| BRA | 0p05deg | Pending IND release and owner authorization |",
-        "| BRA | 0p05deg | Completed; `.ok` confirmed |",
+        "| IND | 0p1deg | Completed; `.ok` confirmed |",
+        "| IND | 0p1deg | Pending |",
     )
     assert matrix_problems(matrix_308(broken)) == ["BRA released before IND"]
     no_ok = text_of_status().replace(

@@ -1,0 +1,4 @@
+rule,src,reason
+c,D:\Douglas\DOUTORADO\GeoFREA_data\outputs\BRA\manifest.json,size 352370 != planned 496829 (live file changed after the plan)
+c,D:\Douglas\DOUTORADO\GeoFREA_data\outputs\IND\manifest.json,size 332098 != planned 438244 (live file changed after the plan)
+c,D:\Douglas\DOUTORADO\GeoFREA_data\outputs\PRT\manifest.json,size 314285 != planned 421487 (live file changed after the plan)

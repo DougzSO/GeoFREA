@@ -1,0 +1,21 @@
+{
+ "tables_scanned": 1240,
+ "by_country_scale": {
+  "BRA_0p05deg": 296,
+  "BRA_0p1deg": 168,
+  "IND_0p05deg": 264,
+  "IND_0p1deg": 128,
+  "PRT_0p05deg": 256,
+  "PRT_0p1deg": 128
+ },
+ "findings": 384,
+ "by_kind": {
+  "INFO:table_count_differs_countries": 3,
+  "INFO:table_missing_in_country": 88,
+  "WARN:all_nan_columns": 182,
+  "WARN:dtype_kind_differs_countries": 17,
+  "WARN:empty_table": 92,
+  "WARN:f1b_sanity_flag": 2
+ },
+ "note": "Equal column names are not evidence of equal physical units; no numeric harmonization was performed."
+}
