@@ -74,15 +74,17 @@ Execution is in an external shell, outside the repository; its evidence is broug
 | IND | 0p05deg | Completed; `.ok` confirmed |
 | IND | 0p1deg | Completed; `.ok` confirmed |
 | BRA | 0p05deg | Completed; `.ok` confirmed |
-| BRA | 0p1deg | Prerequisite BRA 0p05deg satisfied; awaiting owner authorization; not executed |
+| BRA | 0p1deg | Completed; `.ok` confirmed |
 
 - PRT: classes (i), (iv) and (v) of the expected differences were accepted by the owner. Evidence: the preflight report and the CSVs of action 6 (external execution folder, not in the repository).
 - IND 0p05deg: 14 phases `success`, `.ok` at 2026-12-02T18:45:11. Action 6: 277 keys (123 equal, 10 different, 138 only_old, 6 phase_not_run, 0 only_new); the 10 different are 9 summaries (class i) and `forcing_masked` (class iv), the only_old are the four legacy phases (class v). Evidence preserved with SHA-256 in `docs/evidence/execution/308-IND-0p05deg/` (the `.ok` and the action 6 CSV); the release file `IND_liberado.txt` is the owner's and is pending.
 - IND 0p1deg: 10 phases `success`, `.ok` at 2026-12-03T17:01, exit 0, no power event and no change in raw/. Action 6: 193 keys (104 equal, 5 different, 84 only_old, 0 only_new); the 5 different are summaries (class i), the only_old are the four legacy phases (class v). Evidence in `docs/evidence/execution/308-IND-0p1deg/`. Both IND scales are complete; `IND_liberado.txt` is the owner's and is pending.
 - BRA 0p05deg: 14 phases `success`, `.ok` at 2026-12-04T00:44, exit 0, started 2026-12-03T17:13 (about 7.5 h; `grid_alignment` 20,930 s, with waits for free memory), no power event, `raw/` changed only in the authorized GADM mainland files. Action 6: 315 keys (122 equal, 9 different, 178 only_old, 6 phase_not_run, 0 only_new); the 9 different are summaries (class i), the only_old are the four legacy phases (class v). Evidence in `docs/evidence/execution/308-BRA-0p05deg/`. `IND_liberado.txt` issued by the owner's order on 2026-12-03.
+- BRA 0p1deg: `.ok` at 2026-12-04T08:29, exit 0, started 2026-12-04T07:50 (about 39 min), 0 tracebacks, 0 errors, 3 warnings (ERA5 gust native-cell distance; access road not billed for solar and wind). Action 6: 231 keys (102 equal, 5 different, 124 only_old, 0 only_new); the 5 different are summaries (class i), the only_old are `robustness_analysis` (121) and `sample_size_convergence` (3), legacy phases (class v). Evidence in `docs/evidence/execution/308-BRA-0p1deg/`. A power event and a change in `raw/` were not checked in this record.
+- BRA action 6, owner acceptance (2026-12-04): both scales accepted by class only. 0p05deg: 9 different summaries (class i), 178 only_old in four legacy phases (class v), 6 phase_not_run (`external_validation`, `results_synthesis`, not rerun by decision D-7), 0 only_new. 0p1deg as above. Acceptance of the classes is not integral equality between the runs. No new or unexplained difference.
 - Dependency of each scale on the previous one: IND 0p1deg on IND 0p05deg; BRA 0p05deg on the release of IND and the owner's explicit authorization; BRA 0p1deg on BRA 0p05deg.
 - Prerequisites for IND: at least 1.5 GB of free RAM (owner decision, 2026-12-02) and the Protected Planet API key present in the environment or in `.env`.
-- Prerequisites for BRA: the owner's explicit authorization, 1.5 GB free (owner decision, 2026-12-03), `GEOFREA_MEMORY_CAPS=0`, and the release of IND.
+- Prerequisites for BRA: the owner's explicit authorization, 0.6 GB free (owner decision, 2026-12-04; 1.5 GB on 2026-12-03), `GEOFREA_MEMORY_CAPS=0`, and the release of IND.
 - The 1.11 GB RAM measurement is historical (2026-12-02), never a current condition: free RAM is measured before each execution.
 - Not modified by this record: `.ok`, `.divergencia`, `*_liberado.txt`, manifests and evidence of the execution.
 

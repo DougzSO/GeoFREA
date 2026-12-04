@@ -1,0 +1,19 @@
+{
+ "files": [
+  {
+   "ingested_at": "2026-12-04T13:22:41Z",
+   "name": "BRA_0p1deg.ok",
+   "note": "COMMAND 308 BRA 0p1deg: .ok 2026-12-04T08:29 and action 6 CSV (231 keys: 102 equal, 5 different, 124 only_old, 0 only_new); external run, outside the repository",
+   "sha256": "92dcf4baa1b033287e41d3b020ba086966d39f67b34f18dc012b8b6772eb5f78",
+   "size": 21
+  },
+  {
+   "ingested_at": "2026-12-04T13:22:41Z",
+   "name": "BRA_0p1deg.csv",
+   "note": "COMMAND 308 BRA 0p1deg: .ok 2026-12-04T08:29 and action 6 CSV (231 keys: 102 equal, 5 different, 124 only_old, 0 only_new); external run, outside the repository",
+   "sha256": "d3b8e482079edd00f595ef704debcf1eb15617ad08e75ce2cef4649def689a98",
+   "size": 63365
+  }
+ ],
+ "run_id": "308-BRA-0p1deg"
+}
