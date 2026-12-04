@@ -1,0 +1,16 @@
+﻿country,dir,result
+BRA,audit,removed_empty_dir
+BRA,unattended,removed_empty_dir
+BRA,robustness_analysis,removed_empty_dir
+BRA,robustness_analysis__0p1deg,removed_empty_dir
+BRA,exploratory_analysis,removed_empty_dir
+IND,audit,removed_empty_dir
+IND,unattended,removed_empty_dir
+IND,robustness_analysis,removed_empty_dir
+IND,robustness_analysis__0p1deg,removed_empty_dir
+IND,exploratory_analysis,removed_empty_dir
+PRT,audit,removed_empty_dir
+PRT,unattended,removed_empty_dir
+PRT,robustness_analysis,removed_empty_dir
+PRT,robustness_analysis__0p1deg,removed_empty_dir
+PRT,exploratory_analysis,removed_empty_dir
