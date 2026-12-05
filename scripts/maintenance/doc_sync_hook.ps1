@@ -31,6 +31,22 @@ if (-not $python) {
     exit 0
 }
 
+$syncScript = Join-Path $PSScriptRoot 'status_sync.py'
+$syncOutput = & $python -I $syncScript --root $root 2>&1
+$syncCode = $LASTEXITCODE
+if ($syncCode -ne 0) {
+    if ($Event -eq 'Stop') {
+        $active = $false
+        try { $active = [bool](($stdin | ConvertFrom-Json).stop_hook_active) } catch { }
+        if ($active) { '{"systemMessage":"status_sync failed; projection is not confirmed."}' }
+        else { '{"decision":"block","reason":"status_sync failed; projection is not confirmed."}' }
+    }
+    else {
+        '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"status_sync failed; projection is not confirmed."}}'
+    }
+    Write-HookEvent 'error' $syncCode
+    exit 0
+}
 if ($Event -eq 'SessionStart') { $out = & $python -I $script --root $root session-start --hook }
 else { $out = $stdin | & $python -I $script --root $root stop-check }
 $code = $LASTEXITCODE

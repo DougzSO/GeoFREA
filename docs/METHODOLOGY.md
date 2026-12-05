@@ -472,3 +472,11 @@ Full bibliographic details must be confirmed during the literature review before
 ## 2026-12-05 F4 WIND-RATIO AMENDMENT
 
 This amendment supersedes any earlier M-F4-07 wording treating [0.5, 1.5] as an exclusion or masking rule. The interval is diagnostic only. Out-of-interval values remain unchanged in `forcing.parquet` and eligible for downstream calculations. F4 QC reports the count and fraction outside the interval; the denominator is non-null `delta_wind` values in `forcing.parquet`, including the reference member. Missing required forcing data still fail the contract. The empty `forcing_masked.parquet` is retained only for schema compatibility, not as an applied mask. Outputs generated under the former masking semantics must be regenerated before scientific use.
+
+<!-- status-projections:begin -->
+## Automatically projected states from STATUS.md
+
+| ID | State | Current owner note |
+|---|---|---|
+| OQ-043 | CLOSED | Wind-factor interval [0.5, 1.5] is diagnostic only; out-of-range values are preserved. |
+<!-- status-projections:end -->

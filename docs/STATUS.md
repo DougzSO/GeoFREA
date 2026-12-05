@@ -120,3 +120,33 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-119 M1, OQ-121 M2, OQ-122
 **Verified:** OQ-043 targeted tests: 36 passed; targeted Ruff: all checks passed. This is not a full-suite validation.
 
 **Still running at last check:** climate acquisition download processes PID 16320 and PID 13344. Preserve both. After completion, run `verify` and `validate --from-year 2071`. Then finish F4-v2 wiring, F5 integration and regenerate affected outputs under the diagnostic-only wind-factor rule. OQ-118 is resolved in design by DEC-106, not operationally complete. Do not report acquisition, validation, downstream integration or full-suite testing as finished.
+
+<!-- status-ledger:begin -->
+| ID | State | Note |
+|---|---|---|
+| OQ-007 | CLOSED WITH SCOPE LIMITATION | No Tier 1-2 loss functions support quantitative hazard-loss modelling; hazard layers remain contextual. |
+| OQ-013 | DEFERRED | Platform and hosting decisions remain post-publication implementation work. |
+| OQ-043 | CLOSED | Wind-factor interval [0.5, 1.5] is diagnostic only; out-of-range values are preserved. |
+| OQ-057 | CLOSED WITH SCOPE LIMITATION | Validation-source register is incomplete; full independent benchmark validation is not claimed. |
+| OQ-064 | DEFERRED | Resolution sensitivity remains future work; no additional run is claimed. |
+| OQ-072 | CLOSED - ACADEMIC/NON-COMMERCIAL ONLY | FABDEM, REN and OSM source-specific attribution, share-alike, non-commercialisation and ODbL obligations remain applicable. |
+| OQ-078 | CLOSED WITH SCOPE LIMITATION | Linux/fork issue was not reproduced; spawn migration remains deferred. |
+| OQ-095 | DEFERRED | Approximate 1.8x slowdown remains recorded; completed reproduction is not claimed. |
+| OQ-097 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-098 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-099 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-100 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-101 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-102 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-103 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-106 | OPEN | Awaiting the previously documented verdict. |
+| OQ-117 | CLOSED - TRANSIENT CI ANOMALY | Same-commit rerun passed without code changes; monitor future CI. |
+| OQ-118 | RESOLVED IN DESIGN - OPERATIONS PENDING | DEC-106 scopes 2071-2100 to climate_maps at 0.05 degrees; download, verification, validation and F4-v2/F5 integration remain pending. |
+| OQ-119 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-120 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-121 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-122 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-123 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-124 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-125 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+<!-- status-ledger:end -->

@@ -143,3 +143,14 @@ Copied literally by script from the sections "Limitations specific to Group N" o
 ## 2026-12-05 OWNER LIMITATION AMENDMENT
 
 The wind-factor interval [0.5, 1.5] is a diagnostic flag, not a physical validity bound. Out-of-range values are preserved without clipping, masking or correction. Historical F4/F5 outputs generated under the former masking semantics require regeneration. The validation-source register does not constitute full independent benchmark validation. Use of third-party datasets remains academic/non-commercial and subject to source-specific attribution, share-alike, non-commercialisation and ODbL obligations.
+
+<!-- status-projections:begin -->
+## Automatically projected states from STATUS.md
+
+| ID | State | Current owner note |
+|---|---|---|
+| OQ-043 | CLOSED | Wind-factor interval [0.5, 1.5] is diagnostic only; out-of-range values are preserved. |
+| OQ-057 | CLOSED WITH SCOPE LIMITATION | Validation-source register is incomplete; full independent benchmark validation is not claimed. |
+| OQ-072 | CLOSED - ACADEMIC/NON-COMMERCIAL ONLY | FABDEM, REN and OSM source-specific attribution, share-alike, non-commercialisation and ODbL obligations remain applicable. |
+| OQ-078 | CLOSED WITH SCOPE LIMITATION | Linux/fork issue was not reproduced; spawn migration remains deferred. |
+<!-- status-projections:end -->

@@ -35,3 +35,27 @@ The hooks watch the repository only. A run outside it (for example the COMMAND 3
 ## Limits
 
 No heavy test runs from a hook. The tool does not judge scientific meaning; the choice of `NO_UPDATE_REQUIRED` is a recorded, reviewable claim.
+
+## STATUS-driven selective projection (2026-12-05)
+
+`docs/STATUS.md` is the sole manually edited source of task states. Its
+`status-ledger` block is the structured state register. `scripts/maintenance/status_sync.py`
+reads `status_projections` from `docs/DOC_SYNC_MAP.json` and updates only explicitly mapped
+documents and fields. It runs at SessionStart and Stop, but writes nothing when the mapped
+targets are already consistent.
+
+A task absent from the projection map does not trigger edits in unrelated documents.
+Mapped state cells and generated projection blocks are machine-maintained. Scientific prose,
+equations, evidence claims and limitations remain subject to semantic review; the projector
+never invents or rewrites them. The existing `doc_sync.py` continues to detect changes,
+route candidate documents, and require review/classification before finalization.
+
+For the GFB, only the configured `[PR?XIMA]` line of `GFB_PROXIMA_SESSAO.md` is projected
+from the G27 entry in STATUS. The remainder of the historical queue is preserved.
+
+## Projection ownership and collision prevention
+
+Each status table cell has one authoritative STATUS ledger owner. The synchronizer
+validates this rule before writing and fails closed if two ledger entries claim the
+same document row. Multiple related decisions may be projected together into a
+generated status block, rather than competing for one reviewer-matrix status cell.
