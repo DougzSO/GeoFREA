@@ -54,8 +54,30 @@ def _forcing(tmp_path, categorical):
 @pytest.mark.parametrize("categorical", [True, False])
 def test_the_ratio_and_isolated_summaries_equal_the_string_versions(tmp_path, categorical):
     path = _forcing(tmp_path, categorical)
-    assert pipeline._ratio_qc(path) == _reference_ratio_qc(path)
-    assert list(pipeline._ratio_qc(path)) == list(_reference_ratio_qc(path))  # the order of the GCMs, written to members.yaml
+    ratio_qc, _ = pipeline._ratio_qc(path, (0.5, 1.5))
+    assert ratio_qc == _reference_ratio_qc(path)
+    assert list(ratio_qc) == list(_reference_ratio_qc(path))  # the order of the GCMs, written to members.yaml
     got = pipeline._isolated_counts(path)
     assert got == _reference_isolated_counts(path) and list(got) == list(_reference_isolated_counts(path))
     assert "m_cnrm_cm6_1_ssp370_2041_2070" not in got and "m0" in pipeline._member_codes(pd.read_parquet(path)["member"])[1]
+
+
+def test_wind_interval_diagnostic_uses_non_null_factors_as_its_explicit_denominator(tmp_path):
+    path = tmp_path / "forcing.parquet"
+    pd.DataFrame(
+        {
+            "member": ["m0", "m_gfdl_esm4_ssp126_2041_2070", "m_gfdl_esm4_ssp126_2041_2070", "m_no_wind_ssp126_2041_2070"],
+            "delta_rsds": [1.0] * 4,
+            "delta_wind": [1.0, 0.4, 1.8, np.nan],
+        }
+    ).to_parquet(path)
+
+    _, diagnostic = pipeline._ratio_qc(path, (0.5, 1.5))
+
+    assert diagnostic == {
+        "range": [0.5, 1.5],
+        "denominator": 3,
+        "denominator_definition": "non-null delta_wind values in forcing.parquet, including the reference member",
+        "n_outside_range": 2,
+        "fraction_outside_range": 2 / 3,
+    }

@@ -8,7 +8,7 @@ and the provenance of the files its change factors come from (path, sha256, real
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -71,11 +71,11 @@ class Member:
 
 @dataclass(frozen=True)
 class Ensemble:
+    wind_factor_diagnostic_range: tuple[float, float] = field(default=(0.5, 1.5), kw_only=True)
     gcms: tuple[Gcm, ...]
     ssps: tuple[str, ...]
     windows: tuple[tuple[int, int], ...]
     wind_ratio_neighbourhood_cells: int | None = None  # OQ-042, option A
-    wind_factor_valid_range: tuple[float, float] | None = None  # OQ-042, option C
     hazard_windows_available: tuple[
         tuple[int, int], ...
     ] = ()  # windows with ISIMIP3b daily data on disk
@@ -119,9 +119,7 @@ def load_ensemble(experiments_yaml: Path) -> Ensemble:
         ssps=tuple(cfg["ssps"]),
         windows=tuple(_parse_window(w) for w in cfg["windows"]),
         wind_ratio_neighbourhood_cells=cfg.get("wind_ratio_neighbourhood_cells"),
-        wind_factor_valid_range=tuple(cfg["wind_factor_valid_range"])
-        if cfg.get("wind_factor_valid_range")
-        else None,
+        wind_factor_diagnostic_range=tuple(cfg["wind_factor_diagnostic_range"]),
         hazard_windows_available=tuple(
             _parse_window(w) for w in cfg.get("hazard_windows_available", [])
         ),

@@ -302,8 +302,34 @@ def _spike_registry(tmp_path):
 
 
 @pytest.mark.unit
-def test_cells_whose_wind_factor_is_out_of_range_are_masked_declared_and_keep_their_row(tmp_path):
-    """M-F4-07: the row stays with a NaN wind ratio (solar never loses it), the rejected value is declared, nothing is filled."""
+def test_wind_factors_outside_the_diagnostic_interval_are_preserved(tmp_path, monkeypatch):
+    """OQ-043: the interval diagnoses factors but never changes or rejects them."""
+    cells = pd.DataFrame(
+        {"cell_id": [1, 2], "lat_c": [0.0, 0.1], "lon_c": [0.0, 0.1]}
+    )
+    member = next(
+        m
+        for m in mem.resolve_members(ENSEMBLE)
+        if m.member_id == "m_gfdl_esm4_ssp126_2041_2070"
+    )
+    expected = np.array([0.4, 1.8], dtype="float32")
+    monkeypatch.setattr(
+        fc,
+        "member_factor_fields",
+        lambda *args: {
+            "delta_rsds": np.ones(2, dtype="float32"),
+            "dT": np.ones(2, dtype="float32"),
+            "delta_wind": expected.copy(),
+        },
+    )
+    monkeypatch.setattr(fc, "bilinear_to_points", lambda field, lat, lon: field)
+    frame = next(fc.forcing_frames(cells, [member], None))
+    np.testing.assert_array_equal(frame["delta_wind"].to_numpy(), expected)
+
+
+@pytest.mark.unit
+def test_missing_wind_ratio_is_declared_without_interval_masking(tmp_path):
+    """A missing source ratio remains a declared gap; no interval value is masked."""
     reg = _spike_registry(tmp_path)
     cells = fc.country_cells(_mask_raster(tmp_path, [(0, 20, 0, 30)], origin=(3.2, 20.9)))
     members = [
@@ -311,21 +337,14 @@ def test_cells_whose_wind_factor_is_out_of_range_are_masked_declared_and_keep_th
         for m in mem.resolve_members(ENSEMBLE)
         if m.member_id in ("m0", "m_gfdl_esm4_ssp126_2041_2070")
     ]
-    masked: list = []
-
-    frames = list(fc.forcing_frames(cells, members, reg, None, (0.5, 1.5), masked))
+    frames = list(fc.forcing_frames(cells, members, reg))
 
     scen = frames[1]
-    masked_df = pd.concat(masked)
-    assert len(masked_df) > 0 and (masked_df["delta_wind"] > 1.5).all()
     assert len(scen) == len(cells)  # every cell keeps its row
     assert scen["delta_rsds"].notna().all() and scen["dT"].notna().all()
-    nan_wind = set(scen.loc[scen["delta_wind"].isna(), "cell_id"])
-    assert nan_wind == set(masked_df["cell_id"])  # the NaN is exactly the declared mask
-    assert scen["delta_wind"].dropna().between(0.5, 1.5).all()
-    assert (
-        len(frames[0]) == len(cells) and frames[0]["delta_wind"].notna().all()
-    )  # m0 is never masked
+    assert scen["delta_wind"].notna().all()
+    assert (scen["delta_wind"] > 1.5).any()
+    assert len(frames[0]) == len(cells) and frames[0]["delta_wind"].notna().all()
 
 
 @pytest.mark.unit
@@ -337,11 +356,9 @@ def test_the_wind_mask_does_not_apply_to_a_gcm_without_a_wind_channel_and_its_wi
     members = [
         m for m in mem.resolve_members(ENSEMBLE) if m.member_id == "m_miroc6_ssp126_2041_2070"
     ]
-    masked: list = []
+    (frame,) = fc.forcing_frames(cells, members, reg)
 
-    (frame,) = fc.forcing_frames(cells, members, reg, None, (0.5, 1.5), masked)
-
-    assert masked == [] and len(frame) == len(cells)
+    assert len(frame) == len(cells)
     assert (
         frame["delta_wind"].isna().all()
         and frame["delta_rsds"].notna().all()
@@ -371,8 +388,8 @@ def test_isolated_native_cells_are_flagged_and_nothing_is_corrected(tmp_path):
         m for m in mem.resolve_members(ENSEMBLE) if m.member_id == "m_gfdl_esm4_ssp126_2041_2070"
     ]
 
-    (flagged,) = fc.forcing_frames(cells, members, reg, None, None, None, 1.0)
-    (plain,) = fc.forcing_frames(cells, members, reg, None, None, None, None)
+    (flagged,) = fc.forcing_frames(cells, members, reg, dt_isolated_threshold_k=1.0)
+    (plain,) = fc.forcing_frames(cells, members, reg)
 
     assert flagged["dT_isolated_native_cell"].any() and not flagged["dT_isolated_native_cell"].all()
     assert not plain["dT_isolated_native_cell"].any()
@@ -391,12 +408,12 @@ def test_isolated_native_cells_are_flagged_and_nothing_is_corrected(tmp_path):
 
 
 @pytest.mark.unit
-def test_f5_guard_rejects_out_of_range_factors_and_undeclared_absences():
+def test_f5_guard_accepts_out_of_range_factors_and_rejects_undeclared_absences():
     forcing = pd.DataFrame(
         {
             "cell_id": [1, 1, 2, 2],
             "member": ["a", "b", "a", "b"],
-            "delta_wind": [1.0, 1.1, 1.2, np.nan],  # (2, b) is masked: a row with a NaN wind ratio
+            "delta_wind": [0.4, 1.8, 1.2, np.nan],  # out-of-range values are valid; (2, b) is a declared gap
             "delta_rsds": 1.0,
             "dT": 1.0,
         }
@@ -404,27 +421,21 @@ def test_f5_guard_rejects_out_of_range_factors_and_undeclared_absences():
     masked = pd.DataFrame({"cell_id": [2], "member": ["b"], "delta_wind": [9.0]})
     members = ["a", "b"]
 
-    fc.assert_forcing_usable(
-        forcing, masked, [1, 2], members, (0.5, 1.5)
-    )  # complete, declared, in range
+    fc.assert_forcing_usable(forcing, masked, [1, 2], members)
 
     with pytest.raises(fc.ForcingContractError, match="does not declare"):
-        fc.assert_forcing_usable(
-            forcing, masked.iloc[0:0], [1, 2], members, (0.5, 1.5)
-        )  # (2, b) undeclared
+        fc.assert_forcing_usable(forcing, masked.iloc[0:0], [1, 2], members)
     bad = forcing.copy()
-    bad.loc[0, "delta_wind"] = 78.0
-    with pytest.raises(fc.ForcingContractError, match="outside"):
-        fc.assert_forcing_usable(bad, masked, [1, 2], members, (0.5, 1.5))
+    bad = pd.concat([bad, bad.iloc[[0]]], ignore_index=True)
+    with pytest.raises(fc.ForcingContractError, match="duplicated"):
+        fc.assert_forcing_usable(bad, masked, [1, 2], members)
     with pytest.raises(fc.ForcingContractError, match="no row"):
-        fc.assert_forcing_usable(
-            forcing.iloc[:3], masked, [1, 2], members, (0.5, 1.5)
-        )  # a dropped row is never declared
+        fc.assert_forcing_usable(forcing.iloc[:3], masked, [1, 2], members)
 
 
 @pytest.mark.unit
 def test_a_technology_that_does_not_read_wind_is_never_stopped_by_a_wind_mask_or_a_missing_wind_channel():
-    """V-B1: solar reads rsds and dT only, so a NaN or a masked wind ratio does not matter, and a NaN rsds does."""
+    """V-B1: solar reads rsds and dT only, so unavailable wind does not matter, and a NaN rsds does."""
     forcing = pd.DataFrame(
         {
             "cell_id": [1, 1, 2, 2],
@@ -434,7 +445,7 @@ def test_a_technology_that_does_not_read_wind_is_never_stopped_by_a_wind_mask_or
                 np.nan,
                 np.nan,
                 np.nan,
-            ],  # (2, a) masked and undeclared; miroc has no wind channel
+            ],  # (2, a) unavailable and undeclared; miroc has no wind channel
             "delta_rsds": 1.0,
             "dT": 1.0,
         }
@@ -449,12 +460,12 @@ def test_a_technology_that_does_not_read_wind_is_never_stopped_by_a_wind_mask_or
     solar = ("resource_rsds", "resource_tas")
 
     fc.assert_forcing_usable(
-        forcing, empty, [1, 2], ["a", "miroc"], (0.5, 1.5), solar
+        forcing, empty, [1, 2], ["a", "miroc"], solar
     )  # solar keeps every cell-member
     with pytest.raises(fc.ForcingContractError, match="does not declare"):
         fc.assert_forcing_usable(
-            forcing, empty, [1, 2], ["a"], (0.5, 1.5)
+            forcing, empty, [1, 2], ["a"]
         )  # wind needs the declaration
     broken = forcing.assign(delta_rsds=[1.0, np.nan, 1.0, 1.0])
     with pytest.raises(fc.ForcingContractError, match="NaN delta_rsds"):
-        fc.assert_forcing_usable(broken, empty, [1, 2], ["a", "miroc"], (0.5, 1.5), solar)
+        fc.assert_forcing_usable(broken, empty, [1, 2], ["a", "miroc"], solar)

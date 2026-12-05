@@ -32,6 +32,7 @@ from geofrea.climate_acquisition.plan import (
     classify,
     crop_ratios,
     estimate_bytes,
+    manifest_ratios,
 )
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "geofrea" / "climate_acquisition"
@@ -194,8 +195,19 @@ def test_pattern_fallback_uses_the_ukesm_variant_and_the_2014_ceiling(cfg):
 
 
 # ---------------------------------------------------------------- requirement matrix
+def test_extra_future_window_adds_the_2071_2100_blocks_and_keeps_the_others(cfg):
+    c = small_cfg(cfg)
+    assert c["extra_future_windows"] == [{"start": 2071, "end": 2100}]
+    reqs, _ = build_requirements(c, Catalogue(c, FakeNet(c), sleep=no_sleep), ["PRT"])
+    fut = [r for r in reqs if r.scenario == "ssp126" and r.variable == "tas" and r.gcm == "gfdl-esm4"]
+    assert [(r.start_year, r.end_year) for r in fut] == [(2041, 2050), (2051, 2060), (2061, 2070), (2071, 2080)]
+    assert cat_mod.windows_of(c, "historical") == [c["reference_window"]]
+    assert cat_mod.windows_of(c, "ssp126")[1] == {"start": 2071, "end": 2100}
+
+
 def test_matrix_uses_only_daily_inputdata_and_the_window_blocks(cfg):
     c = small_cfg(cfg)
+    c["extra_future_windows"] = []  # the 1991-2014 and 2041-2070 behaviour is unchanged without the extra window
     net = FakeNet(c)
     reqs, _ = build_requirements(c, Catalogue(c, net, sleep=no_sleep), ["BRA", "IND", "PRT"])
     atm = [r for r in reqs if r.family == "atmosphere"]
@@ -455,3 +467,125 @@ def test_the_acquisition_config_is_read_by_no_phase():
     phases = Path(__file__).resolve().parents[2] / "src" / "geofrea"
     users = [p for p in phases.rglob("*.py") if "climate_acquisition" not in p.parts and "climate_acquisition.yaml" in p.read_text(encoding="utf-8")]
     assert users == []
+
+
+# ---------------------------------------------------------------- integrity: quarantine, checksum, publication, idempotence, selection
+def _tree(root):
+    return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file())
+
+
+def test_an_invalid_file_is_quarantined_and_never_promoted(tmp_path, cfg):
+    c = small_cfg(cfg)
+    c["download"]["retries"] = 1
+    net = FakeNet(c)
+    r = _one_req(c, net)
+    dl, man, root = _dl(tmp_path, c, net)
+    dl.validator = lambda req, staged: ["units: 'degC', expected K"]
+    with pytest.raises(DownloadError, match="invalid file kept"):
+        dl.fetch(r)
+    rel = r.rel_path(c["layout"])
+    assert rel not in man.entries and not (root / rel).exists()
+    assert not man.path.exists() or json.loads(man.path.read_text(encoding="utf-8")) == {} or rel not in man.path.read_text(encoding="utf-8")
+    assert list((root / "_staging" / "invalid").glob("*.invalid"))
+    assert not list(root.rglob("*.part"))
+
+
+def test_a_global_file_with_a_wrong_checksum_is_refused(tmp_path, cfg):
+    c = small_cfg(cfg)
+    c["download"]["retries"] = 1
+    net = FakeNet(c)
+    r = dataclasses.replace(_one_req(c, net), global_checksum="00" * 64, global_checksum_type="sha512")
+    net.break_cutout_for.add(r.global_path)
+    net.global_files[f"{c['files_base']}/{r.global_path}"] = b"GLOBAL"
+    dl, man, root = _dl(tmp_path, c, net)
+    with pytest.raises(DownloadError, match="every source failed"):
+        dl.fetch(r)
+    assert not man.entries and not list(root.rglob("*.nc")) and not list(root.rglob("*.global.part"))
+
+
+def test_a_failure_while_publishing_leaves_no_success_and_the_rerun_completes(tmp_path, cfg, monkeypatch):
+    c = small_cfg(cfg)
+    c["download"]["retries"] = 1
+    net = FakeNet(c)
+    first, second = _one_req(c, net), _one_req(c, net, scen="ssp585")
+    dl, man, root = _dl(tmp_path, c, net)
+    assert dl.fetch(first) == "downloaded"
+    rel1 = first.rel_path(c["layout"])
+    before = (root / rel1).read_bytes(), man.entries[rel1]["sha256"]
+    real_add = man.add
+
+    def broken(rel, entry):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(man, "add", broken)
+    with pytest.raises(DownloadError):
+        dl.fetch(second)
+    rel2 = second.rel_path(c["layout"])
+    assert rel2 not in man.entries and not man.is_intact(rel2)
+    monkeypatch.setattr(man, "add", real_add)
+    assert dl.fetch(second) == "downloaded" and man.is_intact(rel2)
+    assert ((root / rel1).read_bytes(), man.entries[rel1]["sha256"]) == before  # the earlier accepted file is untouched
+    assert man.verify() == {k: [] for k in man.verify()}
+
+
+def test_a_rerun_changes_nothing_and_asks_the_server_for_nothing(tmp_path, cfg):
+    c = small_cfg(cfg)
+    net = FakeNet(c)
+    r = _one_req(c, net)
+    dl, _, root = _dl(tmp_path, c, net)
+    dl.fetch(r)
+    snapshot = {p: (root / p).read_bytes() for p in _tree(root) if "_staging" not in p}
+    calls = len(net.calls)
+    assert dl.fetch(r) == "cached"
+    assert len(net.calls) == calls
+    assert {p: (root / p).read_bytes() for p in _tree(root) if "_staging" not in p} == snapshot
+
+
+def test_manifest_ratios_reproduce_the_size_of_the_registered_files(tmp_path, cfg):
+    c = small_cfg(cfg)
+    net = FakeNet(c)
+    r = _one_req(c, net)
+    dl, man, root = _dl(tmp_path, c, net)
+    dl.fetch(r)
+    reqs, _ = build_requirements(c, Catalogue(c, net, sleep=no_sleep), ["IND"])
+    bra = c["bboxes"]["BRA"]
+    ratios = manifest_ratios(reqs, c["layout"], man, bra)
+    assert set(ratios) == {("atmosphere", "tas")}  # only what was actually acquired
+    assert abs(estimate_bytes(r, ratios, bra) - man.entries[r.rel_path(c["layout"])]["size_bytes"]) <= 1
+    assert manifest_ratios(reqs, c["layout"], Manifest(tmp_path / "empty.json", root), bra) == {}
+
+
+class _Session:
+    """Answers the dataset search with a fixed list."""
+
+    def __init__(self, results):
+        self.results = results
+
+    def get(self, url, params=None, timeout=None):
+        return Resp(200, {"results": self.results, "next": None}, url=url)
+
+
+def _dataset(paths, product="InputData", step="daily"):
+    return {"specifiers": {"product": product, "time_step": step},
+            "files": [{"name": p.rsplit("/", 1)[-1], "path": p, "size": 1, "checksum": None, "checksum_type": None} for p in paths]}
+
+
+def test_an_empty_selection_is_a_gap_not_a_download(cfg):
+    c = small_cfg(cfg)
+    only_hourly = _Session([_dataset(["a/x_2041_2050.nc"], "SecondaryInputData", "hourly")])
+    reqs, gaps = build_requirements(c, Catalogue(c, only_hourly, sleep=no_sleep), ["PRT"])
+    assert not [r for r in reqs if r.family == "atmosphere"]
+    assert any(g["family"] == "atmosphere" and "no daily file" in g["reason"] for g in gaps)
+
+
+def test_an_ambiguous_selection_is_a_gap_and_no_dataset_is_chosen(cfg):
+    c = small_cfg(cfg)
+    two = _Session([_dataset(["a/g_r1i1p1f1_w5e5_ssp126_tas_global_daily_2041_2050.nc"]),
+                    _dataset(["b/g_r1i1p1f1_w5e5_ssp126_tas_global_daily_2041_2050.nc"])])
+    with pytest.raises(cat_mod.AmbiguousDatasetError):
+        Catalogue(c, two, sleep=no_sleep).atmosphere_dataset("tas", "gfdl-esm4", "ssp126")
+    reqs, gaps = build_requirements(c, Catalogue(c, two, sleep=no_sleep), ["PRT"])
+    assert not [r for r in reqs if r.family == "atmosphere"]
+    assert any(g["family"] == "atmosphere" and g["reason"].startswith("ambiguous") for g in gaps)
+    same = _Session([_dataset(["a/g_r1i1p1f1_w5e5_ssp126_tas_global_daily_2041_2050.nc"])] * 2)  # a repeated listing is not ambiguous
+    assert Catalogue(c, same, sleep=no_sleep).atmosphere_dataset("tas", "gfdl-esm4", "ssp126") is not None

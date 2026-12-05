@@ -23,7 +23,6 @@ from tests.unit.test_technical_potential_pipeline import (  # noqa: F401  (fixtu
 
 pytestmark = pytest.mark.unit
 
-WIND_RANGE = (0.5, 1.5)
 CHANNELS = ("resource_wind", "resource_tas", "resource_rsds")
 
 
@@ -109,8 +108,8 @@ def test_a_repeated_member_name_takes_the_old_path():
 def test_the_guard_passes_by_member_when_it_passes_on_the_whole_forcing():
     forcing = _forcing(MEMBERS, categories=CATEGORIES)
     whole = forcing.assign(member=forcing["member"].astype(str))
-    assert_forcing_usable(whole, _masked(), CELLS, MEMBERS, WIND_RANGE, CHANNELS)
-    P._assert_usable_by_member(forcing, _masked(), CELLS, MEMBERS, WIND_RANGE, CHANNELS)
+    assert_forcing_usable(whole, _masked(), CELLS, MEMBERS, CHANNELS)
+    P._assert_usable_by_member(forcing, _masked(), CELLS, MEMBERS, CHANNELS)
 
 
 def _message_of(call) -> str:
@@ -121,7 +120,7 @@ def _message_of(call) -> str:
 
 @pytest.mark.parametrize(
     "damage",
-    ["drop_row", "nan_dT", "nan_wind", "wind_out_of_range", "missing_member", "several_members_fail"],
+    ["drop_row", "nan_dT", "nan_wind", "missing_member", "several_members_fail"],
 )
 def test_the_guard_raises_the_same_error_as_on_the_whole_forcing(damage):
     forcing = _forcing(MEMBERS, categories=CATEGORIES)
@@ -132,25 +131,33 @@ def test_the_guard_raises_the_same_error_as_on_the_whole_forcing(damage):
         forcing.loc[(forcing["member"] == "m_c") & (forcing["cell_id"] == 103), "dT"] = np.nan
     elif damage == "nan_wind":
         forcing.loc[(forcing["member"] == "m_b") & (forcing["cell_id"] == 106), "delta_wind"] = np.nan
-    elif damage == "wind_out_of_range":
-        forcing.loc[(forcing["member"] == "m_d") & (forcing["cell_id"] == 109), "delta_wind"] = 9.0
     elif damage == "missing_member":
         members = [*MEMBERS, "m_not_in_forcing"]
-    else:  # a failure of a different kind in two members: the first check of the whole forcing is the one raised
-        forcing.loc[(forcing["member"] == "m_d") & (forcing["cell_id"] == 109), "delta_wind"] = 9.0
+    else:  # failures in two members: the first check of the whole forcing is the one raised
+        forcing.loc[(forcing["member"] == "m_d") & (forcing["cell_id"] == 109), "delta_wind"] = np.nan
         forcing = forcing.drop(index=8)
     whole = forcing.assign(member=forcing["member"].astype(str))
-    old = _message_of(lambda: assert_forcing_usable(whole, _masked(), CELLS, members, WIND_RANGE, CHANNELS))
-    new = _message_of(lambda: P._assert_usable_by_member(forcing, _masked(), CELLS, members, WIND_RANGE, CHANNELS))
+    old = _message_of(lambda: assert_forcing_usable(whole, _masked(), CELLS, members, CHANNELS))
+    new = _message_of(lambda: P._assert_usable_by_member(forcing, _masked(), CELLS, members, CHANNELS))
     assert new == old
+
+
+def test_the_guard_accepts_wind_factors_outside_the_diagnostic_interval():
+    forcing = _forcing(MEMBERS, categories=CATEGORIES)
+    forcing.loc[(forcing["member"] == "m_b") & (forcing["cell_id"] == 103), "delta_wind"] = 0.4
+    forcing.loc[(forcing["member"] == "m_c") & (forcing["cell_id"] == 106), "delta_wind"] = 1.8
+    whole = forcing.assign(member=forcing["member"].astype(str))
+
+    assert_forcing_usable(whole, _masked(), CELLS, MEMBERS, CHANNELS)
+    P._assert_usable_by_member(forcing, _masked(), CELLS, MEMBERS, CHANNELS)
 
 
 def test_a_declared_wind_mask_passes_by_member_too():
     forcing = _forcing(MEMBERS, categories=CATEGORIES)
     forcing.loc[(forcing["member"] == "m_b") & (forcing["cell_id"] == 106), "delta_wind"] = np.nan
     masked = _masked([(106, "m_b")])
-    assert_forcing_usable(forcing.assign(member=forcing["member"].astype(str)), masked, CELLS, MEMBERS, WIND_RANGE, CHANNELS)
-    P._assert_usable_by_member(forcing, masked, CELLS, MEMBERS, WIND_RANGE, CHANNELS)
+    assert_forcing_usable(forcing.assign(member=forcing["member"].astype(str)), masked, CELLS, MEMBERS, CHANNELS)
+    P._assert_usable_by_member(forcing, masked, CELLS, MEMBERS, CHANNELS)
 
 
 def test_the_guard_never_makes_a_string_column_of_the_whole_forcing(monkeypatch):
@@ -163,7 +170,7 @@ def test_the_guard_never_makes_a_string_column_of_the_whole_forcing(monkeypatch)
         return real(frame, *a, **k)
 
     monkeypatch.setattr(P, "assert_forcing_usable", spy)
-    P._assert_usable_by_member(forcing, _masked(), CELLS, MEMBERS, WIND_RANGE, CHANNELS)
+    P._assert_usable_by_member(forcing, _masked(), CELLS, MEMBERS, CHANNELS)
     assert sizes == [len(CELLS)] * len(MEMBERS)  # one member's rows each time, never the whole forcing
 
 

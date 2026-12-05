@@ -34,7 +34,8 @@ def _now() -> str:
 
 class Downloader:
     def __init__(self, cfg: dict, session, root: Path, manifest: Manifest, jobs_path: Path, staging: Path, sleep=time.sleep,
-                 allowed_hosts: set[str] | None = None, log=lambda msg: None):
+                 allowed_hosts: set[str] | None = None, log=lambda msg: None, validator=None):
+        self.validator = validator  # callable(req, staged_path) -> list of problems; None: no check (the CLI passes one)
         self.cfg, self.session, self.root, self.manifest = cfg, session, Path(root), manifest
         self.jobs_path, self.staging, self.sleep = Path(jobs_path), Path(staging), sleep
         self.allowed, self.log = allowed_hosts or set(), log
@@ -172,6 +173,14 @@ class Downloader:
         raise DownloadError(f"{rel}: every source failed ({last}); attempts: {attempts[-6:]}")
 
     def _register(self, req: Requirement, rel: str, staged: Path, url: str, job: str, path: str, mode: str) -> str:
+        if self.validator is not None:
+            problems = self.validator(req, staged)
+            if problems:  # an invalid file never reaches the raw tree: it is isolated in staging/invalid
+                bad = self.staging / "invalid" / (Path(rel).name + ".invalid")
+                bad.parent.mkdir(parents=True, exist_ok=True)
+                staged.replace(bad)
+                detail = "; ".join(problems)
+                raise DownloadError(f"{rel}: invalid file kept at {bad}: {detail}")
         dst = self.root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         staged.replace(dst)  # the final name exists only for a complete file

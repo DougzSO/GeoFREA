@@ -56,7 +56,10 @@ class ForcingSummary(BaseModel):
     forcing_masked: Path
     members: Path
     wind_ratio_neighbourhood_cells: int | None
-    wind_factor_valid_range: tuple[float, float] | None
+    wind_factor_diagnostic_range: tuple[float, float]
+    n_wind_factor_values: int
+    n_wind_factor_outside_range: int
+    wind_factor_outside_range_fraction: float | None
 
 
 class HazardSummary(BaseModel):
@@ -94,7 +97,9 @@ def _member_codes(column: pd.Series) -> tuple[np.ndarray, list[str]]:
     return codes, [str(u) for u in uniques]
 
 
-def _ratio_qc(forcing_path: Path) -> dict:
+def _ratio_qc(
+    forcing_path: Path, diagnostic_range: tuple[float, float]
+) -> tuple[dict, dict]:
     df = pd.read_parquet(forcing_path, columns=["member", "delta_rsds", "delta_wind"])
     codes, members = _member_codes(df["member"])
     gcm_of = {i: m for i, m in enumerate(members)}
@@ -106,7 +111,16 @@ def _ratio_qc(forcing_path: Path) -> dict:
             col: {"min": float(df[col][rows].min()), "max": float(df[col][rows].max())}
             for col in ("delta_rsds", "delta_wind")
         }
-    return out
+    values = df["delta_wind"].dropna().to_numpy(dtype="float64")
+    lo, hi = diagnostic_range
+    outside = int(((values < lo) | (values > hi)).sum())
+    return out, {
+        "range": [lo, hi],
+        "denominator": int(values.size),
+        "denominator_definition": "non-null delta_wind values in forcing.parquet, including the reference member",
+        "n_outside_range": outside,
+        "fraction_outside_range": outside / values.size if values.size else None,
+    }
 
 
 def _isolated_counts(forcing_path: Path) -> dict[str, int]:
@@ -120,7 +134,7 @@ def _isolated_counts(forcing_path: Path) -> dict[str, int]:
 def build_forcing(
     iso: str, experiments_yaml: Path, registry_path: Path | None = None
 ) -> ForcingSummary:
-    """J-3: forcing.parquet, forcing_masked.parquet and members.yaml for `iso`."""
+    """J-3: forcing.parquet, an empty compatibility forcing_masked.parquet, and members.yaml for `iso`."""
     registry = Cmip6Registry.load(
         registry_path or core_paths.fetched_raw("cmip6", "_global") / "cmip6_registry.json"
     )
@@ -134,31 +148,24 @@ def build_forcing(
     out_dir = artifacts_dir(iso)
     forcing_path = out_dir / scaled_name("climate_forcing", "forcing.parquet")
     masked_path = out_dir / scaled_name("climate_forcing", "forcing_masked.parquet")
-    masked: list[pd.DataFrame] = []
     n_rows = write_forcing(
         forcing_frames(
             cells,
             members,
             registry,
             ensemble.wind_ratio_neighbourhood_cells,
-            ensemble.wind_factor_valid_range,
-            masked,
             ensemble.dt_isolated_native_cell_threshold_k,
         ),
         forcing_path,
     )
-    masked_df = (
-        pd.concat(masked, ignore_index=True)
-        if masked
-        else pd.DataFrame(
-            {
-                "cell_id": pd.Series(dtype="int64"),
-                "member": pd.Series(dtype="object"),
-                "delta_wind": pd.Series(dtype="float32"),
-            }
-        )
+    masked_df = pd.DataFrame(
+        {
+            "cell_id": pd.Series(dtype="int64"),
+            "member": pd.Series(dtype="object"),
+            "delta_wind": pd.Series(dtype="float32"),
+            "reason": pd.Series(dtype="object"),
+        }
     )
-    masked_df["reason"] = "delta_wind outside wind_factor_valid_range (OQ-042 option C)"
     masked_df["member"] = masked_df["member"].astype(str)
     masked_df["delta_wind"] = masked_df["delta_wind"].astype("float32")
     write_table(
@@ -168,19 +175,21 @@ def build_forcing(
         row_model=ForcingMaskedRow,
     )
 
+    factor_ranges, wind_range_diagnostic = _ratio_qc(
+        forcing_path, ensemble.wind_factor_diagnostic_range
+    )
     manifest.update(
         {
             "country": iso,
             "n_cells": len(cells),
             "n_rows": n_rows,
             "wind_ratio_neighbourhood_cells": ensemble.wind_ratio_neighbourhood_cells,
-            "wind_factor_valid_range": list(ensemble.wind_factor_valid_range)
-            if ensemble.wind_factor_valid_range
-            else None,
+            "wind_factor_diagnostic_range": list(ensemble.wind_factor_diagnostic_range),
+            "wind_factor_range_diagnostic": wind_range_diagnostic,
             "masked_cell_members": {
                 k: int(v) for k, v in masked_df.groupby("member").size().items()
             },
-            "qc_factor_ranges_after_masking": _ratio_qc(forcing_path),
+            "qc_factor_ranges": factor_ranges,
             "dt_isolated_native_cell_threshold_k": ensemble.dt_isolated_native_cell_threshold_k,
             "dt_isolated_cell_members": _isolated_counts(forcing_path),
         }
@@ -198,7 +207,10 @@ def build_forcing(
         forcing_masked=masked_path,
         members=members_path,
         wind_ratio_neighbourhood_cells=ensemble.wind_ratio_neighbourhood_cells,
-        wind_factor_valid_range=ensemble.wind_factor_valid_range,
+        wind_factor_diagnostic_range=ensemble.wind_factor_diagnostic_range,
+        n_wind_factor_values=wind_range_diagnostic["denominator"],
+        n_wind_factor_outside_range=wind_range_diagnostic["n_outside_range"],
+        wind_factor_outside_range_fraction=wind_range_diagnostic["fraction_outside_range"],
     )
 
 

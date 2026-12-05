@@ -62,6 +62,21 @@ def crop_ratios(reqs: list[Requirement], craei_root: Path | None, local_country:
     return ratios
 
 
+def manifest_ratios(reqs: list[Requirement], layout: dict, manifest: Manifest, ref_bbox: list[float]) -> dict[tuple[str, str], float]:
+    """Crop ratios measured on the files already in the manifest (any country), expressed for the box `ref_bbox`.
+
+    For each registered requirement with a known global size the fraction of the global file per 0.5 degree cell is measured;
+    the mean per (family, variable) is scaled to `ref_bbox`, so `estimate_bytes` applies unchanged. Used when no CRAEI copy is given.
+    """
+    per_cell: dict[tuple[str, str], list[float]] = defaultdict(list)
+    for r in reqs:
+        entry = manifest.entries.get(r.rel_path(layout))
+        if entry and r.global_bytes and manifest.is_intact(r.rel_path(layout)):
+            per_cell[(r.family, r.variable)].append(entry["size_bytes"] / r.global_bytes / grid_cells(list(r.bbox)))
+    cells_ref = grid_cells(ref_bbox)
+    return {k: sum(v) / len(v) * cells_ref for k, v in per_cell.items()}
+
+
 def estimate_bytes(req: Requirement, ratios: dict, ref_bbox: list[float]) -> int | None:
     ratio = ratios.get((req.family, req.variable))
     if ratio is None or not req.global_bytes:

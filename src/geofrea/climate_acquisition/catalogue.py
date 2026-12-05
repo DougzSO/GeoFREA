@@ -20,6 +20,10 @@ class CatalogueError(RuntimeError):
     """The catalogue could not be read after the retries."""
 
 
+class AmbiguousDatasetError(RuntimeError):
+    """The catalogue offers several different datasets for one request; the acquisition never picks one by itself."""
+
+
 class HostError(ValueError):
     """A URL outside isimip.org was requested."""
 
@@ -91,6 +95,9 @@ class Catalogue:
             if d["specifiers"].get("product") == "InputData"
             and d["specifiers"].get("time_step") == self.cfg["atmosphere"]["time_step"]
         ]
+        if len({tuple(sorted(f["path"] for f in d["files"])) for d in found}) > 1:
+            raise AmbiguousDatasetError(
+                f"{len(found)} daily InputData datasets match {variable}/{gcm}/{scenario} with different files; none is chosen")
         return found[0] if found else None
 
     def water_datasets(self, ghm: str, gcm: str, scenario: str, variable: str) -> list[dict]:
@@ -104,6 +111,13 @@ class Catalogue:
         """The global file exists on the files server (used by the pattern fallback)."""
         resp = self.session.head(f"{self.cfg['files_base']}/{path}", timeout=20, allow_redirects=True)
         return resp.status_code == 200
+
+
+def windows_of(cfg: dict, scenario: str) -> list[dict]:
+    """The year spans a scenario needs: the reference window for the historical experiment, else the future windows."""
+    if scenario == cfg["historical_scenario"]:
+        return [cfg["reference_window"]]
+    return [cfg["future_window"], *cfg.get("extra_future_windows", [])]
 
 
 def pattern_paths(cfg: dict, variable: str, gcm: str, scenario: str, start: int, end: int) -> list[str]:
@@ -147,25 +161,28 @@ def build_requirements(cfg: dict, cat: Catalogue, countries: list[str], fallback
     reqs: list[Requirement] = []
     gaps: list[dict] = []
     scenarios = [cfg["historical_scenario"], *cfg["scenarios"]]
-    ref, fut = cfg["reference_window"], cfg["future_window"]
 
     for variable in cfg["atmosphere"]["variables"]:
         for gcm in cfg["gcms"]:
             for scen in scenarios:
-                span = ref if scen == cfg["historical_scenario"] else fut
+                spans = windows_of(cfg, scen)
+                first, last = min(s["start"] for s in spans), max(s["end"] for s in spans)
                 key = f"{variable}/{gcm}/{scen}"
                 try:
                     ds = cat.atmosphere_dataset(variable, gcm, scen)
+                except AmbiguousDatasetError as exc:
+                    gaps.append({"family": ATMOSPHERE, "key": key, "reason": f"ambiguous: {exc}", "urls": list(cat.consulted[-2:])})
+                    continue
                 except CatalogueError:
                     ds = None
                     files = [
                         {"path": p, "name": p.rsplit("/", 1)[-1], "size": 0, "checksum": None, "checksum_type": None}
-                        for p in pattern_paths(cfg, variable, gcm, scen, span["start"], span["end"])
+                        for p in pattern_paths(cfg, variable, gcm, scen, first, last)
                         if cat.head_ok(p)
                     ]
                 else:
                     files = ds["files"] if ds else []
-                files = [f for f in files if overlaps(f["name"], span["start"], span["end"])]
+                files = [f for f in files if any(overlaps(f["name"], s["start"], s["end"]) for s in spans)]
                 if not files:
                     gaps.append({"family": ATMOSPHERE, "key": key, "reason": "no daily file in the catalogue for the window",
                                  "urls": list(cat.consulted[-2:])})

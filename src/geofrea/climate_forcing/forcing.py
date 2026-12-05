@@ -198,18 +198,16 @@ def forcing_frames(
     members: list[Member],
     registry: Cmip6Registry,
     wind_neighbourhood: int | None = None,
-    wind_valid_range: tuple[float, float] | None = None,
-    masked_sink: list[pd.DataFrame] | None = None,
     dt_isolated_threshold_k: float | None = None,
 ) -> Iterator[pd.DataFrame]:
     """One DataFrame per member (`cell_id`, `member`, `delta_rsds`, `dT`, `delta_wind`, `dT_isolated_native_cell`), in member order.
 
-    `delta_wind` is NaN where the wind ratio is not available, and only there:
+    `delta_wind` is NaN where the wind ratio is not available:
 
       - the member's GCM has no wind channel (M-F4-02 item 6): every cell, declared by `channels.resource_wind: false` in `members.yaml`;
-      - with `wind_valid_range` (OQ-042, option C) the cell-member's ratio lies outside the range: it is masked, listed in `masked_sink`
-        (`cell_id`, `member`, `delta_wind`) with the rejected value, and its row is KEPT with a NaN `delta_wind`, so that a technology
-        that does not read the wind ratio never loses the cell-member because of wind. Nothing is replaced by another value.
+      - the source does not provide a usable wind ratio.
+
+    The diagnostic interval in `experiments.yaml` does not alter, mask, reject, or replace `delta_wind`.
 
     `dT_isolated_native_cell` is True where a native cell that the cell's interpolation reads is flagged by `isolated_native_cells` (False
     when no threshold is given). Nothing is corrected.
@@ -270,15 +268,6 @@ def forcing_frames(
             raise ForcingGapError(
                 f"{m.member_id}: {int(bad.sum())} of {len(frame)} cells have no valid change factor"
             )
-        if wind_valid_range is not None and m.gcm.wind_channel:
-            lo, hi = wind_valid_range
-            invalid = (frame["delta_wind"] < lo) | (frame["delta_wind"] > hi)
-            if invalid.any():
-                if masked_sink is not None:
-                    masked_sink.append(
-                        frame.loc[invalid, ["cell_id", "member", "delta_wind"]].copy()
-                    )
-                frame.loc[invalid, "delta_wind"] = np.float32("nan")
         yield frame
 
 
@@ -307,7 +296,7 @@ def write_forcing(frames: Iterator[pd.DataFrame], out_path: Path) -> int:
 
 
 class ForcingContractError(ValueError):
-    """The forcing a consumer reads breaks the contract: a factor out of range or an undeclared absence (A-09)."""
+    """The forcing a consumer reads breaks its row-integrity or required-channel contract (A-09)."""
 
 
 def assert_forcing_usable(
@@ -315,25 +304,24 @@ def assert_forcing_usable(
     masked: pd.DataFrame,
     candidate_cell_ids,
     members: list[str],
-    wind_valid_range: tuple[float, float],
     channels: tuple[str, ...] = ("resource_wind",),
 ) -> None:
-    """Guard F5 calls before using the forcing of a country (OQ-042 option C; M-F4-07).
+    """Guard F5 calls before using the forcing of a country (M-F4-06, M-F4-07).
 
     `members` are the members that carry the `channels` the technology reads (M-F4-06); a member without a channel is absent by
     declaration in `members.yaml` and is not asked for. Raises ForcingContractError if (1) a candidate cell-member has no row in
-    `forcing`, (2) a factor a channel reads is NaN where it is not a declared mask, or (3) a `delta_wind` read by the wind channel is
-    outside `wind_valid_range`. A row with a NaN `delta_wind` is valid for a technology that does not read wind.
+    `forcing`, (2) a candidate cell-member is duplicated, or (3) a required factor is missing. A row with a NaN `delta_wind` is valid
+    for a technology that does not read wind; values outside the diagnostic interval are valid and unchanged.
     """
-    lo, hi = wind_valid_range
     cand = pd.Index(np.asarray(candidate_cell_ids)).unique()
     f = forcing[forcing["cell_id"].isin(cand) & forcing["member"].astype(str).isin(members)]
     expected = len(cand) * len(members)
-    present = f[["cell_id", "member"]].drop_duplicates()
-    if len(present) != expected:
+    if f.duplicated(["cell_id", "member"]).any():
+        raise ForcingContractError("forcing.parquet has duplicated candidate cell-members")
+    if len(f) != expected:
         raise ForcingContractError(
-            f"{expected - len(present)} candidate cell-members have no row in forcing.parquet (a row is kept for every cell-member; "
-            "only the wind ratio can be NaN, declared in forcing_masked.parquet)"
+            f"{expected - len(f)} candidate cell-members have no row in forcing.parquet (a row is kept for every cell-member; "
+            "only an unavailable wind ratio can be NaN)"
         )
     for channel, column in (("resource_rsds", "delta_rsds"), ("resource_tas", "dT")):
         if channel in channels and f[column].isna().any():
@@ -354,10 +342,4 @@ def assert_forcing_usable(
         if len(undeclared):
             raise ForcingContractError(
                 f"{len(undeclared)} candidate cell-members have a NaN delta_wind that forcing_masked.parquet does not declare"
-            )
-        bad = f[(wind < lo) | (wind > hi)]
-        if len(bad):
-            raise ForcingContractError(
-                f"{len(bad)} candidate cell-members have delta_wind outside {wind_valid_range} "
-                f"(e.g. {bad['member'].astype(str).iloc[0]}, {bad['delta_wind'].max():.2f}); mask them (OQ-042) before F5"
             )

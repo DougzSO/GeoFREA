@@ -114,3 +114,9 @@ The hook wrapper writes `.claude/doc-sync-events.jsonl` (local, untracked) at ev
 ## References
 
 Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-119 M1, OQ-121 M2, OQ-122 M3). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
+
+## 2026-12-05 OPERATIONAL CLOSEOUT
+
+**Verified:** OQ-043 targeted tests: 36 passed; targeted Ruff: all checks passed. This is not a full-suite validation.
+
+**Still running at last check:** climate acquisition download processes PID 16320 and PID 13344. Preserve both. After completion, run `verify` and `validate --from-year 2071`. Then finish F4-v2 wiring, F5 integration and regenerate affected outputs under the diagnostic-only wind-factor rule. OQ-118 is resolved in design by DEC-106, not operationally complete. Do not report acquisition, validation, downstream integration or full-suite testing as finished.

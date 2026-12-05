@@ -452,7 +452,6 @@ def _assert_usable_by_member(
     masked: pd.DataFrame,
     cell_ids: np.ndarray,
     members: list[str],
-    wind_valid_range: tuple[float, float],
     channels: tuple[str, ...],
 ) -> None:
     """`assert_forcing_usable` on one member at a time, so the guard never turns the whole `member` column into strings.
@@ -471,10 +470,10 @@ def _assert_usable_by_member(
                 view = forcing[codes == index[member]]
             else:
                 view = forcing.iloc[:0]
-            assert_forcing_usable(view, masked, cell_ids, [member], wind_valid_range, channels)
+            assert_forcing_usable(view, masked, cell_ids, [member], channels)
     except ForcingContractError:
         whole = forcing.assign(member=forcing["member"].astype(str))
-        assert_forcing_usable(whole, masked, cell_ids, members, wind_valid_range, channels)
+        assert_forcing_usable(whole, masked, cell_ids, members, channels)
         raise  # the whole forcing passes although a member failed: cannot happen; do not hide it
 
 
@@ -510,7 +509,6 @@ def build_technology_potential(
     forcing_path: Path,
     forcing_masked_path: Path,
     members: Sequence[str],
-    wind_valid_range: tuple[float, float],
     out_dir: Path,
     input_ranges: Mapping[str, InputRange],
     production: bool = False,
@@ -525,15 +523,15 @@ def build_technology_potential(
     Implements: M-F5-01 to M-F5-06, M-F4-07.
 
     The members of the technology are those whose `members.yaml` channels include the ones its capacity-factor model reads (`member_channels`;
-    a member that declares no entry carries every channel). A member without the channel is absent by declaration, not masked (M-F4-06), and
-    a technology that does not read the wind ratio keeps a cell-member whose wind ratio is masked.
+    a member that declares no entry carries every channel). A member without the channel is absent by declaration (M-F4-06). Wind factors
+    outside the diagnostic interval remain available to wind technologies.
 
     A model with `aggregation == "pixel"` (wind, D-F5-038) reads the pixel eligible fraction of each scenario from `eligibility_dir` and the
     resource rasters from `siting_dir`, and the capacity factor of a cell is the eligible-area-weighted mean of its pixel capacity factors.
 
     Raises:
         InputRangeError: a resource or distance value of a candidate cell is outside its sanity range (V-04); raised before any output.
-        ForcingContractError: a candidate cell-member is neither in the forcing nor declared masked, or a factor is out of range.
+        ForcingContractError: a candidate cell-member is missing, duplicated, or lacks a required factor.
         CfModelError: a capacity factor outside [0, 1], or a forcing member not listed in `members.yaml`.
     """
     tech = resolved.technology
@@ -566,7 +564,7 @@ def build_technology_potential(
         # the forcing guard comes first: nothing is computed on a forcing that breaks the contract (M-F4-07)
         if coded:
             _assert_usable_by_member(
-                forcing, masked, frame["cell_id"].to_numpy(), list(members), wind_valid_range, channels
+                forcing, masked, frame["cell_id"].to_numpy(), list(members), channels
             )
         else:
             assert_forcing_usable(
@@ -574,7 +572,6 @@ def build_technology_potential(
                 masked,
                 frame["cell_id"].to_numpy(),
                 list(members),
-                wind_valid_range,
                 channels,
             )
         candidates[scenario] = frame
@@ -869,10 +866,8 @@ def build_potential(
     if failures:
         raise MissingParameterError(iso, ", ".join(run_technologies), failures)
 
-    ensemble = load_ensemble(experiments_yaml)
+    _ensemble = load_ensemble(experiments_yaml)
     land_availability = load_land_availability(experiments_yaml)
-    if ensemble.wind_factor_valid_range is None:
-        raise CfModelError("experiments.yaml has no wind_factor_valid_range (M-F4-07)")
     candidates_dir = candidates_dir or core_paths.output_dir(iso, "land_eligibility", "data")
     climate_dir = climate_dir or core_paths.output_dir(iso, "climate_forcing", "data")
     siting_dir = siting_dir or core_paths.output_dir(iso, "siting_layers", "data")
@@ -910,7 +905,6 @@ def build_potential(
             forcing_path=forcing_path,
             forcing_masked_path=masked_path,
             members=members,
-            wind_valid_range=ensemble.wind_factor_valid_range,
             out_dir=Path(out_dir),
             input_ranges=ranges,
             production=production,

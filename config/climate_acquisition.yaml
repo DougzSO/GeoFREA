@@ -14,6 +14,10 @@ historical_scenario: historical
 # Windows (S-05). The files are decade blocks; every block that overlaps a window is acquired.
 reference_window: {start: 1995, end: 2014}
 future_window: {start: 2041, end: 2070}
+# Further future windows: the decade blocks that overlap one of them are acquired for the future scenarios, from the same
+# dataset (same round, bias adjustment, member and grid) as the blocks above. 2071-2100: OQ-118, DEC-106 (climate maps only).
+extra_future_windows:
+  - {start: 2071, end: 2100}
 
 # west, east, south, north (degrees), the boxes cut on the ISIMIP server.
 bboxes:
