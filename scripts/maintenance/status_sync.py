@@ -74,8 +74,21 @@ def replace_table_status(path: Path, row_key: str, state: str, root: Path) -> bo
     text = path.read_text(encoding="utf-8-sig")
     lines = text.splitlines(keepends=True)
 
+    # The generated projection block is never a table owned by a row: scanning
+    # it would find the rows projected by an earlier run and hide them from the
+    # block rebuild.
+    in_block: set[int] = set()
+    inside = False
+    for i, raw in enumerate(lines):
+        if PROJECTION_BEGIN in raw:
+            inside = True
+        if inside:
+            in_block.add(i)
+        if PROJECTION_END in raw:
+            inside = False
+
     for hi, header_line in enumerate(lines):
-        if not header_line.lstrip().startswith("|"):
+        if hi in in_block or not header_line.lstrip().startswith("|"):
             continue
 
         header = [
@@ -95,7 +108,7 @@ def replace_table_status(path: Path, row_key: str, state: str, root: Path) -> bo
 
         for ri in range(hi + 1, len(lines)):
             line = lines[ri]
-            if not line.lstrip().startswith("|"):
+            if ri in in_block or not line.lstrip().startswith("|"):
                 break
 
             cells = [x.strip() for x in line.strip().strip("|").split("|")]

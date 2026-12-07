@@ -47,7 +47,8 @@ targets are already consistent.
 A task absent from the projection map does not trigger edits in unrelated documents.
 Mapped state cells and generated projection blocks are machine-maintained. Scientific prose,
 equations, evidence claims and limitations remain subject to semantic review; the projector
-never invents or rewrites them. The existing `doc_sync.py` continues to detect changes,
+never invents or rewrites them. The generated projection block is never scanned as a table
+owning a row, so two consecutive runs produce identical bytes. The existing `doc_sync.py` continues to detect changes,
 route candidate documents, and require review/classification before finalization.
 
 For the GFB, only the configured `[PR?XIMA]` line of `GFB_PROXIMA_SESSAO.md` is projected

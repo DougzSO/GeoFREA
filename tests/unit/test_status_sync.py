@@ -73,6 +73,44 @@ def test_only_mapped_documents_are_updated_and_projection_is_idempotent(tmp_path
     assert status_sync.sync_project(root) == []
 
 
+def test_projection_block_is_byte_stable_and_keeps_earlier_entries(tmp_path):
+    import json
+
+    root, _queue = fixture_repo(tmp_path)
+    status = root / "docs" / "STATUS.md"
+    map_path = root / "docs" / "DOC_SYNC_MAP.json"
+    oq_path = root / "docs" / "OPEN_QUESTIONS.md"
+
+    def add(key):
+        status.write_text(
+            status.read_text(encoding="utf-8").replace(
+                "<!-- status-ledger:end -->",
+                f"| {key} | CLOSED | note {key} |\n<!-- status-ledger:end -->",
+            ),
+            encoding="utf-8",
+        )
+        mapping = json.loads(map_path.read_text(encoding="utf-8"))
+        mapping["status_projections"][key] = [
+            {"path": "docs/OPEN_QUESTIONS.md", "row_key": key, "mode": "table_or_block"}
+        ]
+        map_path.write_text(json.dumps(mapping), encoding="utf-8")
+
+    add("OQ-51")
+    status_sync.sync_project(root)
+    after_first = oq_path.read_bytes()
+    assert status_sync.sync_project(root) == []
+    assert oq_path.read_bytes() == after_first
+
+    # A later entry must not drop the rows projected earlier.
+    add("OQ-52")
+    status_sync.sync_project(root)
+    text = oq_path.read_text(encoding="utf-8")
+    assert "| OQ-51 | CLOSED |" in text and "| OQ-52 | CLOSED |" in text
+    after_second = oq_path.read_bytes()
+    assert status_sync.sync_project(root) == []
+    assert oq_path.read_bytes() == after_second
+
+
 def test_external_queue_must_be_inside_configured_root(tmp_path):
     root, _queue = fixture_repo(tmp_path, safe_root=False)
     try:
