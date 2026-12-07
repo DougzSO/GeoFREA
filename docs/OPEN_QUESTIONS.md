@@ -2,7 +2,7 @@
 
 Unresolved items only. When an item is resolved, record the resolution in the relevant phase record, update `docs/METHODOLOGY.md` only if authorized, and delete the item here.
 
-Entry fields: blocking phase, question, resolution protocol, owner, status (`open`, `research_in_progress`, `awaiting_verdict`).
+Entry fields: blocking phase, question, resolution protocol, owner, status (`open`, `research_in_progress`, `awaiting_verdict`, or a state of the ledger of `docs/STATUS.md`, which `scripts/maintenance/status_sync.py` writes into the table: `OPEN`, `DEFERRED`, `CLOSED WITH SCOPE LIMITATION`, `CLOSED - ACADEMIC/NON-COMMERCIAL ONLY`, `CLOSED - TRANSIENT CI ANOMALY`, `RESOLVED IN DESIGN - OPERATIONS PENDING`).
 
 | ID | Blocks | Question | Resolution protocol | Owner | Status |
 |---|---|---|---|---|---|

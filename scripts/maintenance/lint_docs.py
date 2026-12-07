@@ -38,7 +38,18 @@ TEXT_SUFFIXES = {".md", ".py", ".yml", ".yaml", ".json", ".txt", ".toml"}
 SKIP_PARTS = {"__pycache__", ".git", ".venv", "node_modules", "outputs"}
 EXCLUDED_DOCS = ("docs/DECISIONS.md", "docs/evidence/", "docs/v1/", "docs/thesis/")
 PATH_PREFIXES = ("config/", "docs/", "src/", "tests/", "scripts/", ".github/")
-OQ_STATUSES = ("open", "research_in_progress", "awaiting_verdict")
+OQ_STATUSES = (
+    "open",
+    "research_in_progress",
+    "awaiting_verdict",
+    # the states of the ledger of STATUS.md, which status_sync.py writes into the table
+    "OPEN",
+    "DEFERRED",
+    "CLOSED WITH SCOPE LIMITATION",
+    "CLOSED - ACADEMIC/NON-COMMERCIAL ONLY",
+    "CLOSED - TRANSIENT CI ANOMALY",
+    "RESOLVED IN DESIGN - OPERATIONS PENDING",
+)
 CONFORMANCE_HEADER = "| Item | Requirement | Implementation (module:function) | Test | Status |"
 
 SELF_FILES = ("scripts/maintenance/lint_docs.py", "tests/unit/test_docs_lint.py")
@@ -289,8 +300,13 @@ def check_open_questions(corpus: dict[str, str]) -> list[Failure]:
     if text is None:
         return []
     out: list[Failure] = []
+    projected = False  # the block written by status_sync.py has the columns ID, State, note: it is not a row of the table
     for n, line in enumerate(text.splitlines(), 1):
-        if re.match(r"^\| OQ-\d+ \|", line):
+        if "<!-- status-projections:begin -->" in line:
+            projected = True
+        elif "<!-- status-projections:end -->" in line:
+            projected = False
+        if not projected and re.match(r"^\| OQ-\d+ \|", line):
             status = re.split(r"(?<!\\)\|", line)[-2].strip()
             if status not in OQ_STATUSES:
                 out.append(
