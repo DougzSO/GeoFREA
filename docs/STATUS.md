@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-06. Methodology version: 3.2.0. Current milestone: V2-0.
+Last updated: 2026-12-07. Methodology version: 3.2.0. Current milestone: V2-0.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -124,6 +124,7 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-119 M1, OQ-121 M2, OQ-122
 **Still running at last check:** climate acquisition download processes PID 16320 and PID 13344. Preserve both. After completion, run `verify` and `validate --from-year 2071`. Then finish F4-v2 wiring, F5 integration and regenerate affected outputs under the diagnostic-only wind-factor rule. OQ-118 is resolved in design by DEC-106, not operationally complete. Do not report acquisition, validation, downstream integration or full-suite testing as finished.
 
 - Promotion of DEC-107 (2026-12-06/07): BRA, PRT and IND regenerated at 0.05 degrees (F4, F5, F6 and dependents) after archiving the previous outputs (`_archive/<ISO>/0p05+0p1/pre-oq043-promotion-20261206/`, SHA-256 manifest). PRT and IND: 78 of 78 parquet files identical to the archived ones, only the additive `member_flags` column is new. The 0.1 degree scale is not regenerated (V-07 scale check pending). Not committed.
+- 0.1 degree regeneration (2026-12-07, DEC-108, not committed): PRT, IND and BRA regenerated (external_inputs, climate_forcing, hazard_context, technical_potential, lcoe_modeling; no figures, D-11), exit 0, 10 phases `success` each; differences against the archive are DEC-107 classes only; ruff clean, synthetic end-to-end and hand validators passed, suite 2,635 passed and 2 skipped. Evidence: `docs/evidence/oq118_123/`. The V-07 scale check itself is not claimed.
 
 <!-- status-ledger:begin -->
 | ID | State | Note |
@@ -145,12 +146,12 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-119 M1, OQ-121 M2, OQ-122
 | OQ-103 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-106 | OPEN | Awaiting the previously documented verdict. |
 | OQ-117 | CLOSED - TRANSIENT CI ANOMALY | Same-commit rerun passed without code changes; monitor future CI. |
-| OQ-118 | RESOLVED IN DESIGN - OPERATIONS PENDING | DEC-106 scopes 2071-2100 to climate_maps at 0.05 degrees; download, verification, validation and F4-v2/F5 integration remain pending. |
+| OQ-118 | CLOSED WITH SCOPE LIMITATION | Acquisition and validation of 2071-2100 verified; F4-v2 wiring and ISIMIP3b 2071-2100 climate_maps not done (DEC-108, L-264). |
 | OQ-119 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-120 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-121 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-122 | OPEN | Awaiting the previously documented owner/evidence disposition. |
-| OQ-123 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-123 | CLOSED WITH SCOPE LIMITATION | tasmax and pr exist for three models and 2041-2070 only; no data invented (DEC-108, L-265). |
 | OQ-124 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-125 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 <!-- status-ledger:end -->

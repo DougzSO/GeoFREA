@@ -135,3 +135,16 @@ Referência: OQ-042, OQ-043, M-F4-07, DEC-106.
 Fase: F4
 Implementa: M-F4-07
 Substitui: not applicable
+
+## [2026-12-07] DEC-108 - 0.1 degree regenerated; OQ-118 and OQ-123 closed with scope limitation
+Tipo: STRUCTURAL_EXTEND
+
+Descrição: (a) PRT, IND and BRA were regenerated at 0.1 degrees (external_inputs, climate_forcing, hazard_context, technical_potential, lcoe_modeling; `climate_maps` and `overview` not run, D-11) from the archived state of DEC-107; 0.05 degree outputs untouched; evidence in `docs/evidence/oq118_123/`. The differences against the archive are the DEC-107 classes only. (b) OQ-118 (owner, 2026-12-07: close what is verifiable, the rest as limitation): acquisition, `verify`, validation, member key, wind factor and flag, F4 v1/v2 coexistence and the F5/F6 interface are verified; wiring of F4 v2 and the 2071-2100 `climate_maps` on ISIMIP3b are not done and go to L-264. (c) OQ-123: `tasmax` and `pr` are acquired for three models and 2041-2070 only; no data invented; the gap is L-265.
+
+Justificativa: owner verdict of 2026-12-07 and the check of the files on disk.
+
+Referência: OQ-118, OQ-123, DEC-106, DEC-107, L-264, L-265.
+
+Fase: F4
+Implementa: S-05, M-F1-04
+Substitui: not applicable
