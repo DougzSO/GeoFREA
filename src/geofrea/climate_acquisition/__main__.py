@@ -151,8 +151,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--craei-manifest", default=os.environ.get("CRAEI_EXTENSION_MANIFEST"), help="read-only CRAEI manifest_extension_b12.json")
     ap.add_argument("--countries", nargs="*")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--config", type=Path, default=None, help="acquisition configuration (default: config/climate_acquisition.yaml)")
     args = ap.parse_args(argv)
-    cfg = load_config()
+    cfg = load_config(args.config)
     return {"plan": cmd_plan, "copy-local": cmd_copy_local, "download": cmd_download, "verify": cmd_verify, "validate": cmd_validate}[args.command](args, cfg) or 0
 
 

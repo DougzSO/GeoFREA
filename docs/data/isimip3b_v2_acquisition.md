@@ -11,7 +11,7 @@ The package `src/geofrea/climate_acquisition/` acquires the ISIMIP3b data that M
 
 The boxes are cut on the ISIMIP server (`cutout_bbox`): BRA [-74.5, -34.0, -34.5, 6.0], IND [68.0, 98.0, 6.0, 37.5], PRT [-31.5, -6.0, 32.5, 42.5] (west, east, south, north). The native grid is 0.5 degree.
 
-Human-forcing scenario of the water files: `histsoc` in the historical experiment and the `2015soc` variant the server publishes for each pair in the SSPs. Which scenario M1 uses for the relative change of discharge is OQ-125.
+Human-forcing scenario of the water files: `histsoc` in the historical experiment and the `2015soc` variant the server publishes for each pair in the SSPs. The historical `2015soc` experiment of watergap2-2e, h08 and miroc-integ-land is acquired separately, download pending verification (`config/climate_acquisition_2015soc.yaml`, manifest `isimip3b_v2_2015soc_manifest.json`, `python -m geofrea.climate_acquisition <plan|download|verify> --config config/climate_acquisition_2015soc.yaml`; the file names carry `2015soc`, so no `histsoc` file is touched), so the relative change of discharge of M1 isolates the climate signal (DEC-111). cwatm has no `2015soc` historical file and does not enter the water metrics of M1 (L-270).
 
 ## Files and layout
 
