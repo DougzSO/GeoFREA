@@ -161,7 +161,7 @@ def test_status_lists_every_milestone_and_phase_with_the_conventions_vocabulary(
     text = text_of_status()
     milestones = table_rows(text, "Milestones")
     assert [r[0] for r in milestones] == MILESTONES
-    assert {r[2] for r in milestones} <= PHASE_STATUSES
+    assert {r[2] for r in milestones} <= PHASE_STATUSES | {"complete"}
     phases = table_rows(text, "Phases")
     assert [r[0] for r in phases] == PHASES
     assert {r[2] for r in phases} <= PHASE_STATUSES

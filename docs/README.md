@@ -4,11 +4,11 @@ Index of the documents of GeoFREA v2. The documents describe the current state o
 
 | Document | What it is |
 |---|---|
-| `METHODOLOGY.md` | The method and the architecture, version 3.2.0: the single source of truth. Rules `M-`, `U-`, `A-`, `V-`, `S-`, thesis outputs `T-`. |
+| `METHODOLOGY.md` | The method and the architecture, version 3.3.0: the single source of truth. Rules `M-`, `U-`, `A-`, `V-`, `S-`, thesis outputs `T-`. |
 | `DECISIONS.md` | Decisions of v2, append-only, from DEC-001 ("GeoFREA v2 adopted"). |
 | `OPEN_QUESTIONS.md` | Unresolved items only. |
 | `LIMITATIONS.md` | Declared limitations and every Tier 3 value, one line each. |
-| `CONVENTIONS.md` | How code, records and tests are written. |
+| `CONVENTIONS.md` | How code, records and tests are written; the status vocabulary of `STATUS.md`. |
 | `PIPELINE_GUIDE.md` | How the pipeline runs: the graph, when a phase resumes, what each phase costs, the commands. |
 | `STATUS.md` | The central panel: the only manual source of operational state (milestones, phases, country runs, COMMAND 308 matrix). Start here. |
 | `DOC_SYNC_POLICY.md` | How documentation is kept synchronized with the repository (cycle, hooks, external evidence). |
