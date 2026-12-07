@@ -88,6 +88,7 @@ from geofrea.climate_forcing.pipeline import (
     build_hazard_context,
     build_maps,
 )
+from geofrea.climate_forcing_v2.pipeline import ForcingSummaryV2, HazardSummaryV2
 from geofrea.config_models.audit import AuditConfig, AuditInputs
 from geofrea.config_models.land_availability import (
     elevation_sensitivity_m,
@@ -553,6 +554,19 @@ def _register_aligned_rasters(context: PhaseContext, result: GridAlignmentResult
         context.register_artifact("reference_grid", grid_definition, "1.0")
 
 
+# The forcing chain requested on the command line (`--f4-version`): `auto` is ISIMIP3b (v2, the chain of the thesis, OQ-126) for a real country and
+# CMIP6 (v1, legacy) for a synthetic fixture country, whose fixture has no ISIMIP3b atmosphere crops (L-269).
+F4_VERSION_REQUEST = "auto"
+
+
+def f4_chain(country_code: str | None) -> str:
+    """`v1` or `v2`: the forcing chain the phases F4 of `country_code` run."""
+    if F4_VERSION_REQUEST != "auto":
+        return F4_VERSION_REQUEST
+    synthetic = bool(country_code and load_countries(COUNTRIES_YAML).get(country_code, {}).get("synthetic_fixture_root"))
+    return "v1" if synthetic else "v2"
+
+
 def _build_phase_specs(
     resolutions: ResolutionsConfig,
     distance_cap_km: float,
@@ -704,27 +718,44 @@ def _build_phase_specs(
         _register_json_artifact(context, "external_inputs", report)
         return report
 
-    def climate_forcing_run(context: PhaseContext) -> ForcingSummary:
-        """F4 (J-3): per-cell change factors for every member, the masked cell-members and members.yaml."""
-        result = build_forcing(context.country_code, EXPERIMENTS_YAML)
+    use_v2 = f4_chain(country_code) == "v2"
+
+    def climate_forcing_run(context: PhaseContext):
+        """F4 (J-3): per-cell change factors for every member, the masked cell-members and members.yaml (ISIMIP3b chain, or CMIP6 with `--f4-version v1`)."""
+        if use_v2:
+            from geofrea.climate_forcing_v2 import pipeline as v2
+
+            result = v2.forcing_summary(v2.build_forcing_v2(context.country_code, EXPERIMENTS_YAML, root=context.outputs_dir))
+            context.register_artifact("forcing_sensitivity_2071_2100", result.forcing_sensitivity, "1.0")
+            context.register_artifact("members_sensitivity_2071_2100", result.members_sensitivity, "1.0")
+        else:
+            result = build_forcing(context.country_code, EXPERIMENTS_YAML)
         context.register_artifact("forcing", result.forcing, "1.0")
         context.register_artifact("forcing_masked", result.forcing_masked, "1.0")
         context.register_artifact("members", result.members, "1.0")
         return result
 
-    def hazard_context_run(context: PhaseContext) -> HazardSummary:
+    def hazard_context_run(context: PhaseContext):
         """F4 (J-4): hazard context indicators for the members that carry the hazard channel."""
-        result = build_hazard_context(context.country_code, EXPERIMENTS_YAML)
+        if use_v2:
+            from geofrea.climate_forcing_v2 import pipeline as v2
+
+            result = v2.hazard_summary(v2.build_hazard_context_v2(context.country_code, EXPERIMENTS_YAML, root=context.outputs_dir))
+        else:
+            result = build_hazard_context(context.country_code, EXPERIMENTS_YAML)
         context.register_artifact("hazard_context", result.hazard_context, "1.0")
         return result
 
     def climate_maps_run(context: PhaseContext) -> MapsSummary:
         """F4 (J-5): one diagnostic map per member."""
-        result = build_maps(
-            context.country_code,
-            figures,
-            load_experiments(EXPERIMENTS_YAML).absolute_maps.display_smoothing,
-        )
+        smoothing = load_experiments(EXPERIMENTS_YAML).absolute_maps.display_smoothing
+        if use_v2:
+            from geofrea.climate_forcing_v2 import pipeline as v2
+
+            built = v2.build_maps_v2(context.country_code, figures, smoothing, root=context.outputs_dir)
+            result = MapsSummary(country_code=built["country"], n_figures=built["n_figures"], figures=[Path(f) for f in built["figures"]])
+        else:
+            result = build_maps(context.country_code, figures, smoothing)
         _register_json_artifact(context, "climate_maps", result)
         return result
 
@@ -1003,13 +1034,18 @@ def _build_phase_specs(
         ),
         PhaseSpec(
             name="climate_forcing",
-            output_model=ForcingSummary,
+            output_model=ForcingSummaryV2 if use_v2 else ForcingSummary,
             run=climate_forcing_run,
             requires=frozenset({"reference_grid", "audit_report", "external_inputs"}),
-            produces=frozenset({"forcing", "forcing_masked", "members"}),
+            produces=frozenset({"forcing", "forcing_masked", "members"})
+            | (frozenset({"forcing_sensitivity_2071_2100", "members_sensitivity_2071_2100"}) if use_v2 else frozenset()),
             summarize=lambda out: (
                 f"{out.n_cells} cells x {out.n_members} members = {out.n_rows} rows; "
-                f"{out.n_masked_cell_members} masked cell-members"
+                + (
+                    f"ISIMIP3b, {out.n_sensitivity_members} members of 2071-2100 for the maps"
+                    if use_v2
+                    else f"{out.n_masked_cell_members} masked cell-members"
+                )
             ),
         ),
         PhaseSpec(
@@ -1163,7 +1199,7 @@ def _build_phase_specs(
         ),
         PhaseSpec(
             name="hazard_context",
-            output_model=HazardSummary,
+            output_model=HazardSummaryV2 if use_v2 else HazardSummary,
             run=hazard_context_run,
             requires=frozenset({"members", "reference_grid"}),
             produces=frozenset({"hazard_context"}),
@@ -1173,7 +1209,8 @@ def _build_phase_specs(
             name="climate_maps",
             output_model=MapsSummary,
             run=climate_maps_run,
-            requires=frozenset({"forcing", "forcing_masked"}),
+            requires=frozenset({"forcing", "forcing_masked"})
+            | (frozenset({"forcing_sensitivity_2071_2100", "members_sensitivity_2071_2100"}) if use_v2 else frozenset()),
             produces=frozenset({"climate_maps"}),
             summarize=lambda out: f"{out.n_figures} figures",
         ),
@@ -1539,10 +1576,10 @@ def _parse_args(argv: list[str]):
     )
     parser.add_argument(
         "--f4-version",
-        choices=("v1", "v2"),
-        default="v1",
-        help="climate forcing chain: v1 (CMIP6, the default, in the generic orchestrator) or v2 (ISIMIP3b, METHODOLOGY M-F4-01, opt-in). v2 runs only climate_forcing, "
-        "hazard_context and climate_maps (all three unless --phases names some), reads the historical outputs and writes only under GEOFREA_DATA_DIR/outputs_f4v2",
+        choices=("auto", "v1", "v2"),
+        default="auto",
+        help="forcing chain of climate_forcing, hazard_context and climate_maps: v2 (ISIMIP3b, the chain of the thesis, METHODOLOGY M-F4-01), v1 (CMIP6, legacy) "
+        "or auto (v2 for a real country, v1 for a synthetic fixture country)",
     )
     parser.add_argument(
         "--plan",
@@ -1655,19 +1692,8 @@ def _main(argv: list[str] | None = None) -> int:
         [p.strip() for p in args.revalidate.split(",") if p.strip()] if args.revalidate else []
     )
 
-    if args.f4_version == "v2":
-        from geofrea.climate_forcing_v2.runner import run_f4_v2, validate_phases
-
-        try:
-            v2_phases = validate_phases(
-                [p.strip() for p in args.phases.split(",") if p.strip()] if args.phases else ["climate_forcing", "hazard_context", "climate_maps"]
-            )
-        except ValueError as exc:
-            logger.error("%s", exc)
-            return 1
-        return run_f4_v2(
-            countries, v2_phases, args.scale, rerun_phases, settings.figures, EXPERIMENTS_YAML, only_plan=args.plan
-        )
+    global F4_VERSION_REQUEST
+    F4_VERSION_REQUEST = args.f4_version
 
     # F6 onwards on a real country runs only on request (`--real-run`, L-244): refused here, before any phase; `--plan` only reports it
     synthetic_countries = {c for c in countries if countries_config.get(c, {}).get("synthetic_fixture_root")}

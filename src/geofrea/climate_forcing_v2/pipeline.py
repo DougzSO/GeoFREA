@@ -12,8 +12,6 @@ OQ-118, DEC-106) go to a second table pair that only the climate maps read.
 
 from __future__ import annotations
 
-import json
-import subprocess
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -21,6 +19,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 import yaml
+from pydantic import BaseModel, ConfigDict
 
 from geofrea.climate_acquisition.config import load_config
 from geofrea.climate_acquisition.manifest import Manifest
@@ -59,7 +58,6 @@ from .inputs import select_files
 from .series import annual_mean, load_series
 
 F4_VERSIONS = ("v1", "v2")
-OUTPUTS_ROOT_NAME = "outputs_f4v2"
 V2_PHASES = ("climate_forcing", "hazard_context", "climate_maps")
 SSP_LABEL = {"ssp126": "SSP1-2.6", "ssp370": "SSP3-7.0", "ssp585": "SSP5-8.5"}
 SENSITIVITY_STEM = "sensitivity_2071_2100"
@@ -74,8 +72,8 @@ class F4V2Error(ValueError):
 
 
 def outputs_root() -> Path:
-    """`GEOFREA_DATA_DIR/outputs_f4v2`, the root of every v2 product (separate from `outputs/`)."""
-    return core_paths.data_root() / OUTPUTS_ROOT_NAME
+    """`GEOFREA_DATA_DIR/outputs`, the root of the products of every phase; the orchestrator passes `context.outputs_dir` as `root`."""
+    return core_paths.outputs_dir()
 
 
 def data_dir(iso: str, phase: str, root: Path | None = None) -> Path:
@@ -84,10 +82,6 @@ def data_dir(iso: str, phase: str, root: Path | None = None) -> Path:
 
 def maps_dir(iso: str, root: Path | None = None) -> Path:
     return core_paths.output_dir(iso, "climate_maps", "maps", outputs=root or outputs_root())
-
-
-def v2_manifest_path(iso: str, root: Path | None = None) -> Path:
-    return (root or outputs_root()) / iso / "manifest_f4v2.json"
 
 
 def _aligned_mask(iso: str) -> Path:
@@ -405,28 +399,56 @@ def build_maps_v2(iso: str, figures_mode: str, display_smoothing: str = "auto", 
     return {"country": iso, "n_figures": len(figures), "figures": [str(p) for p in figures]}
 
 
-# ------------------------------------------------------------------------------------------------------------------------- run record
+# ------------------------------------------------------------------------------------------------------------------------- phase summaries
 
 
-def git_head(repo: Path) -> str | None:
-    try:
-        return subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return None
+class ForcingSummaryV2(BaseModel):
+    """Output model of `climate_forcing` on the ISIMIP3b chain: the core-window tables and the 2071-2100 sensitivity pair."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    country_code: str
+    n_cells: int
+    n_members: int
+    n_rows: int
+    window: str
+    forcing: Path
+    forcing_masked: Path
+    members: Path
+    forcing_sensitivity: Path
+    members_sensitivity: Path
+    n_sensitivity_members: int
+    n_sensitivity_rows: int
 
 
-def record_phase(iso: str, phase: str, status: str, files: list[Path], extra: dict, root: Path | None = None) -> Path:
-    """One entry per phase in `outputs_f4v2/<ISO>/manifest_f4v2.json` (its own manifest; the manifest of the historical outputs is never written)."""
-    from geofrea.climate_acquisition.manifest import atomic_write_text, sha256_file
+class HazardSummaryV2(BaseModel):
+    """Output model of `hazard_context` on the ISIMIP3b chain."""
 
-    path = v2_manifest_path(iso, root)
-    doc = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"f4_version": "v2", "country": iso, "phases": {}}
-    doc["phases"][phase] = {
-        "status": status,
-        "git_head": git_head(Path(__file__).resolve().parents[3]),
-        "files": {str(Path(f).relative_to(root or outputs_root())): {"sha256": sha256_file(Path(f)), "size_bytes": Path(f).stat().st_size} for f in files},
-        **extra,
-    }
-    path.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write_text(path, json.dumps(doc, indent=1, sort_keys=True, default=str))
-    return path
+    model_config = ConfigDict(extra="forbid")
+
+    country_code: str
+    n_cells: int
+    n_hazard_members: int
+    n_rows: int
+    hazard_context: Path
+    models_with_hazard: list[str]
+    models_without_hazard: list[str]
+
+
+def forcing_summary(s: dict) -> ForcingSummaryV2:
+    """The `build_forcing_v2` result as the output model of the phase."""
+    core, sens = s["tables"]["core"], s["tables"][SENSITIVITY_STEM]
+    return ForcingSummaryV2(
+        country_code=s["country"], n_cells=s["n_cells"], n_members=core["n_members"], n_rows=core["n_rows"], window=core["window"],
+        forcing=core["forcing"], forcing_masked=core["forcing_masked"], members=core["members"],
+        forcing_sensitivity=sens["forcing"], members_sensitivity=sens["members"],
+        n_sensitivity_members=sens["n_members"], n_sensitivity_rows=sens["n_rows"],
+    )
+
+
+def hazard_summary(s: dict) -> HazardSummaryV2:
+    """The `build_hazard_context_v2` result as the output model of the phase."""
+    return HazardSummaryV2(
+        country_code=s["country"], n_cells=s["n_cells"], n_hazard_members=s["n_hazard_members"], n_rows=s["n_rows"],
+        hazard_context=s["hazard_context"], models_with_hazard=s["models_with_hazard"], models_without_hazard=s["models_without_hazard"],
+    )

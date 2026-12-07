@@ -21,7 +21,6 @@ from geofrea.climate_forcing.figures import read_members
 from geofrea.climate_forcing.forcing import ForcingContractError, assert_forcing_usable
 from geofrea.climate_forcing.members import REFERENCE_MEMBER_ID, member_id
 from geofrea.climate_forcing_v2 import pipeline as v2
-from geofrea.climate_forcing_v2 import runner
 from geofrea.climate_forcing_v2.contracts import MemberKey, Window
 from geofrea.lcoe_modeling.inputs import read_member_ids
 from geofrea.technical_potential.pipeline import _forcing_by_member
@@ -80,27 +79,31 @@ def world(tmp_path, monkeypatch):
 
 
 # ------------------------------------------------------------------------------------------------------------ selection (opt-in)
-def test_v1_is_the_default_and_v2_must_be_chosen():
-    assert main._parse_args([]).f4_version == "v1"
-    assert main._parse_args(["PRT", "--f4-version", "v2"]).f4_version == "v2"
+def test_auto_is_the_default_and_selects_v2_for_a_real_country_and_v1_for_a_synthetic_one():
+    assert main._parse_args([]).f4_version == "auto"
+    assert main._parse_args(["PRT", "--f4-version", "v1"]).f4_version == "v1"
     with pytest.raises(SystemExit):
         main._parse_args(["--f4-version", "v3"])
+    assert main.F4_VERSION_REQUEST == "auto"
+    assert main.f4_chain("PRT") == "v2" and main.f4_chain("ZZZ") == "v1"
 
 
-def test_the_v2_path_runs_only_its_three_phases_in_order():
-    assert runner.validate_phases(["climate_maps", "climate_forcing"]) == ["climate_forcing", "climate_maps"]
-    with pytest.raises(ValueError, match="technical_potential"):
-        runner.validate_phases(["climate_forcing", "technical_potential"])
+def test_the_orchestrator_registers_the_isimip3b_artifacts_for_v2_and_the_cmip6_ones_for_v1(monkeypatch):
+    def specs(version):
+        monkeypatch.setattr(main, "F4_VERSION_REQUEST", version)
+        return {s.name: s for s in main._build_phase_specs(main.load_settings(main.SETTINGS_YAML).geospatial.resolutions, 1.0, main.load_audit_config(main.AUDIT_YAML), country_code="PRT")}
+
+    v2spec, v1spec = specs("v2"), specs("v1")
+    assert {"forcing_sensitivity_2071_2100", "members_sensitivity_2071_2100"} <= v2spec["climate_forcing"].produces
+    assert not {"forcing_sensitivity_2071_2100"} & v1spec["climate_forcing"].produces
+    assert v2spec["climate_forcing"].output_model is v2.ForcingSummaryV2 and v1spec["climate_forcing"].output_model is v1_pipeline.ForcingSummary
+    assert v2spec["hazard_context"].output_model is v2.HazardSummaryV2
 
 
-def test_the_v2_root_is_not_the_historical_root(monkeypatch, tmp_path):
+def test_the_default_root_is_the_official_outputs_root(monkeypatch, tmp_path):
     monkeypatch.setenv("GEOFREA_DATA_DIR", str(tmp_path))
-    assert v2.outputs_root() == tmp_path / "outputs_f4v2"
-    assert v2.data_dir("PRT", "climate_forcing") == tmp_path / "outputs_f4v2" / "PRT" / "climate_forcing" / "data"
-    from geofrea.core import paths
-
-    assert paths.outputs_dir() == tmp_path / "outputs"
-    assert v2.v2_manifest_path("PRT").parent.parent == tmp_path / "outputs_f4v2"
+    assert v2.outputs_root() == tmp_path / "outputs"
+    assert v2.data_dir("PRT", "climate_forcing") == tmp_path / "outputs" / "PRT" / "climate_forcing" / "data"
 
 
 def test_v1_forcing_builder_is_not_aware_of_v2():
@@ -193,27 +196,11 @@ def test_members_yaml_records_the_sources_with_their_hashes(world):
     assert entry["wind_factor_diagnostic"]["fraction_outside_range"] == 0.0  # reported, never applied
 
 
-# ------------------------------------------------------------------------------------------------------------ resumable run record
-def test_plan_resumes_only_what_the_record_proves_intact(world):
-    tmp_path, _, _ = world
-    root = tmp_path / "out"
-    assert runner.plan("PRT", list(runner.ORDER), [], root) == [(p, "execute") for p in runner.ORDER]
-    f = root / "PRT" / "climate_forcing" / "data" / "x.parquet"
-    f.parent.mkdir(parents=True)
-    f.write_bytes(b"abc")
-    v2.record_phase("PRT", "climate_forcing", "success", [f], {"scale": "0p05deg"}, root)
-    got = dict(runner.plan("PRT", list(runner.ORDER), [], root))
-    assert got["climate_forcing"] == "resume" and got["hazard_context"] == "execute"
-    assert dict(runner.plan("PRT", list(runner.ORDER), ["climate_forcing"], root))["climate_forcing"] == "execute"
-    f.write_bytes(b"abd")  # same size, different content: the hash catches it
-    assert dict(runner.plan("PRT", list(runner.ORDER), [], root))["climate_forcing"] == "execute"
-    v2.record_phase("PRT", "climate_forcing", "failed", [], {"scale": "0p05deg"}, root)
-    assert dict(runner.plan("PRT", list(runner.ORDER), [], root))["climate_forcing"] == "execute"
-
-
-def test_the_historical_outputs_are_never_written(world):
+# ------------------------------------------------------------------------------------------------------------ the root is the caller's
+def test_the_builders_write_only_under_the_root_they_are_given(world):
     tmp_path, _, _ = world
     v2.build_forcing_v2("PRT", EXPERIMENTS, root=tmp_path / "out")
+    assert (tmp_path / "out" / "PRT" / "climate_forcing" / "data").is_dir()
     assert not (tmp_path / "data" / "outputs").exists()
 
 
