@@ -111,6 +111,7 @@ Last verification of the CI on `main`. The evidence is bound to the commit liste
 | `205272c` | 2026-12-07 | success | success | failure (the documentary lint: 24 status values of `docs/OPEN_QUESTIONS.md` outside its vocabulary) |
 | `f43e0eb` | 2026-12-07 | success | success | success |
 | `a052abc` | 2026-12-07 | success | success | success |
+| `dab4d54` | 2026-12-07 | success | success | success |
 
 ## Documentation sync hooks
 
