@@ -50,5 +50,6 @@ def load_series(paths: Sequence[Path], variable: str, window: Window) -> xr.Data
 
 
 def annual_mean(da: xr.DataArray) -> xr.DataArray:
-    """Mean of the yearly means per cell (each year weighs the same)."""
-    return da.groupby("time.year").mean("time").mean("year")
+    """Mean of the yearly means per cell (each year weighs the same), accumulated in float64: a float32 mean of daily values near 290 K is off by up to 1e-4 K, which
+    a change of temperature (a difference of two such means) would inherit."""
+    return da.groupby("time.year").mean("time", dtype="float64").mean("year")

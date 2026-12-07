@@ -1,0 +1,348 @@
+{
+ "country": "IND",
+ "failed": 0,
+ "checks": [
+  {
+   "group": "members",
+   "check": "members__0p05.yaml",
+   "result": "PASS",
+   "detail": "16 members: m0 + 15; models ['gfdl-esm4', 'ipsl-cm6a-lr', 'mpi-esm1-2-hr', 'mri-esm2-0', 'ukesm1-0-ll']; ssps ['ssp126', 'ssp370', 'ssp585']"
+  },
+  {
+   "group": "schema",
+   "check": "aggregates_solar",
+   "result": "PASS",
+   "detail": "13 columns equal to the CMIP6 chain: True"
+  },
+  {
+   "group": "members",
+   "check": "aggregates_solar_central",
+   "result": "PASS",
+   "detail": "16 rows, members equal to members.yaml: True"
+  },
+  {
+   "group": "members",
+   "check": "potential_solar_central",
+   "result": "PASS",
+   "detail": "16 members, 1499216 rows"
+  },
+  {
+   "group": "values",
+   "check": "potential_solar_central",
+   "result": "PASS",
+   "detail": "CF 0.0926..0.2463, E_MWh max 246812.5, P_MW max 141.4"
+  },
+  {
+   "group": "consistency",
+   "check": "aggregates_vs_cells_solar_central",
+   "result": "PASS",
+   "detail": "max |dE| 2.27e-13 TWh, max |dP| 1.14e-13 GW"
+  },
+  {
+   "group": "consistency",
+   "check": "eligible_area_constant_solar_central",
+   "result": "PASS",
+   "detail": "161224.479 km2 in every member (n_cells_absent max 0)"
+  },
+  {
+   "group": "schema",
+   "check": "m0_same_cells_area_capacity_solar_central",
+   "result": "PASS",
+   "detail": "n_cells 93701 / 93701, eligible 161224.479 / 161224.479, P_GW 806.1224 / 806.1224, E_TWh m0 CMIP6 chain 1331.6402 / v2 1331.6402"
+  },
+  {
+   "group": "members",
+   "check": "aggregates_solar_permissive",
+   "result": "PASS",
+   "detail": "16 rows, members equal to members.yaml: True"
+  },
+  {
+   "group": "members",
+   "check": "potential_solar_permissive",
+   "result": "PASS",
+   "detail": "16 members, 1726704 rows"
+  },
+  {
+   "group": "values",
+   "check": "potential_solar_permissive",
+   "result": "PASS",
+   "detail": "CF 0.0918..0.2482, E_MWh max 927092.8, P_MW max 531.0"
+  },
+  {
+   "group": "consistency",
+   "check": "aggregates_vs_cells_solar_permissive",
+   "result": "PASS",
+   "detail": "max |dE| 1.82e-12 TWh, max |dP| 0.00e+00 GW"
+  },
+  {
+   "group": "consistency",
+   "check": "eligible_area_constant_solar_permissive",
+   "result": "PASS",
+   "detail": "260840.418 km2 in every member (n_cells_absent max 0)"
+  },
+  {
+   "group": "schema",
+   "check": "m0_same_cells_area_capacity_solar_permissive",
+   "result": "PASS",
+   "detail": "n_cells 107919 / 107919, eligible 260840.418 / 260840.418, P_GW 4890.7578 / 4890.7578, E_TWh m0 CMIP6 chain 8000.8463 / v2 8000.8463"
+  },
+  {
+   "group": "members",
+   "check": "aggregates_solar_restrictive",
+   "result": "PASS",
+   "detail": "16 rows, members equal to members.yaml: True"
+  },
+  {
+   "group": "members",
+   "check": "potential_solar_restrictive",
+   "result": "PASS",
+   "detail": "16 members, 1163696 rows"
+  },
+  {
+   "group": "values",
+   "check": "potential_solar_restrictive",
+   "result": "PASS",
+   "detail": "CF 0.0920..0.2477, E_MWh max 110835.1, P_MW max 63.5"
+  },
+  {
+   "group": "consistency",
+   "check": "aggregates_vs_cells_solar_restrictive",
+   "result": "PASS",
+   "detail": "max |dE| 5.68e-14 TWh, max |dP| 0.00e+00 GW"
+  },
+  {
+   "group": "consistency",
+   "check": "eligible_area_constant_solar_restrictive",
+   "result": "PASS",
+   "detail": "94038.924 km2 in every member (n_cells_absent max 0)"
+  },
+  {
+   "group": "schema",
+   "check": "m0_same_cells_area_capacity_solar_restrictive",
+   "result": "PASS",
+   "detail": "n_cells 72731 / 72731, eligible 94038.924 / 94038.924, P_GW 211.5876 / 211.5876, E_TWh m0 CMIP6 chain 353.4661 / v2 353.4661"
+  },
+  {
+   "group": "schema",
+   "check": "lcoe_summary_solar",
+   "result": "PASS",
+   "detail": "columns equal to the CMIP6 chain: True"
+  },
+  {
+   "group": "members",
+   "check": "lcoe_summary_solar",
+   "result": "PASS",
+   "detail": "16 members, 1497872 rows"
+  },
+  {
+   "group": "values",
+   "check": "lcoe_summary_solar",
+   "result": "PASS",
+   "detail": "lcoe_nominal 21.32..70.94 (median 29.73); n_nonfinite sum 0"
+  },
+  {
+   "group": "consistency",
+   "check": "supply_curve_solar",
+   "result": "PASS",
+   "detail": "monotone True; ends at the total of the cell-members kept by F6 True"
+  },
+  {
+   "group": "consistency",
+   "check": "f6_excluded_cells_solar",
+   "result": "PASS",
+   "detail": "cells dropped by F6 (non-finite LCOE): v2 [9552164, 9552165, 9552166, 9552167, 9559364, 9559365, 9559366, 9559367, 9566564, 9566565, 9566566, 9616971, 9616972, 9624172, 9624173, 9631373, 9638574, 9660180, 9660181, 9660182, 9660183, 9667382, 9667383, 9674583, 9674584, 9724980, 9724981, 9732179, 9732180, 9732181, 9732182, 9732183, 9739379, 9739380, 9739381, 9739382, 9739383, 9746578, 9746579, 9746580, 9746581, 9746582, 9746583, 9753778, 9753779, 9753780, 9753781, 9753782, 9760979, 9760980, 9760981, 9760982, 9768180, 9768181, 9768182, 9775380, 9775381, 9775382, 9782581, 9782582, 9789782, 9883452, 9890651, 9890652, 9897851, 9897852, 9905052, 9912252, 9948208, 9962609, 10128511, 10257857, 10265057, 10272257, 10409062, 10416262, 10423462, 10581866, 10589066, 10589067, 10596267, 10603467, 10610667, 10869886], CMIP6 chain [9552164, 9552165, 9552166, 9552167, 9559364, 9559365, 9559366, 9559367, 9566564, 9566565, 9566566, 9616971, 9616972, 9624172, 9624173, 9631373, 9638574, 9660180, 9660181, 9660182, 9660183, 9667382, 9667383, 9674583, 9674584, 9724980, 9724981, 9732179, 9732180, 9732181, 9732182, 9732183, 9739379, 9739380, 9739381, 9739382, 9739383, 9746578, 9746579, 9746580, 9746581, 9746582, 9746583, 9753778, 9753779, 9753780, 9753781, 9753782, 9760979, 9760980, 9760981, 9760982, 9768180, 9768181, 9768182, 9775380, 9775381, 9775382, 9782581, 9782582, 9789782, 9883452, 9890651, 9890652, 9897851, 9897852, 9905052, 9912252, 9948208, 9962609, 10128511, 10257857, 10265057, 10272257, 10409062, 10416262, 10423462, 10581866, 10589066, 10589067, 10596267, 10603467, 10610667, 10869886]; 1344 cell-members"
+  },
+  {
+   "group": "members",
+   "check": "lcoe_nominal_solar_permissive",
+   "result": "PASS",
+   "detail": "16 members, 1724288 rows"
+  },
+  {
+   "group": "members",
+   "check": "lcoe_nominal_solar_restrictive",
+   "result": "PASS",
+   "detail": "16 members, 1162496 rows"
+  },
+  {
+   "group": "schema",
+   "check": "aggregates_wind",
+   "result": "PASS",
+   "detail": "13 columns equal to the CMIP6 chain: True"
+  },
+  {
+   "group": "members",
+   "check": "aggregates_wind_central",
+   "result": "PASS",
+   "detail": "16 rows, members equal to members.yaml: True"
+  },
+  {
+   "group": "members",
+   "check": "potential_wind_central",
+   "result": "PASS",
+   "detail": "16 members, 1208560 rows"
+  },
+  {
+   "group": "values",
+   "check": "potential_wind_central",
+   "result": "PASS",
+   "detail": "CF 0.0001..0.5887, E_MWh max 36008.3, P_MW max 11.0"
+  },
+  {
+   "group": "consistency",
+   "check": "aggregates_vs_cells_wind_central",
+   "result": "PASS",
+   "detail": "max |dE| 1.14e-13 TWh, max |dP| 2.84e-14 GW"
+  },
+  {
+   "group": "consistency",
+   "check": "eligible_area_constant_wind_central",
+   "result": "PASS",
+   "detail": "571981.654 km2 in every member (n_cells_absent max 0)"
+  },
+  {
+   "group": "schema",
+   "check": "m0_same_cells_area_capacity_wind_central",
+   "result": "PASS",
+   "detail": "n_cells 75535 / 75535, eligible 571981.654 / 571981.654, P_GW 214.0641 / 214.0641, E_TWh m0 CMIP6 chain 331.5175 / v2 331.5175"
+  },
+  {
+   "group": "members",
+   "check": "aggregates_wind_permissive",
+   "result": "PASS",
+   "detail": "16 rows, members equal to members.yaml: True"
+  },
+  {
+   "group": "members",
+   "check": "potential_wind_permissive",
+   "result": "PASS",
+   "detail": "16 members, 1596688 rows"
+  },
+  {
+   "group": "values",
+   "check": "potential_wind_permissive",
+   "result": "PASS",
+   "detail": "CF 0.0001..0.5937, E_MWh max 103646.9, P_MW max 31.9"
+  },
+  {
+   "group": "consistency",
+   "check": "aggregates_vs_cells_wind_permissive",
+   "result": "PASS",
+   "detail": "max |dE| 2.27e-13 TWh, max |dP| 0.00e+00 GW"
+  },
+  {
+   "group": "consistency",
+   "check": "eligible_area_constant_wind_permissive",
+   "result": "PASS",
+   "detail": "823558.693 km2 in every member (n_cells_absent max 0)"
+  },
+  {
+   "group": "schema",
+   "check": "m0_same_cells_area_capacity_wind_permissive",
+   "result": "PASS",
+   "detail": "n_cells 99793 / 99793, eligible 823558.693 / 823558.693, P_GW 879.5607 / 879.5607, E_TWh m0 CMIP6 chain 1297.3031 / v2 1297.3031"
+  },
+  {
+   "group": "members",
+   "check": "aggregates_wind_restrictive",
+   "result": "PASS",
+   "detail": "16 rows, members equal to members.yaml: True"
+  },
+  {
+   "group": "members",
+   "check": "potential_wind_restrictive",
+   "result": "PASS",
+   "detail": "16 members, 614928 rows"
+  },
+  {
+   "group": "values",
+   "check": "potential_wind_restrictive",
+   "result": "PASS",
+   "detail": "CF 0.0024..0.5245, E_MWh max 15954.0, P_MW max 4.9"
+  },
+  {
+   "group": "consistency",
+   "check": "aggregates_vs_cells_wind_restrictive",
+   "result": "PASS",
+   "detail": "max |dE| 1.42e-14 TWh, max |dP| 7.11e-15 GW"
+  },
+  {
+   "group": "consistency",
+   "check": "eligible_area_constant_wind_restrictive",
+   "result": "PASS",
+   "detail": "362215.250 km2 in every member (n_cells_absent max 0)"
+  },
+  {
+   "group": "schema",
+   "check": "m0_same_cells_area_capacity_wind_restrictive",
+   "result": "PASS",
+   "detail": "n_cells 38433 / 38433, eligible 362215.250 / 362215.250, P_GW 60.1277 / 60.1277, E_TWh m0 CMIP6 chain 99.3352 / v2 99.3352"
+  },
+  {
+   "group": "schema",
+   "check": "lcoe_summary_wind",
+   "result": "PASS",
+   "detail": "columns equal to the CMIP6 chain: True"
+  },
+  {
+   "group": "members",
+   "check": "lcoe_summary_wind",
+   "result": "PASS",
+   "detail": "16 members, 1208560 rows"
+  },
+  {
+   "group": "values",
+   "check": "lcoe_summary_wind",
+   "result": "PASS",
+   "detail": "lcoe_nominal 17.14..87185.91 (median 73.89); n_nonfinite sum 0"
+  },
+  {
+   "group": "consistency",
+   "check": "supply_curve_wind",
+   "result": "PASS",
+   "detail": "monotone True; ends at the total of the cell-members kept by F6 True"
+  },
+  {
+   "group": "consistency",
+   "check": "f6_excluded_cells_wind",
+   "result": "PASS",
+   "detail": "cells dropped by F6 (non-finite LCOE): v2 [], CMIP6 chain []; 0 cell-members"
+  },
+  {
+   "group": "members",
+   "check": "lcoe_nominal_wind_permissive",
+   "result": "PASS",
+   "detail": "16 members, 1596688 rows"
+  },
+  {
+   "group": "members",
+   "check": "lcoe_nominal_wind_restrictive",
+   "result": "PASS",
+   "detail": "16 members, 614928 rows"
+  },
+  {
+   "group": "integrity",
+   "check": "outputs_sha256",
+   "result": "PASS",
+   "detail": "28 files, 0 missing or different"
+  },
+  {
+   "group": "integrity",
+   "check": "inputs_sha256",
+   "result": "PASS",
+   "detail": "5 F4 v2 files, 0 different from the hash taken at the run"
+  },
+  {
+   "group": "integrity",
+   "check": "outputs_not_written",
+   "result": "PASS",
+   "detail": "0 files of outputs/IND newer than the run start 2026-12-07T16:01:41+00:00"
+  },
+  {
+   "group": "integrity",
+   "check": "provenance",
+   "result": "PASS",
+   "detail": "git a839c95 (dirty working tree), production flag False"
+  }
+ ]
+}

@@ -1538,6 +1538,13 @@ def _parse_args(argv: list[str]):
         "guard still applies with the option. A synthetic country does not need it",
     )
     parser.add_argument(
+        "--f4-version",
+        choices=("v1", "v2"),
+        default="v1",
+        help="climate forcing chain: v1 (CMIP6, the default, in the generic orchestrator) or v2 (ISIMIP3b, METHODOLOGY M-F4-01, opt-in). v2 runs only climate_forcing, "
+        "hazard_context and climate_maps (all three unless --phases names some), reads the historical outputs and writes only under GEOFREA_DATA_DIR/outputs_f4v2",
+    )
+    parser.add_argument(
         "--plan",
         action="store_true",
         help="print, per country, the phases the invocation would execute, the ones it would resume from the manifest and the ones that are stale, "
@@ -1647,6 +1654,20 @@ def _main(argv: list[str] | None = None) -> int:
     revalidate_phases = (
         [p.strip() for p in args.revalidate.split(",") if p.strip()] if args.revalidate else []
     )
+
+    if args.f4_version == "v2":
+        from geofrea.climate_forcing_v2.runner import run_f4_v2, validate_phases
+
+        try:
+            v2_phases = validate_phases(
+                [p.strip() for p in args.phases.split(",") if p.strip()] if args.phases else ["climate_forcing", "hazard_context", "climate_maps"]
+            )
+        except ValueError as exc:
+            logger.error("%s", exc)
+            return 1
+        return run_f4_v2(
+            countries, v2_phases, args.scale, rerun_phases, settings.figures, EXPERIMENTS_YAML, only_plan=args.plan
+        )
 
     # F6 onwards on a real country runs only on request (`--real-run`, L-244): refused here, before any phase; `--plan` only reports it
     synthetic_countries = {c for c in countries if countries_config.get(c, {}).get("synthetic_fixture_root")}

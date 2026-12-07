@@ -12,3 +12,8 @@
   - Solar, hazard and land eligibility of BRA: no value change. All differences belong to the DEC-107 classes (no mask, flag, diagnostic range); none is unexplained.
 - Tests: `ruff check` all passed; synthetic end-to-end passed (twice); hand validators: wind 19 of 19, solar 17 of 17; full suite `-n 2`: 2,635 passed, 2 skipped (20 min 31 s).
 - Logs, parameters and the hand-validation reports are in `_notas_geofrea/v2/oq118_123_regen01/` (outside the repository).
+
+## Addendum (2026-12-07, DEC-109)
+
+- `hazard_copy_mpi_ukesm.csv`: 48 files (MPI-ESM1-2-HR and UKESM1-0-LL, historical and three SSPs, `tasmax` and `pr`, three countries), 4.26 GB, copied from the CRAEI archive (read only) to `raw/isimip3b/<ISO>/` by `scripts/data/copy_isimip3b_hazard_craei.py`; SHA-256 equal on both sides, registered in `isimip3b_registry.json` (120 entries, all complete). Only 2041-2070 for the scenarios; 2071-2100 hazard was not acquired (L-265).
+- The five-model `hazard_context` is in `outputs_f4v2` (`docs/evidence/f4v2/`); the historical `hazard_context` of the v1 chain is unchanged.

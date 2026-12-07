@@ -1,0 +1,145 @@
+{
+ "country": "IND",
+ "scale": "0p05deg",
+ "failed": 0,
+ "checks": [
+  {
+   "group": "integrity",
+   "check": "run manifest files (exist, size, SHA-256)",
+   "result": "PASS",
+   "detail": "45 files, 0 wrong []"
+  },
+  {
+   "group": "integrity",
+   "check": "all phases success",
+   "result": "PASS",
+   "detail": "{'climate_forcing': 'success', 'climate_maps': 'success', 'hazard_context': 'success'}"
+  },
+  {
+   "group": "provenance",
+   "check": "git head, scale and inputs recorded per phase",
+   "result": "PASS",
+   "detail": "{'climate_forcing': 'a839c95b', 'climate_maps': 'a839c95b', 'hazard_context': 'a839c95b'}"
+  },
+  {
+   "group": "coverage",
+   "check": "core 2041-2070: members",
+   "result": "PASS",
+   "detail": "16 ids: 5 models x 3 SSPs, window (2041, 2070)"
+  },
+  {
+   "group": "coverage",
+   "check": "core 2041-2070: same cells in every member, no duplicate",
+   "result": "PASS",
+   "detail": "112948 cells x 16 members = 1807168 rows"
+  },
+  {
+   "group": "values",
+   "check": "core 2041-2070: finite factors, ratios positive",
+   "result": "PASS",
+   "detail": "delta_rsds [0.867, 1.120], delta_wind [0.678, 1.179], dT [0.00, 4.39] K"
+  },
+  {
+   "group": "coverage",
+   "check": "sensitivity 2071-2100: members",
+   "result": "PASS",
+   "detail": "15 ids: 5 models x 3 SSPs, window (2071, 2100)"
+  },
+  {
+   "group": "coverage",
+   "check": "sensitivity 2071-2100: same cells in every member, no duplicate",
+   "result": "PASS",
+   "detail": "112948 cells x 15 members = 1694220 rows"
+  },
+  {
+   "group": "values",
+   "check": "sensitivity 2071-2100: finite factors, ratios positive",
+   "result": "PASS",
+   "detail": "delta_rsds [0.812, 1.157], delta_wind [0.672, 1.235], dT [0.23, 7.64] K"
+  },
+  {
+   "group": "coverage",
+   "check": "members.yaml lists the members of forcing.parquet",
+   "result": "PASS",
+   "detail": "16 entries"
+  },
+  {
+   "group": "values",
+   "check": "forcing_masked.parquet is empty (no mask applied)",
+   "result": "PASS",
+   "detail": "0 rows"
+  },
+  {
+   "group": "coverage",
+   "check": "hazard_context: five models x three SSPs on the core window",
+   "result": "PASS",
+   "detail": "15 members, 112948 cells"
+  },
+  {
+   "group": "coverage",
+   "check": "hazard_context: same cells as the forcing",
+   "result": "PASS",
+   "detail": "112948 vs 112948"
+  },
+  {
+   "group": "values",
+   "check": "hazard_context: no NaN except wet_p95_exceed_freq",
+   "result": "PASS",
+   "detail": "NaN per column: {}"
+  },
+  {
+   "group": "grid",
+   "check": "native files: regular 0.5 degree, geographic degrees",
+   "result": "PASS",
+   "detail": "60 files read"
+  },
+  {
+   "group": "grid",
+   "check": "hazard crops: regular 0.5 degree",
+   "result": "PASS",
+   "detail": "10 of 20 tasmax files read"
+  },
+  {
+   "group": "integrity",
+   "check": "sources of members.yaml are in the acquisition manifest with the same SHA-256 and size",
+   "result": "PASS",
+   "detail": "540 source records, 0 wrong"
+  },
+  {
+   "group": "grid",
+   "check": "cell centres on the 0.05 degree lattice (offset half a cell)",
+   "result": "PASS",
+   "detail": "112948 cells"
+  },
+  {
+   "group": "coverage",
+   "check": "forcing cells are the cells of the F2a raster",
+   "result": "PASS",
+   "detail": "112948 vs 112948"
+  },
+  {
+   "group": "consistency",
+   "check": "factors recomputed from the raw files (numpy only) equal forcing.parquet",
+   "result": "PASS",
+   "detail": "8 members x 40 cells; max |difference|: delta_rsds 5.87e-08, delta_wind 5.94e-08, dT 2.36e-07 (float32 storage)"
+  },
+  {
+   "group": "maps",
+   "check": "expected sheets exist (6 ensemble, 3 grids, one per model x SSP x window), all PNG open",
+   "result": "PASS",
+   "detail": "39 PNG found, 39 expected, missing [], unreadable []"
+  },
+  {
+   "group": "maps",
+   "check": "every PNG is in the run manifest with its SHA-256",
+   "result": "PASS",
+   "detail": "39 PNG in the manifest"
+  },
+  {
+   "group": "maps",
+   "check": "window 2071-2100 sheets exist for every SSP and model",
+   "result": "PASS",
+   "detail": "5 models x 3 SSPs"
+  }
+ ]
+}

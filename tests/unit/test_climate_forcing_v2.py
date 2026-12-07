@@ -176,19 +176,25 @@ def _imports(path: Path) -> set[str]:
     return set(re.findall(r"^\s*(?:from|import)\s+([\w.]+)", path.read_text(encoding="utf-8"), flags=re.MULTILINE))
 
 
-def test_v2_modules_import_nothing_from_the_cmip6_chain_f5_f6_or_the_orchestrator():
+INTEGRATION_LAYER = {"pipeline.py", "runner.py", "__init__.py"}  # the only files that may import the shared chain (opt-in wiring, DEC-109)
+
+
+def test_v2_core_modules_import_nothing_from_the_cmip6_chain_f5_f6_or_the_orchestrator():
     banned = ("geofrea.climate_forcing", "geofrea.technical_potential", "geofrea.lcoe_modeling", "geofrea.core", "main")
     for p in (SRC / "climate_forcing_v2").glob("*.py"):
+        if p.name in INTEGRATION_LAYER:
+            continue
         for mod in _imports(p):
             assert not any(mod == b or mod.startswith(b + ".") for b in banned), f"{p.name} imports {mod}"
 
 
-def test_nothing_outside_the_v2_package_reads_it():
+def test_only_main_reads_the_v2_package_and_only_through_its_runner():
     for p in SRC.rglob("*.py"):
         if "climate_forcing_v2" in p.parts:
             continue
-        assert "climate_forcing_v2" not in p.read_text(encoding="utf-8"), p
-    assert "climate_forcing_v2" not in (SRC.parents[1] / "main.py").read_text(encoding="utf-8")
+        assert "climate_forcing_v2" not in p.read_text(encoding="utf-8"), p  # no phase, F5 or F6 module imports v2
+    main = (SRC.parents[1] / "main.py").read_text(encoding="utf-8")
+    assert main.count("climate_forcing_v2") == 1 and "climate_forcing_v2.runner" in main  # a lazy import inside the opt-in branch
 
 
 def test_the_cmip6_member_ids_are_unchanged():
