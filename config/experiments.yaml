@@ -33,6 +33,11 @@ gcm_ensemble:
   wind_ratio_neighbourhood_cells: 3
   # OQ-043: diagnostic interval only. Values outside it remain unchanged in forcing.parquet and are never masked or rejected.
   wind_factor_diagnostic_range: [0.5, 1.5]
+  # Owner decision 2026-12-06 (OQ-043): members whose historical 10 m wind baseline is too low over part of a country carry a flag in
+  # members.yaml and in the F5 aggregates. The member is kept and nothing is excluded, clipped or replaced; the flag marks results to be read
+  # apart. Evidence: the IPSL-CM6A-LR reference over the Amazon is about 0.40 of the W5E5-anchored reference (docs/LIMITATIONS.md).
+  reference_wind_baseline_flags:
+    - {country: BRA, gcm: ipsl_cm6a_lr, ssp: "SSP5-8.5", window: "2071-2100", flag: LOW_REFERENCE_WIND_BASELINE}
   # V-82 (Douglas, 2026-10-14): a native cell whose dT departs from the median of its eight neighbours by more than this many K is flagged,
   # and every cell interpolated from it carries `dT_isolated_native_cell` in forcing.parquet; nothing is corrected (METHODOLOGY M-F4-06).
   dt_isolated_native_cell_threshold_k: 1.0

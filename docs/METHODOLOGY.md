@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document | `docs/METHODOLOGY.md` |
-| Version | 3.1.0 |
+| Version | 3.2.0 |
 | Adopted | 2026-11-24 |
-| Updated | 2026-12-04 |
+| Updated | 2026-12-06 |
 | Owner | Douglas |
 | Status | Adopted as the specification of GeoFREA v2. Items marked *awaiting author verdict* are not implemented until Douglas decides them. |
 
@@ -236,7 +236,7 @@ The v1 code of F4 reads CMIP6; the rules below are those of v2 and are implement
 - **M-F4-04.** Change factors are bilinearly interpolated to the cell centres of the run scale (0.05 degree by default, 0.1 degree in V-07), and to the plant coordinates for M1.
 - **M-F4-05.** Hazard channels. Mean resource (C1) enters F5 through M-F4-03. Operational extremes (C2: extreme heat and wind) and damage (C3: extreme precipitation) enter F5, F6 or M3 quantitatively only with a loss function of evidence Tier 1 or 2 (OQ-007); otherwise they are per-cell context indicators per member, reported as exposure and never entering the decision rules. The indicator definitions are `hazard_indicators` of `config/experiments.yaml`; the exposure thresholds are `hazard_thresholds` (OQ-051). `rx5day_mm` is the ETCCDI Rx5day (Zhang et al. 2011).
 - **M-F4-06.** Outputs: `forcing.parquet` (`cell_id`, `member`, `delta_rsds`, `dT`, `delta_wind`, `dT_isolated_native_cell`), `forcing_masked.parquet`, `hazard_context.parquet`, `members.yaml` (resolved member list with provenance and channels), and the plant-level table of M1 (`delta_dis` per plant and member). A cell is flagged `dT_isolated_native_cell` when its native-cell `dT` departs from the median of its eight neighbours by more than `dt_isolated_native_cell_threshold_k` (1 K); flagged values are kept. *Awaiting author verdict:* the final schema when M1 is designed.
-- **M-F4-07.** Validity mask for the wind factor: a cell-member whose `delta_wind` lies outside `wind_factor_valid_range` (`config/experiments.yaml`, 0.5-1.5, a plausibility bound with no source, OQ-043) is masked: `delta_wind` is NaN in `forcing.parquet`, the cell-member is absent for wind, and it is listed in `forcing_masked.parquet` with the rejected value. Solar never loses a cell-member for a wind reason. Nothing is replaced. Any consumer (F5) verifies, for the channels its technology reads, that every candidate cell and member has a row, that a NaN is declared in `forcing_masked.parquet` and that no factor is out of range (`climate_forcing/forcing.py::assert_forcing_usable`). *Awaiting author verdict:* whether the bound stays for bias-adjusted ISIMIP3b data.
+- **M-F4-07.** Wind-factor interval: `wind_factor_diagnostic_range` (`config/experiments.yaml`, 0.5-1.5, a plausibility bound with no source) is diagnostic only. Every `delta_wind` stays in `forcing.parquet` as computed and is used by F5 and F6; nothing is masked, clipped, replaced or excluded because of the interval (the F4 quality control reports the count and fraction outside it). `forcing_masked.parquet` is kept empty for schema compatibility. A member whose reference wind is known to be low is flagged in `members.yaml` (`reference_wind_baseline_flags`, `LOW_REFERENCE_WIND_BASELINE`: BRA, IPSL-CM6A-LR, SSP5-8.5, 2071-2100); the flag is reported with the member (`member_flags` of the F5 aggregates) and excludes nothing. The variant with the former mask is a sensitivity analysis, never a main result (`scripts/sensitivity/wind_mask_sensitivity.py`, `geofrea.climate_forcing.wind_mask.masked_variant`). Any consumer (F5) verifies that every candidate cell and member has a row and that a NaN is declared in `forcing_masked.parquet` (`climate_forcing/forcing.py::assert_forcing_usable`).
 
 ### F5 technical_potential
 
@@ -463,6 +463,7 @@ Full bibliographic details must be confirmed during the literature review before
 
 | Version | Date | Change |
 |---|---|---|
+| 3.2.0 | 2026-12-06 | MINOR (DEC-107; owner decision on OQ-042 option C and OQ-043): M-F4-07 states that the wind-factor interval is diagnostic and the main result has no mask, adds the member flag `LOW_REFERENCE_WIND_BASELINE` (reported, nothing excluded) and the with-mask sensitivity as a reproducible analysis. The protocol of Section 0 would classify a change of result definition as MAJOR; the owner asked for 3.2.0. Items altered: M-F4-07, OQ-043. |
 | 3.1.0 | 2026-12-04 | MINOR (DEC-106): S-05 admits the window 2071-2100 in the `climate_maps` at 0.05 degrees (D-11) as a sensitivity window, by the owner's decision on OQ-118; no existing result, member set or phase contract changes. Item altered: S-05. |
 | 3.0.1 | 2026-12-02 | PATCH (DEC-105): the sentence of Section 12 on where the operational state lives names `docs/STATUS.md` instead of the retired progress file. No item, result definition or phase contract altered. |
 | 3.0.0 | 2026-11-30 | MAJOR (DEC-104): layout of the outputs: one folder per phase with `data`, `tables`, `figures` and `maps`, the same at every cell size; the scale is a suffix of the file names; the summary of a phase lives in its folder; the 0.1 degree manifest is `manifest__0p1.json`. No result definition changes. Items altered: A-08, M-F3-05. <!-- lint: skip --> |
@@ -478,5 +479,5 @@ This amendment supersedes any earlier M-F4-07 wording treating [0.5, 1.5] as an 
 
 | ID | State | Current owner note |
 |---|---|---|
-| OQ-043 | CLOSED | Wind-factor interval [0.5, 1.5] is diagnostic only; out-of-range values are preserved. |
+| OQ-043 | CLOSED WITH SCOPE LIMITATION | Interval diagnostic, no mask in the main result; IPSL BRA ssp585 2071-2100 flagged (DEC-107, L-263). |
 <!-- status-projections:end -->

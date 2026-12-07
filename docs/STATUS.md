@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-04. Methodology version: 3.1.0. Current milestone: V2-0.
+Last updated: 2026-12-06. Methodology version: 3.2.0. Current milestone: V2-0.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -121,12 +121,14 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-119 M1, OQ-121 M2, OQ-122
 
 **Still running at last check:** climate acquisition download processes PID 16320 and PID 13344. Preserve both. After completion, run `verify` and `validate --from-year 2071`. Then finish F4-v2 wiring, F5 integration and regenerate affected outputs under the diagnostic-only wind-factor rule. OQ-118 is resolved in design by DEC-106, not operationally complete. Do not report acquisition, validation, downstream integration or full-suite testing as finished.
 
+- Promotion of DEC-107 (2026-12-06/07): BRA, PRT and IND regenerated at 0.05 degrees (F4, F5, F6 and dependents) after archiving the previous outputs (`_archive/<ISO>/0p05+0p1/pre-oq043-promotion-20261206/`, SHA-256 manifest). PRT and IND: 78 of 78 parquet files identical to the archived ones, only the additive `member_flags` column is new. The 0.1 degree scale is not regenerated (V-07 scale check pending). Not committed.
+
 <!-- status-ledger:begin -->
 | ID | State | Note |
 |---|---|---|
 | OQ-007 | CLOSED WITH SCOPE LIMITATION | No Tier 1-2 loss functions support quantitative hazard-loss modelling; hazard layers remain contextual. |
 | OQ-013 | DEFERRED | Platform and hosting decisions remain post-publication implementation work. |
-| OQ-043 | CLOSED | Wind-factor interval [0.5, 1.5] is diagnostic only; out-of-range values are preserved. |
+| OQ-043 | CLOSED WITH SCOPE LIMITATION | Interval diagnostic, no mask in the main result; IPSL BRA ssp585 2071-2100 flagged (DEC-107, L-263). |
 | OQ-057 | CLOSED WITH SCOPE LIMITATION | Validation-source register is incomplete; full independent benchmark validation is not claimed. |
 | OQ-064 | DEFERRED | Resolution sensitivity remains future work; no additional run is claimed. |
 | OQ-072 | CLOSED - ACADEMIC/NON-COMMERCIAL ONLY | FABDEM, REN and OSM source-specific attribution, share-alike, non-commercialisation and ODbL obligations remain applicable. |

@@ -61,6 +61,7 @@ class PotentialAggregateRow(BaseModel):
     P_GW_like_for_like: float
     E_TWh_like_for_like: float
     delta_E_pct_vs_m0_like_for_like: float | None
+    member_flags: str = ""  # flags of `members.yaml` joined by ";" (additive column, empty for a member without flag)
 
 
 class ClassFlagRow(BaseModel):

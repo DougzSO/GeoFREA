@@ -269,7 +269,7 @@ def test_every_cell_carries_the_admin1_unit_of_its_half_of_the_country(zzz, tech
 
 
 @pytest.mark.synthetic
-def test_the_forcing_comes_from_the_miniature_cmip6_files_and_declares_its_masked_cell_members(zzz):
+def test_the_forcing_comes_from_the_miniature_cmip6_files_and_keeps_wind_factors_outside_the_diagnostic_range(zzz):
     art = _phase(zzz, "climate_forcing")
     forcing, masked = (
         pd.read_parquet(art / "forcing__0p05.parquet"),
@@ -278,15 +278,10 @@ def test_the_forcing_comes_from_the_miniature_cmip6_files_and_declares_its_maske
     assert (
         len(forcing) == N_CELLS * N_MEMBERS
     )  # a row for every cell and member, whatever the wind ratio (M-F4-07)
-    assert set(masked["member"].astype(str)) == {MASKED_MEMBER} and len(masked) > 0
+    assert masked.empty  # compatibility table: no wind factor is masked (the range is diagnostic only)
     nan = forcing[forcing["delta_wind"].isna()].assign(member=lambda d: d["member"].astype(str))
-    no_wind = nan["member"].str.startswith("m_miroc6")
-    assert (
-        no_wind.sum() == N_CELLS * N_NO_WIND
-    )  # every cell of the MIROC6 members, declared by `members.yaml`
-    assert set(zip(nan.loc[~no_wind, "cell_id"], nan.loc[~no_wind, "member"], strict=True)) == set(
-        zip(masked["cell_id"], masked["member"].astype(str), strict=True)
-    )  # every other NaN is a declared mask
+    assert nan["member"].str.startswith("m_miroc6").all()  # the only NaN are the members without a wind channel
+    assert len(nan) == N_CELLS * N_NO_WIND  # every cell of the MIROC6 members, declared by `members.yaml`
     assert forcing["dT_isolated_native_cell"].dtype == bool
     members = yaml.safe_load((art / "members__0p05.yaml").read_text(encoding="utf-8"))
     channels = {m["member"]: m["channels"] for m in members["members"]}
@@ -301,9 +296,11 @@ def test_the_forcing_comes_from_the_miniature_cmip6_files_and_declares_its_maske
     )
     lo, hi = yaml.safe_load((REPO / "config" / "experiments.yaml").read_text(encoding="utf-8"))[
         "gcm_ensemble"
-    ]["wind_factor_valid_range"]
-    assert ((masked["delta_wind"] < lo) | (masked["delta_wind"] > hi)).all()
-    assert forcing["delta_wind"].dropna().between(lo, hi).all()
+    ]["wind_factor_diagnostic_range"]
+    wind = forcing.assign(member=forcing["member"].astype(str))
+    outside = wind[(wind["delta_wind"] < lo) | (wind["delta_wind"] > hi)]
+    assert len(outside) > 0 and set(outside["member"]) == {MASKED_MEMBER}  # kept as computed, no clipping
+    assert wind.loc[wind["member"] != MASKED_MEMBER, "delta_wind"].dropna().between(lo, hi).all()
     m0 = forcing[forcing["member"].astype(str) == "m0"]
     assert (m0["delta_rsds"] == 1).all() and (m0["dT"] == 0).all() and (m0["delta_wind"] == 1).all()
     warm = forcing[forcing["member"].astype(str) != "m0"]
@@ -383,27 +380,18 @@ def test_solar_follows_m_f5_02_with_the_forcing_f4_wrote(zzz, scenario):
 
 @pytest.mark.synthetic
 @pytest.mark.parametrize("scenario", SCENARIOS)
-def test_wind_potential_has_no_row_for_a_declared_masked_cell_member_and_a_row_for_every_other(
-    zzz, scenario
-):
+def test_wind_potential_has_a_row_for_every_candidate_cell_member_with_a_wind_channel(zzz, scenario):
     art = _phase(zzz, "technical_potential")
     table = pd.read_parquet(art / f"potential_wind__{scenario}__0p05.parquet")
     candidates = pd.read_parquet(
         _phase(zzz, "land_eligibility") / f"candidates_wind__{scenario}__0p05.parquet"
     )
-    masked = pd.read_parquet(_phase(zzz, "climate_forcing") / "forcing_masked__0p05.parquet")
-    masked_candidates = masked[masked["cell_id"].isin(candidates["cell_id"])]
-    assert len(table) == len(candidates) * (N_MEMBERS - N_NO_WIND) - len(masked_candidates)
+    assert len(table) == len(candidates) * (N_MEMBERS - N_NO_WIND)
     assert not table["member"].astype(str).str.startswith("m_miroc6").any()  # absent by declaration
-    present = set(zip(table["cell_id"], table["member"].astype(str), strict=True))
-    for cell, member in zip(
-        masked_candidates["cell_id"], masked_candidates["member"].astype(str), strict=True
-    ):
-        assert (cell, member) not in present
     agg = pd.read_parquet(art / "potential_aggregates_wind__0p05.parquet")
     row = agg[(agg["scenario"] == scenario) & (agg["member"] == MASKED_MEMBER)].iloc[0]
-    assert row["n_cells_absent"] == len(masked_candidates)
-    assert row["n_cells_like_for_like"] == len(candidates) - masked_candidates["cell_id"].nunique()
+    assert row["n_cells_absent"] == 0  # a factor outside the diagnostic range is used as computed
+    assert row["n_cells_like_for_like"] == len(candidates)
 
 
 @pytest.mark.synthetic
@@ -738,7 +726,7 @@ def test_the_forcing_is_interpolated_at_the_coarse_centers_for_every_member(zzz,
     cells = _eligibility_fine(zzz_fine, "wind", "central")
     assert set(forcing["cell_id"]) == set(cells["cell_id"])
     assert len(forcing) == len(cells) * N_MEMBERS
-    assert set(masked["member"].astype(str)) <= {MASKED_MEMBER}
+    assert masked.empty
 
 
 def _eligibility_fine(zzz_fine, tech, scenario):

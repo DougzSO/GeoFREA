@@ -25,6 +25,7 @@ from geofrea.climate_forcing.hazards import (
 from geofrea.climate_forcing.members import (
     has_hazard_channel,
     load_ensemble,
+    member_flags,
     members_manifest,
     resolve_members,
 )
@@ -141,7 +142,7 @@ def build_forcing(
     ensemble = load_ensemble(experiments_yaml)
     members = resolve_members(ensemble)
     manifest = members_manifest(
-        members, registry, ensemble.hazard_windows_available
+        members, registry, ensemble.hazard_windows_available, member_flags(ensemble, members, iso)
     )  # fails loud first
 
     cells = country_cells(aligned_mask_path(iso))

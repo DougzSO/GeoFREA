@@ -24,6 +24,7 @@ LAYERS = (
     "siting_layers",
     "land_eligibility",
     "climate_forcing",
+    "climate_forcing_v2",
     "technical_potential",
     "lcoe_modeling",
     "external_validation",

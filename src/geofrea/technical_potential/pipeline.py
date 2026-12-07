@@ -513,6 +513,7 @@ def build_technology_potential(
     input_ranges: Mapping[str, InputRange],
     production: bool = False,
     member_channels: Mapping[str, Mapping[str, bool]] | None = None,
+    member_flags: Mapping[str, Sequence[str]] | None = None,
     elevation_sensitivity_m: float | None = None,
     eligibility_dir: Path | None = None,
     siting_dir: Path | None = None,
@@ -728,6 +729,7 @@ def build_technology_potential(
             energy_by_member,
             REFERENCE_MEMBER_ID,
             HOURS_PER_YEAR,
+            member_flags,
         )
         aggregate_frames.append(aggregate)
         if (
@@ -746,6 +748,7 @@ def build_technology_potential(
                     {m: e[keep] for m, e in energy_by_member.items()},
                     REFERENCE_MEMBER_ID,
                     HOURS_PER_YEAR,
+                    member_flags,
                 )
             )
         ref = aggregate[aggregate["member"] == REFERENCE_MEMBER_ID].iloc[0]
@@ -881,6 +884,7 @@ def build_potential(
     member_entries = yaml.safe_load(members_file.read_text(encoding="utf-8"))["members"]
     members = [m["member"] for m in member_entries]
     member_channels = {m["member"]: m.get("channels", {}) for m in member_entries}
+    member_flags = {m["member"]: m.get("flags", []) for m in member_entries}
 
     geometry = geometry if geometry is not None else load_country_geometry(iso)
     result: dict[str, TechPotential] = {}
@@ -909,6 +913,7 @@ def build_potential(
             input_ranges=ranges,
             production=production,
             member_channels=member_channels,
+            member_flags=member_flags,
             elevation_sensitivity_m=elevation_sensitivity_m(land_availability, tech),
             eligibility_dir=Path(candidates_dir),
             siting_dir=Path(siting_dir),

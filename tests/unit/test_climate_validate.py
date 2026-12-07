@@ -103,3 +103,34 @@ def test_the_file_must_match_the_accepted_file_of_its_series(tmp_path):
 
 def test_missing_variable_rules_are_reported(tmp_path):
     assert validate_netcdf(_write(tmp_path / "x.nc"), _req(variable="foo"))[0].startswith("variable")
+
+
+def _water(path, mask_const=True, calendar="noleap"):
+    t = xr.date_range("2015-01-16", periods=24, freq="MS", calendar=calendar, use_cftime=True)
+    data = np.full((24, len(LAT_W), len(LON_W)), 5.0)
+    data[:, 0, :] = np.nan  # an ocean row, missing at every step
+    if not mask_const:
+        data[3, 2, 2] = np.nan  # a cell that is missing at one step only
+    xr.Dataset({"dis": (("time", "lat", "lon"), data, {"units": "m3 s-1"})}, coords={"time": t, "lat": LAT_W, "lon": LON_W}).to_netcdf(path)
+    return path
+
+
+LAT_W, LON_W = np.arange(37.25, 40.0, 0.5), np.arange(-9.25, -6.0, 0.5)
+
+
+def _wreq():
+    return Requirement("water", "dis", "gfdl-esm4", "cwatm", "ssp126", "PRT", BBOX, "x/w.nc", 1, None, None, "monthly", 0, 0, "2015soc")
+
+
+def test_water_files_accept_the_365_day_calendar_and_a_constant_ocean_mask(tmp_path):
+    assert validate_netcdf(_water(tmp_path / "w.nc"), _wreq()) == []
+
+
+def test_water_cells_missing_at_some_steps_only_are_a_defect(tmp_path):
+    problems = validate_netcdf(_water(tmp_path / "w2.nc", mask_const=False), _wreq())
+    assert any(p.startswith("values_missing") and "some time steps" in p for p in problems)
+
+
+def test_the_365_day_calendar_is_still_refused_for_the_atmosphere(tmp_path):
+    idx = pd.date_range("2071-01-01", "2071-12-31", freq="D")
+    assert any(p.startswith("calendar") for p in check_time(idx, "365_day", "daily", 2071, 2071))

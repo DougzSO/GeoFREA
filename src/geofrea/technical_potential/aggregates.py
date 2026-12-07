@@ -41,6 +41,7 @@ def aggregate_scenario(
     energy_by_member: Mapping[str, np.ndarray],
     reference_member: str,
     hours_per_year: float,
+    flags: Mapping[str, Sequence[str]] | None = None,
 ) -> pd.DataFrame:
     """One row per member with the all-present and the like-for-like totals of a land scenario.
 
@@ -54,6 +55,8 @@ def aggregate_scenario(
         energy_by_member: Energy per candidate cell, MWh, NaN where the member is absent in that cell.
         reference_member: The reference member id (`m0`).
         hours_per_year: Hours in a year, for the energy-weighted capacity factor.
+        flags: Flags of `members.yaml` per member (for example `LOW_REFERENCE_WIND_BASELINE`); written as `member_flags`, joined by `;`,
+            empty for a member with none. The member is neither excluded nor changed.
 
     Returns:
         A frame with the columns of `PotentialAggregateRow`.
@@ -90,6 +93,7 @@ def aggregate_scenario(
                 "delta_E_pct_vs_m0_like_for_like": 100.0 * (e_lfl / e_lfl_ref - 1.0)
                 if e_lfl_ref > 0
                 else None,
+                "member_flags": ";".join((flags or {}).get(member, ())),
             }
         )
     return pd.DataFrame(rows)

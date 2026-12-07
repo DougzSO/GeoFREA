@@ -31,6 +31,7 @@ def experiments(tmp_path):
                     ],
                     "ssps": ["SSP3-7.0"],
                     "windows": ["2041-2070"],
+                    "wind_factor_diagnostic_range": [0.5, 1.5],
                     "hazard_windows_available": ["2041-2070"],
                 }
             }

@@ -633,22 +633,25 @@ def test_an_undeclared_absence_raises_before_anything_is_written(
 
 
 @pytest.mark.unit
-def test_wind_factor_out_of_range_in_a_candidate_cell_raises_for_wind_and_not_for_solar(
+def test_wind_factor_outside_the_diagnostic_interval_is_used_unchanged_for_wind_and_solar(
     tmp_path, registry, synthetic_params
 ):
+    """A factor of 1.8 is outside [0.5, 1.5] and is preserved (diagnostic range only): no cell-member is absent and nothing raises."""
     land, climate = _write_inputs(tmp_path / "in", wind_override=1.8)
-    with pytest.raises(ForcingContractError, match="outside"):
-        build_potential(
-            "ZZZ", registry, synthetic_params, ["wind"], EXPERIMENTS, FIXTURE_CURVES,
-            candidates_dir=land, siting_dir=land, climate_dir=climate, out_dir=tmp_path / "out", **RANGE_ARGS,
-        )  # fmt: skip
-    assert not (tmp_path / "out").exists() or not list((tmp_path / "out").iterdir())
-    # solar never reads the wind ratio: the same forcing is usable (V-B1)
-    summary = build_potential(
+    wind = build_potential(
+        "ZZZ", registry, synthetic_params, ["wind"], EXPERIMENTS, FIXTURE_CURVES,
+        candidates_dir=land, siting_dir=land, climate_dir=climate, out_dir=tmp_path / "out", **RANGE_ARGS,
+    )  # fmt: skip
+    assert set(wind.technologies) == {"wind"}
+    agg = pd.read_parquet(tmp_path / "out" / "potential_aggregates_wind__0p05.parquet")
+    absent = agg[agg["member"].astype(str) != "m0"].groupby(agg["member"].astype(str))["n_cells_absent"].max()
+    # only the declared NaN of the fixture is absent; the 1.8 factors are kept, not masked
+    assert absent.to_dict() == {m: int(m == MEMBERS[2]) for m in absent.index}
+    solar = build_potential(
         "ZZZ", registry, synthetic_params, ["solar"], EXPERIMENTS, FIXTURE_CURVES,
         candidates_dir=land, siting_dir=land, climate_dir=climate, out_dir=tmp_path / "out_solar", **RANGE_ARGS,
     )  # fmt: skip
-    assert set(summary.technologies) == {"solar"}
+    assert set(solar.technologies) == {"solar"}
 
 
 # -- V-03 invariants ------------------------------------------------------------------------------

@@ -51,14 +51,18 @@ def _dates(index) -> list[dt.date]:
     return [dt.date(int(t.year), int(t.month), int(t.day)) for t in index]
 
 
-def check_time(index, calendar: str, time_step: str, start_year: int, end_year: int) -> list[str]:
+ATMOSPHERE_CALENDARS = ("proleptic_gregorian", "standard", "gregorian")
+WATER_CALENDARS = (*ATMOSPHERE_CALENDARS, "365_day", "noleap")  # the hydrological outputs of ISIMIP3b use a 365-day calendar
+
+
+def check_time(index, calendar: str, time_step: str, start_year: int, end_year: int, calendars=ATMOSPHERE_CALENDARS) -> list[str]:
     """Problems of the time axis: calendar, first and last date, count, duplicates, gaps, order."""
     problems: list[str] = []
     n = len(index)
     if n == 0:
         return ["time_empty: the file has no time steps"]
-    if calendar not in ("proleptic_gregorian", "standard", "gregorian"):
-        problems.append(f"calendar: {calendar!r} is not the ISIMIP3b calendar (proleptic_gregorian)")
+    if calendar not in calendars:
+        problems.append(f"calendar: {calendar!r} is not an accepted calendar {calendars}")
     days = _dates(index)
     if len(set(days)) != n:
         problems.append(f"time_duplicates: {n - len(set(days))} repeated dates")
@@ -68,12 +72,12 @@ def check_time(index, calendar: str, time_step: str, start_year: int, end_year: 
         gaps = sum(1 for a, b in pairwise(days) if (b - a).days > 1)
         if gaps:
             problems.append(f"time_gaps: {gaps} jumps of more than one day")
-        want_first, want_last = dt.date(start_year, 1, 1), dt.date(end_year, 12, 31)
+        want_first, want_last = (dt.date(start_year, 1, 1), dt.date(end_year, 12, 31)) if start_year > 0 else (None, None)
     else:
         gaps = sum(1 for a, b in pairwise(days) if (b.year * 12 + b.month) - (a.year * 12 + a.month) > 1)
         if gaps:
             problems.append(f"time_gaps: {gaps} missing months")
-        want_first, want_last = dt.date(start_year, 1, days[0].day), dt.date(end_year, 12, days[-1].day)
+        want_first, want_last = (dt.date(start_year, 1, days[0].day), dt.date(end_year, 12, days[-1].day)) if start_year > 0 else (None, None)
     if start_year <= 0:  # a file whose name carries no years (water files): only the sequence is checked
         return problems
     if (days[0].year, days[0].month) != (want_first.year, want_first.month) or (days[0].day != want_first.day and time_step == "daily"):
@@ -109,9 +113,19 @@ def check_values(values: np.ndarray, variable: str, family: str) -> list[str]:
     problems: list[str] = []
     finite = np.isfinite(values)
     missing = 1.0 - float(finite.mean()) if values.size else 1.0
-    limit = 0.0 if family == ATMOSPHERE else MAX_MISSING_FRACTION
-    if missing > limit:
-        problems.append(f"values_missing: {missing:.4f} of the values are missing (limit {limit})")
+    if family == ATMOSPHERE:
+        if missing > 0.0:
+            problems.append(f"values_missing: {missing:.4f} of the values are missing (limit 0.0)")
+    elif values.ndim == 3 and values.size:
+        # water: ocean and non-modelled cells are missing at every step; a cell missing at some steps only is a defect
+        per_cell = finite.mean(axis=0)
+        partial = int(((per_cell > 0) & (per_cell < 1)).sum())
+        if partial:
+            problems.append(f"values_missing: {partial} cells are missing at some time steps only")
+        if not finite.any():
+            problems.append("values_missing: every value is missing")
+    elif missing > MAX_MISSING_FRACTION:
+        problems.append(f"values_missing: {missing:.4f} of the values are missing (limit {MAX_MISSING_FRACTION})")
     if finite.any():
         lo, hi = SPECS[variable]["range"]
         vmin, vmax = float(values[finite].min()), float(values[finite].max())
@@ -148,7 +162,8 @@ def validate_netcdf(path: Path, req: Requirement, reference: Path | None = None)
         if units not in spec["units"]:
             problems.append(f"units: {units!r}, expected one of {sorted(spec['units'])}")
         calendar = str(ds["time"].encoding.get("calendar") or ds["time"].attrs.get("calendar") or getattr(ds.indexes["time"], "calendar", "standard"))
-        problems += check_time(ds.indexes["time"], calendar, req.time_step, req.start_year, req.end_year)
+        problems += check_time(ds.indexes["time"], calendar, req.time_step, req.start_year, req.end_year,
+                               WATER_CALENDARS if req.family == WATER else ATMOSPHERE_CALENDARS)
         lat, lon = np.asarray(ds["lat"].values, dtype=float), np.asarray(ds["lon"].values, dtype=float)
         problems += check_grid(lat, lon, req.bbox)
         problems += check_values(np.asarray(da.values, dtype=np.float64), req.variable, req.family)

@@ -70,8 +70,20 @@ class Member:
 
 
 @dataclass(frozen=True)
+class MemberFlag:
+    """A flag declared in `experiments.yaml` for the members of one country that match a GCM, an SSP and a window."""
+
+    country: str
+    gcm: str  # cds_name
+    ssp: str
+    window: tuple[int, int]
+    flag: str
+
+
+@dataclass(frozen=True)
 class Ensemble:
     wind_factor_diagnostic_range: tuple[float, float] = field(default=(0.5, 1.5), kw_only=True)
+    reference_wind_baseline_flags: tuple[MemberFlag, ...] = field(default=(), kw_only=True)
     gcms: tuple[Gcm, ...]
     ssps: tuple[str, ...]
     windows: tuple[tuple[int, int], ...]
@@ -120,6 +132,16 @@ def load_ensemble(experiments_yaml: Path) -> Ensemble:
         windows=tuple(_parse_window(w) for w in cfg["windows"]),
         wind_ratio_neighbourhood_cells=cfg.get("wind_ratio_neighbourhood_cells"),
         wind_factor_diagnostic_range=tuple(cfg["wind_factor_diagnostic_range"]),
+        reference_wind_baseline_flags=tuple(
+            MemberFlag(
+                country=f["country"],
+                gcm=f["gcm"],
+                ssp=f["ssp"],
+                window=_parse_window(f["window"]),
+                flag=f["flag"],
+            )
+            for f in cfg.get("reference_wind_baseline_flags", [])
+        ),
         hazard_windows_available=tuple(
             _parse_window(w) for w in cfg.get("hazard_windows_available", [])
         ),
@@ -173,10 +195,39 @@ def member_channels(member: Member, hazard_windows: tuple[tuple[int, int], ...])
     }
 
 
+def member_flags(ensemble: Ensemble, members: list[Member], iso: str) -> dict[str, list[str]]:
+    """`{member id: [flags]}` for the members of `iso` that match a flag of `ensemble.reference_wind_baseline_flags`.
+
+    Raises MemberResolutionError if a declared flag matches no member (a misspelled GCM, SSP or window must not pass silently).
+    """
+    out: dict[str, list[str]] = {}
+    for declared in ensemble.reference_wind_baseline_flags:
+        if declared.country != iso:
+            continue
+        hits = [
+            m
+            for m in members
+            if m.gcm is not None
+            and m.gcm.cds_name == declared.gcm
+            and m.ssp == declared.ssp
+            and m.window == declared.window
+        ]
+        if not hits:
+            raise MemberResolutionError(
+                f"flag {declared.flag} for {iso} matches no member: {declared.gcm} {declared.ssp} {declared.window}"
+            )
+        for m in hits:
+            out.setdefault(m.member_id, []).append(declared.flag)
+    return out
+
+
 def members_manifest(
-    members: list[Member], registry: Cmip6Registry, hazard_windows: tuple[tuple[int, int], ...] = ()
+    members: list[Member],
+    registry: Cmip6Registry,
+    hazard_windows: tuple[tuple[int, int], ...] = (),
+    flags: dict[str, list[str]] | None = None,
 ) -> dict:
-    """The content of `members.yaml`: each member, its channels and the files its factors come from.
+    """The content of `members.yaml`: each member, its channels, its flags and the files its factors come from.
 
     Raises MemberResolutionError if a needed file is not registered, or if a GCM's historical and scenario files
     are different realizations (a change factor would then mix two ensemble members).
@@ -225,6 +276,8 @@ def members_manifest(
             entry["tcr_exception"] = True
         if not m.gcm.wind_channel:
             entry["wind_channel_exception"] = True
+        if flags and flags.get(m.member_id):
+            entry["flags"] = list(flags[m.member_id])
         out.append(entry)
     return {
         "reference_period": f"{REFERENCE_PERIOD[0]}-{REFERENCE_PERIOD[1]}",

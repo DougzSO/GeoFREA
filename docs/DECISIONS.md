@@ -122,3 +122,16 @@ Referência: OQ-118; METHODOLOGY S-05 and A-08; `docs/STATUS.md` (post-308 items
 Fase: F4
 Implementa: S-05
 Substitui: not applicable
+
+## [2026-12-06] DEC-107 - Wind factor without mask as the main result; reference-wind flag; mask as sensitivity
+Tipo: STRUCTURAL_MODIFY
+
+Descrição: owner decision on OQ-042 option C and OQ-043. (a) The main result of F4/F5/F6 keeps every `delta_wind` as computed (no mask); the interval [0.5, 1.5] is diagnostic (METHODOLOGY 3.2.0, M-F4-07). (b) GFDL-ESM4 is preserved without an invalidity flag. IPSL-CM6A-LR is preserved and flagged `LOW_REFERENCE_WIND_BASELINE` for BRA, ssp585, 2071-2100 (its CMIP6 historical wind is about 0.40 of the W5E5-anchored one over the Amazon): no automatic exclusion, no clipping or winsorization, and no replacement of the reference without validation. The additive column `member_flags` of the F5 aggregates carries it (schema version unchanged). (c) The with-mask variant is a sensitivity analysis: fixed universe of 178,289 candidate cells, percentages per member against the masked run, absences reported apart (`scripts/sensitivity/wind_mask_sensitivity.py`). (d) Isolated F5/F6 runs showed no change of ranking or classification; official outputs were archived (SHA-256 manifest, DEC-106 pattern) and regenerated.
+
+Justificativa: the masked forcing removed 42,947 of 10,583,591 BRA cell-members, mostly of two members, and made the like-for-like set differ between runs.
+
+Referência: OQ-042, OQ-043, M-F4-07, DEC-106.
+
+Fase: F4
+Implementa: M-F4-07
+Substitui: not applicable
