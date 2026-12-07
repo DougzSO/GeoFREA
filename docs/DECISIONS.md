@@ -174,3 +174,30 @@ Referência: L-266, L-267, L-268, OQ-126, OQ-127, DEC-107, DEC-109, M-F3-04, M-F
 Fase: F4, F5, F6
 Implementa: M-F4-01, M-F3-06
 Substitui: nenhuma
+
+## [2026-12-07] DEC-111 - Owner verdicts: ISIMIP3b is the chain of record (OQ-126); V-07 criterion adopted (OQ-127, L-268); 2015soc historical for three hydrological models (OQ-125); protocols of OQ-120 and OQ-124
+Tipo: STRUCTURAL_EXTEND
+
+Descrição: (a) OQ-126 closed: the ISIMIP3b chain (F4 v2) is the forcing chain of record of the thesis; the CMIP6 chain (F4 v1) becomes legacy and archive. The texts that called F4 v2 an opt-in path are replaced (METHODOLOGY 3.4.0 M-F4-01, phase record D-F4-016, PIPELINE_GUIDE, STATUS). (b) OQ-127 closed: the V-07 criterion proposed in DEC-110 (d) is adopted (limit n x 2^-53 on the sums and attribution of the candidate-set difference to the parent cells whose cell-level decision differs) and written in METHODOLOGY V-07; L-268 is closed with reference to `docs/evidence/l267_l268/`. (c) OQ-125 closed: the historical `2015soc` experiment of watergap2-2e, h08 and miroc-integ-land is to be acquired, so the relative change of discharge isolates the climate signal; cwatm, which has only `histsoc` in the historical experiment (mixing the change of human forcing with climate), does not enter the water metrics of M1 (METHODOLOGY 3.4.0 M-M1-04, L-270). The acquisition runs the existing ISIMIP3b fetcher with `config/climate_acquisition_2015soc.yaml` (water only, three models, own manifest and plan; `--config` option added to the CLI), into `raw/isimip3b/water/` without overwriting any file (the names carry `2015soc`). At the time of this entry the plan lists 90 files (3 models x 5 GCMs x `dis`, `qtot` x 3 countries, 0 gaps) and the download is running; the verified result is not yet recorded. (d) OQ-120 closed with the protocol approved: the canonical GEM table enters `raw/gem_canonical/` with provenance (origin, date, hash), the commercial part separable, and the build script in `scripts/`; execution is in the M1 command. (e) OQ-124 closed with the protocol approved: the statistics, thresholds and verdict rules of H1 to H5 are drafted after the design of M1 to M3 and frozen in the tag `prereg-v2` with a widened digest.
+
+Justificativa: owner verdicts and authorization of 2026-12-07, including the edit of METHODOLOGY (Section 0 protocol, version 3.4.0).
+
+Referência: OQ-120, OQ-124, OQ-125, OQ-126, OQ-127, L-266, L-268, L-270, DEC-109, DEC-110, M-F4-01, M-M1-04, V-07, M-F7-13.
+
+Fase: F4, M1
+Implementa: M-F4-01, M-M1-04, V-07
+Substitui: DEC-109 (b) where it calls F4 v2 opt-in; DEC-110 (d) as a proposal
+
+## [2026-12-07] DEC-112 - F4 v2 runs in the generic orchestrator
+Tipo: STRUCTURAL_EXTEND
+
+Descrição: `climate_forcing`, `hazard_context` and `climate_maps` run the ISIMIP3b chain through the orchestrator (artifacts, hashes, fingerprints, `--plan`, manifest of the country), under `outputs/<ISO>/<phase>/`; the ids of `config/phases.yaml` are unchanged. `main.py --f4-version auto|v1|v2` (default `auto`): v2 for a real country, v1 (CMIP6, legacy) for a synthetic fixture country (L-269) or on request. `climate_forcing` registers the sensitivity pair of 2071-2100, which `climate_maps` requires. The separate runner and its run record (`climate_forcing_v2/runner.py`, `record_phase`) are removed; `outputs_f4v2/`, its `manifest_f4v2.json` and the audit scripts stay untouched as historical evidence until the one decided run settles their destination. The existing outputs of `outputs/` are not rewritten: the plan of BRA, IND and PRT shows F1 to F3 `resume` (not stale) and `climate_forcing` `refused` until it is named in `--rerun` (its recorded artifact keys differ), the regeneration of F4 onwards being the decided run.
+
+Justificativa: owner instruction of 2026-12-07 (item 6) after DEC-111 (a); a separate manifest could not carry the stale and dependency rules of the other phases.
+
+Referência: DEC-109, DEC-111, OQ-126, L-269, M-F4-01, A-08.
+
+Fase: F4
+Implementa: M-F4-01, A-08
+Substitui: DEC-109 (b)
+

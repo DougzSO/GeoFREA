@@ -31,7 +31,7 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 | F2a | grid_alignment | conformant | `docs/phases/F2a_grid_alignment.md` | Kept as in v1.1. |
 | F2b | siting_layers | built_pending_conformance | `docs/phases/F2b_siting_layers.md` | Kept as in v1.1. |
 | F3 | land_eligibility | built_pending_conformance | `docs/phases/F3_land_eligibility.md` | Kept as in v1.1. |
-| F4 | climate_forcing | rework_required | `docs/phases/F4_climate_forcing.md` | ISIMIP3b chain (five models) opt-in via --f4-version v2 and run in three countries; v1 CMIP6 stays default; runoff change pending. |
+| F4 | climate_forcing | rework_required | `docs/phases/F4_climate_forcing.md` | ISIMIP3b chain (five models) is the chain of record and runs in the orchestrator; CMIP6 is legacy; runoff change pending; regeneration in the decided run. |
 | F5 | technical_potential | conformant | `docs/phases/F5_technical_potential.md` | Kept; reads the members of the rebuilt F4. |
 | F6 | lcoe_modeling | rework_required | `docs/phases/F6_lcoe_modeling.md` | Kernel and cost ranges kept; the draw machinery (Latin hypercube, 4000 draws) is still in the code. |
 | F7 | climate_evaluation | not_started | `docs/phases/F7_climate_evaluation.md` | Rebuilt for v2: 15 members with nominal parameters. The v1 code (regret, satisficing, PRIM) is removed. |
@@ -131,6 +131,7 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-119 M1, OQ-121 M2, OQ-122
 - 0.1 degree regeneration (2026-12-07, DEC-108, not committed): PRT, IND and BRA regenerated (external_inputs, climate_forcing, hazard_context, technical_potential, lcoe_modeling; no figures, D-11), exit 0, 10 phases `success` each; differences against the archive are DEC-107 classes only; ruff clean, synthetic end-to-end and hand validators passed, suite 2,635 passed and 2 skipped. Evidence: `docs/evidence/oq118_123/`. The V-07 scale check itself is not claimed.
 - F4 v2 integration (2026-12-07, DEC-109, METHODOLOGY 3.3.0, not committed): `python main.py <ISO> --f4-version v2` runs climate_forcing, hazard_context and climate_maps in `outputs_f4v2/<ISO>/` with its own `manifest_f4v2.json`; F4 v1 stays the default and `outputs/` is never written. PRT, IND and BRA exit 0; `scripts/audit/validate_f4v2_outputs.py`: 23 PASS and 0 FAIL in each country; 39 maps per country (2071-2100, 0.05 degrees). MPI and UKESM `tasmax`/`pr` 2041-2070: 48 files, 4.26 GB, copied from CRAEI with SHA-256 on both sides; hazard_context has five models. V-07 comparison (0.1 vs 0.05 degrees): `docs/evidence/v07/`. Evidence: `docs/evidence/f4v2/`, `docs/evidence/v07/`, `docs/evidence/oq118_123/`.
 - F5 and F6 on F4 v2 with real data (2026-12-07, DEC-110, not committed): BRA, IND and PRT at 0.05 degrees, `scripts/audit/run_f5_f6_f4v2.py`, outputs only under `outputs_f4v2/<ISO>/{technical_potential,lcoe_modeling}` (28 files each, SHA-256 manifest); `scripts/audit/validate_f5_f6_f4v2.py`: 57 PASS and 0 FAIL in each country. L-266 retired; the thesis chain is still CMIP6 until the verdict of OQ-126. L-267 retired (flag not applicable: reference wind within 1.4 percent across the five models). L-268: cause found (altitude limit of 3,000 m on the cell elevation, 10 of 28,707 parents; pixel invariant 2.6e-16); the V-07 criterion is proposed, not adopted, V-07 is not PASS (OQ-127). Evidence: `docs/evidence/f5f6_f4v2/`, `docs/evidence/l267_l268/`.
+- Session 2 (2026-12-07, DEC-111, DEC-112, METHODOLOGY 3.4.0): OQ-120, OQ-124, OQ-125, OQ-126 and OQ-127 resolved; F4 v2 runs in the orchestrator (`--plan` of BRA, IND and PRT: F1 to F3 `resume`, `climate_forcing` `refused` until `--rerun`); suite 2,648 passed (after one lint fix), synthetic end-to-end and hand validators passed (wind 19/19, solar 17/17). The `2015soc` historical download (90 files) was running and unverified at the last check.
 
 <!-- status-ledger:begin -->
 | ID | State | Note |
@@ -154,12 +155,12 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-119 M1, OQ-121 M2, OQ-122
 | OQ-117 | CLOSED - TRANSIENT CI ANOMALY | Same-commit rerun passed without code changes; monitor future CI. |
 | OQ-118 | CLOSED | F4 v2 opt-in wired (DEC-109); ISIMIP3b 2071-2100 maps at 0.05 degrees generated and validated in `outputs_f4v2`; V-07 compared (L-266, L-268). |
 | OQ-119 | OPEN | Awaiting the previously documented owner/evidence disposition. |
-| OQ-120 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-120 | CLOSED | Protocol approved (DEC-111): canonical GEM table into `raw/gem_canonical/` with provenance, commercial part separable, build script in `scripts/`; execution in the M1 command. |
 | OQ-121 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-122 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-123 | CLOSED | MPI and UKESM tasmax and pr 2041-2070 copied and verified; hazard_context covers five models; 2071-2100 hazard excluded on purpose (L-265). |
-| OQ-124 | OPEN | Awaiting the previously documented owner/evidence disposition. |
-| OQ-125 | OPEN | Awaiting the previously documented owner/evidence disposition. |
-| OQ-126 | OPEN | Chain of record for F5 to F8 (CMIP6 or ISIMIP3b): awaiting the owner's verdict. |
-| OQ-127 | OPEN | V-07 acceptance criterion proposed in DEC-110: awaiting the owner's verdict. |
+| OQ-124 | CLOSED | Protocol approved (DEC-111): statistics, thresholds and verdict rules of H1 to H5 drafted after the design of M1 to M3 and frozen in `prereg-v2` with the widened digest. |
+| OQ-125 | CLOSED | Decided: acquire the historical `2015soc` of watergap2-2e, h08 and miroc-integ-land (download running, not yet verified); cwatm excluded from the water metrics of M1 (DEC-111, L-270). |
+| OQ-126 | CLOSED | ISIMIP3b (F4 v2) is the chain of record of the thesis; CMIP6 is legacy (DEC-111, DEC-112). |
+| OQ-127 | CLOSED | V-07 criterion adopted (limit n x 2^-53 and attribution to parent cells); L-268 closed (DEC-111; METHODOLOGY 3.4.0). |
 <!-- status-ledger:end -->
