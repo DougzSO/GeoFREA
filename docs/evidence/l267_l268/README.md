@@ -1,0 +1,6 @@
+# L-267 (reference wind) and L-268 (V-07 difference): evidence
+
+- Date: 2026-12-07, HEAD `a839c95` (nothing committed). Read-only scripts; they write only here.
+- `l267_reference_wind_by_model.csv`, `l267_delta_wind_by_member.csv`: `scripts/audit/l267_wind_reference_check.py`. The 1995-2014 `sfcwind` mean of each model over its native cells, as a ratio to the five-model median (0.986 to 1.004), and the distribution of `delta_wind` per member with the share outside [0.5, 1.5]. Raw W5E5 `sfcwind` is not on disk (only `tasmax`), so the ratio is between models that share the W5E5 anchor, not against W5E5 itself. Conclusion: the condition of the v1 flag (0.40 of the W5E5-anchored wind) is absent; L-267 retired as not applicable (DEC-110).
+- `l268_candidate_scale_check.csv`: `scripts/audit/l268_candidate_scale_check.py`, 18 cases (3 countries, 2 technologies, 3 scenarios). Pixel invariant: relative difference of the eligible area over all cells at most 2.6e-16. Candidate set: only IND wind central differs, 1.595392 km2 in 10 of 28,707 parent cells, all explained (residual 2.7e-11 km2); the cells that the 0.05 degree chain drops have elevation 3,017 m or more, the limit being 3,000 m (M-F3-04).
+- The criterion for V-07 proposed in DEC-110 is not adopted (OQ-127).
