@@ -114,6 +114,8 @@ Last verification of the CI on `main`. The evidence is bound to the commit liste
 | `dab4d54` | 2026-12-07 | success | success | success |
 | `3b7ab5e` | 2026-12-07 | success | success | success |
 | `3190a51` | 2026-12-07 | success | success | success |
+| `3fd2213` | 2026-12-07 | success | success | success |
+| `c2ce399` | 2026-12-08 | success | success | success |
 
 ## Documentation sync hooks
 
