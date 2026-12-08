@@ -45,6 +45,11 @@ dev = [
 progress = [
     "tqdm",
 ]
+# Reading the pinned GEM xlsx (scripts/data/build_gem_canonical.py, pandas.read_excel needs the openpyxl engine);
+# also pulled by pandas.read_excel in fetchers/gem_trackers.py. The unit job of the CI installs it with the dev extra.
+data = [
+    "openpyxl",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

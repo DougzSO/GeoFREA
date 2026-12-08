@@ -31,8 +31,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install GeoFREA (editable, dev extras)
-        run: pip install -c ci/constraints.txt -e ".[dev]"
+      - name: Install GeoFREA (editable, dev and data extras)
+        run: pip install -c ci/constraints.txt -e ".[dev,data]"
 
       - name: Ruff (lint)
         run: ruff check src tests scripts main.py
