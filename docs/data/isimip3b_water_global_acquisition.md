@@ -32,3 +32,7 @@ python scripts/data/acquire_isimip3b_water_global.py --config config/climate_acq
 ## Measured run (2026-12-07)
 
 87 new outputs from 29 global files, 14.26 GB, 14,950 s (4.15 h) at 0.95 MB/s on average, 0 failures; 3 outputs were already intact. Evidence: `docs/evidence/2015soc_acquisition/report.md`.
+
+## Value verification of the historical `dis` products (2026-12-08)
+
+45 of 45 local products equal their global sources (337,421,700 values, 0 differences). Method, calendars and limits: `docs/evidence/2015soc_acquisition/value_verification.md`; script `scripts/data/verify_2015soc_values.py`. `qtot` was not verified by value.
