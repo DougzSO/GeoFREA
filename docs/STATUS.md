@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-07. Methodology version: 3.3.0. Current milestone: V2-2.
+Last updated: 2026-12-08. Methodology version: 4.0.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -31,13 +31,13 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 | F2a | grid_alignment | conformant | `docs/phases/F2a_grid_alignment.md` | Kept as in v1.1. |
 | F2b | siting_layers | built_pending_conformance | `docs/phases/F2b_siting_layers.md` | Kept as in v1.1. |
 | F3 | land_eligibility | built_pending_conformance | `docs/phases/F3_land_eligibility.md` | Kept as in v1.1. |
-| F4 | climate_forcing | rework_required | `docs/phases/F4_climate_forcing.md` | ISIMIP3b chain (five models) is the chain of record and runs in the orchestrator; CMIP6 is legacy; runoff change pending; regeneration in the decided run. |
+| F4 | climate_forcing | rework_required | `docs/phases/F4_climate_forcing.md` | ISIMIP3b chain is the chain of record and runs in the orchestrator; sibling phase `hydrology_forcing` (`delta_dis`) built with synthetic tests, no real run before `prereg-v2`; regeneration in the decided run. |
 | F5 | technical_potential | conformant | `docs/phases/F5_technical_potential.md` | Kept; reads the members of the rebuilt F4. |
 | F6 | lcoe_modeling | rework_required | `docs/phases/F6_lcoe_modeling.md` | Kernel and cost ranges kept; the draw machinery (Latin hypercube, 4000 draws) is still in the code. |
 | F7 | climate_evaluation | not_started | `docs/phases/F7_climate_evaluation.md` | Rebuilt for v2: 15 members with nominal parameters. The v1 code (regret, satisficing, PRIM) is removed. |
 | F7b | external_validation | conformant | `docs/phases/F7b_external_validation.md` | Kept; GEM validation, separate from the use of GEM as input of M1. |
 | F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Synthesis kept; v1 tables and figures removed; the outputs of M1 to M3 and F7 still to enter. |
-| M1 | fleet_risk | not_started | none yet | Awaiting the design command: function from relative discharge change to hydro generation, and its source (OQ-119). |
+| M1 | fleet_risk | not_started | `docs/phases/M1_fleet_risk.md` | Design closed (OQ-119 option A, dimensionless capacity-based indicators); kernels with synthetic tests only; blocked until `prereg-v2`; OQ-120 open. |
 | M2 | supply_gap | not_started | none yet | Awaiting the design command (OQ-121). |
 | M3 | adaptive_expansion | not_started | none yet | Awaiting the design command (OQ-122). |
 
@@ -100,7 +100,7 @@ Execution is in an external shell, outside the repository; its evidence is broug
 
 ## CI verification
 
-Last verification of the CI on `main`. The evidence is bound to the commit listed; it is never extended to a later HEAD.
+Frozen historical record of the CI on `main` up to `459ba09`; each result is bound to the commit listed and never extended to a later HEAD. No new rows are added: the CI of a commit is read per SHA in GitHub Actions and reported at the push, as in `CLAUDE.md` (Commits).
 
 | Commit | Date | Regression | Synthetic fixture (ZZZ) | Unit tests and lint |
 |---|---|---|---|---|
@@ -124,7 +124,7 @@ The hook wrapper writes `.claude/doc-sync-events.jsonl` (local, untracked) at ev
 
 ## References
 
-Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-119 M1, OQ-121 M2, OQ-122 M3). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
+Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-120 M1 licences, OQ-121 M2, OQ-122 M3). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
 
 ## 2026-12-05 OPERATIONAL CLOSEOUT
 
@@ -136,6 +136,7 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-119 M1, OQ-121 M2, OQ-122
 - 0.1 degree regeneration (2026-12-07, DEC-108, not committed): PRT, IND and BRA regenerated (external_inputs, climate_forcing, hazard_context, technical_potential, lcoe_modeling; no figures, D-11), exit 0, 10 phases `success` each; differences against the archive are DEC-107 classes only; ruff clean, synthetic end-to-end and hand validators passed, suite 2,635 passed and 2 skipped. Evidence: `docs/evidence/oq118_123/`. The V-07 scale check itself is not claimed.
 - F4 v2 integration (2026-12-07, DEC-109, METHODOLOGY 3.3.0, not committed): `python main.py <ISO> --f4-version v2` runs climate_forcing, hazard_context and climate_maps in `outputs_f4v2/<ISO>/` with its own `manifest_f4v2.json`; F4 v1 stays the default and `outputs/` is never written. PRT, IND and BRA exit 0; `scripts/audit/validate_f4v2_outputs.py`: 23 PASS and 0 FAIL in each country; 39 maps per country (2071-2100, 0.05 degrees). MPI and UKESM `tasmax`/`pr` 2041-2070: 48 files, 4.26 GB, copied from CRAEI with SHA-256 on both sides; hazard_context has five models. V-07 comparison (0.1 vs 0.05 degrees): `docs/evidence/v07/`. Evidence: `docs/evidence/f4v2/`, `docs/evidence/v07/`, `docs/evidence/oq118_123/`.
 - F5 and F6 on F4 v2 with real data (2026-12-07, DEC-110, not committed): BRA, IND and PRT at 0.05 degrees, `scripts/audit/run_f5_f6_f4v2.py`, outputs only under `outputs_f4v2/<ISO>/{technical_potential,lcoe_modeling}` (28 files each, SHA-256 manifest); `scripts/audit/validate_f5_f6_f4v2.py`: 57 PASS and 0 FAIL in each country. L-266 retired; the thesis chain is still CMIP6 until the verdict of OQ-126. L-267 retired (flag not applicable: reference wind within 1.4 percent across the five models). L-268: cause found (altitude limit of 3,000 m on the cell elevation, 10 of 28,707 parents; pixel invariant 2.6e-16); the V-07 criterion is proposed, not adopted, V-07 is not PASS (OQ-127). Evidence: `docs/evidence/f5f6_f4v2/`, `docs/evidence/l267_l268/`.
+- Session 2026-12-08 (DEC-113, METHODOLOGY 4.0.0): the 45 historical `dis` products equal their global sources (`docs/evidence/2015soc_acquisition/value_verification.md`); `hydrology_forcing` and the kernels of M1 built with synthetic tests; OQ-119 closed, OQ-120 reopened (L-271); H1 and H2 made dimensionless (M-F7-14). `--plan` of BRA, IND and PRT: F1 to F3 `resume`, fingerprints unchanged. No real-data run of the new phase and no M1 run; `prereg-v2` not created.
 - Session 2 (2026-12-07, DEC-111, DEC-112, METHODOLOGY 3.4.0): OQ-120, OQ-124, OQ-125, OQ-126 and OQ-127 resolved; F4 v2 runs in the orchestrator (`--plan` of BRA, IND and PRT: F1 to F3 `resume`, `climate_forcing` `refused` until `--rerun`); suite 2,648 passed (after one lint fix), synthetic end-to-end and hand validators passed (wind 19/19, solar 17/17). The `2015soc` historical download (90 files) was running and unverified at the last check.
 - 2015soc acquisition, data verified (2026-12-07, not committed): the 90 outputs (30 global sources) were acquired by `scripts/data/acquire_isimip3b_water_global.py` (global file once, local bbox cut) because the server cut-out queue never started the jobs. 87 new plus 3 intact, 0 failures, 4.15 h; `--verify` and the structural check pass (90/90, 1850-2014). The local cut is proved value-identical to the server cut on one combination only. OQ-125 is unchanged and M1 has not run. Evidence: `docs/evidence/2015soc_acquisition/report.md`.
 
@@ -160,8 +161,8 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-119 M1, OQ-121 M2, OQ-122
 | OQ-106 | OPEN | Awaiting the previously documented verdict. |
 | OQ-117 | CLOSED - TRANSIENT CI ANOMALY | Same-commit rerun passed without code changes; monitor future CI. |
 | OQ-118 | CLOSED | F4 v2 opt-in wired (DEC-109); ISIMIP3b 2071-2100 maps at 0.05 degrees generated and validated in `outputs_f4v2`; V-07 compared (L-266, L-268). |
-| OQ-119 | OPEN | Awaiting the previously documented owner/evidence disposition. |
-| OQ-120 | CLOSED | Protocol approved (DEC-111): canonical GEM table into `raw/gem_canonical/` with provenance, commercial part separable, build script in `scripts/`; execution in the M1 command. |
+| OQ-119 | CLOSED | Option A (DEC-113): `sensitivity_proportional_discharge`, `S_i = delta_dis_i - 1`; dimensionless, capacity-based; no MWh per plant. |
+| OQ-120 | OPEN | Reopened (DEC-113): canonical GEM table built, but the pinned release has no `Other IDs (unit/phase)` column, so the licence separation is not proved (16,159 records `unassigned`, L-271); needs an official GEM release with the field. |
 | OQ-121 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-122 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-123 | CLOSED | MPI and UKESM tasmax and pr 2041-2070 copied and verified; hazard_context covers five models; 2071-2100 hazard excluded on purpose (L-265). |

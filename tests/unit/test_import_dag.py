@@ -25,6 +25,8 @@ LAYERS = (
     "land_eligibility",
     "climate_forcing",
     "climate_forcing_v2",
+    "hydrology_forcing",
+    "fleet_risk",
     "technical_potential",
     "lcoe_modeling",
     "external_validation",

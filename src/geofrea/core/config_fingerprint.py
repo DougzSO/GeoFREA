@@ -83,6 +83,8 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
     ),
     "climate_forcing": _scope(experiments=["gcm_ensemble"]),
     "hazard_context": _scope(experiments=["gcm_ensemble", "hazard_indicators"]),
+    # the ensemble, the windows and the soc of the phase are constants of `hydrology_forcing.contracts` (code fingerprint); no file key is read
+    "hydrology_forcing": _scope(),
     "climate_maps": _scope(settings=["figures"]),
     "technical_potential": _scope(
         technologies=[WHOLE],

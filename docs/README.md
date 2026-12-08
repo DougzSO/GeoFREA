@@ -13,7 +13,7 @@ Index of the documents of GeoFREA v2. The documents describe the current state o
 | `STATUS.md` | The central panel: the only manual source of operational state (milestones, phases, country runs, COMMAND 308 matrix). Start here. |
 | `DOC_SYNC_POLICY.md` | How documentation is kept synchronized with the repository (cycle, hooks, external evidence). |
 | `DOC_SYNC_MAP.json` | Routing rules of the sync tool: changed file pattern to the documents to evaluate. |
-| `phases/` | One record per phase (`F1` to `F8`, `core`): the contract, the conformance table and the active implementation decisions `D-`. The records of F4 and F7 start empty and the modules M1 to M3 get theirs when they are built. |
+| `phases/` | One record per phase (`F1` to `F8`, `core`): the contract, the conformance table and the active implementation decisions `D-`. The records of F4 and F7 start empty, M1 has its own record (`M1_fleet_risk`) and the modules M2 to M3 get theirs when they are built. |
 | `data/` | Provenance of data: grid and coverage. |
 | `figures/` | Style guide, the single specification of the figures and examples. |
 | `evidence/` | Measurement and audit reports that the documents cite, by subject: `costs/`, `land_and_potential/`, `climate/`, `infrastructure/`, `v1_diagnostics/`. |

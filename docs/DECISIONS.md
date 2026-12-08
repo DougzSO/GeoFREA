@@ -201,3 +201,15 @@ Fase: F4
 Implementa: M-F4-01, A-08
 Substitui: DEC-109 (b)
 
+## [2026-12-08] DEC-113 - OQ-119 option A; hydrology_forcing phase; dimensionless H1 and H2; OQ-120 stays open; 2015soc historical `dis` verified
+Tipo: STRUCTURAL_REPLACE
+
+Descrição: (a) OQ-119 closed, option A (owner instruction of 2026-12-08): hydro sensitivity `S_i = delta_dis_i - 1`, product `sensitivity_proportional_discharge`, an approximation of hydrological sensitivity and not a simulation of operation or a forecast of generation; metrics weighted by capacity (`S_region`, `L_i`); no reference generation, so no MWh per plant (M-M1-02, M-M1-03, M-M1-05). (b) New phase `hydrology_forcing`, a sibling of `climate_forcing` in F4, in the orchestrator, with its own code fingerprint and an empty config scope; F1 to F3 and the solar and wind phases keep their fingerprints (`--plan` of BRA, IND and PRT: `resume`, unchanged). It is not a default target phase; no real-data run before `prereg-v2`. (c) M-F7-14 fixes the dimensionless statistics of H1 and H2 (U-09 2/3 agreement); numeric thresholds stay for `prereg-v2` (OQ-124). (d) Association classes and coverage (M-M1-06, M-M1-07); the distance limit is the 95th percentile of the exact-coordinate plants, provisional. (e) OQ-120 reopened: the pinned GEM release has no `Other IDs (unit/phase)` column, so the licence separation is not materially proved (all 16,159 records `unassigned`); the builder accepts an official GEM release as a licence crosswalk by unit id. (f) The 45 historical `dis` products equal their global sources (`docs/evidence/2015soc_acquisition/value_verification.md`).
+
+Justificativa: owner instruction of 2026-12-08, including the edit of METHODOLOGY (Section 0; the change of a result definition is MAJOR, 4.0.0). The sibling phase keeps the solar and wind cache valid.
+
+Referência: OQ-119, OQ-120, OQ-124, OQ-125, L-270, L-271, L-272, L-273, DEC-111, M-F4-03, M-M1-02, M-M1-03, M-M1-05, M-M1-06, M-M1-07, M-F7-14, U-09.
+
+Fase: F4, M1, F7
+Implementa: M-F4-03, M-M1-02, M-M1-03, M-M1-06, M-M1-07, M-F7-14
+Substitui: DEC-111 (OQ-120 closed) in its closure of OQ-120

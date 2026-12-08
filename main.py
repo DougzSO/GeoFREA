@@ -174,6 +174,7 @@ from geofrea.grid_alignment.adapter import (
 from geofrea.grid_alignment.alignment import run_grid_alignment_phase
 from geofrea.grid_alignment.reference_grid import write_reference_grid_artifact
 from geofrea.grid_alignment.schemas import GridAlignmentInputs, GridAlignmentResult
+from geofrea.hydrology_forcing.pipeline import HydrologySummary
 from geofrea.land_eligibility.admin1 import read_units
 from geofrea.land_eligibility.cells import eligible_fraction_file
 from geofrea.land_eligibility.pipeline import (
@@ -746,6 +747,14 @@ def _build_phase_specs(
         context.register_artifact("hazard_context", result.hazard_context, "1.0")
         return result
 
+    def hydrology_forcing_run(context: PhaseContext):
+        """F4 (M-F4-03, OQ-119): `delta_dis` per cell for the GHM x GCM x SSP members of the 2015soc set (a sibling of climate_forcing, no solar or wind code)."""
+        from geofrea.hydrology_forcing.pipeline import build_hydrology_forcing
+
+        result = build_hydrology_forcing(context.country_code, root=context.outputs_dir)
+        context.register_artifact("hydrology_forcing", result.hydrology_forcing, "1.0")
+        return result
+
     def climate_maps_run(context: PhaseContext) -> MapsSummary:
         """F4 (J-5): one diagnostic map per member."""
         smoothing = load_experiments(EXPERIMENTS_YAML).absolute_maps.display_smoothing
@@ -1204,6 +1213,14 @@ def _build_phase_specs(
             requires=frozenset({"members", "reference_grid"}),
             produces=frozenset({"hazard_context"}),
             summarize=lambda out: f"{out.n_cells} cells x {out.n_hazard_members} hazard members",
+        ),
+        PhaseSpec(
+            name="hydrology_forcing",
+            output_model=HydrologySummary,
+            run=hydrology_forcing_run,
+            requires=frozenset(),
+            produces=frozenset({"hydrology_forcing"}),
+            summarize=lambda out: f"{out.n_members} members x {out.n_cells} cells, {out.n_valid} valid of {out.n_rows} rows",
         ),
         PhaseSpec(
             name="climate_maps",

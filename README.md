@@ -21,6 +21,7 @@ The names of the phases (the id is what the code, the manifests and the output f
 | F3 | `land_eligibility` | Land eligibility | Territory | yes |
 | F4 | `climate_forcing` | Climate signal | Climate | yes |
 | - | `hazard_context` | Hazard context | Climate | yes |
+| - | `hydrology_forcing` | Hydrology signal | Climate | yes |
 | - | `climate_maps` | Climate maps | Climate | yes |
 | - | `overview` | Country overview | Territory | yes |
 | F5 | `technical_potential` | Technical potential | Potential | yes |
