@@ -1,0 +1,162 @@
+{
+ "window_km": 10.0,
+ "gdw_version": "GDW v1 delta (JRC, CC BY 4.0)",
+ "min_pairs": 20,
+ "countries": {
+  "BRA": {
+   "n_plants": 223,
+   "n_gdw_barriers": 5224,
+   "plants_load": {
+    "n_candidates": 223,
+    "n_loaded": 223,
+    "n_binational_share": 2,
+    "dropped_no_coordinates": 0,
+    "dropped_zero_share": 0,
+    "dropped_unassigned_licence": 0
+   },
+   "calibration": {
+    "n_pairs": 46,
+    "share_within_limit": 0.9565217391304348,
+    "n_reliable": 36,
+    "false_pairing_basin": 2,
+    "false_pairing_rate": 0.05555555555555555,
+    "river_mismatch_rate": 0.0,
+    "missed_correct": 6,
+    "d_gem_gdw_m_quantiles": {
+     "0.5": 311.4872158870995,
+     "0.9": 931.3178912925996,
+     "0.95": 1201.588769358804,
+     "0.99": 5509.705318606006
+    }
+   },
+   "verification": {
+    "n_pairs": 56,
+    "share_within_limit": 0.9285714285714286,
+    "n_reliable": 41,
+    "false_pairing_basin": 1,
+    "false_pairing_rate": 0.024390243902439025,
+    "river_mismatch_rate": 0.0,
+    "missed_correct": 14,
+    "d_gem_gdw_m_quantiles": {
+     "0.5": 352.2312466700905,
+     "0.9": 1606.4203071898937,
+     "0.95": 1914.0281766350913,
+     "0.99": 2737.444662980003
+    }
+   }
+  },
+  "PRT": {
+   "n_plants": 41,
+   "n_gdw_barriers": 147,
+   "plants_load": {
+    "n_candidates": 44,
+    "n_loaded": 41,
+    "n_binational_share": 5,
+    "dropped_no_coordinates": 0,
+    "dropped_zero_share": 3,
+    "dropped_unassigned_licence": 0
+   },
+   "calibration": {
+    "n_pairs": 9,
+    "share_within_limit": 1.0,
+    "n_reliable": 6,
+    "false_pairing_basin": 0,
+    "false_pairing_rate": 0.0,
+    "river_mismatch_rate": 0.0,
+    "missed_correct": 3,
+    "d_gem_gdw_m_quantiles": {
+     "0.5": 145.06471638382672,
+     "0.9": 351.5910646384449,
+     "0.95": 390.8183211688327,
+     "0.99": 422.200126393143
+    }
+   },
+   "verification": {
+    "n_pairs": 11,
+    "share_within_limit": 1.0,
+    "n_reliable": 9,
+    "false_pairing_basin": 0,
+    "false_pairing_rate": 0.0,
+    "river_mismatch_rate": 0.0,
+    "missed_correct": 2,
+    "d_gem_gdw_m_quantiles": {
+     "0.5": 186.50942020750978,
+     "0.9": 444.08978170776845,
+     "0.95": 565.255017396729,
+     "0.99": 662.1872059478975
+    }
+   }
+  },
+  "IND": {
+   "n_plants": 402,
+   "n_gdw_barriers": 7097,
+   "plants_load": {
+    "n_candidates": 402,
+    "n_loaded": 402,
+    "n_binational_share": 1,
+    "dropped_no_coordinates": 0,
+    "dropped_zero_share": 0,
+    "dropped_unassigned_licence": 0
+   },
+   "calibration": {
+    "n_pairs": 15,
+    "share_within_limit": 0.8666666666666667,
+    "n_reliable": 12,
+    "false_pairing_basin": 2,
+    "false_pairing_rate": 0.16666666666666666,
+    "river_mismatch_rate": 0.0,
+    "missed_correct": 3,
+    "d_gem_gdw_m_quantiles": {
+     "0.5": 538.1987949581163,
+     "0.9": 3190.119564637618,
+     "0.95": 4438.416331014152,
+     "0.99": 4819.4152709929085
+    }
+   },
+   "verification": {
+    "n_pairs": 16,
+    "share_within_limit": 0.8125,
+    "n_reliable": 6,
+    "false_pairing_basin": 1,
+    "false_pairing_rate": 0.16666666666666666,
+    "river_mismatch_rate": 0.0,
+    "missed_correct": 9,
+    "d_gem_gdw_m_quantiles": {
+     "0.5": 564.7293458608987,
+     "0.9": 3896.8413508120457,
+     "0.95": 6188.01909441906,
+     "0.99": 7871.065485613135
+    }
+   }
+  }
+ },
+ "limits_m": {
+  "pooled": 1805.8205631701753,
+  "BRA": 1201.588769358804,
+  "PRT": null,
+  "IND": null
+ },
+ "approximate_radius_m": null,
+ "n_pairs": {
+  "exact": {
+   "BRA": 102,
+   "PRT": 20,
+   "IND": 31
+  },
+  "approximate": {
+   "BRA": 0,
+   "PRT": 0,
+   "IND": 1
+  },
+  "calibration_exact": {
+   "BRA": 46,
+   "PRT": 9,
+   "IND": 15
+  },
+  "verification_exact": {
+   "BRA": 56,
+   "PRT": 11,
+   "IND": 16
+  }
+ }
+}

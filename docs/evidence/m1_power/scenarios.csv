@@ -1,0 +1,17 @@
+hypothesis,scenario,n_plants_mean,reps,rate_supported_descriptive_rule,rate_supported_with_p_value,rate_threshold_sensitive,seconds_per_rep,rate_not_evaluable
+H1,null_iid_cells,220.0,100,0.87,0.0,0.31,1.6310501499997918,
+H1,null_spatial_300km,220.0,100,0.82,0.35,0.25,1.591503666000208,
+H1,null_spatial_1000km,220.0,100,0.57,0.4,0.22,1.669916985000018,
+H1,null_global_decline,220.0,100,0.0,0.0,0.0,1.9513173510006163,
+H1,regional_weak,220.0,100,1.0,0.91,0.01,1.7336901250004302,
+H1,regional_moderate,220.0,100,1.0,1.0,0.0,2.646812337000156,
+H1,regional_strong,220.0,100,1.0,1.0,0.0,2.1880764050001744,
+H1,regional_strong_coverage25,55.0,100,0.68,0.68,0.66,0.4925196819996927,
+H1,regional_strong_coverage50,110.0,100,0.97,0.97,0.32,0.7808410520001781,
+H2,null_equal_sensitivity,220.0,100,0.0,,0.0,0.07309755699941889,0.0
+H2,null_equal_sensitivity_coverage25,55.0,100,0.0,,0.0,0.04778929899912328,0.0
+H2,null_lognormal_sd1,220.0,100,0.04,,0.94,0.06628834000090138,0.0
+H2,conc_weak,220.0,100,0.0,,0.35,0.06751378100016155,0.0
+H2,conc_moderate,220.0,100,0.97,,0.03,0.0725381829997059,0.0
+H2,conc_strong,220.0,100,1.0,,0.0,0.07261222400004044,0.0
+H2,conc_strong_coverage25,55.0,100,0.73,,0.35,0.04713188700028695,0.0

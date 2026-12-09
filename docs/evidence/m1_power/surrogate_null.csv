@@ -1,0 +1,8 @@
+scenario,reps,n_surrogates,alpha,rate_p_below_alpha
+null_iid_cells,40,499,0.05,0.0
+null_spatial_300km,40,499,0.05,0.0
+null_spatial_1000km,40,499,0.05,0.0
+null_global_decline,40,499,0.05,0.0
+regional_weak,40,499,0.05,0.75
+regional_moderate,40,499,0.05,1.0
+regional_strong,40,499,0.05,1.0

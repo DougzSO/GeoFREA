@@ -1,0 +1,7 @@
+country,coordinates,plants,capacity_mw,share_capacity,status
+BRA,approximate,3,439.0,0.0039700123893325135,operational limit
+BRA,exact,220,110140.0,0.9960299876106675,operational limit
+PRT,approximate,1,1320.0,0.14500714050313085,exploratory: no limit registered
+PRT,exact,40,7783.0,0.8549928594968692,exploratory: no limit registered
+IND,approximate,131,125213.0,0.623645256405148,exploratory: no limit registered
+IND,exact,271,75563.0,0.376354743594852,exploratory: no limit registered
