@@ -24,6 +24,8 @@ Entry fields: blocking phase, question, resolution protocol, owner, status (`ope
 | OQ-117 | CI (unit job) | **Flaky test: `test_mapstyle_geo.py::test_neighbours_are_drawn_in_light_grey_within_the_buffer_only`.** It failed once in the job `unit (3.11)` of the run 45279119672 (commit `f6a6388`, 2026-11-23) with `assert (214543 > 5000 and 238490 < 1500)` (the neighbour colour covered most of both canvases) and passed on the rerun of the same run, with no change of code between the attempts and none of the commit in `viz/mapstyle`. The log is in `docs/evidence/infrastructure/ci_flaky_mapstyle_geo.md`. The test was not touched. Origin: COMMAND 210C, item d. | Watch the unit job of the next runs; if it fails again, reproduce on the CI image (Python 3.11.18, matplotlib and font of the runner) and decide whether the count depends on a rendering state or on the order of the tests. | Douglas | CLOSED - TRANSIENT CI ANOMALY |
 | OQ-121 | M2 | **Demand scenario, planned plants and fleet reference year.** M-M2-03: source of the official demand scenario, how planned plants that may not be built enter, and the reference year of the fleet. | Decide in the M2 design command. | Douglas | OPEN |
 | OQ-122 | M3 | **Selection rule of the adaptive portfolio.** M-M3-03: the cost and risk objective, the gap that no cell can cover, and the use of the hazard exposure. | Decide in the M3 design command. | Douglas | OPEN |
+| OQ-128 | M1 (H1) | **Null model of the regional coherence of H1.** M-F7-14: the approved cell permutation is not valid for a spatially autocorrelated field (false-positive rate 35% at 300 km, nominal 5%) and the criteria without it are met under pure noise in 82% to 87% of the replicates (`docs/evidence/m1_power/`). A spatial surrogate null (Gaussian field with the covariance fitted to the observed cells) had 0% false positives in four null scenarios and power 75%, 100% and 100% for weak, moderate and strong regional effects. Choose: (a) adopt the surrogate null as the confirmatory test of H1, (b) keep H1 descriptive, or (c) another null. Until then H1 is reported as `descriptive_not_confirmatory` and `prereg-v2` must not be created. | Douglas verdict, then a MAJOR edit of M-F7-14. | Douglas | OPEN |
+| OQ-129 | M1 (association) | **Association of Portugal and India.** M-M1-06: fewer than 20 verified pairs per half, so no limit is registered and both run only as exploratory (L-272, L-273). The radius for approximate coordinates cannot be calibrated (1 pair). Options: seek an independent network (ANA BHO for Brazil; licences of APA and India-WRIS unverified), or keep both exploratory in the thesis. | Douglas verdict on the sources to pursue. | Douglas | OPEN |
 
 ## 2026-12-05 OWNER DISPOSITION
 
@@ -37,7 +39,7 @@ Entry fields: blocking phase, question, resolution protocol, owner, status (`ope
 - **OQ-095 — DEFERRED:** approximately 1.8x slowdown remains recorded; reproduction/investigation is not claimed complete.
 - **OQ-117 — CLOSED AS TRANSIENT CI ANOMALY:** same-commit rerun passed without code change; monitor future CI.
 
-OQ-097–OQ-103, OQ-106, OQ-120, OQ-121 and OQ-122 remain open (OQ-124, OQ-125, OQ-126 and OQ-127 were resolved on 2026-12-07, DEC-111; OQ-119 on 2026-12-08, DEC-113; OQ-120 was reopened on 2026-12-08 because the licence separation is not materially proved, L-271). This addendum supersedes conflicting earlier status labels for the items explicitly dispositioned above.
+OQ-097–OQ-103, OQ-106, OQ-121 and OQ-122 remain open (OQ-124, OQ-125, OQ-126 and OQ-127 were resolved on 2026-12-07, DEC-111; OQ-119 on 2026-12-08, DEC-113; OQ-120 on 2026-12-09, DEC-114, with the record-level licence separation proved by the GIPT September 2026 crosswalk). This addendum supersedes conflicting earlier status labels for the items explicitly dispositioned above.
 
 <!-- status-projections:begin -->
 ## Automatically projected states from STATUS.md
@@ -47,8 +49,8 @@ OQ-097–OQ-103, OQ-106, OQ-120, OQ-121 and OQ-122 remain open (OQ-124, OQ-125, 
 | OQ-098 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-118 | CLOSED | F4 v2 opt-in wired (DEC-109); ISIMIP3b 2071-2100 maps at 0.05 degrees generated and validated in `outputs_f4v2`; V-07 compared (L-266, L-268). |
 | OQ-119 | CLOSED | Option A (DEC-113): `sensitivity_proportional_discharge`, `S_i = delta_dis_i - 1`; dimensionless, capacity-based; no MWh per plant. |
-| OQ-120 | OPEN | Reopened (DEC-113): canonical GEM table built, but the pinned release has no `Other IDs (unit/phase)` column, so the licence separation is not proved (16,159 records `unassigned`, L-271); needs an official GEM release with the field. |
+| OQ-120 | CLOSED | GIPT September 2026 (sha256 `34749042...`) supplies `Other IDs (unit/phase)`: 13,573 records CC BY 4.0, 2,586 CC BY-NC 4.0 (TZ ID), 0 `unassigned`; all hydro is CC BY 4.0 (DEC-114, L-271). |
 | OQ-123 | CLOSED | MPI and UKESM tasmax and pr 2041-2070 copied and verified; hazard_context covers five models; 2071-2100 hazard excluded on purpose (L-265). |
-| OQ-124 | CLOSED | Protocol approved (DEC-111): statistics, thresholds and verdict rules of H1 to H5 drafted after the design of M1 to M3 and frozen in `prereg-v2` with the widened digest. |
+| OQ-124 | CLOSED | Protocol approved (DEC-111). Thresholds of H1 and H2 approved 2026-12-09 and registered in `config/fleet_risk.yaml` (DEC-114); frozen by `prereg-v2` with the digest; H3 to H5 still to be drafted. |
 | OQ-125 | CLOSED | Decided: acquire the historical `2015soc` of watergap2-2e, h08 and miroc-integ-land (download running, not yet verified); cwatm excluded from the water metrics of M1 (DEC-111, L-270). |
 <!-- status-projections:end -->

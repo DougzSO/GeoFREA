@@ -213,3 +213,16 @@ Referência: OQ-119, OQ-120, OQ-124, OQ-125, L-270, L-271, L-272, L-273, DEC-111
 Fase: F4, M1, F7
 Implementa: M-F4-03, M-M1-02, M-M1-03, M-M1-06, M-M1-07, M-F7-14
 Substitui: DEC-111 (OQ-120 closed) in its closure of OQ-120
+
+## [2026-12-09] DEC-114 - H1 and H2 parameters approved; association limit per country; OQ-120 closed; OQ-128 and OQ-129 opened
+
+Decisão: (a) Owner approval of the parameters of H1 (`min_region_plants` 5, `min_region_capacity_share` 0.05, `min_cancellation` 0.20, `alpha` 0.05, `n_perm` 999, `seed` 20261209) and H2 (`top_fraction` 0.20, `min_plants` 20, `min_top_share` 0.60, `min_excess_over_capacity` 0.20), registered in `config/fleet_risk.yaml` (inside the pre-registered subset, SUBSET_VERSION 3) and not yet frozen; sensitivity grids and `threshold_sensitive` classification. (b) H2 benchmark: the same plants, ranked by `L_i`, against the capacity of the negative population; `not_evaluable` below 20 plants or with no exposure. (c) The H1 permutation moves the signal among hydrological cells; the synthetic power analysis (`docs/evidence/m1_power/`) shows that it is not valid for a spatially autocorrelated field and that the criteria alone are met under noise, so the p-value is descriptive and OQ-128 asks for the null. (d) `L_i` is capacity-equivalent MW, not dimensionless; `l_i = w_i max(0, -S_i)` is the dimensionless form; the contract column is `exposure_capacity_mw`. (e) Association limit per country: Brazil 1,202 m (GDW verification, stable for windows of 5 to 25 km); Portugal and India exploratory, no limit, the Brazilian limit not transferred (OQ-129). (f) OQ-120 closed: GIPT September 2026 crosswalk, 13,573 CC BY and 2,586 CC BY-NC records, 0 unassigned. (g) Layers and hashes of HydroBASINS, GDW and the national sources in `docs/data/m1_independent_sources.md`. METHODOLOGY 5.0.0 (MAJOR).
+
+Justificativa: owner instruction of 2026-12-09 (parameters, power analysis, per-country association, edit of METHODOLOGY under Section 0). The power analysis does not change the approved values; its deficiency finding on H1 is reported and stops the confirmatory reading of the p-value.
+
+Referência: OQ-120, OQ-124, OQ-128, OQ-129, L-271, L-272, L-273, L-274, DEC-113, M-M1-01, M-M1-02, M-M1-06, M-M1-07, M-F7-14, U-09.
+
+Fase: M1, F7
+Implementa: M-M1-01, M-M1-02, M-M1-06, M-M1-07, M-F7-14
+Substitui: DEC-113 (d) on the provisional pooled limit, DEC-113 (c) on the unset thresholds
+

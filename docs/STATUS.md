@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-08. Methodology version: 4.0.0. Current milestone: V2-2.
+Last updated: 2026-12-09. Methodology version: 5.0.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -37,7 +37,7 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 | F7 | climate_evaluation | not_started | `docs/phases/F7_climate_evaluation.md` | Rebuilt for v2: 15 members with nominal parameters. The v1 code (regret, satisficing, PRIM) is removed. |
 | F7b | external_validation | conformant | `docs/phases/F7b_external_validation.md` | Kept; GEM validation, separate from the use of GEM as input of M1. |
 | F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Synthesis kept; v1 tables and figures removed; the outputs of M1 to M3 and F7 still to enter. |
-| M1 | fleet_risk | not_started | `docs/phases/M1_fleet_risk.md` | Design closed (OQ-119 option A, dimensionless capacity-based indicators); kernels with synthetic tests only; blocked until `prereg-v2`; OQ-120 open. |
+| M1 | fleet_risk | not_started | `docs/phases/M1_fleet_risk.md` | Design closed (OQ-119 option A, dimensionless capacity-based indicators); phase built with synthetic tests only; blocked until `prereg-v2`; H1/H2 thresholds await Douglas. |
 | M2 | supply_gap | not_started | none yet | Awaiting the design command (OQ-121). |
 | M3 | adaptive_expansion | not_started | none yet | Awaiting the design command (OQ-122). |
 
@@ -124,7 +124,7 @@ The hook wrapper writes `.claude/doc-sync-events.jsonl` (local, untracked) at ev
 
 ## References
 
-Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-120 M1 licences, OQ-121 M2, OQ-122 M3). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
+Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-121 M2, OQ-122 M3; M1 waits for `prereg-v2`). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
 
 ## 2026-12-05 OPERATIONAL CLOSEOUT
 
@@ -162,11 +162,11 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-120 M1 licences, OQ-121 M
 | OQ-117 | CLOSED - TRANSIENT CI ANOMALY | Same-commit rerun passed without code changes; monitor future CI. |
 | OQ-118 | CLOSED | F4 v2 opt-in wired (DEC-109); ISIMIP3b 2071-2100 maps at 0.05 degrees generated and validated in `outputs_f4v2`; V-07 compared (L-266, L-268). |
 | OQ-119 | CLOSED | Option A (DEC-113): `sensitivity_proportional_discharge`, `S_i = delta_dis_i - 1`; dimensionless, capacity-based; no MWh per plant. |
-| OQ-120 | OPEN | Reopened (DEC-113): canonical GEM table built, but the pinned release has no `Other IDs (unit/phase)` column, so the licence separation is not proved (16,159 records `unassigned`, L-271); needs an official GEM release with the field. |
+| OQ-120 | CLOSED | GIPT September 2026 (sha256 `34749042...`) supplies `Other IDs (unit/phase)`: 13,573 records CC BY 4.0, 2,586 CC BY-NC 4.0 (TZ ID), 0 `unassigned`; all hydro is CC BY 4.0 (DEC-114, L-271). |
 | OQ-121 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-122 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-123 | CLOSED | MPI and UKESM tasmax and pr 2041-2070 copied and verified; hazard_context covers five models; 2071-2100 hazard excluded on purpose (L-265). |
-| OQ-124 | CLOSED | Protocol approved (DEC-111): statistics, thresholds and verdict rules of H1 to H5 drafted after the design of M1 to M3 and frozen in `prereg-v2` with the widened digest. |
+| OQ-124 | CLOSED | Protocol approved (DEC-111). Thresholds of H1 and H2 approved 2026-12-09 and registered in `config/fleet_risk.yaml` (DEC-114); frozen by `prereg-v2` with the digest; H3 to H5 still to be drafted. |
 | OQ-125 | CLOSED | Decided: acquire the historical `2015soc` of watergap2-2e, h08 and miroc-integ-land (download running, not yet verified); cwatm excluded from the water metrics of M1 (DEC-111, L-270). |
 | OQ-126 | CLOSED | ISIMIP3b (F4 v2) is the chain of record of the thesis; CMIP6 is legacy (DEC-111, DEC-112). |
 | OQ-127 | CLOSED | V-07 criterion adopted (limit n x 2^-53 and attribution to parent cells); L-268 closed (DEC-111; METHODOLOGY 3.4.0). |
