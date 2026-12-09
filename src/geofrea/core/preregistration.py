@@ -37,7 +37,7 @@ from geofrea.core.config_fingerprint import ABSENT, ConfigSource, _parse, _selec
 from geofrea.core.orchestrator import Preregistration
 
 TAG_NAME = "prereg-v2"
-SUBSET_VERSION = 2
+SUBSET_VERSION = 3
 
 _ISO = "{iso}"
 
@@ -52,6 +52,7 @@ EXPERIMENT_SELECTORS: tuple[str, ...] = ("windows.sensitivity",)
 SUBSET: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("parameters", PARAMETER_SELECTORS),
     ("experiments", EXPERIMENT_SELECTORS),
+    ("fleet_risk", ("*",)),  # M1: association limits and the H1 / H2 rules
 )
 
 # values that mark a country as a test fixture (`VerifiedValue.synthetic`): the guard ignores such a country

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src" / "geofrea"
 ALLOWED_IMPORTERS = {
     "data_acquisition/fetchers/gem_trackers.py",  # the acquisition of the file
+    "fleet_risk/inputs.py",  # M1, the other consumer: the canonical table of the hydro plants (M-M1-05, V-06)
     "external_validation/inventory.py",  # F7b, the only phase that reads the inventory (D-F7b-005)
 }
 

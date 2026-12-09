@@ -151,4 +151,4 @@ def test_the_registry_file_is_english_only():
     text = (REPO / "config" / "phases.yaml").read_text(encoding="utf-8")
     assert text.isascii()  # no Portuguese name or accented word (COMMAND 200B)
     assert "name_pt" not in text
-    assert {e.group for e in load_registry()} <= {"Data", "Territory", "Climate", "Potential", "Economics", "Robustness", "Validation", "Synthesis", "Platform"}
+    assert {e.group for e in load_registry()} <= {"Data", "Territory", "Climate", "Potential", "Economics", "Robustness", "Fleet", "Validation", "Synthesis", "Platform"}

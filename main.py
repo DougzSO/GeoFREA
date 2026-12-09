@@ -167,6 +167,7 @@ from geofrea.external_validation.pipeline import (
     build_external_validation,
 )
 from geofrea.external_validation.table_schemas import VALIDATION_TABLE_SCHEMA_VERSION
+from geofrea.fleet_risk.pipeline import FleetRiskSummary
 from geofrea.grid_alignment.adapter import (
     GridAlignmentRequiresBordersError,
     acquisition_result_to_grid_alignment_inputs,
@@ -227,6 +228,7 @@ PARAMETERS_JSON = REPO_ROOT / "config" / "parameters.json"
 SETTINGS_YAML = REPO_ROOT / "config" / "settings.yaml"
 AUDIT_YAML = REPO_ROOT / "config" / "audit.yaml"
 EXPERIMENTS_YAML = REPO_ROOT / "config" / "experiments.yaml"
+FLEET_RISK_YAML = REPO_ROOT / "config" / "fleet_risk.yaml"
 TECHNOLOGIES_YAML = REPO_ROOT / "config" / "technologies.yaml"
 PUBLISHED_POTENTIAL_YAML = REPO_ROOT / "config" / "published_potential.yaml"
 POWER_CURVES_DIR = REPO_ROOT / "config" / "turbines"  # reference turbine curves (M-F5-03)
@@ -347,6 +349,7 @@ def _config_source() -> DiskConfigSource:
             "settings": SETTINGS_YAML,
             "countries": COUNTRIES_YAML,
             "published_potential": PUBLISHED_POTENTIAL_YAML,
+            "fleet_risk": FLEET_RISK_YAML,
         },
         POWER_CURVES_DIR,
     )
@@ -753,6 +756,21 @@ def _build_phase_specs(
 
         result = build_hydrology_forcing(context.country_code, root=context.outputs_dir)
         context.register_artifact("hydrology_forcing", result.hydrology_forcing, "1.0")
+        return result
+
+    def fleet_risk_run(context: PhaseContext):
+        """M1 (M-M1-01 to M-M1-07): dimensionless, capacity-based hydro indicators from `delta_dis`; refused on real data before `prereg-v2`."""
+        from geofrea.fleet_risk.config import load_config
+        from geofrea.fleet_risk.inputs import run_country
+
+        name = load_countries(COUNTRIES_YAML)[context.country_code].get("gem_country_name")
+        if not name:
+            raise ValueError(f"{context.country_code}: countries.yaml has no gem_country_name")
+        cfg = load_config(FLEET_RISK_YAML)
+        result = run_country(
+            context.country_code, cfg=cfg, country_name=name, root=context.outputs_dir
+        )
+        context.register_artifact("fleet_risk", result.fleet_risk, "1.0")
         return result
 
     def climate_maps_run(context: PhaseContext) -> MapsSummary:
@@ -1223,6 +1241,17 @@ def _build_phase_specs(
             summarize=lambda out: f"{out.n_members} members x {out.n_cells} cells, {out.n_valid} valid of {out.n_rows} rows",
         ),
         PhaseSpec(
+            name="fleet_risk",
+            output_model=FleetRiskSummary,
+            run=fleet_risk_run,
+            requires=frozenset({"hydrology_forcing"}),
+            produces=frozenset({"fleet_risk"}),
+            preregistered=True,
+            summarize=lambda out: (
+                f"{out.n_reliable} reliable of {out.n_plants} hydro plants ({out.capacity_reliable_share:.0%} of the capacity)"
+            ),
+        ),
+        PhaseSpec(
             name="climate_maps",
             output_model=MapsSummary,
             run=climate_maps_run,
@@ -1252,6 +1281,7 @@ def _build_phase_specs(
                 "settings": SETTINGS_YAML,
                 "countries": COUNTRIES_YAML,
                 "published_potential": PUBLISHED_POTENTIAL_YAML,
+                "fleet_risk": FLEET_RISK_YAML,
                 },
             POWER_CURVES_DIR,
         )

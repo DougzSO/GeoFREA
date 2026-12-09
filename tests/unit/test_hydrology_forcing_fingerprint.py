@@ -52,7 +52,7 @@ def test_the_closure_holds_its_package_and_shares_no_module_with_the_solar_and_w
         m for m in mods if m.startswith(("climate_forcing", "technical_potential", "lcoe_modeling"))
     }
     for other in PHASE_CODE_ROOTS:
-        if other != PHASE:
+        if other not in (PHASE, "fleet_risk"):  # M1 reads the hydrology table and imports its path
             assert not {m for m in phase_modules(other) if m.startswith("hydrology_forcing")}, other
 
 
@@ -66,7 +66,7 @@ def test_a_calculation_edit_of_the_hydrology_module_changes_its_fingerprint_and_
         "    mean = np.where(full, num / w.sum() * 1.0001, np.nan)\n",
     )
     after = _all(source_copy)
-    assert {p for p in before if before[p] != after[p]} == {PHASE}
+    assert {p for p in before if before[p] != after[p]} == {PHASE, "fleet_risk"}
 
 
 def test_an_edit_of_the_solar_and_wind_forcing_does_not_change_the_hydrology_fingerprint(

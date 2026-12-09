@@ -1,0 +1,480 @@
+"""M1 on a synthetic world: plant filters, cells, association geometry, tables, hand-computed indicators, invariants, reproducibility.
+
+World "AAA" (country name "Aland"): equatorial, 0.5 degree cells at lon 10.25/10.75 x lat 0.25/0.75. Basin W is lon 10.0-10.25, basin E is 10.25-12.0.
+Reaches R1 (lon 10.10, W), R2 (10.60, E), R4 (11.50, E) and the pair C (10.2495, W) and D (10.2505, E) that makes a point on lon 10.25 ambiguous.
+"""
+
+from __future__ import annotations
+
+import json
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import pytest
+from shapely.geometry import LineString, box
+
+from geofrea.fleet_risk import pipeline as P
+from geofrea.fleet_risk import plants as PL
+from geofrea.fleet_risk import sampling as SM
+from geofrea.fleet_risk import spatial as SP
+from geofrea.fleet_risk.contracts import ALL_TYPES
+
+pytestmark = pytest.mark.unit
+
+LIMIT = 500.0
+RADIUS = 2000.0
+GHMS, GCMS, SSPS = ("h08", "miroc", "wg"), ("g1", "g2"), ("ssp126", "ssp370", "ssp585")
+
+
+def _unit(uid, lon, lat, cap, **kw):
+    base = {
+        "gem_unit_id": uid,
+        "plant_name": uid,
+        "tech": "hydro",
+        "country_iso3": "AAA",
+        "in_m1_scope": True,
+        "status": "operating",
+        "hydro_typology": "run_of_river",
+        "capacity_mw": cap,
+        "lat": lat,
+        "lon": lon,
+        "location_accuracy": "exact",
+        "subnational_unit": "west",
+        "is_binational": False,
+        "hydro_country_1": None,
+        "hydro_country_2": None,
+        "hydro_capacity_1_mw": np.nan,
+        "hydro_capacity_2_mw": np.nan,
+        "license_record": "CC-BY-4.0",
+    }
+    base.update(kw)
+    return base
+
+
+@pytest.fixture(scope="module")
+def units() -> pd.DataFrame:
+    rows = [
+        _unit("u1", 10.1009, 0.20, 100, hydro_typology="reservoir"),
+        _unit("u2", 10.6009, 0.20, 300, subnational_unit="east"),
+        _unit("u3", 10.25, 0.40, 50),  # ambiguous: two basins within the limit
+        _unit("u4", 10.12, 0.45, 80, location_accuracy="approximate"),
+        _unit("u5", 10.90, 0.90, 70, subnational_unit="east"),  # no reach within the limit
+        _unit("u6", 11.5009, 0.20, 40, subnational_unit="east"),  # reliable, outside the grid
+        _unit(
+            "u7",
+            10.1015,
+            0.21,
+            60,
+            country_iso3=None,
+            is_binational=True,
+            hydro_country_1="Neverland",
+            hydro_country_2="Aland",
+            hydro_capacity_1_mw=100.0,
+            hydro_capacity_2_mw=60.0,
+        ),
+        _unit(
+            "u8",
+            10.1,
+            0.2,
+            90,
+            country_iso3=None,
+            is_binational=True,
+            hydro_country_1="Neverland",
+            hydro_country_2="Aland",
+            hydro_capacity_1_mw=90.0,
+            hydro_capacity_2_mw=0.0,
+        ),
+        _unit("u9", 10.1, 0.2, 10, license_record="unassigned"),
+        _unit("u10", np.nan, np.nan, 10),
+        _unit("u11", 10.1, 0.2, 10, in_m1_scope=False),
+        _unit("u12", 10.1, 0.2, 10, tech="solar"),
+        _unit("u13", 10.1, 0.2, 10, country_iso3="BBB"),
+    ]
+    return pd.DataFrame(rows)
+
+
+@pytest.fixture(scope="module")
+def reaches() -> gpd.GeoDataFrame:
+    def line(x):
+        return LineString([(x, 0.0), (x, 1.0)])
+
+    return gpd.GeoDataFrame(
+        {"HYRIV_ID": [1, 2, 4, 5, 6], "MAIN_RIV": [1, 2, 4, 5, 6]},
+        geometry=[line(10.10), line(10.60), line(11.50), line(10.2495), line(10.2505)],
+        crs=4326,
+    )
+
+
+@pytest.fixture(scope="module")
+def basins() -> gpd.GeoDataFrame:
+    return gpd.GeoDataFrame(
+        {"HYBAS_ID": [1001, 1002]},
+        geometry=[box(10.0, 0.0, 10.25, 1.0), box(10.25, 0.0, 12.0, 1.0)],
+        crs=4326,
+    )
+
+
+@pytest.fixture(scope="module")
+def hydrology() -> pd.DataFrame:
+    cells = {  # (lat, lon): delta_dis by rule below
+        (0.25, 10.25): "A",
+        (0.25, 10.75): "B",
+        (0.75, 10.25): "C",
+        (0.75, 10.75): "D",
+    }
+    rows = []
+    for ghm in GHMS:
+        for gcm in GCMS:
+            for ssp in SSPS:
+                for (lat, lon), name in cells.items():
+                    delta, flag = {"A": (0.8, "ok"), "B": (1.2, "ok"), "D": (1.0, "ok")}.get(
+                        name, (np.nan, "no_data")
+                    )
+                    if name == "C" and ghm == "h08":
+                        delta, flag = 1.5, "ok"
+                    rows.append(
+                        {
+                            "country": "AAA",
+                            "ghm": ghm,
+                            "gcm": gcm,
+                            "ssp": ssp,
+                            "lat": lat,
+                            "lon": lon,
+                            "delta_dis": delta,
+                            "flag": flag,
+                        }
+                    )
+    return pd.DataFrame(rows)
+
+
+def _build(tmp_path, units, reaches, basins, hydrology, **kw):
+    args = {
+        "units": units,
+        "country_name": "Aland",
+        "hydrology": hydrology,
+        "reaches": reaches,
+        "basins": basins,
+        "max_distance_m": LIMIT,
+        "candidate_radius_m": RADIUS,
+        "root": tmp_path,
+    }
+    args.update(kw)
+    return P.build_fleet_risk("AAA", **args)
+
+
+# ---- plants ----------------------------------------------------------------------------------------------------------------------------
+
+
+def test_filters_binational_share_licence_coordinates_and_scope(units):
+    out, info = PL.load_hydro_plants(units, "AAA", "Aland")
+    assert sorted(out["gem_unit_id"]) == ["u1", "u2", "u3", "u4", "u5", "u6", "u7"]
+    assert (
+        out.set_index("gem_unit_id").loc["u7", "capacity_mw"] == 60.0
+    )  # the share of Aland, never the 100 MW of the other country
+    assert info.n_candidates == 10 and info.n_loaded == 7
+    assert (
+        info.dropped_no_coordinates,
+        info.dropped_zero_share,
+        info.dropped_unassigned_licence,
+    ) == (1, 1, 1)
+
+
+def test_missing_columns_stop_the_load(units):
+    with pytest.raises(PL.PlantsError):
+        PL.load_hydro_plants(units.drop(columns=["license_record"]), "AAA", "Aland")
+
+
+# ---- cells ------------------------------------------------------------------------------------------------------------------------------
+
+
+def test_a_plant_takes_the_cell_that_contains_it_and_none_outside_the_grid(units, hydrology):
+    pl, _ = PL.load_hydro_plants(units, "AAA", "Aland")
+    pl = SM.assign_cells(pl, hydrology).set_index("gem_unit_id")
+    assert (pl.loc["u1", "cell_lat"], pl.loc["u1", "cell_lon"]) == (0.25, 10.25)
+    assert (pl.loc["u2", "cell_lat"], pl.loc["u2", "cell_lon"]) == (0.25, 10.75)
+    assert pl.loc["u6", ["cell_lat", "cell_lon"]].isna().all()
+
+
+def test_flags_decide_the_value_and_missing_is_never_filled(units, hydrology):
+    pl, _ = PL.load_hydro_plants(units, "AAA", "Aland")
+    pl["association"] = "reliable"
+    m = SM.plant_members(SM.assign_cells(pl, hydrology), hydrology)
+    assert len(m) == 7 * 18
+    assert set(m.loc[m["gem_unit_id"].eq("u6"), "flag"]) == {SM.FLAG_NO_CELL}
+    assert m.loc[m["gem_unit_id"].eq("u6"), "delta_dis"].isna().all()
+    u3 = m[m["gem_unit_id"].eq("u3")]  # lat 0.4 lon 10.25: cell A
+    assert np.allclose(u3["delta_dis"], 0.8)
+
+
+# ---- geometry ---------------------------------------------------------------------------------------------------------------------------
+
+
+def test_association_inputs_count_basins_within_the_limit(units, reaches, basins):
+    pl, _ = PL.load_hydro_plants(units, "AAA", "Aland")
+    sp = SP.association_inputs(
+        pl, reaches, basins, max_distance_m=LIMIT, candidate_radius_m=RADIUS
+    ).set_index("gem_unit_id")
+    assert sp.loc["u1", "n_basins_within_limit"] == 1 and sp.loc["u1", "dist_nearest_m"] < 150
+    assert sp.loc["u3", "n_basins_within_limit"] == 2  # reaches C and D, basins W and E
+    assert sp.loc["u5", "n_basins_within_limit"] == 0 and sp.loc["u5", "dist_nearest_m"] > LIMIT
+    assert sp.loc["u4", "n_basins_candidate"] == 1
+    none = SP.association_inputs(pl, reaches, basins, max_distance_m=LIMIT, candidate_radius_m=None)
+    assert none["n_basins_candidate"].isna().all()  # no tolerance, no candidate area
+    with pytest.raises(SP.SpatialError):
+        SP.association_inputs(pl, reaches, basins, max_distance_m=0, candidate_radius_m=None)
+
+
+# ---- tables and indicators ----------------------------------------------------------------------------------------------------------
+
+
+def test_classes_and_coverage(tmp_path, units, reaches, basins, hydrology):
+    s = _build(tmp_path, units, reaches, basins, hydrology)
+    pl = pd.read_parquet(
+        tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_plants_AAA.parquet"
+    ).set_index("gem_unit_id")
+    assert pl["association"].to_dict() == {
+        "u1": "reliable",
+        "u2": "reliable",
+        "u3": "unassociated",
+        "u4": "approximate",
+        "u5": "unassociated",
+        "u6": "reliable",
+        "u7": "reliable",
+    }
+    cov = pd.read_parquet(
+        tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_coverage_AAA.parquet"
+    ).set_index("association")
+    assert cov.loc["reliable", "n"] == 4 and cov.loc["reliable", "capacity_mw"] == 500.0
+    assert (
+        cov.loc["approximate", "capacity_mw"] == 80.0
+        and cov.loc["unassociated", "capacity_mw"] == 120.0
+    )
+    assert np.isclose(cov["share_capacity"].sum(), 1.0) and cov["capacity_total_mw"].eq(700.0).all()
+    assert s.n_reliable == 4 and np.isclose(s.capacity_reliable_share, 500 / 700)
+    assert (s.h1_decision, s.h2_decision) == (
+        "not_evaluated",
+        "not_evaluated",
+    )  # no rule, no decision
+
+
+def test_country_and_region_indicators_by_hand(tmp_path, units, reaches, basins, hydrology):
+    _build(tmp_path, units, reaches, basins, hydrology)
+    d = tmp_path / "AAA" / "fleet_risk" / "data"
+    c = pd.read_parquet(d / "fleet_risk_country_AAA.parquet")
+    assert len(c) == 18 and c["n_plants"].eq(3).all()  # u6 has no cell
+    # reliable plants with S: u1 (100, -0.2, west), u7 (60, -0.2, west), u2 (300, +0.2, east)
+    assert np.allclose(c["s_country"], 28 / 460) and np.allclose(c["exposure_capacity_mw"], 32.0)
+    assert np.allclose(c["capacity_negative_mw"], 160.0) and c["n_regions"].eq(2).all()
+    assert np.allclose(c["cancellation_index"], 1 - 28 / 92)
+    r = pd.read_parquet(d / "fleet_risk_regions_AAA.parquet")
+    west = r[(r["region"] == "west") & (r["hydro_typology"] == ALL_TYPES)]
+    assert (
+        np.allclose(west["s_region"], -0.2)
+        and np.allclose(west["exposure_capacity_mw"], 32.0)
+        and west["n_plants"].eq(2).all()
+    )
+    east = r[(r["region"] == "east") & (r["hydro_typology"] == ALL_TYPES)]
+    assert np.allclose(east["s_region"], 0.2) and np.allclose(east["exposure_capacity_mw"], 0.0)
+
+
+def test_typologies_are_reported_apart_and_add_up_to_all(
+    tmp_path, units, reaches, basins, hydrology
+):
+    _build(tmp_path, units, reaches, basins, hydrology)
+    r = pd.read_parquet(tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_regions_AAA.parquet")
+    assert {"reservoir", "run_of_river", ALL_TYPES} <= set(r["hydro_typology"])
+    key = ["region", "ghm", "gcm", "ssp"]
+    parts = (
+        r[r["hydro_typology"] != ALL_TYPES]
+        .groupby(key)[["n_plants", "capacity_mw", "exposure_capacity_mw"]]
+        .sum()
+    )
+    whole = r[r["hydro_typology"] == ALL_TYPES].set_index(key)[
+        ["n_plants", "capacity_mw", "exposure_capacity_mw"]
+    ]
+    pd.testing.assert_frame_equal(parts.sort_index(), whole.sort_index())
+
+
+def test_approximate_plants_give_an_interval_not_a_point(
+    tmp_path, units, reaches, basins, hydrology
+):
+    _build(tmp_path, units, reaches, basins, hydrology)
+    iv = pd.read_parquet(
+        tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_approximate_AAA.parquet"
+    )
+    assert len(iv) == 18 and iv["capacity_mw"].eq(80.0).all()
+    h08 = iv[iv["ghm"] == "h08"]  # basin W holds cells A (S=-0.2) and C (S=+0.5 under h08 only)
+    assert np.allclose(h08["exposure_low_capacity_mw"], 0.0) and np.allclose(
+        h08["exposure_high_capacity_mw"], 16.0
+    )
+    other = iv[iv["ghm"] != "h08"]  # only cell A is valid: a degenerate interval
+    assert np.allclose(other["exposure_low_capacity_mw"], 16.0) and np.allclose(
+        other["exposure_high_capacity_mw"], 16.0
+    )
+    m = pd.read_parquet(tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_regions_AAA.parquet")
+    assert m["capacity_mw"].max() <= 460.0  # the approximate plant is in no main table
+
+
+def test_invariants_and_no_generation_columns(tmp_path, units, reaches, basins, hydrology):
+    _build(tmp_path, units, reaches, basins, hydrology)
+    d = tmp_path / "AAA" / "fleet_risk" / "data"
+    m = pd.read_parquet(d / "fleet_risk_plant_members_AAA.parquet")
+    pl = pd.read_parquet(d / "fleet_risk_plants_AAA.parquet").set_index("gem_unit_id")
+    ok = m.dropna(subset=["s"])
+    assert (ok["exposure_capacity_mw"] >= 0).all() and (ok["s"] >= -1).all()
+    assert (
+        ok["exposure_capacity_mw"] <= ok["gem_unit_id"].map(pl["capacity_mw"]) + 1e-9
+    ).all()  # exposure never exceeds the capacity
+    assert np.allclose(ok["s"], ok["delta_dis"] - 1)
+    assert m.loc[m["delta_dis"].isna(), "s"].isna().all()
+    for f in d.glob("*.parquet"):
+        cols = " ".join(pd.read_parquet(f).columns).lower()
+        assert "mwh" not in cols and "generation" not in cols and "energy" not in cols
+
+
+def test_same_inputs_same_bytes(tmp_path, units, reaches, basins, hydrology):
+    a, b = tmp_path / "a", tmp_path / "b"
+    for root in (a, b):
+        _build(root, units, reaches, basins, hydrology)
+    for name in ("country", "regions", "plant_members", "plants", "coverage", "approximate"):
+        fa = pd.read_parquet(a / "AAA" / "fleet_risk" / "data" / f"fleet_risk_{name}_AAA.parquet")
+        fb = pd.read_parquet(b / "AAA" / "fleet_risk" / "data" / f"fleet_risk_{name}_AAA.parquet")
+        pd.testing.assert_frame_equal(fa, fb)
+
+
+def test_without_hydro_plants_the_phase_stops(tmp_path, units, reaches, basins, hydrology):
+    with pytest.raises(P.FleetRiskError):
+        _build(tmp_path, units[units["tech"] != "hydro"], reaches, basins, hydrology)
+
+
+def test_hypotheses_json_records_the_statistics_without_a_rule(
+    tmp_path, units, reaches, basins, hydrology
+):
+    _build(tmp_path, units, reaches, basins, hydrology)
+    j = json.loads(
+        (tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_hypotheses_AAA.json").read_text()
+    )
+    assert j["h1"]["decision"] == "not_evaluated" and j["max_distance_m"] == LIMIT
+    assert j["plants_load"]["n_loaded"] == 7
+
+
+# ---- the phase entry point: real files on disk, registered configuration -----------------------------------------------------------------
+
+
+@pytest.fixture
+def disk_world(tmp_path, units, reaches, basins, hydrology, monkeypatch):
+    """The synthetic world written as the files the phase reads (shapefile, zipped basins, Parquet tables) under a raw root and an outputs root."""
+    import zipfile
+
+    from geofrea.fleet_risk import inputs as IN
+    from geofrea.hydrology_forcing.pipeline import table_path
+
+    raw, out = tmp_path / "raw", tmp_path / "out"
+    rp = IN.reaches_path("AAA", raw, "xx")
+    rp.parent.mkdir(parents=True)
+    reaches.to_file(rp)
+    zdir = raw / "hydrosheds" / "_global" / "HydroBASINS_v1_standard"
+    zdir.mkdir(parents=True)
+    shp_dir = tmp_path / "bas"
+    shp_dir.mkdir()
+    basins.to_file(shp_dir / "hybas_xx_lev12_v1c.shp")
+    with zipfile.ZipFile(zdir / "hybas_xx_lev01-12_v1c.zip", "w") as z:
+        for f in shp_dir.iterdir():
+            z.write(f, f.name)
+    cdir = raw / IN.CANONICAL_DIR
+    cdir.mkdir(parents=True)
+    units.to_parquet(cdir / "gem_canonical_units.parquet")
+    tp = table_path("AAA", out)
+    tp.parent.mkdir(parents=True)
+    hydrology.to_parquet(tp)
+    return raw, out
+
+
+def test_run_country_reads_the_files_and_applies_the_registered_configuration(disk_world):
+    from geofrea.fleet_risk import inputs as IN
+    from geofrea.fleet_risk.config import FleetRiskConfig
+
+    raw, out = disk_world
+    cfg = FleetRiskConfig(
+        max_distance_m={"AAA": LIMIT},
+        candidate_radius_m={"AAA": RADIUS},
+        hydrosheds_region={"AAA": "xx"},
+    )
+    s = IN.run_country("AAA", cfg=cfg, country_name="Aland", root=out, raw=raw)
+    assert (s.n_reliable, s.n_approximate, s.n_unassociated) == (4, 1, 2)
+    assert s.max_distance_m == LIMIT and (s.h1_decision, s.h2_decision) == (
+        "not_evaluated",
+        "not_evaluated",
+    )
+
+
+def test_a_country_without_a_registered_limit_is_refused(disk_world):
+    from geofrea.fleet_risk import inputs as IN
+    from geofrea.fleet_risk.config import FleetRiskConfig
+
+    raw, out = disk_world
+    with pytest.raises(P.FleetRiskError, match="no association limit"):
+        IN.run_country("AAA", cfg=FleetRiskConfig(), country_name="Aland", root=out, raw=raw)
+
+
+def test_a_registered_rule_gives_a_decision_and_the_default_registers_nothing(disk_world):
+    from geofrea.fleet_risk import inputs as IN
+    from geofrea.fleet_risk.config import FleetRiskConfig, FleetRiskH1, FleetRiskH2
+
+    assert (
+        FleetRiskConfig().h1 is None
+        and FleetRiskConfig().h2 is None
+        and FleetRiskConfig().max_distance_m == {}
+    )
+    raw, out = disk_world
+    cfg = FleetRiskConfig(
+        max_distance_m={"AAA": LIMIT},
+        hydrosheds_region={"AAA": "xx"},
+        h1=FleetRiskH1(
+            min_region_plants=1,
+            min_region_capacity_share=0.01,
+            min_cancellation=0.1,
+            alpha=0.05,
+            n_perm=49,
+            seed=1,
+        ),
+        h2=FleetRiskH2(
+            top_fraction=0.5, min_plants=1, min_top_share=0.5, min_excess_over_capacity=0.0
+        ),
+    )
+    s = IN.run_country("AAA", cfg=cfg, country_name="Aland", root=out, raw=raw)
+    assert s.h1_decision in {"supported", "not_supported"} and s.h2_decision in {
+        "supported",
+        "not_supported",
+    }
+
+
+def test_the_registered_file_holds_the_approved_values_and_missing_means_empty(tmp_path):
+    from geofrea.fleet_risk.config import FleetRiskConfig, load_config
+
+    cfg = load_config(
+        __import__("pathlib").Path(__file__).resolve().parents[2] / "config" / "fleet_risk.yaml"
+    )
+    assert cfg.max_distance_m == {"BRA": 1202}  # PRT and IND stay exploratory: no limit, no run
+    assert cfg.candidate_radius_m == {}
+    assert cfg.hydrosheds_region == {"BRA": "sa", "IND": "as", "PRT": "eu"}
+    assert cfg.h1.model_dump() == {
+        "min_region_plants": 5,
+        "min_region_capacity_share": 0.05,
+        "min_cancellation": 0.20,
+        "alpha": 0.05,
+        "n_perm": 999,
+        "seed": 20261209,
+    }
+    assert cfg.h2.model_dump() == {
+        "top_fraction": 0.20,
+        "min_plants": 20,
+        "min_top_share": 0.60,
+        "min_excess_over_capacity": 0.20,
+    }
+    assert load_config(tmp_path / "absent.yaml") == FleetRiskConfig()
+    f = tmp_path / "c.yaml"
+    f.write_text("max_distance_m: {BRA: 1200.0}\nunknown_key: 1\n", encoding="utf-8")
+    with pytest.raises(Exception, match="unknown_key|extra"):
+        load_config(f)  # a misspelt key is an error, not a silent default

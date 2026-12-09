@@ -22,6 +22,7 @@ The id of a phase is what the code, the manifests and the output folders use and
 | F4 | `climate_forcing` | Climate signal | Climate | yes |
 | - | `hazard_context` | Hazard context | Climate | yes |
 | - | `hydrology_forcing` | Hydrology signal | Climate | yes |
+| M1 | `fleet_risk` | Fleet risk | Fleet | yes |
 | - | `climate_maps` | Climate maps | Climate | yes |
 | - | `overview` | Country overview | Territory | yes |
 | F5 | `technical_potential` | Technical potential | Potential | yes |
@@ -68,8 +69,11 @@ sanity ranges from `config/audit.yaml` (F1b) and invariants V-03 (eligible area 
 | F7b external_validation | F3, F6, F1 plants | validation tables | `docs/phases/F7b_external_validation.md` |
 | F8 results_synthesis | persisted artifacts | thesis outputs | `docs/phases/F8_results_synthesis.md` |
 | core | | orchestration, configuration, shared utilities | `docs/phases/core.md` |
+| M1 fleet_risk | `delta_dis` of `hydrology_forcing`, canonical GEM table, HydroRIVERS, HydroBASINS level 12, `config/fleet_risk.yaml` | plant, member, region, country, coverage and interval tables | `docs/phases/M1_fleet_risk.md` |
 
-F7, M1, M2 and M3 are built in later commands, with the design verdicts of the author, and get their records then.
+F7, M2 and M3 are built in later commands, with the design verdicts of the author, and get their records then. M1 runs only after `prereg-v2`.
+
+Read-only diagnostics of M1 (they write only to the directory given and never under `raw/`): `scripts/data/validate_association.py` (calibration and verification of the association against GDW), `scripts/data/association_sensitivity.py` (coverage by class against the distance limit), `scripts/synthetic/m1_power_analysis.py` and `scripts/synthetic/m1_power_surrogate.py` (power of H1 and H2 on synthetic signals over the fleet structure; no `delta_dis`).
 
 ## 4. What each phase costs, and why
 

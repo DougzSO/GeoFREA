@@ -301,5 +301,5 @@ def test_the_digest_script_prints_the_message_and_creates_nothing(tmp_path):
         [sys.executable, str(REPO_ROOT / "scripts" / "maintenance" / "preregistration_digest.py"), "--countries", "PRT"], capture_output=True, text=True, check=False
     )
     after = subprocess.run(["git", "-C", str(REPO_ROOT), "tag", "-l", prereg.TAG_NAME], capture_output=True, text=True, check=True).stdout
-    assert done.returncode == 0 and "prereg-v2\nsubset_version: 2\naggregate: " in done.stdout
+    assert done.returncode == 0 and f"prereg-v2\nsubset_version: {prereg.SUBSET_VERSION}\naggregate: " in done.stdout
     assert before == after

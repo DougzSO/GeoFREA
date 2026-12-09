@@ -2,7 +2,9 @@
 
 `S_i = delta_dis_i - 1` is the proportional sensitivity of discharge at the plant (`sensitivity_proportional_discharge`). It is a hydrological
 sensitivity, not a simulation of the operation of the plant and not a forecast of its generation. `L_i = P_i max(0, -S_i)` is a capacity-weighted
-exposure indicator, never MW or MWh of generation lost. No reference generation enters any of them.
+exposure indicator, never MW or MWh of generation lost. With `P_i` in MW it has the unit of capacity (MW of capacity-equivalent exposure), so it is
+not dimensionless; the dimensionless form is `l_i = w_i max(0, -S_i)` with the capacity share `w_i = P_i / sum(P)` (`normalized_exposure`).
+No reference generation enters any of them.
 """
 
 from __future__ import annotations
@@ -27,8 +29,17 @@ def sensitivity(delta_dis: np.ndarray) -> np.ndarray:
 
 
 def exposure(p_mw: np.ndarray, s: np.ndarray) -> np.ndarray:
-    """`L_i = P_i max(0, -S_i)` in MW of capacity under a signal of discharge reduction (an exposure, not a loss of generation)."""
+    """`L_i = P_i max(0, -S_i)`: MW of capacity-equivalent exposure to a discharge reduction (an exposure, not a loss of generation)."""
     return np.asarray(p_mw, dtype="float64") * np.maximum(0.0, -np.asarray(s, dtype="float64"))
+
+
+def normalized_exposure(p_mw: np.ndarray, s: np.ndarray) -> np.ndarray:
+    """Dimensionless `l_i = w_i max(0, -S_i)` with `w_i = P_i / sum(P)` over the plants given (the sum of the capacity share is 1)."""
+    p = np.asarray(p_mw, dtype="float64")
+    tot = p.sum()
+    if tot <= 0:
+        raise MetricError("the total capacity must be positive")
+    return exposure(p / tot, s)
 
 
 def weighted_index(p_mw: np.ndarray, s: np.ndarray) -> float:

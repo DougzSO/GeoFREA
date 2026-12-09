@@ -1,0 +1,30 @@
+# M1 (fleet_risk) registered configuration (METHODOLOGY M-M1-06, M-F7-14). Part of the pre-registered subset (`core.preregistration`).
+#
+# Values approved by Douglas on 2026-12-09 (docs/evidence/m1_power/). Frozen only by the tag `prereg-v2`; until then they are registered, not
+# pre-registered. With no limit for a country the phase is refused for that country (PRT and IND stay exploratory until an independent
+# verification gives at least 20 pairs per half; the Brazilian limit is never transferred).
+#
+# max_distance_m:        {BRA: <metres>, ...}   limit of the distance plant -> nearest river reach (scripts/data/validate_association.py)
+# candidate_radius_m:    {IND: <metres>, ...}   positional tolerance of a coordinate marked approximate (not calibratable yet: no entry)
+# hydrosheds_region:    {BRA: sa, ...}         HydroSHEDS continental region of each country
+# h1: {min_region_plants, min_region_capacity_share, min_cancellation, alpha, n_perm, seed}
+# h2: {top_fraction, min_plants, min_top_share, min_excess_over_capacity}
+max_distance_m:
+  BRA: 1202   # calibration available for Brazil only (L-272), still subject to independent validation
+candidate_radius_m: {}
+hydrosheds_region:   # continental file of HydroRIVERS and HydroBASINS
+  BRA: sa
+  IND: as
+  PRT: eu
+h1:
+  min_region_plants: 5
+  min_region_capacity_share: 0.05
+  min_cancellation: 0.20
+  alpha: 0.05
+  n_perm: 999
+  seed: 20261209
+h2:
+  top_fraction: 0.20
+  min_plants: 20
+  min_top_share: 0.60
+  min_excess_over_capacity: 0.20

@@ -42,6 +42,7 @@ CONFIG_FILES = {
     "settings": "settings.yaml",
     "countries": "countries.yaml",
     "published_potential": "published_potential.yaml",
+    "fleet_risk": "fleet_risk.yaml",
 }
 TURBINES = "turbines"  # directory of the reference power curves; every file in it is part of the fingerprint
 
@@ -85,6 +86,8 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
     "hazard_context": _scope(experiments=["gcm_ensemble", "hazard_indicators"]),
     # the ensemble, the windows and the soc of the phase are constants of `hydrology_forcing.contracts` (code fingerprint); no file key is read
     "hydrology_forcing": _scope(),
+    # M1: the association limits, the radius and the H1 / H2 rules (`config/fleet_risk.yaml`) and the GEM country name
+    "fleet_risk": _scope(fleet_risk=[WHOLE], countries=[_ISO]),
     "climate_maps": _scope(settings=["figures"]),
     "technical_potential": _scope(
         technologies=[WHOLE],
