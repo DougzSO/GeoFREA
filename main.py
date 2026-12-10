@@ -197,6 +197,7 @@ from geofrea.siting_layers.physical_layers import (
     SitingLayersResult,
     build_physical_layers,
 )
+from geofrea.supply_gap.pipeline import SupplyGapSummary
 from geofrea.technical_potential.cf_models import MissingParameterError
 from geofrea.technical_potential.maps import PotentialMapsSummary, build_potential_maps
 from geofrea.technical_potential.pipeline import (
@@ -232,6 +233,7 @@ SETTINGS_YAML = REPO_ROOT / "config" / "settings.yaml"
 AUDIT_YAML = REPO_ROOT / "config" / "audit.yaml"
 EXPERIMENTS_YAML = REPO_ROOT / "config" / "experiments.yaml"
 FLEET_RISK_YAML = REPO_ROOT / "config" / "fleet_risk.yaml"
+SUPPLY_GAP_YAML = REPO_ROOT / "config" / "supply_gap.yaml"
 TECHNOLOGIES_YAML = REPO_ROOT / "config" / "technologies.yaml"
 PUBLISHED_POTENTIAL_YAML = REPO_ROOT / "config" / "published_potential.yaml"
 POWER_CURVES_DIR = REPO_ROOT / "config" / "turbines"  # reference turbine curves (M-F5-03)
@@ -362,6 +364,7 @@ def _config_source() -> DiskConfigSource:
             "countries": COUNTRIES_YAML,
             "published_potential": PUBLISHED_POTENTIAL_YAML,
             "fleet_risk": FLEET_RISK_YAML,
+            "supply_gap": SUPPLY_GAP_YAML,
         },
         POWER_CURVES_DIR,
     )
@@ -850,6 +853,56 @@ def _build_phase_specs(
             atmosphere=atmosphere,
         )
         context.register_artifact("fleet_risk", result.fleet_risk, FLEET_RISK_SCHEMA_VERSION)
+        return result
+
+    def supply_gap_run(context: PhaseContext):
+        """M2 (M-M2-01 to M-M2-06): the modelled reference energy and its variation under each member, by technology, region and nested fleet scenario; refused on
+        real data before `prereg-v2`. It reads the tables of M1 and prepares the planned units with the same formulas; nothing is downloaded."""
+        from geofrea.core import paths as core_paths
+        from geofrea.fleet_risk.config import load_config as load_fleet_config
+        from geofrea.fleet_risk.inputs import atmosphere_inputs
+        from geofrea.fleet_risk.regions import read_region_polygons
+        from geofrea.supply_gap.config import load_config as load_supply_config
+        from geofrea.supply_gap.contracts import SCHEMA_VERSION as SUPPLY_GAP_SCHEMA_VERSION
+        from geofrea.supply_gap.inputs import run_country as run_supply_gap
+
+        countries = load_countries(COUNTRIES_YAML)[context.country_code]
+        fleet_cfg = load_fleet_config(FLEET_RISK_YAML)
+        if fleet_cfg.region_gadm_level is None:
+            raise ValueError("fleet_risk.yaml has no region_gadm_level (the region of a unit is the GADM unit, DEC-117)")
+        registry = load_technologies(TECHNOLOGIES_YAML)
+        params = context.require_country_params("technologies")
+        resolved = {}
+        for tech in ("solar", "wind"):
+            try:
+                resolved[tech] = resolve_technology(
+                    context.country_code, tech, registry.technologies[tech], getattr(params.technologies, tech),
+                    POWER_CURVES_DIR, production, wind_cf_integral,
+                )  # fmt: skip
+            except MissingParameterError as exc:
+                logger.warning("supply_gap %s: %s", tech, exc)
+                resolved[tech] = None
+        siting_dir = output_dir(context.country_code, "siting_layers", "data", outputs=context.outputs_dir)
+        atmosphere = atmosphere_inputs(
+            context.country_code,
+            climate_dir=output_dir(context.country_code, "climate_forcing", "data", outputs=context.outputs_dir),
+            siting_dir=siting_dir,
+            solar=resolved["solar"],
+            wind=resolved["wind"],
+        )
+        raw = core_paths.fetched_raw("gem", "").parent
+        polygons = read_region_polygons(context.country_code, raw, fleet_cfg.region_gadm_level, countries.get("gadm_level0_sha256"))
+        result = run_supply_gap(
+            context.country_code,
+            cfg=load_supply_config(SUPPLY_GAP_YAML),
+            polygons=polygons,
+            forcing=atmosphere.forcing,
+            gamma=atmosphere.gamma,
+            wind=atmosphere.wind,
+            pvout_path=Path(siting_dir) / "pvout_kwh_kwp_day.tif",
+            root=context.outputs_dir,
+        )
+        context.register_artifact("supply_gap", result.supply_gap, SUPPLY_GAP_SCHEMA_VERSION)
         return result
 
     def climate_maps_run(context: PhaseContext) -> MapsSummary:
@@ -1347,6 +1400,18 @@ def _build_phase_specs(
             ),
         ),
         PhaseSpec(
+            name="supply_gap",
+            output_model=SupplyGapSummary,
+            run=supply_gap_run,
+            requires=frozenset({"fleet_risk", "forcing"}) | siting_keys,
+            produces=frozenset({"supply_gap"}),
+            preregistered=True,
+            summarize=lambda out: (
+                f"{len(out.scenarios)} fleet scenarios, technologies {', '.join(out.technologies) or 'none'}; hydro {out.hydro_status}; "
+                f"{out.official_context_rows} official context rows"
+            ),
+        ),
+        PhaseSpec(
             name="climate_maps",
             output_model=MapsSummary,
             run=climate_maps_run,
@@ -1381,6 +1446,7 @@ def _build_phase_specs(
                 "countries": COUNTRIES_YAML,
                 "published_potential": PUBLISHED_POTENTIAL_YAML,
                 "fleet_risk": FLEET_RISK_YAML,
+                "supply_gap": SUPPLY_GAP_YAML,
             },
             POWER_CURVES_DIR,
         )

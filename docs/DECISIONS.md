@@ -355,3 +355,83 @@ Referência: M-M1-01, M-F4-03, OQ-133, L-284.
 Fase: M1
 Implementa: M-M1-01
 Substitui: none
+
+---
+
+## [2026-12-10] DEC-125 - reference energy and equivalent energy variation of M2 (METHODOLOGY 8.0.0, M-M2-01, M-M2-05)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: M2 builds a modelled reference energy `E_ref,i = P_i CF_m0,i 8760` for solar and wind (`CF_m0` of the F5 reference member at the unit: solar `PVOUT / 24`, wind the F5 kernel at the GWA pixel) and the equivalent energy variation `dE_i,m = E_ref,i S_i,m`, with `S_i,m` of M1. The values are modelled energies of a static counterfactual, never an observed or forecast generation. M1, F5 and F6 are not modified. Hydro: M1 keeps the discharge sensitivity; a separate proportional energy indicator exists only with an official source (plant-level preferred; a national mean is a Tier 3 proxy), never in the main total, reported with and without; with no source hydro stays in M1.
+
+Justificativa: owner decision of 2026-12-10 (Session 5A, option B with reservations). M-M2-01 asked for the sum of the M1 change of generation, but M1 produces no generation (M-M1-02, D-M1-003) and forbids combining components (M-M1-09); a gap in energy needs a reference energy, built inside M2.
+
+Referência: M-M1-02, M-M1-09, M-F5-02, M-F5-03, L-285, L-286, L-289, OQ-137.
+
+Fase: M2
+Implementa: M-M2-01, M-M2-05
+Substitui: none
+
+---
+
+## [2026-12-10] DEC-126 - nested fleet scenarios of M2 (METHODOLOGY 8.0.0, M-M2-03)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: deterministic nested scenarios F0 (operating), F1 (+ construction), F2 (+ pre-construction), F3 (+ announced). `cancelled`, `shelved`, `mothballed`, `retired` and the `inferred` statuses are in no scenario and stay in the inventory. Deduplication by the stable unit id of GEM, without removing distinct generating units; an id with conflicting attributes is reported and left out of every scenario. The same formulas and kernels of M1 apply to a planned unit with exact coordinates and valid inputs; planned units never enter the operating population of M1. No probability of realisation is attached (a historical calibration of GEM transitions is future research, with no arbitrary value). The planned capacity is not subtracted from the F5 and F6 potential until an audit of overlap, capacity, footprint and potential accounting finds a consistent basis; supply and potential stay separate products (OQ-136).
+
+Justificativa: owner decision of 2026-12-10; a protocol, not a value, is registered where the data to calibrate a probability do not exist.
+
+Referência: M-M1-01, M-M2-03, L-287, OQ-136.
+
+Fase: M2
+Implementa: M-M2-03
+Substitui: none
+
+---
+
+## [2026-12-10] DEC-127 - demand of M2 (METHODOLOGY 8.0.0, M-M2-04)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: the main scenario is `supply_only_counterfactual` (reference demand equal to the reference energy; the gap is the supply lost; not a demand forecast). The official plans (BRA EPE PDE 2036, PRT DGEG RMSA-E 2025, IND CEA 20th EPS while the 21st EPS is in preparation) are a national context that keeps variable, unit, scenario, year and accounting boundary (total consumption, grid-supplied consumption, self-generation); they are not extrapolated to 2041-2070, not allocated to regions, not combined across boundaries, and no gap is computed against them. The SSP-consistent demand of the IAM databases is outside the main method. The consultation of the complete official documents and the ingestion of their figures were not done in Session 5B (no acquisition was authorized): the schema, the validation and the tests exist and the rows are absent (OQ-138).
+
+Justificativa: owner decision of 2026-12-10; the horizons of the plans end before 2041 and their accounting boundaries are not harmonised.
+
+Referência: M-M2-04, L-288, OQ-138.
+
+Fase: M2
+Implementa: M-M2-04
+Substitui: none
+
+---
+
+## [2026-12-10] DEC-128 - regional classes and quantities of H3 (METHODOLOGY 8.0.0, M-M2-02, M-M2-06)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: the regional class is the robust sign of `S_region` over the members (at least 2/3, U-09): `favourable`, `adverse` or `indeterminate`; `indeterminate` is never called low risk, whose definition belongs to the design of M3 (Session 6A, OQ-134). The coverage `C_m = E_potential,favourable,m / Gap_m` has sufficiency at `C_m >= 1` for a positive gap and `not_applicable_zero_gap` for a zero gap. The cost ratio `rho` is reported as a continuous value with no threshold; `rho < 1` raises an audit of comparability and implementation and is not clipped; the envelope of F6 is not a threshold. Gross losses, gross gains, net, regional deficits and national deficit are all kept; gains never hide the deficits of other regions. H3 has descriptive energy-sufficiency results and no binary verdict until the definition of low risk and the cost premium are approved (OQ-134, OQ-135).
+
+Justificativa: owner decision of 2026-12-10; no threshold is invented.
+
+Referência: M-M2-02, M-M2-06, M-F7-14, U-09, OQ-134, OQ-135.
+
+Fase: M2
+Implementa: M-M2-02, M-M2-06
+Substitui: none
+
+---
+
+## [2026-12-10] DEC-129 - reference year of the fleet (METHODOLOGY 8.0.0, M-M2-03)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: option R1: the operating fleet of the GEM snapshot of September 2026 under the climate of 2041-2070. It is a static counterfactual of the reference fleet, not a forecast of the future fleet; F1 to F3 are the separate scenarios of incorporation of planned projects.
+
+Justificativa: owner decision of 2026-12-10; it needs no new data and keeps the population of M1.
+
+Referência: M-M2-03, L-287.
+
+Fase: M2
+Implementa: M-M2-03
+Substitui: none

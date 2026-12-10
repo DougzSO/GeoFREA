@@ -23,6 +23,7 @@ The names of the phases (the id is what the code, the manifests and the output f
 | - | `hazard_context` | Hazard context | Climate | yes |
 | - | `hydrology_forcing` | Hydrology signal | Climate | yes |
 | M1 | `fleet_risk` | Fleet risk | Fleet | yes |
+| M2 | `supply_gap` | Supply gap | Fleet | yes |
 | - | `climate_maps` | Climate maps | Climate | yes |
 | - | `overview` | Country overview | Territory | yes |
 | F5 | `technical_potential` | Technical potential | Potential | yes |

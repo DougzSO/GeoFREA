@@ -1,0 +1,25 @@
+# M2 (supply_gap) registered configuration (METHODOLOGY M-M2-01 to M-M2-06; DEC-125 to DEC-129). Part of the pre-registered subset (`core.preregistration`).
+#
+# Approved by Douglas on 2026-12-10 (Session 5A). Frozen only by the tag `prereg-v2`; until then registered, not pre-registered.
+# No probability of realisation of a planned project (DEC-126), no demand value (OQ-138) and no cost threshold (OQ-135) is registered.
+#
+# hours_per_year:    the conversion of a capacity factor into annual energy
+# expected_members:  5 climate models x 3 SSPs (U-01); checked against the members found, never imposed
+# fleet_reference:   R1: the operating fleet snapshot of September 2026 under the 2041-2070 climate (a static counterfactual)
+# scenario_statuses: nested deterministic scenarios (F0 operating; F1 + construction; F2 + pre-construction; F3 + announced)
+# excluded_statuses: kept in the inventory, in no scenario; any status that contains `inferred_marker` is excluded as well
+# d1_sources:        the official plan that gives the national context of each country; not ingested (DEC-127)
+hours_per_year: 8760
+expected_members: 15
+fleet_reference: operating_fleet_snapshot_2026_09
+scenario_statuses:
+  F0: [operating]
+  F1: [operating, construction]
+  F2: [operating, construction, pre-construction]
+  F3: [operating, construction, pre-construction, announced]
+excluded_statuses: [cancelled, shelved, mothballed, retired]
+inferred_marker: inferred
+d1_sources:
+  BRA: EPE PDE 2036
+  PRT: DGEG RMSA-E 2025
+  IND: CEA 20th EPS

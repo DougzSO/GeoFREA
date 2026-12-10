@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-10. Methodology version: 7.0.0. Current milestone: V2-2.
+Last updated: 2026-12-10. Methodology version: 8.0.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -38,7 +38,7 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 | F7b | external_validation | conformant | `docs/phases/F7b_external_validation.md` | Kept; GEM validation, separate from the use of GEM as input of M1. |
 | F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Synthesis kept; v1 tables and figures removed; the outputs of M1 to M3 and F7 still to enter. |
 | M1 | fleet_risk | not_started | `docs/phases/M1_fleet_risk.md` | Three components (hydro, solar, wind), H1/H2 per technology (METHODOLOGY 7.0.0); synthetic tests only; blocked until `prereg-v2`; H1 exploratory; region = GADM level 1. |
-| M2 | supply_gap | not_started | none yet | Awaiting the design command (OQ-121). |
+| M2 | supply_gap | built_pending_conformance | `docs/phases/M2_supply_gap.md` | Reference energy and variation of solar and wind, nested scenarios F0 to F3, supply-only counterfactual demand; synthetic tests only; hydro separate; blocked until `prereg-v2`. |
 | M3 | adaptive_expansion | not_started | none yet | Awaiting the design command (OQ-122). |
 
 Hypothesis documentation (M-F7-15, DEC-115): each hypothesis H1 to H5 has its own scientific text in `docs/thesis/hypotheses/` (`H<n>_methodology.tex` and `H<n>_results_discussion.tex`, kept separate), written from the code and the evidence; results not yet produced stay as placeholders until the run after `prereg-v2`; statistical limitations are stated. All five are written from `hypothesis_template.tex`: H1 exploratory in v2 (no confirmatory inference); H2 to H5 carry explicit placeholders where a rule or a result does not exist yet.
@@ -131,13 +131,13 @@ The hook wrapper writes `.claude/doc-sync-events.jsonl` (local, untracked) at ev
 Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not blocking Session 3A; all must be resolved before Session 7A.
 
 - Session 4B (M1 by technology), closed on the code and documents side: M1 implemented by component with synthetic tests only (DEC-121 to DEC-124, METHODOLOGY 7.0.0). Open: the value verification of the 135 future `dis` products before `prereg-v2` (OQ-133; inventory of the 45 references in `docs/evidence/2015soc_acquisition/future_dis_references.csv`, no download; the 180 `dis` products match their manifests by sha256) and the fleet coverage by the F4 candidate cells (OQ-132). No real run; M2 not started.
-- Session 5A (M2): OQ-121 and M-M2-03, including the pending rules of H3.
+- Session 5B (M2), closed on the code and documents side: M2 implemented with synthetic tests only (DEC-125 to DEC-129, METHODOLOGY 8.0.0); OQ-121 resolved. Open: the definition of `low_risk` and the cost premium of H3 (OQ-134, OQ-135), the planned units against the potential and the F5 regional potential (OQ-136), the hydro conversion data (OQ-137) and the official demand context, whose documents were not consulted (OQ-138).
 - Session 6A (M3): OQ-122 and M-M3-03, including the pending rules of H4 and H5.
 - Session 7A: consolidation and approval of the final rules of H1 to H5 in `prereg-v2`.
 
 ## References
 
-Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-121 M2, OQ-122 M3; M1 waits for `prereg-v2`). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
+Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-122 M3, OQ-134 to OQ-138; M1 and M2 wait for `prereg-v2`). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
 
 ## 2026-12-05 OPERATIONAL CLOSEOUT
 
@@ -176,7 +176,7 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-121 M2, OQ-122 M3; M1 wai
 | OQ-118 | CLOSED | F4 v2 opt-in wired (DEC-109); ISIMIP3b 2071-2100 maps at 0.05 degrees generated and validated in `outputs_f4v2`; V-07 compared (L-266, L-268). |
 | OQ-119 | CLOSED | Option A (DEC-113): `sensitivity_proportional_discharge`, `S_i = delta_dis_i - 1`; dimensionless, capacity-based; no MWh per plant. |
 | OQ-120 | CLOSED | GIPT September 2026 (sha256 `34749042...`) supplies `Other IDs (unit/phase)`: 13,573 records CC BY 4.0, 2,586 CC BY-NC 4.0 (TZ ID), 0 `unassigned`; all hydro is CC BY 4.0 (DEC-114, L-271). |
-| OQ-121 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-121 | CLOSED | Design of M2 decided (DEC-125 to DEC-129): reference energy, supply-only counterfactual demand, nested planned scenarios F0 to F3, reference year R1, H3 rule; M2 built with synthetic tests only. |
 | OQ-122 | OPEN | Awaiting the previously documented owner/evidence disposition. |
 | OQ-123 | CLOSED | MPI and UKESM tasmax and pr 2041-2070 copied and verified; hazard_context covers five models; 2071-2100 hazard excluded on purpose (L-265). |
 | OQ-124 | CLOSED | Protocol approved (DEC-111). Thresholds of H1 and H2 approved 2026-12-09 and registered in `config/fleet_risk.yaml` (DEC-114); frozen by `prereg-v2` with the digest; H3 to H5 still to be drafted. |

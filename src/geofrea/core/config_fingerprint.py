@@ -43,6 +43,7 @@ CONFIG_FILES = {
     "countries": "countries.yaml",
     "published_potential": "published_potential.yaml",
     "fleet_risk": "fleet_risk.yaml",
+    "supply_gap": "supply_gap.yaml",
 }
 TURBINES = "turbines"  # directory of the reference power curves; every file in it is part of the fingerprint
 
@@ -90,6 +91,16 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
     # components the parameters F5 reads (`gamma`, `eta_loss`, `hub_height_m`) with the registry entry and the reference curve of the two technologies
     "fleet_risk": _scope(
         fleet_risk=[WHOLE],
+        countries=[_ISO],
+        technologies=["solar", "wind"],
+        parameters=[f"countries.{_ISO}"],
+        settings=["wind_cf_integral"],
+        turbines=[WHOLE],
+    ),
+    # M2: its own registered file (`config/supply_gap.yaml`: scenarios, hours, reference) and the parameters that its reference capacity factors read (the same
+    # as M1: `eta_loss`, `hub_height_m`, the registry entry and the reference curve); the sensitivities arrive through the manifest of M1
+    "supply_gap": _scope(
+        supply_gap=[WHOLE],
         countries=[_ISO],
         technologies=["solar", "wind"],
         parameters=[f"countries.{_ISO}"],

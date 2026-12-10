@@ -1,7 +1,7 @@
 %% requires: \usepackage{booktabs}, natbib. No custom macros.
 % ============================================================
 % H3 (Adaptive Compensation): methodology. Built from docs/thesis/hypotheses/hypothesis_template.tex.
-% Status in v2: not implemented; rule not approved (depends on M2 and M3).
+% Status in v2: M2 quantities implemented on synthetic fixtures (DEC-125 to DEC-129); the rule is not approved (low risk, cost premium and M3 are open).
 % Nothing below is a result; nothing is invented: where a rule, a threshold or a result is not approved or not produced it is a placeholder.
 % ============================================================
 
@@ -21,15 +21,15 @@ The statement is copied from the hypotheses of v2 in \texttt{docs/METHODOLOGY.md
 
 \subsection{Operational definition}
 \label{sec:h3-operational}
-\textbf{[Operational rule not yet approved.]} The rule of H3 is not written in METHODOLOGY: M-M3-03 awaits the author's verdict on the selection rule (cost and risk objective), on the treatment of the gap that no cell can cover and on the use of the hazard exposure; the thresholds for ``enough'' and ``slightly above'' are not defined. Per M-M3-02 the reference is the choice of the cheapest cells first and the risk-adjusted portfolio is compared with it. The rule will be recorded in \texttt{prereg-v2} before any real run (A-14).
+\textbf{[Operational rule not yet approved; the quantities below are reported descriptively.]} The rule of H3 is not written as a verdict: the definition of \texttt{low\_risk} (OQ-134) and the reading of ``slightly above'' (OQ-135) are open, and M3 is not designed (OQ-122). M2 defines the quantities (M-M2-02, M-M2-06). A region is \texttt{favourable} when at least 2/3 of the members give a positive capacity-weighted index $S_{\mathrm{region}}$, \texttt{adverse} when at least 2/3 give a negative one, and \texttt{indeterminate} otherwise; \texttt{indeterminate} is not low risk. For a member $m$ with a positive gap the energy coverage is $C_m = E_{\mathrm{potential,favourable},m} / \mathrm{Gap}_m$ and sufficiency is $C_m \geq 1$; with $\mathrm{Gap}_m = 0$ the status is \texttt{not\_applicable\_zero\_gap}. The cost ratio $\rho = \mathrm{Cost}_{\mathrm{restricted}} / \mathrm{Cost}_{\mathrm{least\text{-}cost}}$ is reported as a continuous value with no threshold; a value below 1 triggers an audit of comparability and implementation. The gap is the supply lost in the \texttt{supply\_only\_counterfactual} scenario (reference demand equal to the reference energy), not a demand forecast. Per M-M3-02 the reference is the choice of the cheapest cells first. The final rule will be recorded in \texttt{prereg-v2} before any real run (A-14).
 
 \subsection{Inputs and data}
 \label{sec:h3-inputs}
-Planned inputs (M-M3-01): phases F1 to F6 (territory, potential, LCOE), the climate signal per cell and member, the exposure to extremes (M-F4-05) and the gap of M2 (M-M2-01, M-M2-02). Phases M2 and M3 are not designed yet (OQ-121, OQ-122).
+Planned inputs (M-M3-01): phases F1 to F6 (territory, potential, LCOE), the climate signal per cell and member, the exposure to extremes (M-F4-05) and the gap of M2 (M-M2-01, M-M2-04, M-M2-06). M2 is implemented on synthetic fixtures; M3 is not designed (OQ-122).
 
 \subsection{Mathematical formulation}
 \label{sec:h3-math}
-\textbf{[Pending: equations are written when M2 and M3 are specified and approved.]} Quantities named by the methodology, with no formula yet: the gap per member (M2), the portfolio of cells that covers it per member and its cost range (U-09), and the cost of the cost-only reference.
+Reference energy of a unit $E_{\mathrm{ref},i} = P_i\, CF_{m0,i}\, 8760$ (MWh/yr) and equivalent variation $\Delta E_{i,m} = E_{\mathrm{ref},i}\, S_{i,m}$ (M-M2-01). Gross loss $\sum_i \max(0,-\Delta E_i)$, gross gain $\sum_i \max(0,\Delta E_i)$, net their difference, national deficit $\max(0,-\mathrm{net})$ and regional deficit $\max(0,-\mathrm{net}_r)$, with no netting between regions. \textbf{[Pending: the portfolio of cells that covers the gap and its cost range (M3, U-09).]}
 
 \subsection{Parameters and thresholds}
 \label{sec:h3-parameters}
@@ -47,13 +47,14 @@ Parameter & Value & Source \\
 
 \subsection{Tests and validation}
 \label{sec:h3-tests}
-\textbf{[Pending: no implementation, no test.]} Every method item of M3 will need at least one test that fails if the item is violated.
+The M2 quantities are tested on synthetic fixtures with hand-computed expectations (\texttt{tests/unit/test\_supply\_gap\_core.py}, \texttt{test\_supply\_gap\_adapters.py}). \textbf{[Pending: M3 has no implementation and no test.]}
 
 \subsection{Limitations}
 \label{sec:h3-limitations}
 \begin{itemize}
-  \item Not implemented: no statement about coverage, cost or compensation can be made.
-  \item Depends on M2 and M3, whose design questions are open (OQ-121, OQ-122).
+  \item No result exists: no statement about coverage, cost or compensation can be made from real data.
+  \item The energies are modelled references of a static counterfactual fleet, not observed or forecast generation (L-285, L-286, L-287); hydro is outside the main total (L-289).
+  \item The regional potential of F5 for $C_m$ is not built (OQ-136, L-291); low risk, the cost premium and M3 are open (OQ-134, OQ-135, OQ-122).
 \end{itemize}
 
 \subsection{Reproducibility}

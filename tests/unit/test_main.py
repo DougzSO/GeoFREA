@@ -104,6 +104,7 @@ def test_build_phase_specs_returns_all_phases_in_order():
         "hazard_context",
         "hydrology_forcing",
         "fleet_risk",
+        "supply_gap",
         "climate_maps",
         "overview",
     ]

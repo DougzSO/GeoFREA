@@ -20,6 +20,7 @@ phases:
   - {id: hazard_context, code: null, name_en: Hazard context, group: Climate}
   - {id: hydrology_forcing, code: null, name_en: Hydrology signal, group: Climate}
   - {id: fleet_risk, code: M1, name_en: Fleet risk, group: Fleet}
+  - {id: supply_gap, code: M2, name_en: Supply gap, group: Fleet}
   - {id: climate_maps, code: null, name_en: Climate maps, group: Climate}
   - {id: overview, code: null, name_en: Country overview, group: Territory}
   - {id: technical_potential, code: F5, name_en: Technical potential, group: Potential}
