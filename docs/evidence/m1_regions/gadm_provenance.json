@@ -1,0 +1,95 @@
+{
+ "BRA": {
+  "version": "GADM 4.1 (file names gadm41_*; as published, 'mainland' variants are derived in this project)",
+  "level0_sha256_recorded": "b9fab45e4c63b017cdfd51d107c09d992c39139f0c3d93ad6ccc86b8ab925f49",
+  "level0_sha256_actual": "b9fab45e4c63b017cdfd51d107c09d992c39139f0c3d93ad6ccc86b8ab925f49",
+  "level0_matches_record": true,
+  "level0": {
+   "features": 1,
+   "crs": "EPSG:4326",
+   "valid_geometries": 1,
+   "files_sha256": {
+    "gadm41_BRA_0.shp": "b9fab45e4c63b017cdfd51d107c09d992c39139f0c3d93ad6ccc86b8ab925f49",
+    "gadm41_BRA_0.dbf": "9ddf13bc0e3fa8e27132f0faa2387ab2c30cb8bd3a656b30ebf260e12c1c4d15",
+    "gadm41_BRA_0.shx": "da2d3dc3d682fd7b1cd464e02b0d459add28faf1fc6117be5112f565348690c0",
+    "gadm41_BRA_0.prj": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+    "gadm41_BRA_0.cpg": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+   }
+  },
+  "level1": {
+   "features": 27,
+   "crs": "EPSG:4326",
+   "valid_geometries": 27,
+   "files_sha256": {
+    "gadm41_BRA_1.shp": "c9921b87b7e5cdbe46ef7cb7808e0965ab60a1ff52ae2d55001162928b6e5b6f",
+    "gadm41_BRA_1.dbf": "fe2b00d669d6589a6b907cb36d5ed205bc5b1475ac861dbeb600729cdca0fae9",
+    "gadm41_BRA_1.shx": "dce4941176396ed9bfc5a0de6cc6cfcd18847a87cc77af1b69cbcba6d6985de8",
+    "gadm41_BRA_1.prj": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+    "gadm41_BRA_1.cpg": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+   }
+  },
+  "level1_mainland_sha256_shp": "6cb430593d677c4098fc9899b6cadef7a1732eb6a7fedc23beb07556f0901aa4"
+ },
+ "PRT": {
+  "version": "GADM 4.1 (file names gadm41_*; as published, 'mainland' variants are derived in this project)",
+  "level0_sha256_recorded": "9bf13b07b5b687037fe09a161ce641c29f40e64377a68ad5e9667fe231f07183",
+  "level0_sha256_actual": "9bf13b07b5b687037fe09a161ce641c29f40e64377a68ad5e9667fe231f07183",
+  "level0_matches_record": true,
+  "level0": {
+   "features": 1,
+   "crs": "EPSG:4326",
+   "valid_geometries": 1,
+   "files_sha256": {
+    "gadm41_PRT_0.shp": "9bf13b07b5b687037fe09a161ce641c29f40e64377a68ad5e9667fe231f07183",
+    "gadm41_PRT_0.dbf": "8430abb659f3e3e8ad1e28b9fe66a065fc29394da3fc7bf02307905ec9f26e0d",
+    "gadm41_PRT_0.shx": "684aad55923ce838830e1ec8064c8e5b490e48c003ac13144a38fa6f0b76f8e1",
+    "gadm41_PRT_0.prj": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+    "gadm41_PRT_0.cpg": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+   }
+  },
+  "level1": {
+   "features": 20,
+   "crs": "EPSG:4326",
+   "valid_geometries": 20,
+   "files_sha256": {
+    "gadm41_PRT_1.shp": "f3549ee64e476d1c54f0dc94626173768fb745dcf2584a234c0c5cd01447c78a",
+    "gadm41_PRT_1.dbf": "c2d84cc16081413be4c99d2948bae43184c447359ee774d78d1581b2d74a688b",
+    "gadm41_PRT_1.shx": "af236fdba9509e9a354326b07660f3443e66ff7d8f2d03120944f0ee66b4ebfe",
+    "gadm41_PRT_1.prj": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+    "gadm41_PRT_1.cpg": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+   }
+  },
+  "level1_mainland_sha256_shp": "5c4e948a719772b5b105476b168ee0dc247aa1df7f5e27c850f281b11e98fdb6"
+ },
+ "IND": {
+  "version": "GADM 4.1 (file names gadm41_*; as published, 'mainland' variants are derived in this project)",
+  "level0_sha256_recorded": "6d53f0bd76c64d1c28453b8716642632aee7fcb6c447a2d13f413dc42f241263",
+  "level0_sha256_actual": "6d53f0bd76c64d1c28453b8716642632aee7fcb6c447a2d13f413dc42f241263",
+  "level0_matches_record": true,
+  "level0": {
+   "features": 6,
+   "crs": "EPSG:4326",
+   "valid_geometries": 6,
+   "files_sha256": {
+    "gadm41_IND_0.shp": "6d53f0bd76c64d1c28453b8716642632aee7fcb6c447a2d13f413dc42f241263",
+    "gadm41_IND_0.dbf": "3888e2db5cee312655121ef97df41bb67e340f6759197fdf0d229cc23cffd42a",
+    "gadm41_IND_0.shx": "0a906e0ed14d62297f7727614030923d0818e9d844946d5568112333bb6113b5",
+    "gadm41_IND_0.prj": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+    "gadm41_IND_0.cpg": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+   }
+  },
+  "level1": {
+   "features": 41,
+   "crs": "EPSG:4326",
+   "valid_geometries": 41,
+   "files_sha256": {
+    "gadm41_IND_1.shp": "2ee18fadf67355068894a0cb8f55c44b108b2836a7441f8e92f1368e77196d01",
+    "gadm41_IND_1.dbf": "804334874fc5dbd9920cf3588c550324d747e6898174edccd3e4bfef69f55430",
+    "gadm41_IND_1.shx": "78518b867a3352a3e46f4eed05946db7a6e669378d421597c5efa05efd3f6f3f",
+    "gadm41_IND_1.prj": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+    "gadm41_IND_1.cpg": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+   }
+  },
+  "level1_mainland_sha256_shp": "a3d7549a776092a83d291fa3cf5ec9db78765d122667c29cd3b3a3948678ff7c"
+ }
+}

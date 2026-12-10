@@ -1,0 +1,78 @@
+country,gem_unit_id,plant_name,capacity_mw,lat,lon,region_gem,region,gem_label_empty
+BRA,G100000600212,Apolônio Sales hydroelectric plant,400.0,-9.3581,-38.2085,Bahia,Alagoas,False
+BRA,G100000600244,Estreito hydroelectric plant (Rio Grande),1050.0,-20.1509,-47.2798,São Paulo,Minas Gerais,False
+BRA,G100000600245,Estreito hydroelectric plant (Rio Tocantins),1087.0,-6.5891,-47.4665,Maranhão,Tocantins,False
+BRA,G100000600268,Igarapava hydroelectric plant,210.0,-19.9891,-47.756,Minas Gerais,São Paulo,False
+BRA,G100000600273,Itá hydroelectric plant,1450.0,-27.2767,-52.3822,Rio Grande do Sul,Santa Catarina,False
+BRA,G100000600291,Luiz Gonzaga hydroelectric plant,1480.0,-9.1435,-38.3124,Bahia,Pernambuco,False
+BRA,G100000600296,Marimbondo hydroelectric plant,1440.0,-20.303,-49.1977,São Paulo,Minas Gerais,False
+BRA,G100000600318,Ponte De Pedra hydroelectric plant,176.0,-17.6078,-54.8273,Mato Grosso do Sul,Mato Grosso,False
+BRA,G100000600321,Porto Primavera hydroelectric plant,1540.0,-22.4757,-52.9587,São Paulo,Mato Grosso do Sul,False
+BRA,G100000600346,São Simão hydroelectric plant,1710.0,-19.0183,-50.4986,Minas Gerais,Goiás,False
+BRA,G100000600355,Teles Pires hydroelectric plant,1820.0,-9.3515,-56.778,Pará,Mato Grosso,False
+BRA,G100000604852,Tabajara hydroelectric plant,400.0,-8.9083,-62.1753,,Rondônia,True
+BRA,G100000604875,Telêmaco Borba hydroelectric plant,109.0,-24.3517,-50.5908,,Paraná,True
+BRA,G100001027083,Alecrim hydroelectric plant,72.0,-24.0814,-47.5067,,São Paulo,True
+BRA,G100001027085,Caçu hydroelectric plant,65.0,-18.5294,-51.1501,,Goiás,True
+BRA,G100001027087,Canoas II hydroelectric plant,72.0,-22.9361,-50.2497,,São Paulo,True
+BRA,G100001027088,Foz Do Rio Claro hydroelectric plant,68.0,-19.1178,-50.6456,,Goiás,True
+BRA,G100001027089,Itupararanga hydroelectric plant,56.0,-23.6125,-47.3969,Região Metropolitana de Sorocaba,São Paulo,False
+BRA,G100001027093,Rondon II hydroelectric plant,74.0,-11.9975,-60.6972,,Rondônia,True
+BRA,G100001027094,Rosal hydroelectric plant,55.0,-20.9167,-41.7001,,Espírito Santo,True
+BRA,G100001027096,Salto Grande Lucas Nogueira Garcez hydroelectric plant,74.0,-22.9042,-50.0003,,São Paulo,True
+BRA,G100001027097,Santa Branca hydroelectric plant,56.0,-23.3756,-45.8761,Região Metropolitana do Vale do Paraíba e Litoral Norte,São Paulo,False
+BRA,G100001062476,Santa Fé I hydroelectric plant,30.0,-22.0231,-43.1628,Rio de Janeiro,Minas Gerais,False
+BRA,G100001071503,Da Fazenda hydroelectric plant,27.0,-10.3308,-56.9817,Minas Gerais,Mato Grosso,False
+PRT,G100000603220,Aguieira hydroelectric plant,336.0,40.3406,-8.1967,,Viseu,True
+PRT,G100000603221,Alqueva I hydroelectric plant,259.0,38.1973,-7.4968,,Évora,True
+PRT,G100000603222,Alqueva II hydroelectric plant,256.0,38.1941,-7.497,,Évora,True
+PRT,G100000603223,Alto Lindoso hydroelectric plant,630.0,41.8721,-8.2029,,Viana do Castelo,True
+PRT,G100000603224,Alto Tâmega hydroelectric plant,160.0,41.5739,-7.7311,,Vila Real,True
+PRT,G100000603225,Baixo Sabor Montante hydroelectric plant,153.0,41.2279,-7.0146,,Bragança,True
+PRT,G100000603226,Belver hydroelectric plant,81.0,39.4812,-7.9983,,Santarém,True
+PRT,G100000603227,Bemposta hydroelectric plant,240.0,41.3011,-6.4697,,Bragança,True
+PRT,G100000603229,Cabril hydroelectric plant,108.0,39.9178,-8.1328,,Leiria,True
+PRT,G100000603230,Carrapatelo hydroelectric plant,201.0,41.0856,-8.1308,,Viseu,True
+PRT,G100000603231,Castelo De Bode hydroelectric plant,159.0,39.5428,-8.3186,,Santarém,True
+PRT,G100000603232,Crestuma-Lever hydroelectric plant,117.0,41.0728,-8.4867,,Porto,True
+PRT,G100000603234,Foz Tua hydroelectric plant,268.0,41.2188,-7.4229,,Vila Real,True
+PRT,G100000603235,Fratel hydroelectric plant,132.0,39.5433,-7.8025,,Portalegre,True
+PRT,G100000603236,Gouvães hydroelectric plant,880.0,41.4938,-7.727,,Vila Real,True
+PRT,G100000603237,Miranda Douro hydroelectric plant,180.0,41.4898,-6.2639,,Bragança,True
+PRT,G100000603238,Miranda II hydroelectric plant,189.0,41.4889,-6.2639,,Bragança,True
+PRT,G100000603239,Pocinho hydroelectric plant,186.0,41.135,-7.1142,,Guarda,True
+PRT,G100000603240,Régua hydroelectric plant,180.0,41.1461,-7.7397,,Vila Real,True
+PRT,G100000603241,Salamonde II hydroelectric plant,220.0,41.6919,-8.0919,,Vila Real,True
+PRT,G100000603242,Torrão hydroelectric plant,140.0,41.0969,-8.2611,,Porto,True
+PRT,G100000603243,Valeira hydroelectric plant,240.0,41.1603,-7.375,,Bragança,True
+PRT,G100000603244,Venda Nova hydroelectric plant,90.0,41.6793,-7.9824,,Braga,True
+PRT,G100000603245,Venda Nova II hydroelectric plant,191.0,41.6932,-8.0279,,Braga,True
+PRT,G100000603246,Venda Nova III hydroelectric plant,780.0,41.6932,-8.0279,,Braga,True
+PRT,G100000603248,Vilarinho Das Furnas hydroelectric plant,125.0,41.7633,-8.2097,,Braga,True
+PRT,G100000604331,Daivões hydroelectric plant,118.0,41.5239,-7.8651,,Braga,True
+PRT,G100001027395,Alto Rabagão hydroelectric plant,68.0,41.738,-7.8534,,Vila Real,True
+PRT,G100001027396,Caniçada hydroelectric plant,62.0,41.6529,-8.2309,,Braga,True
+PRT,G100001027397,Paradela hydroelectric plant,54.0,41.7688,-7.9501,,Vila Real,True
+PRT,G100001027398,Ribeiradio hydroelectric plant,74.0,40.7422,-8.3194,,Viseu,True
+PRT,G100001027399,Vilar-Tabuaço hydroelectric plant,58.0,40.9869,-7.5358,,Viseu,True
+PRT,G100001062155,Feiticeiro hydroelectric plant,38.0,41.202,-7.0936,,Bragança,True
+PRT,G100001062704,Bouçã hydroelectric plant,44.0,39.8533,-8.2188,,Leiria,True
+PRT,G100001062705,Caldeirão hydroelectric plant,40.0,40.5317,-7.3296,,Guarda,True
+PRT,G100001062707,Pracana hydroelectric plant,41.0,39.565,-7.8122,,Santarém,True
+PRT,G100001062708,Salamonde hydroelectric plant,42.0,41.6917,-8.0912,,Braga,True
+IND,G100000601861,Chibro hydroelectric plant,240.0,30.5559,77.7915,Uttarakhand,Himachal Pradesh,False
+IND,G100000601929,Khodri hydroelectric plant,120.0,30.5085,77.8001,Himachal Pradesh,Uttarakhand,False
+IND,G100000601938,Kopoli hydroelectric plant,200.0,25.5286,92.6328,Assam,Meghalaya,False
+IND,G100000601967,Lower Sileru hydroelectric plant,460.0,17.8703,81.6592,Andhra Pradesh,Telangana,False
+IND,G100000601973,Machkund hydroelectric plant,115.0,18.5323,82.4645,Andhra Pradesh,Odisha,False
+IND,G100000601992,Nagarjuna Sagar hydroelectric plant,110.0,16.5767,79.312,Andhra Pradesh,Telangana,False
+IND,G100000602020,Pulinchinthala hydroelectric plant,120.0,16.7739,80.0525,Andhra Pradesh,Telangana,False
+IND,G100001027287,Nimoo Bazgo hydroelectric plant,45.0,34.2154,77.1842,Ladakh,Jammu and Kashmir,False
+IND,G100001027289,Rajghat hydroelectric plant,45.0,24.7635,78.2322,Madhya Pradesh,Uttar Pradesh,False
+IND,G100001027299,Western Yamuna Canal hydroelectric plant,63.0,30.3033,77.5684,Haryana,Uttar Pradesh,False
+IND,G100001030364,Nagarjuna Sagar Pumped Storage hydroelectric plant,706.0,16.5763,79.312,Andhra Pradesh,Telangana,False
+IND,G100001062623,Chutak hydroelectric plant,44.0,34.4903,76.1137,Ladakh,Jammu and Kashmir,False
+IND,G100001062631,Matatilla hydroelectric plant,31.0,25.1001,78.3717,Madhya Pradesh,Uttar Pradesh,False
+IND,G100001062632,Moyar hydroelectric plant,36.0,11.6139,76.6923,Tamil Nadu,Karnataka,False
+IND,G100001072705,Matatila hydroelectric plant,31.0,25.1002,78.3719,Madhya Pradesh,Uttar Pradesh,False
+IND,G100001073260,Lower Sileru hydroelectric plant,230.0,17.8703,81.6592,Andhra Pradesh,Telangana,False

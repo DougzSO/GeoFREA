@@ -1,0 +1,667 @@
+country,gem_unit_id,plant_name,capacity_mw,lat,lon,location_accuracy,region_gem,region,region_gid,region_status,region_mainland,association
+BRA,G100000600205,14 De Julho hydroelectric plant,100.0,-29.0648,-51.6749,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,unassociated
+BRA,G100000600207,Água Vermelha hydroelectric plant,1396.0,-19.8632,-50.3465,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,unassociated
+BRA,G100000600208,Aimorés hydroelectric plant,330.0,-19.4571,-41.098,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600209,Amador Aguiar I hydroelectric plant,240.0,-18.7891,-48.1486,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600210,Amador Aguiar II hydroelectric plant,210.0,-18.6592,-48.4368,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600211,Apertados hydroelectric plant,139.0,-24.2101,-53.3264,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600212,Apolônio Sales hydroelectric plant,400.0,-9.3581,-38.2085,exact,Bahia,Alagoas,BRA.2_1,assigned,Alagoas,reliable
+BRA,G100000600213,Baguari hydroelectric plant,140.0,-19.0216,-42.1249,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600214,Baixo Iguaçu hydroelectric plant,350.0,-25.5033,-53.6717,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,unassociated
+BRA,G100000600215,Balbina hydroelectric plant,250.0,-1.9159,-59.4734,exact,Amazonas,Amazonas,BRA.4_1,assigned,Amazonas,unassociated
+BRA,G100000600216,Bariri hydroelectric plant,143.0,-22.1533,-48.7525,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100000600217,Barra Bonita hydroelectric plant,141.0,-22.5194,-48.5344,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,unassociated
+BRA,G100000600218,Barra Dos Coqueiros hydroelectric plant,90.0,-18.7221,-51.0019,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600219,Barra Grande hydroelectric plant,690.0,-27.7803,-51.1919,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100000600220,Belo Monte hydroelectric plant,11233.0,-3.1264,-51.775,exact,Pará,Pará,BRA.14_1,assigned,Pará,reliable
+BRA,G100000600221,Bem Querer hydroelectric plant,650.0,1.8778,-61.0325,exact,Roraima,Roraima,BRA.23_1,assigned,Roraima,reliable
+BRA,G100000600222,Boa Esperança hydroelectric plant,237.0,-6.7535,-43.5627,exact,Piauí,Piauí,BRA.18_1,assigned,Piauí,reliable
+BRA,G100000600223,Cachoeira Caldeirão hydroelectric plant,219.0,0.8528,-51.2967,exact,Amapá,Amapá,BRA.3_1,assigned,Amapá,reliable
+BRA,G100000600226,Cachoeira Dourada hydroelectric plant,658.0,-18.5043,-49.4902,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600227,Caconde hydroelectric plant,80.0,-21.5725,-46.6243,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100000600228,Campos Novos hydroelectric plant,880.0,-27.6041,-51.3271,exact,Santa Catarina,Santa Catarina,BRA.24_1,assigned,Santa Catarina,reliable
+BRA,G100000600229,Cana Brava hydroelectric plant,450.0,-13.4024,-48.1433,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600230,Canoas I hydroelectric plant,83.0,-22.9392,-50.5202,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,unassociated
+BRA,G100000600232,Castro Alves hydroelectric plant,130.0,-29.0053,-51.3844,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100000600233,Chavantes hydroelectric plant,414.0,-23.128,-49.733,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600234,Coaracy Nunes hydroelectric plant,77.0,0.9031,-51.2614,exact,Amapá,Amapá,BRA.3_1,assigned,Amapá,reliable
+BRA,G100000600235,Colíder hydroelectric plant,300.0,-10.9848,-55.766,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100000600236,Corumbá I hydroelectric plant,375.0,-17.9879,-48.5323,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600237,Corumbá III hydroelectric plant,96.0,-16.7918,-47.9366,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600238,Corumbá IV hydroelectric plant,129.0,-16.3227,-48.1875,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600239,Couto Magalhães hydroelectric plant,188.0,-17.1697,-53.1394,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600240,Dardanelos hydroelectric plant,261.0,-10.1633,-59.4642,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100000600241,Dona Francisca hydroelectric plant,125.0,-29.4491,-53.285,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100000600242,Emborcação hydroelectric plant,1192.0,-18.4524,-47.9848,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600243,Ercilândia hydroelectric plant,97.0,-24.2053,-53.6706,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600244,Estreito hydroelectric plant (Rio Grande),1050.0,-20.1509,-47.2798,exact,São Paulo,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600245,Estreito hydroelectric plant (Rio Tocantins),1087.0,-6.5891,-47.4665,exact,Maranhão,Tocantins,BRA.27_1,assigned,Tocantins,reliable
+BRA,G100000600246,Euclides Da Cunha hydroelectric plant,109.0,-21.6031,-46.9492,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100000600247,Ferreira Gomes hydroelectric plant,252.0,0.8557,-51.1968,exact,Amapá,Amapá,BRA.3_1,assigned,Amapá,reliable
+BRA,G100000600248,Fontes Nova hydroelectric plant,132.0,-22.6914,-43.8644,exact,Rio de Janeiro,Rio de Janeiro,BRA.19_1,assigned,Rio de Janeiro,reliable
+BRA,G100000600250,Foz Do Apiacás hydroelectric plant,275.0,-9.2067,-57.0875,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100000600251,Foz Do Chapecó hydroelectric plant,855.0,-27.1401,-53.0433,exact,Santa Catarina,Santa Catarina,BRA.24_1,assigned,Santa Catarina,reliable
+BRA,G100000600252,Foz Do Formiga Baixo hydroelectric plant,107.0,-12.7936,-59.0763,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100000600253,Fundão hydroelectric plant,120.0,-25.7034,-52.002,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600254,Funil Grande hydroelectric plant,180.0,-21.1429,-45.0361,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600255,Funil hydroelectric plant,216.0,-22.5288,-44.5679,exact,Rio de Janeiro,Rio de Janeiro,BRA.19_1,assigned,Rio de Janeiro,reliable
+BRA,G100000600256,Furnas hydroelectric plant,1216.0,-20.6692,-46.3182,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600258,Garibaldi hydroelectric plant,192.0,-27.6247,-50.9839,exact,Santa Catarina,Santa Catarina,BRA.24_1,assigned,Santa Catarina,reliable
+BRA,G100000600259,Governador Bento Munhoz Da Rocha Netto hydroelectric plant,1676.0,-26.0098,-51.666,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600260,Governador Jayme Canet Junior hydroelectric plant,363.0,-24.0621,-50.7072,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600261,Governador José Richa hydroelectric plant,1240.0,-25.5431,-53.4981,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,unassociated
+BRA,G100000600262,Governador Ney Aminthas De Barros Braga hydroelectric plant,1260.0,-25.7904,-52.1123,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600263,Governador Pedro Viriato Parigot De Souza hydroelectric plant,260.0,-25.1383,-48.8744,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600264,Guaporé hydroelectric plant,120.0,-15.1239,-58.9647,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100000600265,Guilman Amorim hydroelectric plant,140.0,-19.7083,-42.9601,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600266,Henry Borden hydroelectric plant,889.0,-23.8619,-46.4621,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100000600267,Ibitinga hydroelectric plant,131.0,-21.7592,-48.9906,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100000600268,Igarapava hydroelectric plant,210.0,-19.9891,-47.756,exact,Minas Gerais,São Paulo,BRA.25_1,assigned,São Paulo,unassociated
+BRA,G100000600269,Ilha Dos Pombos hydroelectric plant,187.0,-21.8433,-42.5794,exact,Rio de Janeiro,Rio de Janeiro,BRA.19_1,assigned,Rio de Janeiro,reliable
+BRA,G100000600270,Ilha Solteira hydroelectric plant,3444.0,-20.3822,-51.3636,exact,Mato Grosso do Sul,Mato Grosso do Sul,BRA.11_1,assigned,Mato Grosso do Sul,unassociated
+BRA,G100000600271,Iraí hydroelectric plant,330.0,-27.1139,-53.3406,exact,Santa Catarina,Santa Catarina,BRA.24_1,assigned,Santa Catarina,unassociated
+BRA,G100000600272,Irapé hydroelectric plant,399.0,-16.7381,-42.5747,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600273,Itá hydroelectric plant,1450.0,-27.2767,-52.3822,exact,Rio Grande do Sul,Santa Catarina,BRA.24_1,assigned,Santa Catarina,reliable
+BRA,G100000600274,Itaguaçu hydroelectric plant,151.0,-19.007,-50.693,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600275,Itaocara I hydroelectric plant,150.0,-21.6956,-42.1492,exact,Rio de Janeiro,Rio de Janeiro,BRA.19_1,assigned,Rio de Janeiro,reliable
+BRA,G100000600276,Itapebi hydroelectric plant,462.0,-15.9656,-39.5926,exact,Bahia,Bahia,BRA.5_1,assigned,Bahia,reliable
+BRA,G100000600277,Itapiranga hydroelectric plant,725.0,-27.1564,-53.683,exact,Santa Catarina,Santa Catarina,BRA.24_1,assigned,Santa Catarina,reliable
+BRA,G100000600278,Itaúba hydroelectric plant,500.0,-29.2607,-53.2359,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100000600279,Itiquira hydroelectric plant,157.0,-17.0906,-54.8307,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100000600280,Itumbiara hydroelectric plant,2082.0,-18.4236,-49.1183,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,unassociated
+BRA,G100000600281,J1 hydroelectric plant,141.0,-6.4618,-59.7859,exact,Amazonas,Amazonas,BRA.4_1,assigned,Amazonas,reliable
+BRA,G100000600282,Jacuí hydroelectric plant,180.0,-29.0728,-53.2081,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100000600283,Jaguara hydroelectric plant,424.0,-20.0227,-47.4339,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100000600286,Jauru hydroelectric plant,122.0,-15.2356,-58.7278,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100000600287,Jirau hydroelectric plant,3750.0,-9.2675,-64.6461,exact,Rondônia,Rondônia,BRA.22_1,assigned,Rondônia,reliable
+BRA,G100000600288,Jupiá hydroelectric plant,1551.0,-20.7758,-51.6267,exact,Mato Grosso do Sul,Mato Grosso do Sul,BRA.11_1,assigned,Mato Grosso do Sul,unassociated
+BRA,G100000600289,Jurumirim hydroelectric plant,101.0,-23.2102,-49.2304,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100000600290,Luís Eduardo Magalhães hydroelectric plant,903.0,-9.7574,-48.372,exact,Tocantins,Tocantins,BRA.27_1,assigned,Tocantins,unassociated
+BRA,G100000600291,Luiz Gonzaga hydroelectric plant,1480.0,-9.1435,-38.3124,exact,Bahia,Pernambuco,BRA.17_1,assigned,Pernambuco,reliable
+BRA,G100000600292,Machadinho hydroelectric plant,1140.0,-27.5271,-51.7897,exact,Santa Catarina,Santa Catarina,BRA.24_1,assigned,Santa Catarina,reliable
+BRA,G100000600293,Manso hydroelectric plant,210.0,-14.8712,-55.7853,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,unassociated
+BRA,G100000600294,Marabá hydroelectric plant,2160.0,-5.313,-49.0367,exact,Pará,Pará,BRA.14_1,assigned,Pará,reliable
+BRA,G100000600295,Marechal Mascarenhas De Moraes hydroelectric plant,476.0,-20.2863,-47.0644,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600296,Marimbondo hydroelectric plant,1440.0,-20.303,-49.1977,exact,São Paulo,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600297,Mascarenhas hydroelectric plant,198.0,-19.5005,-40.9185,exact,Espírito Santo,Espírito Santo,BRA.8_1,assigned,Espírito Santo,reliable
+BRA,G100000600298,Mirador hydroelectric plant,106.0,-14.2978,-47.9247,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600299,Miranda hydroelectric plant,408.0,-18.9104,-48.0409,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600301,Monte Claro hydroelectric plant,130.0,-29.0308,-51.5213,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100000600302,Nilo Peçanha hydroelectric plant,380.0,-22.6833,-43.8733,exact,Rio de Janeiro,Rio de Janeiro,BRA.19_1,assigned,Rio de Janeiro,reliable
+BRA,G100000600303,Nova Avanhandava hydroelectric plant,347.0,-21.1189,-50.2011,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100000600304,Nova Ponte hydroelectric plant,510.0,-19.1296,-47.697,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600305,Paraibuna hydroelectric plant,87.0,-23.4142,-45.6016,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100000600306,Paranã hydroelectric plant,90.0,-12.6678,-47.8128,exact,Tocantins,Tocantins,BRA.27_1,assigned,Tocantins,reliable
+BRA,G100000600307,Passo Fundo hydroelectric plant,226.0,-27.5532,-52.7414,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100000600308,Passo Real hydroelectric plant,158.0,-29.017,-53.1901,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100000600309,Passo São João hydroelectric plant,77.0,-28.1421,-55.057,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100000600310,Paulo Afonso I hydroelectric plant,180.0,-9.3981,-38.2029,exact,Bahia,Bahia,BRA.5_1,assigned,Bahia,reliable
+BRA,G100000600311,Paulo Afonso II hydroelectric plant,443.0,-9.3969,-38.2027,exact,Bahia,Bahia,BRA.5_1,assigned,Bahia,reliable
+BRA,G100000600312,Paulo Afonso III hydroelectric plant,794.0,-9.396,-38.2019,exact,Bahia,Bahia,BRA.5_1,assigned,Bahia,reliable
+BRA,G100000600313,Paulo Afonso IV hydroelectric plant,2462.0,-9.4156,-38.2077,exact,Bahia,Bahia,BRA.5_1,assigned,Bahia,reliable
+BRA,G100000600314,Pedra Do Cavalo hydroelectric plant,160.0,-12.5835,-38.998,exact,Bahia,Bahia,BRA.5_1,assigned,Bahia,reliable
+BRA,G100000600315,Peixe Angical hydroelectric plant,499.0,-12.2355,-48.3864,exact,Tocantins,Tocantins,BRA.27_1,assigned,Tocantins,reliable
+BRA,G100000600316,Pereira Passos hydroelectric plant,99.0,-22.6868,-43.8248,exact,Rio de Janeiro,Rio de Janeiro,BRA.19_1,assigned,Rio de Janeiro,unassociated
+BRA,G100000600317,Pirajú hydroelectric plant,90.0,-23.1543,-49.3818,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100000600318,Ponte De Pedra hydroelectric plant,176.0,-17.6078,-54.8273,exact,Mato Grosso do Sul,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100000600319,Porto Colômbia hydroelectric plant,320.0,-20.1242,-48.5719,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600320,Porto Estrela hydroelectric plant,112.0,-19.1159,-42.6625,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600321,Porto Primavera hydroelectric plant,1540.0,-22.4757,-52.9587,exact,São Paulo,Mato Grosso do Sul,BRA.11_1,assigned,Mato Grosso do Sul,reliable
+BRA,G100000600322,Promissão hydroelectric plant,264.0,-21.2961,-49.7831,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,unassociated
+BRA,G100000600323,Quebra Queixo hydroelectric plant,120.0,-26.6578,-52.5449,exact,Santa Catarina,Santa Catarina,BRA.24_1,assigned,Santa Catarina,reliable
+BRA,G100000600324,Queimado hydroelectric plant,105.0,-16.2107,-47.3233,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600325,Retiro Baixo hydroelectric plant,84.0,-18.8759,-44.7817,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,unassociated
+BRA,G100000600326,Ribeiro Gonçalves hydroelectric plant,113.0,-7.575,-45.3214,exact,Maranhão,Maranhão,BRA.10_1,assigned,Maranhão,unassociated
+BRA,G100000600328,Rosana hydroelectric plant,354.0,-22.601,-52.8694,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600329,Sá Carvalho hydroelectric plant,78.0,-19.6461,-42.8506,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600330,Salto Do Rio Verdinho hydroelectric plant,93.0,-19.1419,-50.7588,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600331,Salto Grande hydroelectric plant (Brazil),102.0,-19.1653,-42.775,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000600332,Salto hydroelectric plant,116.0,-18.8082,-51.171,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600333,Salto Osório hydroelectric plant,1078.0,-25.5376,-53.009,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600334,Salto Pilão hydroelectric plant,192.0,-27.1359,-49.5183,exact,Santa Catarina,Santa Catarina,BRA.24_1,assigned,Santa Catarina,reliable
+BRA,G100000600335,Salto Santiago hydroelectric plant,1420.0,-25.6288,-52.6145,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600336,Samuel hydroelectric plant,217.0,-8.751,-63.4542,exact,Rondônia,Rondônia,BRA.22_1,assigned,Rondônia,reliable
+BRA,G100000600337,Santa Clara hydroelectric plant,120.0,-25.6456,-51.9569,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600338,Santo Antônio Do Jari hydroelectric plant,393.0,-0.6501,-52.5167,exact,Pará,Pará,BRA.14_1,assigned,Pará,reliable
+BRA,G100000600341,São Jeronimo hydroelectric plant,331.0,-23.7177,-50.9144,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100000600343,São Manoel hydroelectric plant,700.0,-9.1903,-57.0522,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,unassociated
+BRA,G100000600344,São Roque hydroelectric plant,142.0,-27.4978,-50.8046,exact,Santa Catarina,Santa Catarina,BRA.24_1,assigned,Santa Catarina,reliable
+BRA,G100000600345,São Salvador hydroelectric plant,243.0,-12.8084,-48.2382,exact,Tocantins,Tocantins,BRA.27_1,assigned,Tocantins,reliable
+BRA,G100000600346,São Simão hydroelectric plant,1710.0,-19.0183,-50.4986,exact,Minas Gerais,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600347,Serra Da Mesa hydroelectric plant,1275.0,-13.8339,-48.3049,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600348,Serra Do Facão hydroelectric plant,213.0,-18.046,-47.6749,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100000600349,Simplício hydroelectric plant,334.0,-21.9207,-42.7932,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,unassociated
+BRA,G100000600350,Sinop hydroelectric plant,402.0,-11.2667,-55.4501,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100000600351,Sobradinho hydroelectric plant,1050.0,-9.4302,-40.8272,exact,Bahia,Bahia,BRA.5_1,assigned,Bahia,unassociated
+BRA,G100000600353,Taquaruçu hydroelectric plant,525.0,-22.5437,-52.0002,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100000600355,Teles Pires hydroelectric plant,1820.0,-9.3515,-56.778,exact,Pará,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100000600356,Torixoréu hydroelectric plant,408.0,-16.2836,-52.6242,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100000600357,Três Irmãos hydroelectric plant,808.0,-20.6687,-51.2998,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100000600358,Três Marias hydroelectric plant,396.0,-18.215,-45.2592,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,unassociated
+BRA,G100000600359,Tucuruí hydroelectric plant,8535.0,-3.8316,-49.6431,exact,Pará,Pará,BRA.14_1,assigned,Pará,unassociated
+BRA,G100000600360,Uruçuí hydroelectric plant,134.0,-7.2322,-44.5692,exact,Maranhão,Maranhão,BRA.10_1,assigned,Maranhão,reliable
+BRA,G100000600361,Urucupatá hydroelectric plant,292.0,0.5237,-53.1581,exact,Amapá,Amapá,BRA.3_1,assigned,Amapá,unassociated
+BRA,G100000600362,Volta Grande hydroelectric plant,380.0,-20.0333,-48.2218,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,unassociated
+BRA,G100000600363,Xingó hydroelectric plant,3162.0,-9.6196,-37.7926,exact,Alagoas,Alagoas,BRA.2_1,assigned,Alagoas,reliable
+BRA,G100000604097,Panambi hydroelectric plant,288.0,-27.7294,-54.9062,approximate,Misiones,,,unassigned,,unassociated
+BRA,G100000604112,Itaipu hydroelectric plant,7000.0,-25.4078,-54.5892,exact,Paraná,,,unassigned,,reliable
+BRA,G100000604378,Formoso hydroelectric plant,306.0,-17.4694,-44.9528,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100000604782,Santo Antônio hydroelectric plant (Rondônia),3568.0,-8.7967,-63.9522,exact,Rondônia,Rondônia,BRA.22_1,assigned,Rondônia,reliable
+BRA,G100000604783,Santo Antônio hydroelectric plant (Santa Catarina),48.0,-26.8772,-52.8097,exact,Santa Catarina,Santa Catarina,BRA.24_1,assigned,Santa Catarina,unassociated
+BRA,G100000604852,Tabajara hydroelectric plant,400.0,-8.9083,-62.1753,exact,,Rondônia,BRA.22_1,assigned,Rondônia,reliable
+BRA,G100000604875,Telêmaco Borba hydroelectric plant,109.0,-24.3517,-50.5908,exact,,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100001027083,Alecrim hydroelectric plant,72.0,-24.0814,-47.5067,exact,,São Paulo,BRA.25_1,assigned,São Paulo,unassociated
+BRA,G100001027084,Batalha hydroelectric plant,53.0,-17.3501,-47.4833,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001027085,Caçu hydroelectric plant,65.0,-18.5294,-51.1501,exact,,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100001027086,Camargos hydroelectric plant,46.0,-21.3256,-44.6161,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001027087,Canoas II hydroelectric plant,72.0,-22.9361,-50.2497,exact,,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100001027088,Foz Do Rio Claro hydroelectric plant,68.0,-19.1178,-50.6456,exact,,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100001027089,Itupararanga hydroelectric plant,56.0,-23.6125,-47.3969,exact,Região Metropolitana de Sorocaba,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100001027090,Itutinga hydroelectric plant,52.0,-21.2913,-44.6224,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001027091,Monjolinho hydroelectric plant,74.0,-27.3456,-52.7311,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100001027092,Picada hydroelectric plant,50.0,-21.8849,-43.5408,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001027093,Rondon II hydroelectric plant,74.0,-11.9975,-60.6972,exact,,Rondônia,BRA.22_1,assigned,Rondônia,reliable
+BRA,G100001027094,Rosal hydroelectric plant,55.0,-20.9167,-41.7001,exact,,Espírito Santo,BRA.8_1,assigned,Espírito Santo,unassociated
+BRA,G100001027095,Salto Apiacás hydroelectric plant,45.0,-10.3376,-56.9821,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100001027096,Salto Grande Lucas Nogueira Garcez hydroelectric plant,74.0,-22.9042,-50.0003,exact,,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100001027097,Santa Branca hydroelectric plant,56.0,-23.3756,-45.8761,exact,Região Metropolitana do Vale do Paraíba e Litoral Norte,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100001027098,São Domingos hydroelectric plant,48.0,-20.0833,-53.1747,exact,Mato Grosso do Sul,Mato Grosso do Sul,BRA.11_1,assigned,Mato Grosso do Sul,unassociated
+BRA,G100001027099,São José hydroelectric plant,51.0,-28.1801,-54.825,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100001027100,Sobragi hydroelectric plant,60.0,-21.9401,-43.3701,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001048219,Cachoeira Parnaiba hydroelectric plant,63.0,-6.839,-43.4223,approximate,Piauí,,,unassigned,,unassociated
+BRA,G100001048221,Ourinhos hydroelectric plant,44.0,-23.0684,-49.8383,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100001062448,Americana hydroelectric plant,30.0,-22.699,-47.2842,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,unassociated
+BRA,G100001062449,Barra do Braúna hydroelectric plant,39.0,-21.45001,-42.40001,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001062450,Bocaiúva hydroelectric plant,30.0,-12.5303,-57.8808,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100001062451,Buriti hydroelectric plant,30.0,-19.3333,-52.6667,exact,Mato Grosso do Sul,Mato Grosso do Sul,BRA.11_1,assigned,Mato Grosso do Sul,reliable
+BRA,G100001062453,Canastra hydroelectric plant,43.0,-29.3934,-50.7465,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100001062454,Curuá-Una hydroelectric plant,30.0,-2.8117,-54.2989,exact,Pará,Pará,BRA.14_1,assigned,Pará,reliable
+BRA,G100001062455,Espora hydroelectric plant,32.0,-18.6758,-51.8656,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100001062456,Faxinal II hydroelectric plant,30.0,-10.1622,-59.4578,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100001062457,Guaricana hydroelectric plant,36.0,-25.7148,-48.9745,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,unassociated
+BRA,G100001062458,Irara hydroelectric plant,30.0,-18.0833,-51.1667,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100001062459,Jataí hydroelectric plant,30.0,-17.8933,-51.7233,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100001062460,Juba I hydroelectric plant,42.0,-14.7483,-58.0739,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100001062461,Juba II hydroelectric plant,42.0,-14.7561,-58.0231,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100001062462,Lavrinhas hydroelectric plant,30.0,-22.5667,-44.8631,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,unassociated
+BRA,G100001062463,Limoeiro hydroelectric plant,32.0,-21.6253,-47.0094,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100001062464,Ludesa hydroelectric plant,30.0,-26.5778,-52.4961,exact,Santa Catarina,Santa Catarina,BRA.24_1,assigned,Santa Catarina,reliable
+BRA,G100001062465,Mosquitão hydroelectric plant,30.0,-16.3419,-51.4375,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100001062466,Paranapanema hydroelectric plant,32.0,-23.1869,-49.3839,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100001062467,Passo Do Meio hydroelectric plant,30.0,-28.80001,-50.60001,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100001062468,Pery hydroelectric plant,30.0,-27.4578,-50.6406,exact,Santa Catarina,Santa Catarina,BRA.24_1,assigned,Santa Catarina,reliable
+BRA,G100001062469,Porto Franco hydroelectric plant,30.0,-11.8142,-46.7831,exact,Tocantins,Tocantins,BRA.27_1,assigned,Tocantins,reliable
+BRA,G100001062470,Queixada hydroelectric plant,30.0,-18.7342,-51.7952,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100001062471,Queluz hydroelectric plant,30.0,-22.55001,-44.80001,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100001062472,Sacre 2 hydroelectric plant,30.0,-13.0194,-58.1864,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,unassociated
+BRA,G100001062473,Salto Curuá hydroelectric plant,30.0,-8.7735,-54.9572,exact,Pará,Pará,BRA.14_1,assigned,Pará,reliable
+BRA,G100001062474,Salto Curucaca hydroelectric plant,37.0,-25.5328,-51.8156,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100001062475,Salto Do Iporanga hydroelectric plant,37.0,-24.0997,-47.7203,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100001062476,Santa Fé I hydroelectric plant,30.0,-22.0231,-43.1628,exact,Rio de Janeiro,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001062477,Santa Rosa II hydroelectric plant,30.0,-22.0991,-42.2669,exact,Rio de Janeiro,Rio de Janeiro,BRA.19_1,assigned,Rio de Janeiro,unassociated
+BRA,G100001062478,Santo Antônio Do Caiapó hydroelectric plant,30.0,-16.4433,-51.3914,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100001062479,Serra Das Agulhas hydroelectric plant,30.0,-18.3609,-43.9579,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001062480,Suíça hydroelectric plant,35.0,-20.0832,-40.5766,exact,Espírito Santo,Espírito Santo,BRA.8_1,assigned,Espírito Santo,reliable
+BRA,G100001062481,Telegráfica hydroelectric plant,30.0,-12.8486,-58.9261,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100001071454,Primavera do Rio Turvo hydroelectric plant,30.0,-28.7667,-51.4333,exact,Rio Grande do Sul,Rio Grande do Sul,BRA.21_1,assigned,Rio Grande do Sul,reliable
+BRA,G100001071455,Quartel 1 hydroelectric plant,27.0,-18.6662,-43.8878,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001071456,Quartel 2 hydroelectric plant,27.0,-18.6389,-43.9118,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001071457,Quartel 3 hydroelectric plant,27.0,-18.6312,-43.9389,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001071500,Barra hydroelectric plant,40.0,-24.0232,-47.3558,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100001071501,Boa Vista hydroelectric plant,30.0,-21.6086,-45.4611,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001071502,Cabeça de Boi hydroelectric plant,30.0,-10.3546,-56.9786,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,unassociated
+BRA,G100001071503,Da Fazenda hydroelectric plant,27.0,-10.3308,-56.9817,exact,Minas Gerais,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100001071504,Mimoso hydroelectric plant,30.0,-20.6753,-53.5676,exact,Mato Grosso do Sul,Mato Grosso do Sul,BRA.11_1,assigned,Mato Grosso do Sul,reliable
+BRA,G100001071511,Paranoá hydroelectric plant,30.0,-15.7978,-47.784,exact,Distrito Federal,Distrito Federal,BRA.7_1,assigned,Distrito Federal,reliable
+BRA,G100001071513,Dois Saltos hydroelectric plant,30.0,-25.1767,-50.9403,exact,Paraná,Paraná,BRA.16_1,assigned,Paraná,reliable
+BRA,G100001071520,Ypê hydroelectric plant,30.0,-17.7278,-50.4519,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100001071523,Vigario hydroelectric plant,88.0,-21.9642,-41.9541,approximate,Rio de Janeiro,,,unassigned,,unassociated
+BRA,G100001071525,Verde 8 hydroelectric plant,30.0,-17.6539,-50.4769,exact,Goiás,Goiás,BRA.9_1,assigned,Goiás,reliable
+BRA,G100001071529,Nova Mauricio hydroelectric plant,29.0,-21.4792,-42.8452,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001071536,Canoa Quebrada hydroelectric plant,28.0,-12.7932,-56.008,exact,Mato Grosso,Mato Grosso,BRA.12_1,assigned,Mato Grosso,reliable
+BRA,G100001071540,Fumaça hydroelectric plant,36.0,-24.0088,-47.2645,exact,São Paulo,São Paulo,BRA.25_1,assigned,São Paulo,reliable
+BRA,G100001071545,Henrique Nunes Coutinho hydroelectric plant,27.0,-19.4269,-41.6144,exact,Minas Gerais,Minas Gerais,BRA.13_1,assigned,Minas Gerais,reliable
+BRA,G100001071547,Funil Chesf hydroelectric plant,30.0,-14.2291,-39.462,exact,Bahia,Bahia,BRA.5_1,assigned,Bahia,reliable
+PRT,G100000603220,Aguieira hydroelectric plant,336.0,40.3406,-8.1967,exact,,Viseu,PRT.20_1,assigned,Viseu,no_limit_registered
+PRT,G100000603221,Alqueva I hydroelectric plant,259.0,38.1973,-7.4968,exact,,Évora,PRT.8_1,assigned,Évora,no_limit_registered
+PRT,G100000603222,Alqueva II hydroelectric plant,256.0,38.1941,-7.497,exact,,Évora,PRT.8_1,assigned,Évora,no_limit_registered
+PRT,G100000603223,Alto Lindoso hydroelectric plant,630.0,41.8721,-8.2029,exact,,Viana do Castelo,PRT.18_1,assigned,Viana do Castelo,no_limit_registered
+PRT,G100000603224,Alto Tâmega hydroelectric plant,160.0,41.5739,-7.7311,exact,,Vila Real,PRT.19_1,assigned,Vila Real,no_limit_registered
+PRT,G100000603225,Baixo Sabor Montante hydroelectric plant,153.0,41.2279,-7.0146,exact,,Bragança,PRT.5_1,assigned,Bragança,no_limit_registered
+PRT,G100000603226,Belver hydroelectric plant,81.0,39.4812,-7.9983,exact,,Santarém,PRT.16_1,assigned,Santarém,no_limit_registered
+PRT,G100000603227,Bemposta hydroelectric plant,240.0,41.3011,-6.4697,exact,,Bragança,PRT.5_1,assigned,Bragança,no_limit_registered
+PRT,G100000603228,Bemposta II hydroelectric plant,203.0,41.3007,-6.4698,exact,Castile and León,,,unassigned,,no_limit_registered
+PRT,G100000603229,Cabril hydroelectric plant,108.0,39.9178,-8.1328,exact,,Leiria,PRT.11_1,assigned,Leiria,no_limit_registered
+PRT,G100000603230,Carrapatelo hydroelectric plant,201.0,41.0856,-8.1308,exact,,Viseu,PRT.20_1,assigned,Viseu,no_limit_registered
+PRT,G100000603231,Castelo De Bode hydroelectric plant,159.0,39.5428,-8.3186,exact,,Santarém,PRT.16_1,assigned,Santarém,no_limit_registered
+PRT,G100000603232,Crestuma-Lever hydroelectric plant,117.0,41.0728,-8.4867,exact,,Porto,PRT.15_1,assigned,Porto,no_limit_registered
+PRT,G100000603234,Foz Tua hydroelectric plant,268.0,41.2188,-7.4229,exact,,Vila Real,PRT.19_1,assigned,Vila Real,no_limit_registered
+PRT,G100000603235,Fratel hydroelectric plant,132.0,39.5433,-7.8025,exact,,Portalegre,PRT.14_1,assigned,Portalegre,no_limit_registered
+PRT,G100000603236,Gouvães hydroelectric plant,880.0,41.4938,-7.727,exact,,Vila Real,PRT.19_1,assigned,Vila Real,no_limit_registered
+PRT,G100000603237,Miranda Douro hydroelectric plant,180.0,41.4898,-6.2639,exact,,Bragança,PRT.5_1,assigned,Bragança,no_limit_registered
+PRT,G100000603238,Miranda II hydroelectric plant,189.0,41.4889,-6.2639,exact,,Bragança,PRT.5_1,assigned,Bragança,no_limit_registered
+PRT,G100000603239,Pocinho hydroelectric plant,186.0,41.135,-7.1142,exact,,Guarda,PRT.10_1,assigned,Guarda,no_limit_registered
+PRT,G100000603240,Régua hydroelectric plant,180.0,41.1461,-7.7397,exact,,Vila Real,PRT.19_1,assigned,Vila Real,no_limit_registered
+PRT,G100000603241,Salamonde II hydroelectric plant,220.0,41.6919,-8.0919,exact,,Vila Real,PRT.19_1,assigned,Vila Real,no_limit_registered
+PRT,G100000603242,Torrão hydroelectric plant,140.0,41.0969,-8.2611,exact,,Porto,PRT.15_1,assigned,Porto,no_limit_registered
+PRT,G100000603243,Valeira hydroelectric plant,240.0,41.1603,-7.375,exact,,Bragança,PRT.5_1,assigned,Bragança,no_limit_registered
+PRT,G100000603244,Venda Nova hydroelectric plant,90.0,41.6793,-7.9824,exact,,Braga,PRT.4_1,assigned,Braga,no_limit_registered
+PRT,G100000603245,Venda Nova II hydroelectric plant,191.0,41.6932,-8.0279,exact,,Braga,PRT.4_1,assigned,Braga,no_limit_registered
+PRT,G100000603246,Venda Nova III hydroelectric plant,780.0,41.6932,-8.0279,exact,,Braga,PRT.4_1,assigned,Braga,no_limit_registered
+PRT,G100000603248,Vilarinho Das Furnas hydroelectric plant,125.0,41.7633,-8.2097,exact,,Braga,PRT.4_1,assigned,Braga,no_limit_registered
+PRT,G100000604135,Picote hydroelectric plant,195.0,41.3783,-6.3516,exact,Bragança,Bragança,PRT.5_1,assigned,Bragança,no_limit_registered
+PRT,G100000604136,Picote II hydroelectric plant,245.0,41.3783,-6.3516,exact,Bragança,Bragança,PRT.5_1,assigned,Bragança,no_limit_registered
+PRT,G100000604331,Daivões hydroelectric plant,118.0,41.5239,-7.8651,exact,,Braga,PRT.4_1,assigned,Braga,no_limit_registered
+PRT,G100001027395,Alto Rabagão hydroelectric plant,68.0,41.738,-7.8534,exact,,Vila Real,PRT.19_1,assigned,Vila Real,no_limit_registered
+PRT,G100001027396,Caniçada hydroelectric plant,62.0,41.6529,-8.2309,exact,,Braga,PRT.4_1,assigned,Braga,no_limit_registered
+PRT,G100001027397,Paradela hydroelectric plant,54.0,41.7688,-7.9501,exact,,Vila Real,PRT.19_1,assigned,Vila Real,no_limit_registered
+PRT,G100001027398,Ribeiradio hydroelectric plant,74.0,40.7422,-8.3194,exact,,Viseu,PRT.20_1,assigned,Viseu,no_limit_registered
+PRT,G100001027399,Vilar-Tabuaço hydroelectric plant,58.0,40.9869,-7.5358,exact,,Viseu,PRT.20_1,assigned,Viseu,no_limit_registered
+PRT,G100001062155,Feiticeiro hydroelectric plant,38.0,41.202,-7.0936,exact,,Bragança,PRT.5_1,assigned,Bragança,no_limit_registered
+PRT,G100001062704,Bouçã hydroelectric plant,44.0,39.8533,-8.2188,exact,,Leiria,PRT.11_1,assigned,Leiria,no_limit_registered
+PRT,G100001062705,Caldeirão hydroelectric plant,40.0,40.5317,-7.3296,exact,,Guarda,PRT.10_1,assigned,Guarda,no_limit_registered
+PRT,G100001062707,Pracana hydroelectric plant,41.0,39.565,-7.8122,exact,,Santarém,PRT.16_1,assigned,Santarém,no_limit_registered
+PRT,G100001062708,Salamonde hydroelectric plant,42.0,41.6917,-8.0912,exact,,Braga,PRT.4_1,assigned,Braga,no_limit_registered
+PRT,G100001090117,Minhéu hydroelectric plant,1320.0,41.5498,-7.6898,approximate,,,,unassigned,,no_limit_registered
+IND,G100000601826,Allain Duhangan hydroelectric plant,192.0,32.2258,77.207,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601827,Almatti hydroelectric plant,290.0,16.3283,75.8857,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100000601828,Amulin hydroelectric plant,420.0,28.6793,95.8538,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000601829,Anandpur Sahib hydroelectric plant,67.0,31.2714,76.4939,exact,Punjab,Punjab,IND.28_1,assigned,Punjab,no_limit_registered
+IND,G100000601830,Arakot Tiuni hydroelectric plant,81.0,30.9654,78.6337,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100000601831,Attunli hydroelectric plant,680.0,28.6669,96.1169,exact,Arunachal Pradesh,Arunachal Pradesh,Z07.3_1,assigned,Arunachal Pradesh,no_limit_registered
+IND,G100000601832,Baglihar-I hydroelectric plant,450.0,33.1815,75.3155,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000601833,Baglihar-II hydroelectric plant,450.0,33.1815,75.3155,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000601834,Baira Siul hydroelectric plant,180.0,32.8063,76.1418,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601835,Bajoli Holi hydroelectric plant,180.0,32.342,76.5352,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601838,Balimela Pumped Storage hydroelectric plant,500.0,18.338,81.8759,approximate,Odisha,,,unassigned,,no_limit_registered
+IND,G100000601840,Bansagar Tons I hydroelectric plant,315.0,24.8597,81.3137,exact,Madhya Pradesh,Madhya Pradesh,IND.19_1,assigned,Madhya Pradesh,no_limit_registered
+IND,G100000601842,Bargi hydroelectric plant (India),90.0,22.9409,79.9231,exact,Madhya Pradesh,Madhya Pradesh,IND.19_1,assigned,Madhya Pradesh,no_limit_registered
+IND,G100000601844,Baspa hydroelectric plant,300.0,31.4306,78.241,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601845,Bhakra Left hydroelectric plant,612.0,31.4107,76.4328,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601846,Bhakra Right hydroelectric plant,785.0,31.4107,76.4328,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601847,Bhira hydroelectric plant,150.0,18.455,73.3907,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100000601848,Bhira Pumped Storage hydroelectric plant,150.0,18.455,73.3907,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100000601849,Bhira Tailrace hydroelectric plant,80.0,18.4426,73.3501,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100000601850,Bhivpuri hydroelectric plant,75.0,18.9368,73.4516,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100000601854,Bowala Nand Prayag hydroelectric plant,300.0,30.4877,79.6705,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100000601856,Chamera-I hydroelectric plant,540.0,32.5966,75.9857,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601857,Chamera-II hydroelectric plant,300.0,32.4734,76.2552,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601858,Chamera-III hydroelectric plant,231.0,32.4598,76.2443,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601861,Chibro hydroelectric plant,240.0,30.5559,77.7915,exact,Uttarakhand,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601862,Chilla hydroelectric plant,144.0,29.976,78.2203,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000601865,Chujachen hydroelectric plant,110.0,27.2093,88.6659,exact,Sikkim,Sikkim,IND.30_1,assigned,Sikkim,no_limit_registered
+IND,G100000601866,Dagmara hydroelectric plant,130.0,26.3038,86.7261,exact,Bihar,Bihar,IND.5_1,assigned,Bihar,no_limit_registered
+IND,G100000601867,Dehar hydroelectric plant,990.0,31.4133,76.8686,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601872,Dhauliganga hydroelectric plant,280.0,29.9789,80.5727,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000601873,Dibang Multipurpose hydroelectric plant,2880.0,28.0938,94.5921,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000601875,Dikchu hydroelectric plant,96.0,27.4027,88.5246,exact,Sikkim,Sikkim,IND.30_1,assigned,Sikkim,no_limit_registered
+IND,G100000601876,Dikhu hydroelectric plant,186.0,26.4898,94.8198,approximate,Nagaland,,,unassigned,,no_limit_registered
+IND,G100000601877,Doyang hydroelectric plant,75.0,26.2313,94.2617,exact,Nagaland,Nagaland,IND.24_1,assigned,Nagaland,no_limit_registered
+IND,G100000601878,Dugar hydroelectric plant,500.0,33.1128,76.3569,approximate,Himachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000601879,Dulhasti-I hydroelectric plant,390.0,33.3691,75.7985,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000601885,Gandhi Sagar hydroelectric plant,115.0,24.6997,75.5529,exact,Madhya Pradesh,Madhya Pradesh,IND.19_1,assigned,Madhya Pradesh,no_limit_registered
+IND,G100000601887,Ganguwal hydroelectric plant,78.0,31.2678,76.4921,exact,Punjab,Punjab,IND.28_1,assigned,Punjab,no_limit_registered
+IND,G100000601889,Gerusoppa hydroelectric plant,240.0,14.2517,74.6748,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100000601890,Ghatgarh hydroelectric plant,250.0,19.5334,73.6509,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100000601896,Hasdeo Bango hydroelectric plant,120.0,22.604,82.5977,exact,Chhattisgarh,Chhattisgarh,IND.7_1,assigned,Chhattisgarh,no_limit_registered
+IND,G100000601899,Hirakud I hydroelectric plant,288.0,21.5337,83.8754,exact,Odisha,Odisha,IND.26_1,assigned,Odisha,no_limit_registered
+IND,G100000601903,Idamalayar hydroelectric plant,75.0,10.2071,76.7138,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100000601904,Idukki hydroelectric plant,780.0,9.844,76.9762,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100000601905,Idukki-II hydroelectric plant,800.0,9.6092,77.1701,approximate,Kerala,,,unassigned,,no_limit_registered
+IND,G100000601906,Indira Sagar hydroelectric plant,1000.0,22.2887,76.4696,exact,Madhya Pradesh,Madhya Pradesh,IND.19_1,assigned,Madhya Pradesh,no_limit_registered
+IND,G100000601909,Integrated Kashang hydroelectric plant,195.0,31.595,78.2949,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601911,Jawahar Sagar hydroelectric plant,99.0,25.0387,75.6775,exact,Rajasthan,Rajasthan,IND.29_1,assigned,Rajasthan,no_limit_registered
+IND,G100000601913,Jorethang Loop hydroelectric plant,96.0,27.1601,88.2918,exact,Sikkim,Sikkim,IND.30_1,assigned,Sikkim,no_limit_registered
+IND,G100000601914,Kadamparai hydroelectric plant,400.0,10.4104,77.0435,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100000601915,Kadana hydroelectric plant,240.0,23.3045,73.8254,exact,Gujarat,Gujarat,IND.11_1,assigned,Gujarat,no_limit_registered
+IND,G100000601916,Kadra hydroelectric plant,150.0,14.8967,74.3537,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100000601920,Kalinadi Nagjhari hydroelectric plant,900.0,15.0787,74.648,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100000601921,Kalinadi Supa hydroelectric plant,100.0,15.2758,74.5277,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100000601923,Kameng hydroelectric plant,600.0,27.322,93.965,exact,Arunachal Pradesh,Arunachal Pradesh,Z07.3_1,assigned,Arunachal Pradesh,no_limit_registered
+IND,G100000601925,Karbi Langpi hydroelectric plant,100.0,25.913,92.4973,exact,Assam,Assam,IND.4_1,assigned,Assam,no_limit_registered
+IND,G100000601926,Karcham Wangtoo hydroelectric plant,1045.0,31.5156,78.1073,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601927,Khab hydroelectric plant,310.0,31.4276,78.2647,approximate,Himachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000601929,Khodri hydroelectric plant,120.0,30.5085,77.8001,exact,Himachal Pradesh,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000601931,Kirthai-I hydroelectric plant,390.0,33.2592,76.1694,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000601932,Kirthai-II hydroelectric plant,930.0,33.3103,75.7684,approximate,Jammu and Kashmir,,,unassigned,,no_limit_registered
+IND,G100000601933,Kiru hydroelectric plant,624.0,33.3457,75.9534,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000601934,Kishanganga hydroelectric plant,330.0,34.649,74.7514,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000601936,Kodasali hydroelectric plant,120.0,14.9201,74.5346,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100000601937,Koldam hydroelectric plant,800.0,31.3822,76.8765,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601938,Kopoli hydroelectric plant,200.0,25.5286,92.6328,exact,Assam,Meghalaya,IND.22_1,assigned,Meghalaya,no_limit_registered
+IND,G100000601939,Koteshwar hydroelectric plant,400.0,30.2594,78.4971,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000601940,Kotla hydroelectric plant,78.0,31.268,76.492,exact,Punjab,Punjab,IND.28_1,assigned,Punjab,no_limit_registered
+IND,G100000601944,Koyna Left Bank hydroelectric plant,80.0,17.396,73.7456,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100000601946,Koyna-I&II hydroelectric plant,600.0,17.4599,73.684,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100000601947,Koyna-III hydroelectric plant,320.0,17.4599,73.684,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100000601948,Koyna-IV hydroelectric plant,1000.0,17.4599,73.684,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100000601949,Kundah Pumped Storage hydroelectric plant,500.0,11.3257,76.6473,approximate,Tamil Nadu,,,unassigned,,no_limit_registered
+IND,G100000601950,Kundah-II hydroelectric plant,175.0,11.2503,76.6808,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100000601951,Kundah-III hydroelectric plant,180.0,11.2428,76.7696,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100000601952,Kundah-IV hydroelectric plant,100.0,11.2604,76.806,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100000601953,Kutehr hydroelectric plant,240.0,32.3485,76.5317,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601954,Kuttiyadi hydroelectric plant,75.0,11.5484,75.8988,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100000601957,Kynshi-II hydroelectric plant,450.0,25.295,91.1367,exact,Meghalaya,Meghalaya,IND.22_1,assigned,Meghalaya,no_limit_registered
+IND,G100000601959,Larji hydroelectric plant,126.0,31.7196,77.212,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601961,Loktak hydroelectric plant,105.0,24.587,93.6696,exact,Manipur,Manipur,IND.21_1,assigned,Manipur,no_limit_registered
+IND,G100000601962,Lower Jhelum hydroelectric plant,105.0,34.2189,74.5281,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000601963,Lower Jurala hydroelectric plant,240.0,16.3125,77.7773,exact,Telangana,Telangana,IND.32_1,assigned,Telangana,no_limit_registered
+IND,G100000601964,Lower Kopili hydroelectric plant,110.0,25.6659,92.7815,exact,Assam,Assam,IND.4_1,assigned,Assam,no_limit_registered
+IND,G100000601965,Lower Periyar hydroelectric plant,180.0,9.9624,76.957,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100000601967,Lower Sileru hydroelectric plant,460.0,17.8703,81.6592,exact,Andhra Pradesh,Telangana,IND.32_1,assigned,Telangana,no_limit_registered
+IND,G100000601970,Luhri-I hydroelectric plant,210.0,32.1978,76.3212,approximate,Himachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000601973,Machkund hydroelectric plant,115.0,18.5323,82.4645,exact,Andhra Pradesh,Odisha,IND.26_1,assigned,Odisha,no_limit_registered
+IND,G100000601974,Mahatma Gandhi hydroelectric plant,139.0,14.2273,74.7994,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100000601975,Mahi Bajaj II hydroelectric plant,90.0,23.3559,74.2361,exact,Rajasthan,Rajasthan,IND.29_1,assigned,Rajasthan,no_limit_registered
+IND,G100000601976,Malana I hydroelectric plant,86.0,32.004,77.2494,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601977,Malana-II hydroelectric plant,100.0,32.085,77.2808,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601978,Malshej Ghat hydroelectric plant,700.0,19.1968,72.9787,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100000601979,Maneri Bhali I hydroelectric plant,90.0,30.7392,78.5286,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000601980,Maneri Bhali-II hydroelectric plant,304.0,30.7294,78.4238,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000601982,Mekedatu hydroelectric plant,360.0,12.2574,77.4476,approximate,Karnataka,,,unassigned,,no_limit_registered
+IND,G100000601983,Mettur Tunnel hydroelectric plant,200.0,11.798,77.8108,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100000601985,Mihumdon hydroelectric plant,400.0,29.0523,96.0071,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000601987,Mukerian I hydroelectric plant,45.0,31.9553,75.836,exact,Punjab,Punjab,IND.28_1,assigned,Punjab,no_limit_registered
+IND,G100000601988,Myntdu Leshka-I hydroelectric plant,126.0,25.2354,92.2279,exact,Meghalaya,Meghalaya,IND.22_1,assigned,Meghalaya,no_limit_registered
+IND,G100000601989,Myntdu Leshka-II hydroelectric plant,210.0,25.5379,91.2999,approximate,Meghalaya,,,unassigned,,no_limit_registered
+IND,G100000601992,Nagarjuna Sagar hydroelectric plant,110.0,16.5767,79.312,exact,Andhra Pradesh,Telangana,IND.32_1,assigned,Telangana,no_limit_registered
+IND,G100000601995,Nand Prayag Langashu hydroelectric plant,100.0,30.4877,79.6705,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100000601996,Nathpa Jhakri hydroelectric plant,1500.0,31.564,77.9806,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000601998,New Ganderbal hydroelectric plant,93.0,34.2889,75.0408,approximate,Jammu and Kashmir,,,unassigned,,no_limit_registered
+IND,G100000602002,Obra hydroelectric plant,99.0,24.4401,82.9669,exact,Uttar Pradesh,Uttar Pradesh,IND.34_1,assigned,Uttar Pradesh,no_limit_registered
+IND,G100000602003,Omkareshwar hydroelectric plant,520.0,22.2418,76.1619,exact,Madhya Pradesh,Madhya Pradesh,IND.19_1,assigned,Madhya Pradesh,no_limit_registered
+IND,G100000602004,Pakal Dul hydroelectric plant,1000.0,33.3501,75.7955,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000602006,Panchet hydroelectric plant,80.0,23.6806,86.7475,exact,Jharkhand,Jharkhand,IND.15_1,assigned,Jharkhand,no_limit_registered
+IND,G100000602009,Parbati-II hydroelectric plant,800.0,31.7835,77.3275,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000602010,Parbati-III hydroelectric plant,520.0,31.7855,77.332,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000602011,Pare hydroelectric plant,110.0,27.212,93.8049,exact,Arunachal Pradesh,Arunachal Pradesh,Z07.3_1,assigned,Arunachal Pradesh,no_limit_registered
+IND,G100000602013,Pench hydroelectric plant,160.0,21.4813,79.2086,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100000602014,Periyar hydroelectric plant,161.0,9.6266,77.1905,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100000602017,Polavaram hydroelectric plant,960.0,16.9997,81.785,approximate,Andhra Pradesh,,,unassigned,,no_limit_registered
+IND,G100000602018,Pong hydroelectric plant,396.0,31.9667,75.9469,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000602019,Priyadarshni Jurala hydroelectric plant,234.0,16.3319,77.7033,exact,Telangana,Telangana,IND.32_1,assigned,Telangana,no_limit_registered
+IND,G100000602020,Pulinchinthala hydroelectric plant,120.0,16.7739,80.0525,exact,Andhra Pradesh,Telangana,IND.32_1,assigned,Telangana,no_limit_registered
+IND,G100000602022,Purulia hydroelectric plant,900.0,23.1975,86.097,exact,West Bengal,West Bengal,IND.36_1,assigned,West Bengal,no_limit_registered
+IND,G100000602023,Pykara Ultimate Stage hydroelectric plant,150.0,11.5336,76.6011,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100000602024,R P Sagar hydroelectric plant,172.0,24.9174,75.5794,exact,Rajasthan,Rajasthan,IND.29_1,assigned,Rajasthan,no_limit_registered
+IND,G100000602026,Ramganga hydroelectric plant,198.0,29.5169,78.7574,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000602027,Rammam III hydroelectric plant,120.0,27.1236,88.2222,exact,West Bengal,West Bengal,IND.36_1,assigned,West Bengal,no_limit_registered
+IND,G100000602028,Rampur hydroelectric plant,412.0,31.4001,77.5927,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000602029,Ranganadi hydroelectric plant,405.0,27.3426,93.8168,exact,Arunachal Pradesh,Arunachal Pradesh,Z07.3_1,assigned,Arunachal Pradesh,no_limit_registered
+IND,G100000602030,Rangit IV hydroelectric plant,120.0,27.171,88.2955,exact,Sikkim,Sikkim,IND.30_1,assigned,Sikkim,no_limit_registered
+IND,G100000602031,Ranjit Sagar hydroelectric plant,600.0,32.4404,75.7305,exact,Punjab,Punjab,IND.28_1,assigned,Punjab,no_limit_registered
+IND,G100000602033,Ratle hydroelectric plant,850.0,33.1817,75.8031,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000602034,Rengali hydroelectric plant,250.0,21.2759,85.0355,exact,Odisha,Odisha,IND.26_1,assigned,Odisha,no_limit_registered
+IND,G100000602036,Rihand hydroelectric plant,300.0,24.2031,83.0071,exact,Uttar Pradesh,Uttar Pradesh,IND.34_1,assigned,Uttar Pradesh,no_limit_registered
+IND,G100000602037,Rongnichu hydroelectric plant,113.0,27.2622,88.5558,exact,Sikkim,Sikkim,IND.30_1,assigned,Sikkim,no_limit_registered
+IND,G100000602038,Sabarigiri hydroelectric plant,300.0,9.3098,77.0727,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100000602040,Sainj hydroelectric plant,100.0,31.783,77.3352,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000602041,Salal hydroelectric plant,690.0,33.142,74.8097,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000602043,Sanjay hydroelectric plant,120.0,31.6209,78.0218,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000602044,Sardar Sarovar Canal Head hydroelectric plant,250.0,21.8376,73.7559,exact,Gujarat,Gujarat,IND.11_1,assigned,Gujarat,no_limit_registered
+IND,G100000602045,Sardar Sarovar River Bed hydroelectric plant,1200.0,21.8301,73.7501,exact,Gujarat,Gujarat,IND.11_1,assigned,Gujarat,no_limit_registered
+IND,G100000602047,Swara Kuddu hydroelectric plant,111.0,31.1327,77.7496,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000602049,Seli hydroelectric plant,400.0,31.8168,77.3493,approximate,Himachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000602050,Sewa-II hydroelectric plant,120.0,32.6762,75.8215,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000602051,Shahpur Standalone hydroelectric plant,1800.0,25.1903,77.1822,exact,Rajasthan,Rajasthan,IND.29_1,assigned,Rajasthan,no_limit_registered
+IND,G100000602052,Shahpurkandi Dam hydroelectric plant,206.0,32.3917,75.6783,approximate,Punjab,,,unassigned,,no_limit_registered
+IND,G100000602053,Shanan hydroelectric plant,110.0,31.9894,76.8072,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000602054,Sharavathy hydroelectric plant,1035.0,14.2352,74.7673,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100000602057,Shontong Karcham hydroelectric plant,450.0,31.5421,78.2708,approximate,Himachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000602058,Shrinagar hydroelectric plant,330.0,30.2313,78.7924,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000602059,Siang Upper hydroelectric plant,10000.0,28.6129,95.0443,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000602062,Singoli Bhatwari hydroelectric plant,99.0,30.4102,79.0482,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000602066,Sorang hydroelectric plant,100.0,31.5782,77.8554,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000602067,Srisailam Left Bank hydroelectric plant,900.0,16.0884,78.901,exact,Andhra Pradesh,Andhra Pradesh,IND.2_1,assigned,Andhra Pradesh,no_limit_registered
+IND,G100000602068,Srisailam Right Bank hydroelectric plant,770.0,16.0869,78.9007,exact,Andhra Pradesh,Andhra Pradesh,IND.2_1,assigned,Andhra Pradesh,no_limit_registered
+IND,G100000602069,Subansiri Lower hydroelectric plant,2000.0,27.5529,94.2596,exact,Assam,Assam,IND.4_1,assigned,Assam,no_limit_registered
+IND,G100000602072,Tamak Lata hydroelectric plant,190.0,30.4877,79.6705,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100000602073,Tanakpur hydroelectric plant,94.0,29.0057,80.0948,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000602075,Tapovan Vishnugad hydroelectric plant,520.0,30.5355,79.5195,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000602076,Tashiding hydroelectric plant,97.0,27.3123,88.2806,exact,Sikkim,Sikkim,IND.30_1,assigned,Sikkim,no_limit_registered
+IND,G100000602082,Teesta Low Dam-III hydroelectric plant,132.0,27.0017,88.443,exact,West Bengal,West Bengal,IND.36_1,assigned,West Bengal,no_limit_registered
+IND,G100000602083,Teesta Low Dam-IV hydroelectric plant,160.0,26.9279,88.4562,exact,West Bengal,West Bengal,IND.36_1,assigned,West Bengal,no_limit_registered
+IND,G100000602085,Teesta-III hydroelectric plant,1200.0,27.5981,88.6505,exact,Sikkim,Sikkim,IND.30_1,assigned,Sikkim,no_limit_registered
+IND,G100000602087,Teesta-V hydroelectric plant,510.0,27.2517,88.4604,exact,Sikkim,Sikkim,IND.30_1,assigned,Sikkim,no_limit_registered
+IND,G100000602088,Teesta-VI hydroelectric plant,500.0,27.126,88.4878,exact,West Bengal,West Bengal,IND.36_1,assigned,West Bengal,no_limit_registered
+IND,G100000602089,Tehri hydroelectric plant,1000.0,30.3787,78.4795,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000602092,Thana Plaun hydroelectric plant,191.0,32.5339,76.0157,approximate,Himachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000602093,Tidong hydroelectric plant,150.0,31.579,78.4387,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000602098,Turga hydroelectric plant,1000.0,23.341,86.3594,approximate,West Bengal,,,unassigned,,no_limit_registered
+IND,G100000602100,Uhl-III hydroelectric plant,100.0,31.8751,76.7216,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100000602102,Ukai hydroelectric plant,300.0,21.2478,73.5866,exact,Gujarat,Gujarat,IND.11_1,assigned,Gujarat,no_limit_registered
+IND,G100000602105,Upper Kolab hydroelectric plant,320.0,18.8315,82.5934,exact,Odisha,Odisha,IND.26_1,assigned,Odisha,no_limit_registered
+IND,G100000602107,Upper Sileru hydroelectric plant,240.0,18.0371,82.0193,exact,Andhra Pradesh,Andhra Pradesh,IND.2_1,assigned,Andhra Pradesh,no_limit_registered
+IND,G100000602109,Upper Sindh-II hydroelectric plant,105.0,34.2674,74.897,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000602111,Uri-I hydroelectric plant,480.0,34.1442,74.1857,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000602112,Uri-II hydroelectric plant,240.0,34.0921,74.0318,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000602115,Varahi hydroelectric plant,460.0,13.6576,74.9484,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100000602116,Vishnugad Pipalkoti hydroelectric plant,444.0,30.4877,79.6705,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100000602117,Vishnuprayag hydroelectric plant,400.0,30.5669,79.5468,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000602118,Vyasi hydroelectric plant,120.0,30.5245,77.8854,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000604131,Pancheshwar hydroelectric plant,3240.0,29.4447,80.2425,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100000604226,Balimela hydroelectric plant,510.0,18.1396,82.1221,exact,Odisha,Odisha,IND.26_1,assigned,Odisha,no_limit_registered
+IND,G100000604250,Bhavali hydroelectric plant,1500.0,19.6088,73.5959,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100000604264,Bogudiyar Sarkari hydroelectric plant,146.0,30.215,80.225,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000604279,Bursar hydroelectric plant,800.0,33.3591,75.7315,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100000604308,Chitravathi hydroelectric plant,500.0,14.5741,77.9341,exact,Andhra Pradesh,Andhra Pradesh,IND.2_1,assigned,Andhra Pradesh,no_limit_registered
+IND,G100000604348,Demwe Upper hydroelectric plant,270.0,28.0733,96.5374,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000604359,Dulhasti-II hydroelectric plant,260.0,33.3103,75.7684,approximate,Jammu and Kashmir,,,unassigned,,no_limit_registered
+IND,G100000604382,Gandhi Sagar New hydroelectric plant,1920.0,24.5415,75.516,approximate,Madhya Pradesh,,,unassigned,,no_limit_registered
+IND,G100000604383,Gandikota hydroelectric plant,1000.0,14.8297,78.2314,exact,Andhra Pradesh,Andhra Pradesh,IND.2_1,assigned,Andhra Pradesh,no_limit_registered
+IND,G100000604424,Heo hydroelectric plant,240.0,28.5422,94.3119,exact,Arunachal Pradesh,Arunachal Pradesh,Z07.3_1,assigned,Arunachal Pradesh,no_limit_registered
+IND,G100000604428,Hirong hydroelectric plant,500.0,28.1761,94.7976,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000604484,Kalai II hydroelectric plant,1200.0,27.8861,96.8567,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000604515,Kishau Dam hydroelectric plant,422.0,30.6666,77.7797,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100000604527,Kwar hydroelectric plant,540.0,33.6156,75.8794,approximate,Jammu and Kashmir,,,unassigned,,no_limit_registered
+IND,G100000604539,Lakhwar Multipurpose hydroelectric plant,300.0,30.0417,79.0897,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100000604580,Luhri-III hydroelectric plant,382.0,32.1978,76.3212,approximate,Himachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000604587,Mahadayi hydroelectric plant,320.0,18.5699,76.915,approximate,Karnataka,,,unassigned,,no_limit_registered
+IND,G100000604664,New Melling hydroelectric plant,48.0,27.6501,92.0672,exact,Arunachal Pradesh,Arunachal Pradesh,Z07.3_1,assigned,Arunachal Pradesh,no_limit_registered
+IND,G100000604675,Nongkohlait hydroelectric plant,120.0,25.3397,91.5383,exact,Meghalaya,Meghalaya,IND.22_1,assigned,Meghalaya,no_limit_registered
+IND,G100000604690,Owk hydroelectric plant,800.0,15.1604,78.0678,exact,Andhra Pradesh,Andhra Pradesh,IND.2_1,assigned,Andhra Pradesh,no_limit_registered
+IND,G100000604703,Panan Sikkim hydroelectric plant,300.0,27.5208,88.525,exact,Sikkim,Sikkim,IND.30_1,assigned,Sikkim,no_limit_registered
+IND,G100000604714,Patgaon hydroelectric plant,2100.0,16.1133,73.9189,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100000604718,Pedakota hydroelectric plant,1800.0,18.0642,82.9458,approximate,Andhra Pradesh,,,unassigned,,no_limit_registered
+IND,G100000604732,Pinnapuram hydroelectric plant,1680.0,15.6125,78.2514,exact,Andhra Pradesh,Andhra Pradesh,IND.2_1,assigned,Andhra Pradesh,no_limit_registered
+IND,G100000604755,Raiwada hydroelectric plant,900.0,17.9885,82.9652,approximate,Andhra Pradesh,,,unassigned,,no_limit_registered
+IND,G100000604786,Saundatti hydroelectric plant,1600.0,15.8481,75.0213,approximate,Karnataka,,,unassigned,,no_limit_registered
+IND,G100000604791,Sela Urthing hydroelectric plant,230.0,30.1597,80.6673,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100000604801,Sharavathy Pumped Storage hydroelectric plant,2000.0,13.9307,75.5683,approximate,Karnataka,,,unassigned,,no_limit_registered
+IND,G100000604806,Shivasamudram hydroelectric plant,345.0,12.3014,77.1778,approximate,Karnataka,,,unassigned,,no_limit_registered
+IND,G100000604820,Sirkari Bhyol hydroelectric plant,120.0,30.1838,80.2347,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000604836,Sukhpura Off Stream hydroelectric plant,2560.0,24.8872,75.5301,approximate,Rajasthan,,,unassigned,,no_limit_registered
+IND,G100000604860,Tarali hydroelectric plant,1500.0,17.6403,74.104,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100000604862,Tato-I hydroelectric plant,186.0,28.5314,94.3586,exact,Arunachal Pradesh,Arunachal Pradesh,Z07.3_1,assigned,Arunachal Pradesh,no_limit_registered
+IND,G100000604863,Tato-II hydroelectric plant,700.0,28.5072,94.3618,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000604868,Teesta Intermediate hydroelectric plant,90.0,27.1059,88.4667,approximate,West Bengal,,,unassigned,,no_limit_registered
+IND,G100000604870,Teesta-IV hydroelectric plant,520.0,27.7489,88.5214,approximate,Sikkim,,,unassigned,,no_limit_registered
+IND,G100000604872,Tehri Pumped Storage hydroelectric plant,1000.0,30.37001,78.4794,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100000604909,Upper Indravati hydroelectric plant,600.0,19.4269,82.8595,exact,Odisha,Odisha,IND.26_1,assigned,Odisha,no_limit_registered
+IND,G100000604914,Upper Kolab Pumped Storage hydroelectric plant,600.0,18.8848,82.5597,approximate,Odisha,,,unassigned,,no_limit_registered
+IND,G100000604922,Upper Sileru Pumped Storage hydroelectric plant,1350.0,15.9241,80.1864,approximate,Andhra Pradesh,,,unassigned,,no_limit_registered
+IND,G100000604924,Upper Subansiri hydroelectric plant,1605.0,27.538,93.818,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000604933,Varahi Pumped Storage hydroelectric plant,1500.0,13.3414,74.7473,approximate,Karnataka,,,unassigned,,no_limit_registered
+IND,G100000604939,Wah Umiam III hydroelectric plant,85.0,25.2133,91.6224,approximate,Meghalaya,,,unassigned,,no_limit_registered
+IND,G100000604942,Warasgaon hydroelectric plant,1500.0,18.5113,73.8584,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100000604962,Yamne II hydroelectric plant,84.0,28.3196,95.1857,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100000604966,Yerravaram hydroelectric plant,900.0,17.5538,82.997,approximate,Andhra Pradesh,,,unassigned,,no_limit_registered
+IND,G100001026998,Bhivpuri Pumped Storage hydroelectric plant,1500.0,18.9388,73.4491,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100001027000,Darzo Lui Pumped Storage hydroelectric plant,2400.0,22.7962,92.9967,approximate,Mizoram,,,unassigned,,no_limit_registered
+IND,G100001027001,Oju hydroelectric plant,2220.0,28.3699,93.4694,exact,Arunachal Pradesh,Arunachal Pradesh,Z07.3_1,assigned,Arunachal Pradesh,no_limit_registered
+IND,G100001027270,Aliyar hydroelectric plant,60.0,10.4547,77.0078,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001027271,Bansagar Tons III hydroelectric plant,60.0,24.1873,81.2856,exact,Madhya Pradesh,Madhya Pradesh,IND.19_1,assigned,Madhya Pradesh,no_limit_registered
+IND,G100001027272,Bassi hydroelectric plant,66.0,31.9546,76.7986,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100001027273,Budhil hydroelectric plant,70.0,32.4584,76.532,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100001027274,Dhalipur hydroelectric plant,51.0,30.4354,77.6821,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100001027275,Giri Bata hydroelectric plant,60.0,30.5307,77.4968,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100001027276,Kakkad hydroelectric plant,50.0,9.3275,76.9717,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100001027277,Khandong hydroelectric plant,50.0,25.5177,92.6679,exact,Assam,Assam,IND.4_1,assigned,Assam,no_limit_registered
+IND,G100001027278,Khara hydroelectric plant,72.0,30.3508,77.6017,exact,Uttar Pradesh,Uttar Pradesh,IND.34_1,assigned,Uttar Pradesh,no_limit_registered
+IND,G100001027279,Khopoli hydroelectric plant,72.0,18.7817,73.3558,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100001027281,Lingnamakki hydroelectric plant,55.0,14.1704,74.8388,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100001027282,Madhikhera hydroelectric plant,60.0,25.5623,77.8348,exact,Madhya Pradesh,Madhya Pradesh,IND.19_1,assigned,Madhya Pradesh,no_limit_registered
+IND,G100001027283,Maithon hydroelectric plant,63.0,23.7863,86.8185,exact,West Bengal,West Bengal,IND.36_1,assigned,West Bengal,no_limit_registered
+IND,G100001027284,Nagarjunasagar LBC hydroelectric plant,60.0,16.6636,79.2621,exact,Telangana,Telangana,IND.32_1,assigned,Telangana,no_limit_registered
+IND,G100001027285,Nagarjuna Sagar Tail Pond Dam hydroelectric plant,50.0,16.626,79.4909,exact,Andhra Pradesh,Andhra Pradesh,IND.2_1,assigned,Andhra Pradesh,no_limit_registered
+IND,G100001027286,Nariamangalam hydroelectric plant,53.0,9.9533,76.9792,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100001027287,Nimoo Bazgo hydroelectric plant,45.0,34.2154,77.1842,exact,Ladakh,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100001027288,Pykara hydroelectric plant,59.0,11.5336,76.6011,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001027289,Rajghat hydroelectric plant,45.0,24.7635,78.2322,exact,Madhya Pradesh,Uttar Pradesh,IND.34_1,assigned,Uttar Pradesh,no_limit_registered
+IND,G100001027290,Rammam II hydroelectric plant,50.0,27.114,88.1376,exact,West Bengal,West Bengal,IND.36_1,assigned,West Bengal,no_limit_registered
+IND,G100001027291,Rangit hydroelectric plant,60.0,27.2949,88.2921,exact,Sikkim,Sikkim,IND.30_1,assigned,Sikkim,no_limit_registered
+IND,G100001027292,Sengulam hydroelectric plant,48.0,9.976,77.0309,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100001027293,Sholayar hydroelectric plant,54.0,10.3046,76.7305,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100001027294,Sholayar I hydroelectric plant,70.0,10.3554,76.8803,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001027295,Teesta Canal Fall hydroelectric plant,68.0,26.4875,88.3155,exact,West Bengal,West Bengal,IND.36_1,assigned,West Bengal,no_limit_registered
+IND,G100001027296,Tillari hydroelectric plant,60.0,15.8094,74.1588,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100001027297,Tuirial hydroelectric plant,60.0,24.3588,92.8837,exact,Mizoram,Mizoram,IND.23_1,assigned,Mizoram,no_limit_registered
+IND,G100001027298,Vaitarna hydroelectric plant,60.0,19.7674,73.502,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100001027299,Western Yamuna Canal hydroelectric plant,63.0,30.3033,77.5684,exact,Haryana,Uttar Pradesh,IND.34_1,assigned,Uttar Pradesh,no_limit_registered
+IND,G100001030364,Nagarjuna Sagar Pumped Storage hydroelectric plant,706.0,16.5763,79.312,exact,Andhra Pradesh,Telangana,IND.32_1,assigned,Telangana,no_limit_registered
+IND,G100001030639,Dhaulasidh hydroelectric plant,66.0,31.8064,76.4419,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100001030653,Naitwar Mori hydroelectric plant,60.0,31.0632,78.0975,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100001030700,Hathiadah Durgawati Pumped Storage hydroelectric plant,1600.0,24.6741,83.7292,exact,Bihar,Bihar,IND.5_1,assigned,Bihar,no_limit_registered
+IND,G100001030702,Simsang hydroelectric plant,60.0,25.4772,90.6939,exact,Meghalaya,Meghalaya,IND.22_1,assigned,Meghalaya,no_limit_registered
+IND,G100001030708,Phanchung Pachi hydroelectric plant,36.0,27.4827,93.0395,exact,Arunachal Pradesh,Arunachal Pradesh,Z07.3_1,assigned,Arunachal Pradesh,no_limit_registered
+IND,G100001030840,Anjaw hydroelectric plant,270.0,28.0583,96.8822,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100001030877,Niare hydroelectric plant,909.0,28.337,93.9496,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100001030881,Emra II hydroelectric plant,315.0,28.8564,95.893,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100001030882,Drass Siru Link hydroelectric plant,95.0,34.2618,76.2149,approximate,Ladakh,,,unassigned,,no_limit_registered
+IND,G100001030883,Sirohi hydroelectric plant,1200.0,24.7531,72.7968,approximate,Rajasthan,,,unassigned,,no_limit_registered
+IND,G100001030884,Kandhaura hydroelectric plant,1680.0,24.3696,83.058,approximate,Uttar Pradesh,,,unassigned,,no_limit_registered
+IND,G100001030885,Pane hydroelectric plant,1500.0,18.2495,73.4804,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001030886,Rajupalem hydroelectric plant,350.0,14.5551,78.5542,approximate,Andhra Pradesh,,,unassigned,,no_limit_registered
+IND,G100001030887,Gujjili hydroelectric plant,2400.0,17.775,82.183,approximate,Andhra Pradesh,,,unassigned,,no_limit_registered
+IND,G100001030888,Chittamvalasa hydroelectric plant,1800.0,18.2276,83.0247,approximate,Andhra Pradesh,,,unassigned,,no_limit_registered
+IND,G100001030889,Kamalapadu hydroelectric plant,950.0,15.0726,77.9064,approximate,Andhra Pradesh,,,unassigned,,no_limit_registered
+IND,G100001030891,Vempalli hydroelectric plant,1500.0,14.3612,78.4359,approximate,Andhra Pradesh,,,unassigned,,no_limit_registered
+IND,G100001030893,Narihalla hydroelectric plant,300.0,15.1636,77.0011,approximate,Karnataka,,,unassigned,,no_limit_registered
+IND,G100001030894,UP01 hydroelectric plant,3660.0,24.4196,83.091,approximate,Uttar Pradesh,,,unassigned,,no_limit_registered
+IND,G100001051858,Odisha Pumped Storage hydroelectric plant,1200.0,20.715,84.5691,approximate,Odisha,,,unassigned,,no_limit_registered
+IND,G100001051860,Panaura Pumped Storage hydroelectric plant,1250.0,24.317,83.084,approximate,Uttar Pradesh,,,unassigned,,no_limit_registered
+IND,G100001052036,Kundah-I hydroelectric plant,60.0,11.2861,76.6514,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001052043,Hirakud II hydroelectric plant,72.0,21.3527,83.9157,exact,Odisha,Odisha,IND.26_1,assigned,Odisha,no_limit_registered
+IND,G100001052045,Mahi Bajaj I hydroelectric plant,50.0,23.5447,74.5059,exact,Rajasthan,Rajasthan,IND.29_1,assigned,Rajasthan,no_limit_registered
+IND,G100001052046,Mettur Dam hydroelectric plant,50.0,11.8007,77.8096,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001052049,Poringalkuthu hydroelectric plant,32.0,10.3122,76.6169,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100001052056,Kyrdamkulai hydroelectric plant,60.0,25.7848,91.7894,exact,Meghalaya,Meghalaya,IND.22_1,assigned,Meghalaya,no_limit_registered
+IND,G100001052062,Umiam IV hydroelectric plant,60.0,25.8384,91.744,exact,Meghalaya,Meghalaya,IND.22_1,assigned,Meghalaya,no_limit_registered
+IND,G100001052064,Upper Bari Doab Canal I hydroelectric plant,45.0,32.3374,75.5822,exact,Punjab,Punjab,IND.28_1,assigned,Punjab,no_limit_registered
+IND,G100001052065,Upper Bari Doab Canal II hydroelectric plant,46.0,32.3063,75.5812,exact,Punjab,Punjab,IND.28_1,assigned,Punjab,no_limit_registered
+IND,G100001052067,Mukerian II hydroelectric plant,45.0,31.9636,75.7406,exact,Punjab,Punjab,IND.28_1,assigned,Punjab,no_limit_registered
+IND,G100001052068,Mukerian III hydroelectric plant,59.0,31.9548,75.7129,exact,Punjab,Punjab,IND.28_1,assigned,Punjab,no_limit_registered
+IND,G100001052069,Mukerian IV hydroelectric plant,59.0,31.8904,75.6652,exact,Punjab,Punjab,IND.28_1,assigned,Punjab,no_limit_registered
+IND,G100001062616,Bansagar Tons II hydroelectric plant,30.0,24.4848,81.2962,exact,Madhya Pradesh,Madhya Pradesh,IND.19_1,assigned,Madhya Pradesh,no_limit_registered
+IND,G100001062617,Bhandardhara 2 hydroelectric plant,34.0,19.5555,73.8087,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100001062618,Bhavani Kattalai I hydroelectric plant,30.0,11.3842,77.7145,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001062619,Bhavani Kattalai II hydroelectric plant,30.0,11.331,77.758,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001062620,Bhavani Kattalai III hydroelectric plant,30.0,11.2428,77.8659,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001062621,Chanju I hydroelectric plant,36.0,32.7369,76.2477,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100001062622,Chenani hydroelectric plant,23.0,32.9578,75.1705,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100001062623,Chutak hydroelectric plant,44.0,34.4903,76.1137,exact,Ladakh,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100001062624,Dhakrani hydroelectric plant,34.0,30.4561,77.7368,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100001062625,Ghat Prabha hydroelectric plant,32.0,16.1424,74.6447,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100001062626,Hampi hydroelectric plant,36.0,15.3161,76.4973,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100001062627,Jaldhaka hydroelectric plant,36.0,27.0297,88.8747,exact,West Bengal,West Bengal,IND.36_1,assigned,West Bengal,no_limit_registered
+IND,G100001062628,Khatima hydroelectric plant,41.0,28.9232,80.0243,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100001062629,Kulhal hydroelectric plant,30.0,30.4289,77.6296,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100001062630,Kundah-VI hydroelectric plant,30.0,11.3646,76.6045,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001062631,Matatilla hydroelectric plant,31.0,25.1001,78.3717,exact,Madhya Pradesh,Uttar Pradesh,IND.34_1,assigned,Uttar Pradesh,no_limit_registered
+IND,G100001062632,Moyar hydroelectric plant,36.0,11.6139,76.6923,exact,Tamil Nadu,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100001062633,New Umtru hydroelectric plant,40.0,26.0115,91.8194,exact,Meghalaya,Meghalaya,IND.22_1,assigned,Meghalaya,no_limit_registered
+IND,G100001062634,Pallivasal hydroelectric plant,38.0,10.0314,77.0548,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100001062635,Panniar hydroelectric plant,30.0,9.9731,77.0281,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100001062636,Papanasam hydroelectric plant,32.0,8.7065,77.3627,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001062637,Pochampad hydroelectric plant,36.0,18.9667,78.3448,exact,Telangana,Telangana,IND.32_1,assigned,Telangana,no_limit_registered
+IND,G100001062640,Sivasamundrum hydroelectric plant,42.0,12.3082,77.165,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100001062641,Suruliyar hydroelectric plant,35.0,9.62001,77.2726,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001062642,Tungabhadra hydroelectric plant,36.0,15.2615,76.3379,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100001072705,Matatila hydroelectric plant,31.0,25.1002,78.3719,exact,Madhya Pradesh,Uttar Pradesh,IND.34_1,assigned,Uttar Pradesh,no_limit_registered
+IND,G100001072709,Koyna DPH hydroelectric plant,36.0,17.402,73.7504,exact,Maharashtra,Maharashtra,IND.20_1,assigned,Maharashtra,no_limit_registered
+IND,G100001072712,Nagarjuna Sagar RBC and Extension hydroelectric plant,90.0,16.5698,79.3113,exact,Andhra Pradesh,Andhra Pradesh,IND.2_1,assigned,Andhra Pradesh,no_limit_registered
+IND,G100001072716,Munirabad hydroelectric plant,28.0,15.2667,76.3287,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100001072719,Bhadra hydroelectric plant,26.0,13.7022,75.6366,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100001072722,Bhadra hydroelectric plant,13.0,13.7008,75.6374,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100001072724,Kuttiyadi hydroelectric plant,50.0,11.5484,75.8988,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100001072725,Kuttiyadi hydroelectric plant,100.0,11.5484,75.8988,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100001072731,Thottiyar hydroelectric plant,40.0,10.0253,76.8414,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100001072734,Kodayar I hydroelectric plant,60.0,8.5321,77.3125,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001072737,Kodayar II hydroelectric plant,40.0,8.5033,77.312,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001072739,Kundah V hydroelectric plant,40.0,11.3045,76.5758,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001072740,Sarakarpathy hydroelectric plant,30.0,10.468,76.8561,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001072741,Lower Mettur I hydroelectric plant,30.0,11.727,77.7789,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001072742,Lower Mettur IV hydroelectric plant,30.0,11.4855,77.7017,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001072744,Lower Mettur II hydroelectric plant,30.0,11.6436,77.7564,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001072745,Lower Mettur III hydroelectric plant,30.0,11.5751,77.742,exact,Tamil Nadu,Tamil Nadu,IND.31_1,assigned,Tamil Nadu,no_limit_registered
+IND,G100001072759,Subernrekha I hydroelectric plant,65.0,23.4788,85.6181,exact,Jharkhand,Jharkhand,IND.15_1,assigned,Jharkhand,no_limit_registered
+IND,G100001072760,Subernrekha II hydroelectric plant,65.0,23.4533,85.6711,exact,Jharkhand,Jharkhand,IND.15_1,assigned,Jharkhand,no_limit_registered
+IND,G100001072761,Umiam I hydroelectric plant,36.0,25.693,91.8786,exact,Meghalaya,Meghalaya,IND.22_1,assigned,Meghalaya,no_limit_registered
+IND,G100001072789,Sirsala Pumped Storage hydroelectric plant,1200.0,18.9769,76.3829,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001072790,Pawana Falyan hydroelectric plant,2400.0,16.53001,74.1415,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001072822,Pallivasal hydroelectric plant,60.0,10.0314,77.0548,exact,Kerala,Kerala,IND.17_1,assigned,Kerala,no_limit_registered
+IND,G100001072828,Parnai hydroelectric plant,38.0,33.6112,74.3522,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100001072834,Uri-I hydroelectric plant,240.0,34.1442,74.1857,exact,Jammu and Kashmir,Jammu and Kashmir,Z01.14_1,assigned,Jammu and Kashmir,no_limit_registered
+IND,G100001072858,Chanju III hydroelectric plant,48.0,32.5598,76.1183,approximate,Himachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100001072967,Anandpur Sahib hydroelectric plant,67.0,31.2059,76.5594,exact,Punjab,Punjab,IND.28_1,assigned,Punjab,no_limit_registered
+IND,G100001072983,Brahmani hydroelectric plant,600.0,25.038,75.1211,approximate,Rajasthan,,,unassigned,,no_limit_registered
+IND,G100001073102,Mori Hanol hydroelectric plant,63.0,30.8789,78.0826,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100001073122,Tiuni Plasu hydroelectric plant,72.0,30.601,77.7557,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100001073127,Goriganga IIIA hydroelectric plant,150.0,30.059,80.2914,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100001073138,Kalu Patti hydroelectric plant,1000.0,24.8427,82.1864,approximate,Uttar Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073140,Chichlik hydroelectric plant,1560.0,24.5461,83.4321,approximate,Uttar Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073141,Musakhand hydroelectric plant,600.0,24.9855,83.2805,approximate,Uttar Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073142,Shoma hydroelectric plant,2400.0,24.5481,83.3739,approximate,Uttar Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073143,Jhariya hydroelectric plant,1620.0,24.5079,83.2389,approximate,Uttar Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073151,Indira Sagar Omkareshwar Pumped Storage hydroelectric plant,640.0,22.2826,76.4704,approximate,Madhya Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073158,Hasdeo Bango hydroelectric plant,800.0,22.604,82.5977,exact,Chhattisgarh,Chhattisgarh,IND.7_1,assigned,Chhattisgarh,no_limit_registered
+IND,G100001073160,Bilaspur hydroelectric plant,1000.0,22.0796,82.141,approximate,Chhattisgarh,,,unassigned,,no_limit_registered
+IND,G100001073161,Rouni hydroelectric plant,2100.0,23.0133,83.6534,approximate,Chhattisgarh,,,unassigned,,no_limit_registered
+IND,G100001073162,Sikaser hydroelectric plant,1200.0,20.5376,82.3002,approximate,Chhattisgarh,,,unassigned,,no_limit_registered
+IND,G100001073169,Motaraypura hydroelectric plant,1000.0,21.85001,73.5644,approximate,Gujarat,,,unassigned,,no_limit_registered
+IND,G100001073170,Dharoi hydroelectric plant,500.0,24.0014,72.8477,approximate,Gujarat,,,unassigned,,no_limit_registered
+IND,G100001073172,Ukai Pumped Storage hydroelectric plant,1600.0,21.2295,73.5755,approximate,Gujarat,,,unassigned,,no_limit_registered
+IND,G100001073173,Satkashi hydroelectric plant,330.0,21.3258,73.6768,approximate,Gujarat,,,unassigned,,no_limit_registered
+IND,G100001073174,Juni Bavli hydroelectric plant,450.0,21.2791,73.6344,approximate,Gujarat,,,unassigned,,no_limit_registered
+IND,G100001073175,Amalpada hydroelectric plant,300.0,21.2695,73.6883,approximate,Gujarat,,,unassigned,,no_limit_registered
+IND,G100001073176,Juni Kayaliwel hydroelectric plant,300.0,21.2729,73.4683,approximate,Gujarat,,,unassigned,,no_limit_registered
+IND,G100001073177,Serula hydroelectric plant,960.0,21.277,73.5998,approximate,Gujarat,,,unassigned,,no_limit_registered
+IND,G100001073238,Shirwata hydroelectric plant,1800.0,18.8155,73.452,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001073239,Malshej Ghat Bhorande hydroelectric plant,1500.0,19.3093,73.6857,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001073243,Koyna Nivakane hydroelectric plant,2700.0,17.4822,73.8522,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001073245,Kalu hydroelectric plant,1800.0,19.3284,73.4808,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001073248,Kumbhe hydroelectric plant,1100.0,18.3147,73.3976,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001073249,Nayagaon hydroelectric plant,2000.0,19.8052,75.2454,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001073251,Karjat hydroelectric plant,3000.0,18.9072,73.3277,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001073252,Maval hydroelectric plant,1200.0,18.7559,73.4479,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001073254,Kamod hydroelectric plant,2000.0,21.0907,73.9149,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001073255,Ghosla hydroelectric plant,2000.0,20.5117,75.4465,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001073256,Savitri hydroelectric plant,2400.0,17.6712,73.9989,approximate,Maharashtra,,,unassigned,,no_limit_registered
+IND,G100001073260,Lower Sileru hydroelectric plant,230.0,17.8703,81.6592,exact,Andhra Pradesh,Telangana,IND.32_1,assigned,Telangana,no_limit_registered
+IND,G100001073262,Rayavaram hydroelectric plant,1500.0,13.9909,78.9938,approximate,Andhra Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073264,Gadikota hydroelectric plant,1200.0,14.2017,78.9351,approximate,Andhra Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073372,Mankulam hydroelectric plant,40.0,10.1187,76.9246,approximate,Kerala,,,unassigned,,no_limit_registered
+IND,G100001073485,Upper Bhavani hydroelectric plant,1000.0,11.2296,76.524,approximate,Tamil Nadu,,,unassigned,,no_limit_registered
+IND,G100001073486,Upper Indravati Pumped Storage hydroelectric plant,600.0,19.3938,82.877,approximate,Odisha,,,unassigned,,no_limit_registered
+IND,G100001073487,Masinta hydroelectric plant,1000.0,21.6207,84.9284,approximate,Odisha,,,unassigned,,no_limit_registered
+IND,G100001073494,Longtarai hydroelectric plant,800.0,24.0325,91.9167,approximate,Tripura,,,unassigned,,no_limit_registered
+IND,G100001073495,Khondong hydroelectric plant,50.0,25.5171,92.666,exact,Assam,Assam,IND.4_1,assigned,Assam,no_limit_registered
+IND,G100001073496,Karbi Langpi hydroelectric plant,60.0,25.913,92.4973,exact,Assam,Assam,IND.4_1,assigned,Assam,no_limit_registered
+IND,G100001073504,Ranganadi hydroelectric plant,130.0,27.3426,93.8168,exact,Arunachal Pradesh,Arunachal Pradesh,Z07.3_1,assigned,Arunachal Pradesh,no_limit_registered
+IND,G100001073512,Pemashelphu hydroelectric plant,90.0,28.6001,94.1352,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073514,Kurung hydroelectric plant,320.0,27.7513,93.6612,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073544,Magochu hydroelectric plant,96.0,27.6878,92.2081,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073545,Tagurshit hydroelectric plant,74.0,27.7157,93.885,approximate,Arunachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073553,Baggi hydroelectric plant,42.0,31.7256,76.8785,approximate,Himachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073579,Renukaji Dam hydroelectric plant,40.0,30.6142,77.4436,exact,Himachal Pradesh,Himachal Pradesh,IND.13_1,assigned,Himachal Pradesh,no_limit_registered
+IND,G100001073589,Ralong hydroelectric plant,40.0,27.322,88.3458,approximate,Sikkim,,,unassigned,,no_limit_registered
+IND,G100001073590,Rolep hydroelectric plant,36.0,27.2714,88.7293,approximate,Sikkim,,,unassigned,,no_limit_registered
+IND,G100001073591,Chakungchu hydroelectric plant,50.0,27.5265,88.5975,approximate,Sikkim,,,unassigned,,no_limit_registered
+IND,G100001073595,Lower Tizu hydroelectric plant,42.0,25.7101,94.9054,approximate,Nagaland,,,unassigned,,no_limit_registered
+IND,G100001073622,Shangling hydroelectric plant,35.0,32.3011,77.5779,approximate,Himachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100001073624,Jakhol Sankri hydroelectric plant,44.0,31.0886,78.1861,exact,Uttarakhand,Uttarakhand,IND.35_1,assigned,Uttarakhand,no_limit_registered
+IND,G100001073625,Hanuman Chatti hydroelectric plant,33.0,30.8098,78.205,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100001073626,Barkot Kuwa hydroelectric plant,25.0,30.5122,78.1571,approximate,Uttarakhand,,,unassigned,,no_limit_registered
+IND,G100001073628,Varahi Tail Race hydroelectric plant,23.0,13.6989,75.0007,exact,Karnataka,Karnataka,IND.16_1,assigned,Karnataka,no_limit_registered
+IND,G100001073629,Tangnu Romai I hydroelectric plant,44.0,25.5728,78.8122,approximate,Himachal Pradesh,,,unassigned,,no_limit_registered
+IND,G100001074237,Khab hydroelectric plant,150.0,31.4276,78.2647,approximate,Himachal Pradesh,,,unassigned,,no_limit_registered

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -26,15 +27,69 @@ from geofrea.fleet_risk.config import load_config
 from geofrea.fleet_risk.plants import load_hydro_plants, read_units
 
 SEED = 20261209
+
+# Historical cell-permutation p-value of the earlier H1 design (alpha, permutations and seed as registered in docs/evidence/m1_power/summary.json).
+# The operational code no longer computes any p-value (DEC-116); this local copy only keeps the power analysis reproducible as evidence.
+LEGACY_ALPHA, LEGACY_N_PERM, LEGACY_SEED = 0.05, 999, 20261209
+
+
+def _legacy_cell_pvalues(p, s, region, cell) -> np.ndarray:
+    """One-sided permutation p-value of the regional coherence `R` per combination, moving the signal of a hydrological cell to another cell."""
+    ncomb = s.shape[0]
+    _, cid = np.unique(np.asarray(cell).astype(str), return_inverse=True)
+    ncell = int(cid.max()) + 1
+    onehot = (region[:, None] == np.unique(region)[None, :]).astype(float)
+    rng = np.random.default_rng(LEGACY_SEED)
+    pv = np.full(ncomb, np.nan)
+    for c in range(ncomb):
+        coh = HY.regional_coherence(p, s[c], region)
+        if not np.isfinite(coh):
+            continue
+        val = np.full(ncell, np.nan)
+        val[cid] = s[c]
+        fin = np.flatnonzero(np.isfinite(val))
+        if fin.size < 2:
+            continue
+        perms = np.argsort(rng.random((LEGACY_N_PERM, fin.size)), axis=1)
+        moved = np.tile(val, (LEGACY_N_PERM, 1))
+        moved[:, fin] = val[fin][perms]
+        sp = np.nan_to_num(moved[:, cid], nan=0.0)
+        gross = (np.abs(sp) * p).sum(axis=1)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            null = np.abs((sp * p) @ onehot).sum(axis=1) / gross
+        null = null[np.isfinite(null)]
+        pv[c] = (1 + np.sum(null >= coh)) / (1 + null.size)
+    return pv
+
+
+def _legacy_confirmatory(out: dict, pv: np.ndarray) -> bool:
+    voted = np.isfinite(pv)
+    share = float((pv[voted] < LEGACY_ALPHA).mean()) if voted.any() else float("nan")
+    return bool(out["decision"] == "supported" and voted.any() and share >= HY.MIN_SIGN_AGREEMENT)
+
 NCOMB = 45  # 3 hydrological models x 5 climate models x 3 SSPs; the combinations share the field (ensemble agreement, not independence)
 MEMBER_SD = 0.03  # spread among combinations around the common signal
 CELL_DEG = 0.5
+
+
+def _gadm_regions(iso: str, plants: pd.DataFrame, raw: Path) -> pd.DataFrame:
+    """Replace the region by the GADM level-1 unit of the point (the operational rule, DEC-117); a plant outside every polygon becomes `unknown`."""
+    import yaml
+
+    from geofrea.fleet_risk.regions import assign_regions, read_region_polygons
+
+    repo = Path(__file__).resolve().parents[2]
+    sha = yaml.safe_load((repo / "config" / "countries.yaml").read_text(encoding="utf-8"))[iso]["gadm_level0_sha256"]
+    out = assign_regions(plants, read_region_polygons(iso, raw, 1, sha))
+    return out.drop(columns=["region_gem", "region_gid", "region_status"])
 
 
 def structure(iso: str, name: str, raw: Path) -> pd.DataFrame:
     units = read_units(raw / "gem_canonical_v2")
     plants, _ = load_hydro_plants(units, iso, name)
     plants = plants[plants["location_accuracy"].astype(str).str.lower().eq("exact")].copy()
+    if os.environ.get("M1_REGION_SOURCE", "gem").lower() == "gadm":  # opt-in (DEC-117); the default stays the historical GEM label
+        plants = _gadm_regions(iso, plants, raw)
     plants["region"] = plants["region"].fillna("unknown") if "region" in plants else "unknown"
     plants["cell"] = (
         np.floor(plants["lat"] / CELL_DEG).astype(int).astype(str)
@@ -135,10 +190,9 @@ def run(df: pd.DataFrame, rule1: HY.H1Rule, rule2: HY.H2Rule, reps: int) -> list
                 d["region"].to_numpy(),
                 d["cell"].to_numpy(),
             )
-            out = HY.evaluate_h1(p, s, region, rule1, cell, confirmatory=False)
-            conf = HY.evaluate_h1(p, s, region, rule1, cell, confirmatory=True)
+            out = HY.evaluate_h1(p, s, region, rule1)
             tally["supported"] += out["decision"] == "supported"
-            tally["conf"] += conf["decision"] == "supported"
+            tally["conf"] += _legacy_confirmatory(out, _legacy_cell_pvalues(p, s, region, cell))
             tally["sens"] += out["classification"] == "threshold_sensitive"
         rows.append(
             {

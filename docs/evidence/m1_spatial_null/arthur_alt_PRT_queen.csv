@@ -1,0 +1,3 @@
+country,weights,background,effect_kind,effect_sd,reps,B,power,ci_lo,ci_hi
+PRT,queen,A_stationary_iso,signs,0.5,50,199,0.0,0.0,0.07112173646419764
+PRT,queen,A_stationary_iso,signs,1.0,50,199,0.06,0.01254858783533406,0.16548194660377283
