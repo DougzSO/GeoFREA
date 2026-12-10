@@ -16,7 +16,14 @@ import pytest
 import rasterio
 import rasterio.transform
 
-from geofrea.core.constants import CELL_DEG, CELL_NESTING_PIXELS, CELL_ORIGIN_LAT, CELL_ORIGIN_LON, ISA_T0_K, RHO0_KG_M3
+from geofrea.core.constants import (
+    CELL_DEG,
+    CELL_NESTING_PIXELS,
+    CELL_ORIGIN_LAT,
+    CELL_ORIGIN_LON,
+    ISA_T0_K,
+    RHO0_KG_M3,
+)
 from geofrea.land_eligibility.cells import cell_id, cell_row_col, pixel_row_area_km2
 from geofrea.technical_potential.pixel_inputs import read_cell_pixels
 from geofrea.technical_potential.power_curve import load_power_curve
@@ -56,14 +63,13 @@ def world(tmp_path):
     fraction[7, 8] = 0.0  # a pixel the F3 mask drops although its resources are finite
     base = {"weibull_a": rng.uniform(5.0, 11.0, (H, W)), "weibull_k": rng.uniform(1.6, 2.8, (H, W)), "air_density": rng.uniform(1.0, 1.2, (H, W))}
     grids = {
-        f"{p}_{h}m": base[p] * (1.0 + {"weibull_a": 0.08, "weibull_k": 0.03, "air_density": -0.01}[p] * (h - 100) / 50.0)
-        for p in PRODUCTS
+        f"{p}_{h}m": base[p] * (1.0 + slope * (h - 100) / 50.0)
+        for p, slope in {"weibull_a": 0.08, "weibull_k": 0.03, "air_density": -0.01}.items()
         for h in HEIGHTS
     }
-    for name in grids:  # the plant pixel (2, 3) has no value in one layer of the stack
-        if name == "weibull_k_150m":
-            grids[name] = grids[name].copy()
-            grids[name][2, 3] = np.nan
+    # the plant pixel (2, 3) has no value in one layer of the stack
+    grids["weibull_k_150m"] = grids["weibull_k_150m"].copy()
+    grids["weibull_k_150m"][2, 3] = np.nan
     paths = {name: _write(tmp_path / f"{name}.tif", g) for name, g in grids.items()}
     paths["fraction"] = _write(tmp_path / "fraction.tif", fraction)
     return {"paths": paths, "grids": grids, "fraction": fraction}
