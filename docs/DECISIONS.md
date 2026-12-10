@@ -299,3 +299,59 @@ Referência: M-F6-06, M-F6-11, M-F6-13, U-03, U-09, DEC-110, OQ-131, L-279, L-28
 Fase: F6
 Implementa: M-F6-13
 Substitui: none (the draw machinery of F6 was never in METHODOLOGY 6.x)
+
+## [2026-12-10] DEC-121 - sensitivity of solar and wind at the plant (METHODOLOGY 7.0.0, M-M1-02)
+
+Tipo: STRUCTURAL_EXTEND
+
+Decisão: (a) Hydro keeps `S_i = delta_dis_i - 1` (OQ-119, option A). (b) Solar: `S_i = delta_rsds (1 + gamma dT) - 1` with the F4 forcing of the cell of the plant. (c) Wind: `S_i = CF_member / CF_m0 - 1`, both from the F5 kernel `wind_cf_member` at the GWA pixel of the plant (A, k and air density at hub height by `resource_at_hub_height`), `m0` being dT = 0 and delta_wind = 1; `eta_loss` cancels in the ratio and is kept in the call only to reuse the kernel unchanged; `delta_wind - 1` is never used. (d) A missing input (no forcing row, a layer without value at the pixel, `CF_m0` zero) leaves `S_i` missing with a flag; nothing is imputed. The pixel evaluation was proved on synthetic fields first (`tests/unit/test_wind_plant_pixel_proof.py`).
+
+Justificativa: owner authorization of 2026-12-10 (Session 4B, D-A1): `delta_wind` is a ratio of wind speed and the capacity factor is non-linear in it (cut-in, rated, cut-out and the Weibull shape), so `delta_wind - 1` is not the sensitivity of the capacity factor; the F5 kernel is the one the potential uses, so M1 and F5 agree by construction.
+
+Referência: M-M1-02, M-F5-02, M-F5-03, M-F7-14, OQ-119, L-281.
+
+Fase: M1
+Implementa: M-M1-02
+Substitui: none
+
+## [2026-12-10] DEC-122 - population, coverage and components of M1 (METHODOLOGY 7.0.0, M-M1-09)
+
+Tipo: STRUCTURAL_EXTEND
+
+Decisão: (a) The population of every component is the units with status `operating` and exact coordinates; the other statuses are written to `fleet_risk_non_operating` and enter no statistic. (b) Coverage by count and by installed capacity for the classes `eligible`, `coordinates_not_exact`, `no_coordinates`, `no_defined_sensitivity` (and the hydro association classes). (c) The four binational hydro units with no national assignment (Panambi, Cedillo, Saucelle, Saucelle II) are `binational_unallocated` and pumped storage is `pumped_storage`; both are kept in `fleet_risk_excluded_units` with GEM's attributes and in no statistic; Itaipu and Picote keep GEM's assignment. (d) Hydro, solar and wind are independent components with status `evaluable` or `not_evaluable` and a reason; PRT and IND may have hydro `not_evaluable` (no registered limit, OQ-129, L-276) without blocking solar and wind. The 1,202 m limit of Brazil is not transferred. (e) Tables schema 2.0; `fleet_risk` reads the forcing of F4 and the resource layers of F2b, so its configuration scope, code closure and DAG position (after `technical_potential`) change.
+
+Justificativa: owner authorization of 2026-12-10 (Session 4B, D-A3, D-A4, D-A5): a plant not in operation, or with a coordinate that is not exact, has no defensible sensitivity at its location; a binational unit cannot be assigned to one country without a rule that GEM does not give.
+
+Referência: M-M1-01, M-M1-07, M-M1-09, OQ-129, OQ-132, L-276, L-282, L-283.
+
+Fase: M1
+Implementa: M-M1-09
+Substitui: D-M1-004 in the part that refused a country without a registered limit
+
+## [2026-12-10] DEC-123 - H1 and H2 per technology (METHODOLOGY 7.0.0, M-F7-14)
+
+Tipo: STRUCTURAL_EXTEND
+
+Decisão: H1 and H2 are evaluated per country and technology with no aggregate across technologies. H2 keeps its approved structure: the top `ceil(0.20 N)` robust-negative eligible plants of the component by `L_i`, `ts >= 0.60`, `ts - tc >= 0.20`, `min_plants = 20`, in 2/3 of the combinations; hydro also requires a reliable association. The prevalence of robust-negative plants among the eligible ones is reported as descriptive and is not a criterion. H1 stays exploratory (no p-value). No threshold is created or lowered; a technology with fewer plants or regions is `not_evaluable`. D-M1-005 and D-M1-008 stay valid for hydro.
+
+Justificativa: owner approval of 2026-12-10 (faithful H2 adaptation): a threshold written for the hydro fleet is not reinterpreted, and technologies with different resources must not offset one another.
+
+Referência: M-F7-14, D-M1-005, D-M1-008, DEC-114, DEC-115, L-281.
+
+Fase: M1
+Implementa: M-F7-14
+Substitui: none
+
+## [2026-12-10] DEC-124 - operational data of M1 (no methodology change)
+
+Tipo: DATA_CONTRACT
+
+Decisão: (a) `raw/gem_canonical_v2/` is the operational canonical table of M1 (the builder default and the documents are corrected); `raw/gem_canonical/` is legacy and is not read. (b) `outputs/<ISO>` is the official destination of the pipeline; `outputs_f4v2` is the historical DEC-110 reference and is never moved, copied or overwritten. (c) `qtot` is not used by M1: the files are preserved and marked unused and unverified. (d) The 135 future `dis` products (45 global files, `docs/evidence/2015soc_acquisition/future_dis_references.csv`) are verified by hash only; the verification of their values is a gate before `prereg-v2` (OQ-133).
+
+Justificativa: owner authorization of 2026-12-10 (Session 4B, D-A7, D-A9 and the data rules): a hash proves that a file is the one acquired, not that its values are physically sound.
+
+Referência: M-M1-01, M-F4-03, OQ-133, L-284.
+
+Fase: M1
+Implementa: M-M1-01
+Substitui: none

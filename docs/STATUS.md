@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-10. Methodology version: 6.2.0. Current milestone: V2-2.
+Last updated: 2026-12-10. Methodology version: 7.0.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -37,7 +37,7 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 | F7 | climate_evaluation | not_started | `docs/phases/F7_climate_evaluation.md` | Rebuilt for v2: 15 members with nominal parameters. The v1 code (regret, satisficing, PRIM) is removed. |
 | F7b | external_validation | conformant | `docs/phases/F7b_external_validation.md` | Kept; GEM validation, separate from the use of GEM as input of M1. |
 | F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Synthesis kept; v1 tables and figures removed; the outputs of M1 to M3 and F7 still to enter. |
-| M1 | fleet_risk | not_started | `docs/phases/M1_fleet_risk.md` | Design closed (OQ-119 A); built with synthetic tests only; blocked until `prereg-v2`; H1 exploratory, no p-value, region = GADM level 1 (DEC-115 to DEC-117); screening evidence classified pre/post DEC-117 (DEC-119); texts H1 to H5 in `docs/thesis/hypotheses/`. |
+| M1 | fleet_risk | not_started | `docs/phases/M1_fleet_risk.md` | Three components (hydro, solar, wind), H1/H2 per technology (METHODOLOGY 7.0.0); synthetic tests only; blocked until `prereg-v2`; H1 exploratory; region = GADM level 1. |
 | M2 | supply_gap | not_started | none yet | Awaiting the design command (OQ-121). |
 | M3 | adaptive_expansion | not_started | none yet | Awaiting the design command (OQ-122). |
 
@@ -130,6 +130,7 @@ The hook wrapper writes `.claude/doc-sync-events.jsonl` (local, untracked) at ev
 
 Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not blocking Session 3A; all must be resolved before Session 7A.
 
+- Session 4B (M1 by technology), closed on the code and documents side: M1 implemented by component with synthetic tests only (DEC-121 to DEC-124, METHODOLOGY 7.0.0). Open: the value verification of the 135 future `dis` products before `prereg-v2` (OQ-133; inventory of the 45 references in `docs/evidence/2015soc_acquisition/future_dis_references.csv`, no download; the 180 `dis` products match their manifests by sha256) and the fleet coverage by the F4 candidate cells (OQ-132). No real run; M2 not started.
 - Session 5A (M2): OQ-121 and M-M2-03, including the pending rules of H3.
 - Session 6A (M3): OQ-122 and M-M3-03, including the pending rules of H4 and H5.
 - Session 7A: consolidation and approval of the final rules of H1 to H5 in `prereg-v2`.
