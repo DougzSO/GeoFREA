@@ -1,7 +1,7 @@
 """Build the canonical GEM unit table of M1 from the pinned Global Integrated Power Tracker xlsx (M-M1-01, M-F1-06, OQ-120).
 
 Input : the xlsx pinned by `scripts/data/acquire_gem_trackers.py` (default `raw/gem/_global/<pinned name>`), sheet "Power facilities".
-Output: `GEOFREA_DATA_DIR/raw/gem_canonical/` with
+Output: `GEOFREA_DATA_DIR/raw/gem_canonical_v2/` (the operational table of M1) with
     gem_canonical_units.parquet               one row per GEM unit/phase of hydro, solar and wind in the configured countries, ALL statuses
     gem_canonical_units_cc_by.parquet         records classified CC-BY-4.0
     gem_canonical_units_cc_by_nc.parquet      records classified CC-BY-NC-4.0 (TransitionZero)
@@ -352,7 +352,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     if xlsx is None:
         raise GemCanonicalError(f"no pinned xlsx in {gem_dir}")
-    out = a.out or core_paths.fetched_raw("gem_canonical", "_global").parent
+    out = a.out or core_paths.fetched_raw("gem_canonical_v2", "_global").parent
     countries = {
         iso: c["gem_country_name"]
         for iso, c in load_countries(repo / "config" / "countries.yaml").items()
