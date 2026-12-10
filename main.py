@@ -761,6 +761,7 @@ def _build_phase_specs(
     def fleet_risk_run(context: PhaseContext):
         """M1 (M-M1-01 to M-M1-07): dimensionless, capacity-based hydro indicators from `delta_dis`; refused on real data before `prereg-v2`."""
         from geofrea.fleet_risk.config import load_config
+        from geofrea.fleet_risk.contracts import SCHEMA_VERSION as FLEET_RISK_SCHEMA_VERSION
         from geofrea.fleet_risk.inputs import run_country
 
         name = load_countries(COUNTRIES_YAML)[context.country_code].get("gem_country_name")
@@ -768,9 +769,13 @@ def _build_phase_specs(
             raise ValueError(f"{context.country_code}: countries.yaml has no gem_country_name")
         cfg = load_config(FLEET_RISK_YAML)
         result = run_country(
-            context.country_code, cfg=cfg, country_name=name, root=context.outputs_dir
+            context.country_code,
+            cfg=cfg,
+            country_name=name,
+            root=context.outputs_dir,
+            gadm_level0_sha256=load_countries(COUNTRIES_YAML)[context.country_code].get("gadm_level0_sha256"),
         )
-        context.register_artifact("fleet_risk", result.fleet_risk, "1.0")
+        context.register_artifact("fleet_risk", result.fleet_risk, FLEET_RISK_SCHEMA_VERSION)
         return result
 
     def climate_maps_run(context: PhaseContext) -> MapsSummary:

@@ -6,10 +6,10 @@ and are never set after a result is seen. Without a rule the phase reports the s
 Dimensions. `S_i` is dimensionless; `L_i = P_i max(0, -S_i)` is MW of capacity-equivalent exposure (not dimensionless, not generation lost);
 the dimensionless form is `l_i = w_i max(0, -S_i)` with `w_i = P_i / sum(P)`. Both are exposure indicators.
 
-H1 uses the cancellation index and the regional coherence `R` (see `regional_coherence`). The permutation null moves the hydrological signal among
-hydrological cells (all plants of a cell stay together, because they share one `delta_dis`); capacities and regions stay with the plants. The
-p-value is reported, and it decides H1 only when `P_VALUE_CONFIRMATORY` is true (see its comment). H2 is deterministic: a permutation of S among
-plants cannot tell concentration of the exposure from concentration of the capacity, so the benchmark is the capacity of the same plants.
+H1 is an exploratory, descriptive hypothesis (M-F7-14, DEC-115): it uses the signed regional sensitivities, the cancellation index and the regional
+coherence `R` (see `regional_coherence`) as descriptors of the pattern, with the 2/3 ensemble-agreement rule, and makes no test of statistical
+significance and reports no p-value. H2 is deterministic: a permutation of S among plants cannot tell concentration of the exposure from
+concentration of the capacity, so the benchmark is the capacity of the same plants.
 """
 
 from __future__ import annotations
@@ -28,11 +28,6 @@ from .hydro_metrics import (
     weighted_index,
 )
 
-# Whether the permutation p-value is part of the H1 decision. The null exchanges the signal among cells, which a spatially autocorrelated field
-# violates, so the test rejects far more often than `alpha` on a field with no regional organisation of the kind H1 claims (design diagnostic:
-# `docs/evidence/m1_power/`). While that holds the p-value is a descriptive statistic and `R` is reported as such.
-P_VALUE_CONFIRMATORY = False
-
 H1_ALTERNATIVES = {
     "min_region_plants": (3, 5),
     "min_region_capacity_share": (0.05, 0.10),
@@ -48,18 +43,14 @@ H2_ALTERNATIVES = {
 
 @dataclass(frozen=True)
 class H1Rule:
-    """Regions count only with `min_region_plants` plants and `min_region_capacity_share` of the capacity of the reliable plants of the country. H1
-    is supported when a region has a robust negative and another a robust positive sign (2/3 of the combinations agree, U-09), the cancellation index
-    is at least `min_cancellation` in 2/3 of the combinations and, when the p-value is confirmatory, the coherence beats the cell-permutation null
-    (one-sided p below `alpha`) in 2/3 of the combinations. The combinations share models: the 2/3 rule is an ensemble agreement rule, not a count of
-    independent observations."""
+    """Regions count only with `min_region_plants` plants and `min_region_capacity_share` of the capacity of the reliable plants of the country. The
+    descriptive criteria of H1 are met when a region has a robust negative and another a robust positive sign (2/3 of the combinations agree, U-09)
+    and the cancellation index is at least `min_cancellation` in 2/3 of the combinations. The combinations share models: the 2/3 rule is an
+    ensemble agreement rule, not a count of independent observations, and the criteria describe a pattern: they are not a test of significance."""
 
     min_region_plants: int
     min_region_capacity_share: float
     min_cancellation: float
-    alpha: float
-    n_perm: int
-    seed: int
 
 
 @dataclass(frozen=True)
@@ -72,11 +63,6 @@ class H2Rule:
     min_plants: int
     min_top_share: float
     min_excess_over_capacity: float
-
-
-def _validate(rule: H1Rule) -> None:
-    if not 0 < rule.alpha < 1 or rule.n_perm < 1:
-        raise ValueError("alpha must be in (0, 1) and n_perm positive")
 
 
 def region_matrix(
@@ -111,75 +97,30 @@ def regional_coherence(p: np.ndarray, s: np.ndarray, region: np.ndarray) -> floa
     )
 
 
-def _p_upper(obs: float, null: np.ndarray) -> float:
-    """One-sided permutation p-value with the +1 correction (never exactly zero)."""
-    return float((1 + np.sum(null >= obs)) / (1 + null.size))
-
-
-def _cell_index(cell: np.ndarray | None, n: int) -> tuple[np.ndarray, int]:
-    """Integer id of the hydrological cell of each plant; with no cell given every plant is its own cell."""
-    if cell is None:
-        return np.arange(n), n
-    _, inv = np.unique(np.asarray(cell).astype(str), return_inverse=True)
-    return inv, int(inv.max()) + 1 if n else 0
-
-
-def cell_permutation_pvalues(
-    p: np.ndarray,
-    s: np.ndarray,
-    region: np.ndarray,
-    cell: np.ndarray | None,
-    n_perm: int,
-    seed: int,
-) -> np.ndarray:
-    """One-sided p-value of `R` per combination under the null that moves the signal of a cell to another cell. Plants of a cell keep the same value
-    (they share one `delta_dis`); cells without a defined value do not move."""
-    p, s, region = np.asarray(p, float), np.asarray(s, float), np.asarray(region)
-    ncomb, n = s.shape
-    cid, ncell = _cell_index(cell, n)
-    onehot = (region[:, None] == np.unique(region)[None, :]).astype(float)  # plants x regions
-    rng = np.random.default_rng(seed)
-    pv = np.full(ncomb, np.nan)
-    for c in range(ncomb):
-        coh = regional_coherence(p, s[c], region)
-        if not np.isfinite(coh):
-            continue
-        val = np.full(ncell, np.nan)
-        val[cid] = s[c]  # plants of one cell hold one value
-        fin = np.flatnonzero(np.isfinite(val))
-        if fin.size < 2:
-            continue
-        perms = np.argsort(rng.random((n_perm, fin.size)), axis=1)  # one permutation per row
-        moved = np.tile(val, (n_perm, 1))
-        moved[:, fin] = val[fin][perms]
-        sp = np.nan_to_num(moved[:, cid], nan=0.0)  # plants of a cell without value carry nothing
-        gross = (np.abs(sp) * p).sum(axis=1)
-        with np.errstate(invalid="ignore", divide="ignore"):
-            null = np.abs((sp * p) @ onehot).sum(axis=1) / gross
-        pv[c] = _p_upper(coh, null[np.isfinite(null)])
-    return pv
-
-
-def _h1_decide(st: dict, rule: H1Rule, confirmatory: bool) -> dict:
+def _h1_decide(st: dict, rule: H1Rule) -> dict:
     elig = (st["n_in"] >= rule.min_region_plants) & (
         st["capacity_share"] >= rule.min_region_capacity_share
     )
-    sign = sign_agreement(st["s_region"][:, elig])[0] if elig.any() else np.zeros(0, int)
+    if int(elig.sum()) < 2:  # opposite signs need two regions at least
+        return {
+            "eligible_regions": st["regs"][elig],
+            "robust_sign": {},
+            "share_combinations_cancellation": float("nan"),
+            "robust_negative_and_positive": False,
+            "decision": "not_evaluable",
+            "reason": "fewer_than_two_eligible_regions",
+        }
+    sign = sign_agreement(st["s_region"][:, elig])[0]
     has_neg, has_pos = bool((sign == -1).any()), bool((sign == 1).any())
-    pv = st["p_values"]
-    voted = np.isfinite(pv)
-    share = float((pv[voted] < rule.alpha).mean()) if voted.any() else float("nan")
     c_obs = st["cancellation"]
     c_ok = np.isfinite(c_obs)
     share_c = float((c_obs[c_ok] >= rule.min_cancellation).mean()) if c_ok.any() else float("nan")
-    p_ok = (voted.any() and share >= MIN_SIGN_AGREEMENT) if confirmatory else True
     supported = bool(
-        has_neg and has_pos and share_c >= MIN_SIGN_AGREEMENT and p_ok
+        has_neg and has_pos and share_c >= MIN_SIGN_AGREEMENT
     )  # NaN share_c compares False
     return {
         "eligible_regions": st["regs"][elig],
         "robust_sign": dict(zip(st["regs"][elig].tolist(), sign.tolist(), strict=True)),
-        "share_combinations_significant": share,
         "share_combinations_cancellation": share_c,
         "robust_negative_and_positive": has_neg and has_pos,
         "decision": "supported" if supported else "not_supported",
@@ -187,22 +128,19 @@ def _h1_decide(st: dict, rule: H1Rule, confirmatory: bool) -> dict:
 
 
 def h1_statistics(
-    p: np.ndarray, s: np.ndarray, region: np.ndarray, cell: np.ndarray | None, rule: H1Rule | None
+    p: np.ndarray, s: np.ndarray, region: np.ndarray, total_capacity: float | None = None
 ) -> dict:
     p, s, region = np.asarray(p, float), np.asarray(s, float), np.asarray(region)
+    total = float(p.sum()) if total_capacity is None else float(total_capacity)
     regs, rm = region_matrix(p, s, region)
-    st = {
+    return {
         "regs": regs,
         "s_region": rm,
         "cancellation": np.array([cancellation_index(p, s[c], region) for c in range(s.shape[0])]),
         "coherence": np.array([regional_coherence(p, s[c], region) for c in range(s.shape[0])]),
-        "capacity_share": np.array([p[region == r].sum() for r in regs]) / p.sum(),
+        "capacity_share": np.array([p[region == r].sum() for r in regs]) / total,
         "n_in": np.array([(region == r).sum() for r in regs]),
     }
-    if rule is not None:
-        _validate(rule)
-        st["p_values"] = cell_permutation_pvalues(p, s, region, cell, rule.n_perm, rule.seed)
-    return st
 
 
 def evaluate_h1(
@@ -210,36 +148,30 @@ def evaluate_h1(
     s: np.ndarray,
     region: np.ndarray,
     rule: H1Rule | None,
-    cell: np.ndarray | None = None,
-    confirmatory: bool | None = None,
+    total_capacity: float | None = None,
 ) -> dict:
-    """H1 statistics per combination and, with a rule, the decision and its sensitivity to the alternative thresholds. `s` is combinations x plants."""
-    conf = P_VALUE_CONFIRMATORY if confirmatory is None else confirmatory
-    st = h1_statistics(p, s, region, cell, rule)
+    """H1 descriptors per combination and, with a rule, whether the descriptive criteria are met and their sensitivity to the alternative thresholds.
+    `s` is combinations x plants; `total_capacity` is the capacity of the whole population when `p` holds only part of it (the plants with a region), so that the
+    capacity share of a region is a share of the country's reliable capacity. No p-value and no significance statement (`evidential_status`: exploratory, descriptive)."""
+    st = h1_statistics(p, s, region, total_capacity)
     out: dict = {
         "regions": st["regs"],
         "s_region": st["s_region"],
         "cancellation": st["cancellation"],
         "coherence": st["coherence"],
         "capacity_share": st["capacity_share"],
+        "evidential_status": "exploratory_descriptive",
     }
     if rule is None:
         return {**out, "decision": "not_evaluated"}
-    main = _h1_decide(st, rule, conf)
+    main = _h1_decide(st, rule)
     alts = {}
     for n, sh, ca in itertools.product(*H1_ALTERNATIVES.values()):
         r = replace(rule, min_region_plants=n, min_region_capacity_share=sh, min_cancellation=ca)
-        alts[f"plants={n};share={sh};cancellation={ca}"] = _h1_decide(st, r, conf)["decision"]
+        alts[f"plants={n};share={sh};cancellation={ca}"] = _h1_decide(st, r)["decision"]
     verdicts = set(alts.values()) | {main["decision"]}
-    return {
-        **out,
-        **main,
-        "p_values": st["p_values"],
-        "p_value_role": "confirmatory" if conf else "descriptive",
-        "evidential_status": "confirmatory" if conf else "descriptive_not_confirmatory",
-        "alternatives": alts,
-        "classification": _classify(verdicts, main["decision"]),
-    }
+    cls = "not_evaluable" if verdicts == {"not_evaluable"} else _classify(verdicts, main["decision"])
+    return {**out, **main, "alternatives": alts, "classification": cls}
 
 
 def _classify(verdicts: set[str], main: str) -> str:

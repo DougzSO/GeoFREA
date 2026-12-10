@@ -46,6 +46,7 @@ from .hydro_metrics import (
 )
 from .hypotheses import H1Rule, H2Rule, evaluate_h1, evaluate_h2
 from .plants import load_hydro_plants
+from .regions import assign_regions
 from .sampling import KEY, assign_cells, plant_members
 from .spatial import BASIN_ID, CRS_M, association_inputs
 
@@ -263,10 +264,8 @@ def hypotheses(
     keep = rel.set_index("gem_unit_id").reindex(wide.columns)
     s = wide.to_numpy()
     p = keep["capacity_mw"].to_numpy()
+    has_region = keep["region"].notna().to_numpy()  # H1 uses only plants with a region: an unassigned plant is not a region
     region = keep["region"].fillna(UNKNOWN_REGION).to_numpy()
-    cell = (
-        keep["cell_lat"].round(6).astype(str) + "_" + keep["cell_lon"].round(6).astype(str)
-    ).to_numpy()
     if s.size == 0:
         return {
             "h1": {"decision": "not_supported", "reason": "no reliable plant"},
@@ -286,7 +285,23 @@ def hypotheses(
 
     return {
         "combinations": [list(map(str, i)) for i in wide.index],
-        "h1": clean(evaluate_h1(p, s, region, h1, cell)),
+        "h1": {
+            **(
+                clean(
+                    evaluate_h1(
+                        p[has_region],
+                        s[:, has_region],
+                        region[has_region],
+                        h1,
+                        total_capacity=float(p.sum()),
+                    )
+                )
+                if has_region.any()
+                else {"decision": "not_evaluable", "reason": "no plant with a region"}
+            ),
+            "n_reliable_without_region": int((~has_region).sum()),
+            "capacity_share_without_region": float(p[~has_region].sum() / p.sum()),
+        },
         "h2": clean(evaluate_h2(p, s, region, h2)),
     }
 
@@ -304,11 +319,26 @@ def build_fleet_risk(
     h1_rule: H1Rule | None = None,
     h2_rule: H2Rule | None = None,
     root: Path | None = None,
+    region_polygons: gpd.GeoDataFrame | None = None,
+    synthetic_gem_label_regions: bool = False,
 ) -> FleetRiskSummary:
-    """Write the tables of one country. `max_distance_m` and the rules come from the pre-registered configuration; none has a default value."""
+    """Write the tables of one country. `max_distance_m` and the rules come from the pre-registered configuration; none has a default value.
+    The region of a plant is the GADM unit (`region_polygons`, DEC-117). `synthetic_gem_label_regions` is an explicit test mode for fixtures built on GEM labels."""
     plants, load = load_hydro_plants(units, iso, country_name)
     if plants.empty:
         raise FleetRiskError(f"{iso}: no hydro plant after the filters ({load.model_dump()})")
+    if synthetic_gem_label_regions and region_polygons is not None:
+        raise FleetRiskError("synthetic_gem_label_regions and region_polygons are mutually exclusive")
+    if region_polygons is not None:
+        plants = assign_regions(plants, region_polygons)
+    elif synthetic_gem_label_regions:
+        # Test and synthetic worlds only, never reached by `run_country`: the GEM label stands in for the region, and the status says so.
+        plants["region_gem"], plants["region_gid"] = plants["region"], None
+        plants["region_status"] = "gem_label"
+    else:
+        raise FleetRiskError(
+            f"{iso}: no GADM region polygons (DEC-117); the GEM label is never an operational region source"
+        )
     plants = classify_plants(
         plants,
         reaches,

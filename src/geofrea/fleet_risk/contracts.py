@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"  # 1.1: `PlantRow` gains region_gid, region_status, region_gem; `region` is the GADM unit (DEC-117)
 PHASE = "fleet_risk"
 INDICATOR = "sensitivity_proportional_discharge"  # S_i = delta_dis_i - 1 (OQ-119 option A)
 TECH_HYDRO = "hydro"
@@ -41,9 +41,10 @@ class PlantRow(BaseModel):
     country: str
     gem_unit_id: str
     plant_name: str | None = None
-    region: str | None = (
-        None  # GEM subnational unit; None is a region of its own ("unknown"), never merged
-    )
+    region: str | None = None  # GADM unit of the plant (DEC-117); None when `region_status` is not `assigned`
+    region_gid: str | None = None
+    region_status: str = "assigned"  # assigned | unassigned | ambiguous (never guessed)
+    region_gem: str | None = None  # GEM `subnational_unit`, the original attribute kept for comparison
     hydro_typology: str
     status: str
     capacity_mw: float

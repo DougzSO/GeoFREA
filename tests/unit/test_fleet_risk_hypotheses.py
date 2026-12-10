@@ -24,9 +24,6 @@ RULE1 = HY.H1Rule(
     min_region_plants=3,
     min_region_capacity_share=0.1,
     min_cancellation=0.1,
-    alpha=0.05,
-    n_perm=199,
-    seed=7,
 )
 
 
@@ -47,14 +44,13 @@ def test_h1_without_a_rule_reports_statistics_and_no_decision():
     assert np.allclose(out["s_region"], [[-0.3, 0.2]] * NCOMB)
 
 
-def test_h1_supported_when_regions_have_opposite_robust_signs_and_coherence_beats_the_null():
+def test_h1_criteria_met_when_regions_have_opposite_robust_signs_and_cancel():
     p, s, r = _world(-0.3, 0.2)
-    out = HY.evaluate_h1(p, s, r, RULE1, confirmatory=True)
+    out = HY.evaluate_h1(p, s, r, RULE1)
     assert out["decision"] == "supported" and out["robust_negative_and_positive"]
     assert out["robust_sign"] == {"A": -1, "B": 1}
-    assert (
-        np.all(out["p_values"] <= 1 / 100 + 1e-9) and out["share_combinations_cancellation"] == 1.0
-    )
+    assert out["share_combinations_cancellation"] == 1.0
+    assert "p_values" not in out and out["evidential_status"] == "exploratory_descriptive"
 
 
 @pytest.mark.parametrize(
@@ -78,21 +74,19 @@ def test_h1_not_supported_when_plants_offset_inside_each_region():
 
 def test_h1_rule_numbers_change_the_decision_and_regions_below_the_minimum_do_not_count():
     p, s, r = _world(-0.3, 0.2)
-    high_floor = HY.H1Rule(3, 0.1, 0.95, 0.05, 99, 7)  # cancellation is 0.8: below the floor
+    high_floor = HY.H1Rule(3, 0.1, 0.95)  # cancellation is 0.8: below the floor
     assert HY.evaluate_h1(p, s, r, high_floor)["decision"] == "not_supported"
-    too_big = HY.H1Rule(13, 0.1, 0.1, 0.05, 99, 7)  # no region has 13 plants
+    too_big = HY.H1Rule(13, 0.1, 0.1)  # no region has 13 plants
     out = HY.evaluate_h1(p, s, r, too_big)
-    assert out["decision"] == "not_supported" and len(out["eligible_regions"]) == 0
+    assert out["decision"] == "not_evaluable" and len(out["eligible_regions"]) == 0
 
 
-def test_h1_is_reproducible_with_the_seed_and_validates_the_rule():
+def test_h1_is_deterministic_and_has_no_p_value():
     p, s, r = _world(-0.3, 0.2)
-    rng = np.random.default_rng(3)
-    s = s + rng.normal(0, 0.05, s.shape)
+    s = s + np.random.default_rng(3).normal(0, 0.05, s.shape)
     a, b = HY.evaluate_h1(p, s, r, RULE1), HY.evaluate_h1(p, s, r, RULE1)
-    assert np.array_equal(a["p_values"], b["p_values"])
-    with pytest.raises(ValueError):
-        HY.evaluate_h1(p, s, r, HY.H1Rule(3, 0.1, 0.1, 1.5, 99, 7))
+    assert a["decision"] == b["decision"] and np.array_equal(a["coherence"], b["coherence"])
+    assert not {"p_values", "p_value_role"} & set(a)
 
 
 RULE2 = HY.H2Rule(top_fraction=0.1, min_plants=10, min_top_share=0.5, min_excess_over_capacity=0.1)
@@ -163,25 +157,6 @@ def test_h2_rule_numbers_move_the_decision_and_the_fraction_is_validated():
         HY.evaluate_h2(p, s, r, HY.H2Rule(1.5, 10, 0.5, 0.1))
 
 
-def test_cell_permutation_keeps_the_plants_of_a_cell_together():
-    p, s, r = _world(-0.3, 0.2)
-    cell = np.array(["a"] * 12 + ["b"] * 12)  # one hydrological cell per region
-    by_plant = HY.cell_permutation_pvalues(p, s, r, None, 99, 1)
-    by_cell = HY.cell_permutation_pvalues(p, s, r, cell, 99, 1)
-    assert np.all(by_plant <= 0.02)  # plants treated as independent: "significant"
-    assert np.all(by_cell == 1.0)  # two cells swap and R cannot change: no evidence from two cells
-
-
-def test_the_p_value_is_descriptive_unless_made_confirmatory():
-    p, s, r = _world(-0.3, 0.2)
-    cell = np.array(["a"] * 12 + ["b"] * 12)
-    out = HY.evaluate_h1(p, s, r, RULE1, cell=cell)
-    assert out["p_value_role"] == "descriptive" and out["decision"] == "supported"
-    assert out["evidential_status"] == "descriptive_not_confirmatory"
-    conf = HY.evaluate_h1(p, s, r, RULE1, cell=cell, confirmatory=True)
-    assert conf["p_value_role"] == "confirmatory" and conf["decision"] == "not_supported"
-
-
 def test_h1_is_threshold_sensitive_when_the_alternatives_disagree():
     n = 6
     p = np.full(2 * n, 100.0)
@@ -191,12 +166,10 @@ def test_h1_is_threshold_sensitive_when_the_alternatives_disagree():
         -0.3,
         0.05,
     )  # cancellation 1 - 0.25/0.75 .. = 0.667 for gross 1.8/0.3 ... see below
-    rule = HY.H1Rule(5, 0.05, 0.20, 0.05, 49, 1)
+    rule = HY.H1Rule(5, 0.05, 0.20)
     out = HY.evaluate_h1(p, s, r, rule)
     assert out["decision"] == "supported" and out["classification"] == "robust_supported"
-    big = HY.H1Rule(
-        5, 0.05, 0.70, 0.05, 49, 1
-    )  # the alternatives 0.10 / 0.20 now supported, main is not
+    big = HY.H1Rule(5, 0.05, 0.70)  # the alternatives 0.10 / 0.20 now supported, main is not
     assert HY.evaluate_h1(p, s, r, big)["classification"] == "threshold_sensitive"
 
 
@@ -220,3 +193,13 @@ def test_h2_classification_flags_threshold_sensitivity():
         and len(out["alternatives"]) == 16
         and out["classification"] == "threshold_sensitive"
     )
+
+
+def test_the_capacity_share_of_a_region_is_a_share_of_the_whole_population():
+    p, s, r = _world(-0.3, 0.2)  # two regions of 1,200 MW each: 50% of the capacity
+    full = HY.evaluate_h1(p, s, r, RULE1)
+    assert np.allclose(full["capacity_share"], 0.5)
+    part = HY.evaluate_h1(p, s, r, RULE1, total_capacity=4800.0)  # the plants without a region hold the other 2,400 MW
+    assert np.allclose(part["capacity_share"], 0.25)
+    strict = HY.H1Rule(3, 0.30, 0.1)
+    assert HY.evaluate_h1(p, s, r, strict, total_capacity=4800.0)["decision"] == "not_evaluable"

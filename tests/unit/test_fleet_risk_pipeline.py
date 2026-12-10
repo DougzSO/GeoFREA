@@ -159,6 +159,8 @@ def _build(tmp_path, units, reaches, basins, hydrology, **kw):
         "candidate_radius_m": RADIUS,
         "root": tmp_path,
     }
+    if "region_polygons" not in kw:
+        args["synthetic_gem_label_regions"] = True  # explicit test mode: the worlds below carry GEM labels
     args.update(kw)
     return P.build_fleet_risk("AAA", **args)
 
@@ -382,6 +384,16 @@ def disk_world(tmp_path, units, reaches, basins, hydrology, monkeypatch):
     with zipfile.ZipFile(zdir / "hybas_xx_lev01-12_v1c.zip", "w") as z:
         for f in shp_dir.iterdir():
             z.write(f, f.name)
+    gdir = raw / "gadm" / "AAA" / "gadm41_AAA_shp"
+    gdir.mkdir(parents=True)
+    gpd.GeoDataFrame({"GID_0": ["AAA"]}, geometry=[box(10.0, 0.0, 12.0, 1.0)], crs=4326).to_file(
+        gdir / "gadm41_AAA_0.shp"
+    )
+    gpd.GeoDataFrame(
+        {"GID_1": ["AAA.1_1", "AAA.2_1"], "NAME_1": ["West", "East"]},
+        geometry=[box(10.0, 0.0, 10.25, 1.0), box(10.25, 0.0, 12.0, 1.0)],
+        crs=4326,
+    ).to_file(gdir / "gadm41_AAA_1.shp")
     cdir = raw / IN.CANONICAL_DIR
     cdir.mkdir(parents=True)
     units.to_parquet(cdir / "gem_canonical_units.parquet")
@@ -389,6 +401,12 @@ def disk_world(tmp_path, units, reaches, basins, hydrology, monkeypatch):
     tp.parent.mkdir(parents=True)
     hydrology.to_parquet(tp)
     return raw, out
+
+
+def _level0_sha(raw) -> str:
+    from geofrea.fleet_risk.regions import _sha256
+
+    return _sha256(raw / "gadm" / "AAA" / "gadm41_AAA_shp" / "gadm41_AAA_0.shp")
 
 
 def test_run_country_reads_the_files_and_applies_the_registered_configuration(disk_world):
@@ -400,9 +418,17 @@ def test_run_country_reads_the_files_and_applies_the_registered_configuration(di
         max_distance_m={"AAA": LIMIT},
         candidate_radius_m={"AAA": RADIUS},
         hydrosheds_region={"AAA": "xx"},
+        region_gadm_level=1,
     )
-    s = IN.run_country("AAA", cfg=cfg, country_name="Aland", root=out, raw=raw)
+    s = IN.run_country(
+        "AAA", cfg=cfg, country_name="Aland", root=out, raw=raw, gadm_level0_sha256=_level0_sha(raw)
+    )
     assert (s.n_reliable, s.n_approximate, s.n_unassociated) == (4, 1, 2)
+    plants = pd.read_parquet(out / "AAA" / "fleet_risk" / "data" / "fleet_risk_plants_AAA.parquet")
+    byid = plants.set_index("gem_unit_id")
+    assert byid.loc["u1", "region"] == "West" and byid.loc["u1", "region_gem"] == "west"
+    assert byid.loc["u2", "region"] == "East" and byid.loc["u2", "region_gem"] == "east"
+    assert byid.loc["u3", "region_status"] == "ambiguous" and pd.isna(byid.loc["u3", "region"])
     assert s.max_distance_m == LIMIT and (s.h1_decision, s.h2_decision) == (
         "not_evaluated",
         "not_evaluated",
@@ -431,19 +457,19 @@ def test_a_registered_rule_gives_a_decision_and_the_default_registers_nothing(di
     cfg = FleetRiskConfig(
         max_distance_m={"AAA": LIMIT},
         hydrosheds_region={"AAA": "xx"},
+        region_gadm_level=1,
         h1=FleetRiskH1(
             min_region_plants=1,
             min_region_capacity_share=0.01,
             min_cancellation=0.1,
-            alpha=0.05,
-            n_perm=49,
-            seed=1,
         ),
         h2=FleetRiskH2(
             top_fraction=0.5, min_plants=1, min_top_share=0.5, min_excess_over_capacity=0.0
         ),
     )
-    s = IN.run_country("AAA", cfg=cfg, country_name="Aland", root=out, raw=raw)
+    s = IN.run_country(
+        "AAA", cfg=cfg, country_name="Aland", root=out, raw=raw, gadm_level0_sha256=_level0_sha(raw)
+    )
     assert s.h1_decision in {"supported", "not_supported"} and s.h2_decision in {
         "supported",
         "not_supported",
@@ -463,9 +489,6 @@ def test_the_registered_file_holds_the_approved_values_and_missing_means_empty(t
         "min_region_plants": 5,
         "min_region_capacity_share": 0.05,
         "min_cancellation": 0.20,
-        "alpha": 0.05,
-        "n_perm": 999,
-        "seed": 20261209,
     }
     assert cfg.h2.model_dump() == {
         "top_fraction": 0.20,
@@ -478,3 +501,119 @@ def test_the_registered_file_holds_the_approved_values_and_missing_means_empty(t
     f.write_text("max_distance_m: {BRA: 1200.0}\nunknown_key: 1\n", encoding="utf-8")
     with pytest.raises(Exception, match="unknown_key|extra"):
         load_config(f)  # a misspelt key is an error, not a silent default
+
+
+def test_run_country_refuses_a_missing_region_level_or_an_unverifiable_gadm_set(disk_world):
+    from geofrea.fleet_risk import inputs as IN
+    from geofrea.fleet_risk.config import FleetRiskConfig
+    from geofrea.fleet_risk.regions import RegionSourceError
+
+    raw, out = disk_world
+    base = {"max_distance_m": {"AAA": LIMIT}, "hydrosheds_region": {"AAA": "xx"}}
+    with pytest.raises(P.FleetRiskError, match="region_gadm_level"):
+        IN.run_country(
+            "AAA", cfg=FleetRiskConfig(**base), country_name="Aland", root=out, raw=raw
+        )
+    cfg = FleetRiskConfig(**base, region_gadm_level=1)
+    with pytest.raises(RegionSourceError, match="no recorded gadm_level0_sha256"):
+        IN.run_country("AAA", cfg=cfg, country_name="Aland", root=out, raw=raw)
+    with pytest.raises(RegionSourceError, match="has sha256"):
+        IN.run_country(
+            "AAA", cfg=cfg, country_name="Aland", root=out, raw=raw, gadm_level0_sha256="0" * 64
+        )
+
+
+def test_the_gem_label_is_kept_and_a_point_outside_every_polygon_is_not_guessed():
+    from geofrea.fleet_risk.regions import assign_regions
+
+    poly = gpd.GeoDataFrame(
+        {"region_gid": ["a", "b"], "region": ["North", "South"]},
+        geometry=[box(0, 1, 2, 2), box(0, 0, 2, 1)],
+        crs=4326,
+    )
+    pl = pd.DataFrame(
+        {
+            "region": ["gem-x", "gem-y", "gem-z", "gem-w"],
+            "lat": [1.5, 0.5, 5.0, 1.0],  # inside North, inside South, outside, on the shared boundary
+            "lon": [1.0, 1.0, 1.0, 1.0],
+            "location_accuracy": ["exact", "exact", "exact", "exact"],
+        }
+    )
+    out = assign_regions(pl, poly)
+    assert out["region"].tolist()[:2] == ["North", "South"] and pd.isna(out.loc[2, "region"])
+    assert out["region_status"].tolist() == ["assigned", "assigned", "unassigned", "ambiguous"]
+    assert out["region_gem"].tolist() == ["gem-x", "gem-y", "gem-z", "gem-w"]
+    twin = gpd.GeoDataFrame(  # one name drawn in two polygons that touch: the point on their boundary is in that region
+        {"region_gid": ["x1", "x2"], "region": ["Same", "Same"]},
+        geometry=[box(0, 0, 1, 1), box(1, 0, 2, 1)],
+        crs=4326,
+    )
+    on_edge = pd.DataFrame(
+        {"region": ["g"], "lat": [0.5], "lon": [1.0], "location_accuracy": ["exact"]}
+    )
+    got = assign_regions(on_edge, twin)
+    assert got.loc[0, "region"] == "Same" and got.loc[0, "region_status"] == "assigned"
+    approx = pl.assign(location_accuracy="approximate")
+    assert (assign_regions(approx, poly)["region_status"] == "unassigned").all()
+
+
+def test_h1_leaves_out_the_plants_without_a_region_and_reports_how_much():
+    n = 12
+    rel = pd.DataFrame(
+        {
+            "gem_unit_id": [f"p{i}" for i in range(n + 2)],
+            "capacity_mw": [100.0] * (n + 2),
+            "region": ["A"] * (n // 2) + ["B"] * (n // 2) + [None, None],
+            "association": ["reliable"] * (n + 2),
+        }
+    )
+    key = list(P.KEY)
+    combos = pd.DataFrame([dict(zip(key, ("g", "c", f"s{k}"), strict=True)) for k in range(3)])
+    mv = combos.merge(rel[["gem_unit_id"]], how="cross")
+    mv["s"] = np.where(mv["gem_unit_id"].isin([f"p{i}" for i in range(n // 2)]), -0.3, 0.2)
+    rule = P.H1Rule(3, 0.1, 0.1)
+    out = P.hypotheses(rel, mv, rule, None)["h1"]
+    assert out["n_reliable_without_region"] == 2
+    assert np.isclose(out["capacity_share_without_region"], 2 / 14)
+    assert out["eligible_regions"] is not None and out["decision"] in {"supported", "not_supported"}
+
+
+def test_h1_is_not_evaluable_with_fewer_than_two_eligible_regions():
+    from geofrea.fleet_risk import hypotheses as HY
+
+    p, s = np.full(12, 100.0), np.full((3, 12), -0.2)
+    out = HY.evaluate_h1(p, s, np.array(["only"] * 12), HY.H1Rule(3, 0.1, 0.1))
+    assert out["decision"] == "not_evaluable" and out["classification"] == "not_evaluable"
+
+
+# ---- region source: GADM is required, the GEM label is an explicit test mode (DEC-117) ----------------------------------------------------
+
+
+def test_build_without_polygons_and_without_the_test_mode_is_refused(tmp_path, units, reaches, basins, hydrology):
+    with pytest.raises(P.FleetRiskError, match="no GADM region polygons"):
+        _build(tmp_path, units, reaches, basins, hydrology, synthetic_gem_label_regions=False)
+    assert not (tmp_path / "AAA").exists()  # nothing written
+
+
+def test_the_gem_test_mode_and_polygons_cannot_be_combined(tmp_path, units, reaches, basins, hydrology):
+    poly = gpd.GeoDataFrame({"region_gid": ["A.1_1"], "region": ["West"]}, geometry=[box(-1, -1, 1, 1)], crs=4326)
+    with pytest.raises(P.FleetRiskError, match="mutually exclusive"):
+        _build(tmp_path, units, reaches, basins, hydrology, region_polygons=poly, synthetic_gem_label_regions=True)
+
+
+def test_the_test_mode_is_marked_in_the_table_and_the_schema_version_is_declared(tmp_path, units, reaches, basins, hydrology):
+    from geofrea.core.tables import read_schema_version
+    from geofrea.fleet_risk.contracts import SCHEMA_VERSION
+
+    _build(tmp_path, units, reaches, basins, hydrology)
+    path = tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_plants_AAA.parquet"
+    assert set(pd.read_parquet(path)["region_status"]) == {"gem_label"}
+    assert read_schema_version(path) == SCHEMA_VERSION == "1.1"
+
+
+def test_run_country_never_uses_the_gem_test_mode():
+    import inspect
+
+    from geofrea.fleet_risk import inputs as IN
+
+    assert "synthetic_gem_label_regions" not in inspect.getsource(IN)

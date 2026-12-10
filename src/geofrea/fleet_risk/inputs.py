@@ -19,6 +19,7 @@ from .config import FleetRiskConfig
 from .hypotheses import H1Rule, H2Rule
 from .pipeline import FleetRiskError, FleetRiskSummary, build_fleet_risk
 from .plants import load_hydro_plants, read_units
+from .regions import read_region_polygons
 
 CANONICAL_DIR = (
     "gem_canonical_v2"  # the table with the licence enriched by `Other IDs (unit/phase)` (OQ-120)
@@ -71,13 +72,19 @@ def run_country(
     country_name: str,
     root: Path | None = None,
     raw: Path | None = None,
+    gadm_level0_sha256: str | None = None,
 ) -> FleetRiskSummary:
     """Run M1 for one country from the files and the registered configuration."""
     if iso not in cfg.max_distance_m:
         raise FleetRiskError(
             f"{iso}: no association limit in fleet_risk.yaml max_distance_m (the limit is registered after the independent verification)"
         )
+    if cfg.region_gadm_level is None:
+        raise FleetRiskError(
+            "fleet_risk.yaml has no region_gadm_level (the region of a plant is the GADM unit, DEC-117)"
+        )
     raw = raw or core_paths.fetched_raw("gem", "").parent
+    polygons = read_region_polygons(iso, raw, cfg.region_gadm_level, gadm_level0_sha256)
     units = read_units(raw / CANONICAL_DIR)
     plants, _ = load_hydro_plants(units, iso, country_name)
     if plants.empty:
@@ -98,4 +105,5 @@ def run_country(
         h1_rule=h1,
         h2_rule=h2,
         root=root,
+        region_polygons=polygons,
     )

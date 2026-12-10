@@ -20,9 +20,6 @@ class FleetRiskH1(BaseModel):
     min_region_plants: int
     min_region_capacity_share: float
     min_cancellation: float
-    alpha: float
-    n_perm: int
-    seed: int
 
 
 class FleetRiskH2(BaseModel):
@@ -46,6 +43,7 @@ class FleetRiskConfig(BaseModel):
     hydrosheds_region: dict[
         str, str
     ] = {}  # HydroSHEDS continental code of the country (sa, as, eu, ...)
+    region_gadm_level: int | None = None  # GADM administrative level that gives the region of a plant (DEC-117); the same for every country
     h1: FleetRiskH1 | None = None
     h2: FleetRiskH2 | None = None
 
