@@ -26,8 +26,8 @@ LAYERS = (
     "climate_forcing",
     "climate_forcing_v2",
     "hydrology_forcing",
-    "fleet_risk",
     "technical_potential",
+    "fleet_risk",  # M1 reads the F5 wind kernel and the curve loader (D-A1), so it follows technical_potential
     "lcoe_modeling",
     "external_validation",
     "overview",

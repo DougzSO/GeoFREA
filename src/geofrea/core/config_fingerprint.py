@@ -86,8 +86,16 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
     "hazard_context": _scope(experiments=["gcm_ensemble", "hazard_indicators"]),
     # the ensemble, the windows and the soc of the phase are constants of `hydrology_forcing.contracts` (code fingerprint); no file key is read
     "hydrology_forcing": _scope(),
-    # M1: the association limits, the radius and the H1 / H2 rules (`config/fleet_risk.yaml`) and the GEM country name
-    "fleet_risk": _scope(fleet_risk=[WHOLE], countries=[_ISO]),
+    # M1: the association limits, the radius and the H1 / H2 rules (`config/fleet_risk.yaml`), the GEM country name, and for the solar and wind
+    # components the parameters F5 reads (`gamma`, `eta_loss`, `hub_height_m`) with the registry entry and the reference curve of the two technologies
+    "fleet_risk": _scope(
+        fleet_risk=[WHOLE],
+        countries=[_ISO],
+        technologies=["solar", "wind"],
+        parameters=[f"countries.{_ISO}"],
+        settings=["wind_cf_integral"],
+        turbines=[WHOLE],
+    ),
     "climate_maps": _scope(settings=["figures"]),
     "technical_potential": _scope(
         technologies=[WHOLE],

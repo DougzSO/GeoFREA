@@ -66,8 +66,7 @@ def units() -> pd.DataFrame:
             10.1015,
             0.21,
             60,
-            country_iso3=None,
-            is_binational=True,
+            is_binational=True,  # GEM assigns the unit to Aland and gives Aland's share: it enters with 60 MW
             hydro_country_1="Neverland",
             hydro_country_2="Aland",
             hydro_capacity_1_mw=100.0,
@@ -87,7 +86,9 @@ def units() -> pd.DataFrame:
         ),
         _unit("u9", 10.1, 0.2, 10, license_record="unassigned"),
         _unit("u10", np.nan, np.nan, 10),
-        _unit("u11", 10.1, 0.2, 10, in_m1_scope=False),
+        _unit("u11", 10.1, 0.2, 10, status="construction"),
+        _unit("u14", 10.1, 0.2, 200, hydro_typology="pumped_storage"),
+        _unit("u15", 10.1, 0.2, 30, status="announced", hydro_typology="reservoir"),
         _unit("u12", 10.1, 0.2, 10, tech="solar"),
         _unit("u13", 10.1, 0.2, 10, country_iso3="BBB"),
     ]
@@ -168,30 +169,32 @@ def _build(tmp_path, units, reaches, basins, hydrology, **kw):
 # ---- plants ----------------------------------------------------------------------------------------------------------------------------
 
 
-def test_filters_binational_share_licence_coordinates_and_scope(units):
-    out, info = PL.load_hydro_plants(units, "AAA", "Aland")
-    assert sorted(out["gem_unit_id"]) == ["u1", "u2", "u3", "u4", "u5", "u6", "u7"]
-    assert (
-        out.set_index("gem_unit_id").loc["u7", "capacity_mw"] == 60.0
-    )  # the share of Aland, never the 100 MW of the other country
-    assert info.n_candidates == 10 and info.n_loaded == 7
-    assert (
-        info.dropped_no_coordinates,
-        info.dropped_zero_share,
-        info.dropped_unassigned_licence,
-    ) == (1, 1, 1)
+def test_split_keeps_operating_plants_and_sets_the_rest_apart(units):
+    sp = PL.split_units(units, "AAA", "Aland", "hydro")
+    assert sorted(sp.plants["gem_unit_id"]) == ["u1", "u2", "u3", "u4", "u5", "u6", "u7"]
+    assert sp.plants.set_index("gem_unit_id").loc["u7", "capacity_mw"] == 60.0  # the share of Aland, never the 100 MW of the other country
+    info = sp.load
+    assert (info.n_candidates, info.n_operating, info.n_loaded) == (13, 8, 7)  # u10 is operating but has no coordinates
+    assert (info.dropped_no_coordinates, info.dropped_unassigned_licence) == (1, 1)
+    assert np.isclose(info.capacity_operating_mw, 710.0) and np.isclose(info.capacity_no_coordinates_mw, 10.0)
+    assert sorted(sp.non_operating["gem_unit_id"]) == ["u11", "u15"]  # status is the only criterion (DEC-122)
+    ex = sp.excluded.set_index("gem_unit_id")
+    assert ex.loc["u14", "exclusion_reason"] == "pumped_storage" and ex.loc["u14", "capacity_mw"] == 200.0
+    assert ex.loc["u8", "exclusion_reason"] == "binational_unallocated" and ex.loc["u8", "capacity_mw"] == 90.0
+    assert ex.loc["u8", "hydro_capacity_1_mw"] == 90.0 and ex.loc["u8", "hydro_country_1"] == "Neverland"  # original attributes kept
+    assert "u14" not in set(sp.plants["gem_unit_id"]) and "u8" not in set(sp.plants["gem_unit_id"])
 
 
 def test_missing_columns_stop_the_load(units):
     with pytest.raises(PL.PlantsError):
-        PL.load_hydro_plants(units.drop(columns=["license_record"]), "AAA", "Aland")
+        PL.split_units(units.drop(columns=["license_record"]), "AAA", "Aland", "hydro")
 
 
 # ---- cells ------------------------------------------------------------------------------------------------------------------------------
 
 
 def test_a_plant_takes_the_cell_that_contains_it_and_none_outside_the_grid(units, hydrology):
-    pl, _ = PL.load_hydro_plants(units, "AAA", "Aland")
+    pl = PL.split_units(units, "AAA", "Aland", "hydro").plants
     pl = SM.assign_cells(pl, hydrology).set_index("gem_unit_id")
     assert (pl.loc["u1", "cell_lat"], pl.loc["u1", "cell_lon"]) == (0.25, 10.25)
     assert (pl.loc["u2", "cell_lat"], pl.loc["u2", "cell_lon"]) == (0.25, 10.75)
@@ -199,7 +202,7 @@ def test_a_plant_takes_the_cell_that_contains_it_and_none_outside_the_grid(units
 
 
 def test_flags_decide_the_value_and_missing_is_never_filled(units, hydrology):
-    pl, _ = PL.load_hydro_plants(units, "AAA", "Aland")
+    pl = PL.split_units(units, "AAA", "Aland", "hydro").plants
     pl["association"] = "reliable"
     m = SM.plant_members(SM.assign_cells(pl, hydrology), hydrology)
     assert len(m) == 7 * 18
@@ -213,7 +216,7 @@ def test_flags_decide_the_value_and_missing_is_never_filled(units, hydrology):
 
 
 def test_association_inputs_count_basins_within_the_limit(units, reaches, basins):
-    pl, _ = PL.load_hydro_plants(units, "AAA", "Aland")
+    pl = PL.split_units(units, "AAA", "Aland", "hydro").plants
     sp = SP.association_inputs(
         pl, reaches, basins, max_distance_m=LIMIT, candidate_radius_m=RADIUS
     ).set_index("gem_unit_id")
@@ -232,9 +235,8 @@ def test_association_inputs_count_basins_within_the_limit(units, reaches, basins
 
 def test_classes_and_coverage(tmp_path, units, reaches, basins, hydrology):
     s = _build(tmp_path, units, reaches, basins, hydrology)
-    pl = pd.read_parquet(
-        tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_plants_AAA.parquet"
-    ).set_index("gem_unit_id")
+    pl = pd.read_parquet(tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_plants_AAA.parquet")
+    pl = pl[pl["technology"].eq("hydro")].set_index("gem_unit_id")
     assert pl["association"].to_dict() == {
         "u1": "reliable",
         "u2": "reliable",
@@ -244,20 +246,27 @@ def test_classes_and_coverage(tmp_path, units, reaches, basins, hydrology):
         "u6": "reliable",
         "u7": "reliable",
     }
-    cov = pd.read_parquet(
-        tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_coverage_AAA.parquet"
-    ).set_index("association")
-    assert cov.loc["reliable", "n"] == 4 and cov.loc["reliable", "capacity_mw"] == 500.0
-    assert (
-        cov.loc["approximate", "capacity_mw"] == 80.0
-        and cov.loc["unassociated", "capacity_mw"] == 120.0
-    )
-    assert np.isclose(cov["share_capacity"].sum(), 1.0) and cov["capacity_total_mw"].eq(700.0).all()
-    assert s.n_reliable == 4 and np.isclose(s.capacity_reliable_share, 500 / 700)
-    assert (s.h1_decision, s.h2_decision) == (
-        "not_evaluated",
-        "not_evaluated",
-    )  # no rule, no decision
+    assert pl["eligibility"].to_dict() == {
+        "u1": "eligible",
+        "u2": "eligible",
+        "u3": "association_unassociated",
+        "u4": "association_approximate",
+        "u5": "association_unassociated",
+        "u6": "no_defined_sensitivity",  # reliable association, but outside the grid of the hydrology table: no S
+        "u7": "eligible",
+    }
+    cov = pd.read_parquet(tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_coverage_AAA.parquet")
+    cov = cov[cov["technology"].eq("hydro")].set_index("coverage_class")
+    assert cov.loc["eligible", "n"] == 3 and cov.loc["eligible", "capacity_mw"] == 460.0
+    assert cov.loc["association_approximate", "capacity_mw"] == 80.0 and cov.loc["association_unassociated", "capacity_mw"] == 120.0
+    assert cov.loc["no_defined_sensitivity", "capacity_mw"] == 40.0
+    assert (cov.loc["no_coordinates", "n"], cov.loc["no_coordinates", "capacity_mw"]) == (1, 10.0)  # u10, operating, no coordinates
+    assert cov.loc["no_registered_association_limit", "n"] == 0  # empty classes are shown
+    assert np.isclose(cov["share_capacity"].sum(), 1.0) and np.isclose(cov["share_n"].sum(), 1.0)
+    assert cov["capacity_total_mw"].eq(710.0).all() and cov["n_total"].eq(8).all()  # binational, pumped storage and non-operating units are not in it
+    hydro = {c.technology: c for c in s.components}["hydro"]
+    assert (hydro.n_operating, hydro.n_eligible) == (8, 3) and np.isclose(hydro.capacity_eligible_share, 460 / 710)
+    assert (hydro.h1_decision, hydro.h2_decision) == ("not_evaluated", "not_evaluated")  # no rule, no decision
 
 
 def test_country_and_region_indicators_by_hand(tmp_path, units, reaches, basins, hydrology):
@@ -345,9 +354,11 @@ def test_same_inputs_same_bytes(tmp_path, units, reaches, basins, hydrology):
         pd.testing.assert_frame_equal(fa, fb)
 
 
-def test_without_hydro_plants_the_phase_stops(tmp_path, units, reaches, basins, hydrology):
-    with pytest.raises(P.FleetRiskError):
-        _build(tmp_path, units[units["tech"] != "hydro"], reaches, basins, hydrology)
+def test_without_hydro_plants_the_hydro_component_is_not_evaluable_and_nothing_stops(tmp_path, units, reaches, basins, hydrology):
+    s = _build(tmp_path, units[units["tech"] != "hydro"], reaches, basins, hydrology)
+    by = {c.technology: c for c in s.components}
+    assert (by["hydro"].status, by["hydro"].reason) == ("not_evaluable", "no_operating_plants")
+    assert (by["solar"].status, by["solar"].reason) == ("not_evaluable", "no_atmospheric_forcing")  # no forcing was given
 
 
 def test_hypotheses_json_records_the_statistics_without_a_rule(
@@ -357,8 +368,10 @@ def test_hypotheses_json_records_the_statistics_without_a_rule(
     j = json.loads(
         (tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_hypotheses_AAA.json").read_text()
     )
-    assert j["h1"]["decision"] == "not_evaluated" and j["max_distance_m"] == LIMIT
-    assert j["plants_load"]["n_loaded"] == 7
+    hy = j["components"]["hydro"]
+    assert hy["h1"]["decision"] == "not_evaluated" and hy["max_distance_m"] == LIMIT and hy["status"] == "evaluable"
+    assert hy["units_load"]["n_loaded"] == 7 and hy["indicator"] == "sensitivity_proportional_discharge"
+    assert j["schema_version"] == "2.0" and set(j["components"]) == {"hydro", "solar", "wind"}
 
 
 # ---- the phase entry point: real files on disk, registered configuration -----------------------------------------------------------------
@@ -423,25 +436,33 @@ def test_run_country_reads_the_files_and_applies_the_registered_configuration(di
     s = IN.run_country(
         "AAA", cfg=cfg, country_name="Aland", root=out, raw=raw, gadm_level0_sha256=_level0_sha(raw)
     )
-    assert (s.n_reliable, s.n_approximate, s.n_unassociated) == (4, 1, 2)
+    hydro = {c.technology: c for c in s.components}["hydro"]
+    assert (hydro.n_operating, hydro.n_eligible) == (8, 3)
     plants = pd.read_parquet(out / "AAA" / "fleet_risk" / "data" / "fleet_risk_plants_AAA.parquet")
+    plants = plants[plants["technology"].eq("hydro")]
+    assert plants["association"].value_counts().to_dict() == {"reliable": 4, "unassociated": 2, "approximate": 1}
     byid = plants.set_index("gem_unit_id")
     assert byid.loc["u1", "region"] == "West" and byid.loc["u1", "region_gem"] == "west"
     assert byid.loc["u2", "region"] == "East" and byid.loc["u2", "region_gem"] == "east"
     assert byid.loc["u3", "region_status"] == "ambiguous" and pd.isna(byid.loc["u3", "region"])
-    assert s.max_distance_m == LIMIT and (s.h1_decision, s.h2_decision) == (
-        "not_evaluated",
-        "not_evaluated",
-    )
+    assert (hydro.h1_decision, hydro.h2_decision) == ("not_evaluated", "not_evaluated")
 
 
-def test_a_country_without_a_registered_limit_is_refused(disk_world):
+def test_a_country_without_a_registered_limit_has_a_not_evaluable_hydro_component_and_keeps_its_data(disk_world):
     from geofrea.fleet_risk import inputs as IN
     from geofrea.fleet_risk.config import FleetRiskConfig
 
     raw, out = disk_world
-    with pytest.raises(P.FleetRiskError, match="no association limit"):
-        IN.run_country("AAA", cfg=FleetRiskConfig(), country_name="Aland", root=out, raw=raw)
+    s = IN.run_country(
+        "AAA", cfg=FleetRiskConfig(region_gadm_level=1), country_name="Aland", root=out, raw=raw, gadm_level0_sha256=_level0_sha(raw)
+    )
+    hydro = {c.technology: c for c in s.components}["hydro"]
+    assert (hydro.status, hydro.reason, hydro.n_eligible) == ("not_evaluable", "no_registered_association_limit", 0)
+    d = out / "AAA" / "fleet_risk" / "data"
+    pl = pd.read_parquet(d / "fleet_risk_plants_AAA.parquet")
+    pl = pl[pl["technology"].eq("hydro")]
+    assert len(pl) == 7 and set(pl["association"]) == {"not_assessed"} and not pl["eligible"].any()  # the plants stay in the table
+    assert pd.read_parquet(d / "fleet_risk_country_AAA.parquet").query("technology == 'hydro'").empty
 
 
 def test_a_registered_rule_gives_a_decision_and_the_default_registers_nothing(disk_world):
@@ -470,10 +491,8 @@ def test_a_registered_rule_gives_a_decision_and_the_default_registers_nothing(di
     s = IN.run_country(
         "AAA", cfg=cfg, country_name="Aland", root=out, raw=raw, gadm_level0_sha256=_level0_sha(raw)
     )
-    assert s.h1_decision in {"supported", "not_supported"} and s.h2_decision in {
-        "supported",
-        "not_supported",
-    }
+    hydro = {c.technology: c for c in s.components}["hydro"]
+    assert hydro.h1_decision in {"supported", "not_supported"} and hydro.h2_decision in {"supported", "not_supported", "not_evaluable"}
 
 
 def test_the_registered_file_holds_the_approved_values_and_missing_means_empty(tmp_path):
@@ -565,6 +584,7 @@ def test_h1_leaves_out_the_plants_without_a_region_and_reports_how_much():
             "capacity_mw": [100.0] * (n + 2),
             "region": ["A"] * (n // 2) + ["B"] * (n // 2) + [None, None],
             "association": ["reliable"] * (n + 2),
+            "eligible": [True] * (n + 2),
         }
     )
     key = list(P.KEY)
@@ -573,7 +593,7 @@ def test_h1_leaves_out_the_plants_without_a_region_and_reports_how_much():
     mv["s"] = np.where(mv["gem_unit_id"].isin([f"p{i}" for i in range(n // 2)]), -0.3, 0.2)
     rule = P.H1Rule(3, 0.1, 0.1)
     out = P.hypotheses(rel, mv, rule, None)["h1"]
-    assert out["n_reliable_without_region"] == 2
+    assert out["n_eligible_without_region"] == 2
     assert np.isclose(out["capacity_share_without_region"], 2 / 14)
     assert out["eligible_regions"] is not None and out["decision"] in {"supported", "not_supported"}
 
@@ -608,7 +628,7 @@ def test_the_test_mode_is_marked_in_the_table_and_the_schema_version_is_declared
     _build(tmp_path, units, reaches, basins, hydrology)
     path = tmp_path / "AAA" / "fleet_risk" / "data" / "fleet_risk_plants_AAA.parquet"
     assert set(pd.read_parquet(path)["region_status"]) == {"gem_label"}
-    assert read_schema_version(path) == SCHEMA_VERSION == "1.1"
+    assert read_schema_version(path) == SCHEMA_VERSION == "2.0"
 
 
 def test_run_country_never_uses_the_gem_test_mode():

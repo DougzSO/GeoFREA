@@ -197,6 +197,7 @@ from geofrea.siting_layers.physical_layers import (
     SitingLayersResult,
     build_physical_layers,
 )
+from geofrea.technical_potential.cf_models import MissingParameterError
 from geofrea.technical_potential.maps import PotentialMapsSummary, build_potential_maps
 from geofrea.technical_potential.pipeline import (
     PotentialSummary,
@@ -223,7 +224,9 @@ load_dotenv(REPO_ROOT / ".env", override=False)
 
 COUNTRIES_YAML = REPO_ROOT / "config" / "countries.yaml"
 COUNTRY_NAMES_YAML = REPO_ROOT / "config" / "country_names.yaml"
-DEFERRED_CHECKS_YAML = REPO_ROOT / "config" / "deferred_checks.yaml"  # D-core-050: content check against a reference manifest, per country
+DEFERRED_CHECKS_YAML = (
+    REPO_ROOT / "config" / "deferred_checks.yaml"
+)  # D-core-050: content check against a reference manifest, per country
 PARAMETERS_JSON = REPO_ROOT / "config" / "parameters.json"
 SETTINGS_YAML = REPO_ROOT / "config" / "settings.yaml"
 AUDIT_YAML = REPO_ROOT / "config" / "audit.yaml"
@@ -246,7 +249,11 @@ def _read_methodology_version(path: Path) -> str:
 
 
 # the phase of a summary whose artifact key is not the name of its phase
-_SUMMARY_PHASES = {"layer_registry": "data_acquisition", "audit_report": "data_quality_audit", "aligned_rasters": "grid_alignment"}
+_SUMMARY_PHASES = {
+    "layer_registry": "data_acquisition",
+    "audit_report": "data_quality_audit",
+    "aligned_rasters": "grid_alignment",
+}
 
 
 def _register_json_artifact(
@@ -261,7 +268,9 @@ def _register_json_artifact(
     registry (METHODOLOGY A-02) — it does not replace or duplicate the
     underlying raster/vector writers.
     """
-    path = summary_path(context.country_code, _SUMMARY_PHASES.get(key, key), outputs=context.outputs_dir)
+    path = summary_path(
+        context.country_code, _SUMMARY_PHASES.get(key, key), outputs=context.outputs_dir
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     write_text_atomic(
         path, dump_artifact(output)
@@ -281,6 +290,7 @@ def eligibility_artifact_files(
 
     The 0.1 degree check tables exist only at the default scale (`land_eligibility/pipeline.py`).
     """
+
     def table(stem: str) -> str:
         return scaled_name("land_eligibility", f"{stem}.parquet")
 
@@ -294,7 +304,9 @@ def eligibility_artifact_files(
         files.update({f"eligibility/{stem}": table(stem) for stem in stems})
         files[f"eligibility/eligible_fraction_{tech}"] = eligible_fraction_file(tech, "central")
         for raster in ("eligible_area_km2", "dominant_exclusion"):
-            files[f"eligibility/{raster}_{tech}"] = scaled_name("land_eligibility", f"{raster}_{tech}.tif")
+            files[f"eligibility/{raster}_{tech}"] = scaled_name(
+                "land_eligibility", f"{raster}_{tech}.tif"
+            )
         for scenario in LAND_SCENARIOS:
             if scenario != "central":
                 files[f"eligibility/eligible_fraction_{tech}__{scenario}"] = eligible_fraction_file(
@@ -552,7 +564,13 @@ def _register_aligned_rasters(context: PhaseContext, result: GridAlignmentResult
     if (
         result.grid is not None
     ):  # absent only in a stub; the phase's `produces` makes a missing key fail loud
-        grid_file = output_path(context.country_code, "grid_alignment", "data", "reference_grid.json", outputs=context.outputs_dir)
+        grid_file = output_path(
+            context.country_code,
+            "grid_alignment",
+            "data",
+            "reference_grid.json",
+            outputs=context.outputs_dir,
+        )
         grid_file.parent.mkdir(parents=True, exist_ok=True)
         grid_definition = write_reference_grid_artifact(result.grid, grid_file)
         context.register_artifact("reference_grid", grid_definition, "1.0")
@@ -567,7 +585,10 @@ def f4_chain(country_code: str | None) -> str:
     """`v1` or `v2`: the forcing chain the phases F4 of `country_code` run."""
     if F4_VERSION_REQUEST != "auto":
         return F4_VERSION_REQUEST
-    synthetic = bool(country_code and load_countries(COUNTRIES_YAML).get(country_code, {}).get("synthetic_fixture_root"))
+    synthetic = bool(
+        country_code
+        and load_countries(COUNTRIES_YAML).get(country_code, {}).get("synthetic_fixture_root")
+    )
     return "v1" if synthetic else "v2"
 
 
@@ -650,7 +671,9 @@ def _build_phase_specs(
     def siting_layers_run(context: PhaseContext) -> SitingLayersResult:
         """F2b (H-4): cost-driver and resource layers in physical units, from the aligned rasters."""
         grid_output = context.prior_results["grid_alignment"].output
-        layers = build_physical_layers(grid_output, output_dir(context.country_code, "siting_layers", "data"))
+        layers = build_physical_layers(
+            grid_output, output_dir(context.country_code, "siting_layers", "data")
+        )
         result = SitingLayersResult(country_code=context.country_code, layers=layers)
         for name, path in layers.items():
             context.register_artifact(f"siting/{name}", path, "1.0")
@@ -674,7 +697,12 @@ def _build_phase_specs(
             if entry.value is None:
                 continue
             areas[tech] = {
-                s: float(p_ref) / float(entry.value if entry.scenario_values is None else entry.scenario_values.for_scenario(s))
+                s: float(p_ref)
+                / float(
+                    entry.value
+                    if entry.scenario_values is None
+                    else entry.scenario_values.for_scenario(s)
+                )
                 for s in LAND_SCENARIOS
             }
         return areas
@@ -729,9 +757,17 @@ def _build_phase_specs(
         if use_v2:
             from geofrea.climate_forcing_v2 import pipeline as v2
 
-            result = v2.forcing_summary(v2.build_forcing_v2(context.country_code, EXPERIMENTS_YAML, root=context.outputs_dir))
-            context.register_artifact("forcing_sensitivity_2071_2100", result.forcing_sensitivity, "1.0")
-            context.register_artifact("members_sensitivity_2071_2100", result.members_sensitivity, "1.0")
+            result = v2.forcing_summary(
+                v2.build_forcing_v2(
+                    context.country_code, EXPERIMENTS_YAML, root=context.outputs_dir
+                )
+            )
+            context.register_artifact(
+                "forcing_sensitivity_2071_2100", result.forcing_sensitivity, "1.0"
+            )
+            context.register_artifact(
+                "members_sensitivity_2071_2100", result.members_sensitivity, "1.0"
+            )
         else:
             result = build_forcing(context.country_code, EXPERIMENTS_YAML)
         context.register_artifact("forcing", result.forcing, "1.0")
@@ -744,7 +780,11 @@ def _build_phase_specs(
         if use_v2:
             from geofrea.climate_forcing_v2 import pipeline as v2
 
-            result = v2.hazard_summary(v2.build_hazard_context_v2(context.country_code, EXPERIMENTS_YAML, root=context.outputs_dir))
+            result = v2.hazard_summary(
+                v2.build_hazard_context_v2(
+                    context.country_code, EXPERIMENTS_YAML, root=context.outputs_dir
+                )
+            )
         else:
             result = build_hazard_context(context.country_code, EXPERIMENTS_YAML)
         context.register_artifact("hazard_context", result.hazard_context, "1.0")
@@ -759,21 +799,55 @@ def _build_phase_specs(
         return result
 
     def fleet_risk_run(context: PhaseContext):
-        """M1 (M-M1-01 to M-M1-07): dimensionless, capacity-based hydro indicators from `delta_dis`; refused on real data before `prereg-v2`."""
+        """M1 (M-M1-01 to M-M1-08): hydro, solar and wind components evaluated separately; refused on real data before `prereg-v2`."""
         from geofrea.fleet_risk.config import load_config
         from geofrea.fleet_risk.contracts import SCHEMA_VERSION as FLEET_RISK_SCHEMA_VERSION
-        from geofrea.fleet_risk.inputs import run_country
+        from geofrea.fleet_risk.inputs import atmosphere_inputs, run_country
 
         name = load_countries(COUNTRIES_YAML)[context.country_code].get("gem_country_name")
         if not name:
             raise ValueError(f"{context.country_code}: countries.yaml has no gem_country_name")
         cfg = load_config(FLEET_RISK_YAML)
+        registry = load_technologies(TECHNOLOGIES_YAML)
+        params = context.require_country_params("technologies")
+        resolved = {}
+        for tech in (
+            "solar",
+            "wind",
+        ):  # a technology whose parameters are absent leaves its component not_evaluable, nothing is assumed
+            try:
+                resolved[tech] = resolve_technology(
+                    context.country_code,
+                    tech,
+                    registry.technologies[tech],
+                    getattr(params.technologies, tech),
+                    POWER_CURVES_DIR,
+                    production,
+                    wind_cf_integral,
+                )
+            except MissingParameterError as exc:
+                logger.warning("fleet_risk %s: %s", tech, exc)
+                resolved[tech] = None
+        atmosphere = atmosphere_inputs(
+            context.country_code,
+            climate_dir=output_dir(
+                context.country_code, "climate_forcing", "data", outputs=context.outputs_dir
+            ),
+            siting_dir=output_dir(
+                context.country_code, "siting_layers", "data", outputs=context.outputs_dir
+            ),
+            solar=resolved["solar"],
+            wind=resolved["wind"],
+        )
         result = run_country(
             context.country_code,
             cfg=cfg,
             country_name=name,
             root=context.outputs_dir,
-            gadm_level0_sha256=load_countries(COUNTRIES_YAML)[context.country_code].get("gadm_level0_sha256"),
+            gadm_level0_sha256=load_countries(COUNTRIES_YAML)[context.country_code].get(
+                "gadm_level0_sha256"
+            ),
+            atmosphere=atmosphere,
         )
         context.register_artifact("fleet_risk", result.fleet_risk, FLEET_RISK_SCHEMA_VERSION)
         return result
@@ -784,8 +858,14 @@ def _build_phase_specs(
         if use_v2:
             from geofrea.climate_forcing_v2 import pipeline as v2
 
-            built = v2.build_maps_v2(context.country_code, figures, smoothing, root=context.outputs_dir)
-            result = MapsSummary(country_code=built["country"], n_figures=built["n_figures"], figures=[Path(f) for f in built["figures"]])
+            built = v2.build_maps_v2(
+                context.country_code, figures, smoothing, root=context.outputs_dir
+            )
+            result = MapsSummary(
+                country_code=built["country"],
+                n_figures=built["n_figures"],
+                figures=[Path(f) for f in built["figures"]],
+            )
         else:
             result = build_maps(context.country_code, figures, smoothing)
         _register_json_artifact(context, "climate_maps", result)
@@ -814,7 +894,9 @@ def _build_phase_specs(
             )
             for scenario, entry in potential.scenarios.items():
                 context.register_artifact(
-                    f"ensemble_{tech}__{scenario}", entry.ensemble_path, ENSEMBLE_TABLE_SCHEMA_VERSION
+                    f"ensemble_{tech}__{scenario}",
+                    entry.ensemble_path,
+                    ENSEMBLE_TABLE_SCHEMA_VERSION,
                 )
             for scenario, entry in potential.scenarios.items():
                 if (
@@ -1070,7 +1152,11 @@ def _build_phase_specs(
             run=climate_forcing_run,
             requires=frozenset({"reference_grid", "audit_report", "external_inputs"}),
             produces=frozenset({"forcing", "forcing_masked", "members"})
-            | (frozenset({"forcing_sensitivity_2071_2100", "members_sensitivity_2071_2100"}) if use_v2 else frozenset()),
+            | (
+                frozenset({"forcing_sensitivity_2071_2100", "members_sensitivity_2071_2100"})
+                if use_v2
+                else frozenset()
+            ),
             summarize=lambda out: (
                 f"{out.n_cells} cells x {out.n_members} members = {out.n_rows} rows; "
                 + (
@@ -1124,7 +1210,12 @@ def _build_phase_specs(
             | {
                 f"{kind}_{tech}"
                 for tech in technologies
-                for kind in ("lcoe_summary", "lcoe_scenarios", "lcoe_cf_sensitivity", "supply_curve")
+                for kind in (
+                    "lcoe_summary",
+                    "lcoe_scenarios",
+                    "lcoe_cf_sensitivity",
+                    "supply_curve",
+                )
             }
             | {
                 f"lcoe_nominal_{tech}__{scenario}"
@@ -1177,11 +1268,7 @@ def _build_phase_specs(
             | {f"lcoe_summary_{tech}" for tech in technologies}
             | {f"supply_curve_{tech}" for tech in technologies},
             produces=frozenset({"lcoe_maps"})
-            | {
-                f"lcoe_{stat}_{tech}"
-                for tech in technologies
-                for stat in ("nominal", "p10", "p90")
-            }
+            | {f"lcoe_{stat}_{tech}" for tech in technologies for stat in ("nominal", "p10", "p90")}
             | {
                 f"lcoe_nominal_{tech}__{ssp_slug(ssp)}"
                 for tech in technologies
@@ -1243,17 +1330,20 @@ def _build_phase_specs(
             run=hydrology_forcing_run,
             requires=frozenset(),
             produces=frozenset({"hydrology_forcing"}),
-            summarize=lambda out: f"{out.n_members} members x {out.n_cells} cells, {out.n_valid} valid of {out.n_rows} rows",
+            summarize=lambda out: (
+                f"{out.n_members} members x {out.n_cells} cells, {out.n_valid} valid of {out.n_rows} rows"
+            ),
         ),
         PhaseSpec(
             name="fleet_risk",
             output_model=FleetRiskSummary,
             run=fleet_risk_run,
-            requires=frozenset({"hydrology_forcing"}),
+            requires=frozenset({"hydrology_forcing", "forcing"}) | siting_keys,
             produces=frozenset({"fleet_risk"}),
             preregistered=True,
-            summarize=lambda out: (
-                f"{out.n_reliable} reliable of {out.n_plants} hydro plants ({out.capacity_reliable_share:.0%} of the capacity)"
+            summarize=lambda out: "; ".join(
+                f"{c.technology} {c.status} ({c.n_eligible} of {c.n_operating} operating units, H1 {c.h1_decision}, H2 {c.h2_decision})"
+                for c in out.components
             ),
         ),
         PhaseSpec(
@@ -1261,7 +1351,11 @@ def _build_phase_specs(
             output_model=MapsSummary,
             run=climate_maps_run,
             requires=frozenset({"forcing", "forcing_masked"})
-            | (frozenset({"forcing_sensitivity_2071_2100", "members_sensitivity_2071_2100"}) if use_v2 else frozenset()),
+            | (
+                frozenset({"forcing_sensitivity_2071_2100", "members_sensitivity_2071_2100"})
+                if use_v2
+                else frozenset()
+            ),
             produces=frozenset({"climate_maps"}),
             summarize=lambda out: f"{out.n_figures} figures",
         ),
@@ -1287,7 +1381,7 @@ def _build_phase_specs(
                 "countries": COUNTRIES_YAML,
                 "published_potential": PUBLISHED_POTENTIAL_YAML,
                 "fleet_risk": FLEET_RISK_YAML,
-                },
+            },
             POWER_CURVES_DIR,
         )
         specs = [
@@ -1298,7 +1392,9 @@ def _build_phase_specs(
             )
             for spec in specs
         ]
-    validate_against({spec.name for spec in specs})  # config/phases.yaml names every PhaseSpec and only them (COMMAND 200)
+    validate_against(
+        {spec.name for spec in specs}
+    )  # config/phases.yaml names every PhaseSpec and only them (COMMAND 200)
     graph.update(phase_graph(specs))
     return specs
 
@@ -1407,11 +1503,15 @@ def print_plan(
     refusal: str | None,
 ) -> None:
     """Print the plan of one country: phase, action and reason, as `Orchestrator.plan` gave it."""
-    print(f"PLAN {country_code} (scale {scale}): target phases {target_phases}, rerun {rerun_phases}; nothing is executed and no manifest is written")
+    print(
+        f"PLAN {country_code} (scale {scale}): target phases {target_phases}, rerun {rerun_phases}; nothing is executed and no manifest is written"
+    )
     width = max((len(e.phase) for e in entries), default=5)
     name_width = max((len(phase_label(e.phase)) for e in entries), default=5)
     for e in entries:
-        print(f"  {e.phase:<{width}}  {phase_label(e.phase):<{name_width}}  {e.action:<16}  {e.reason}")
+        print(
+            f"  {e.phase:<{width}}  {phase_label(e.phase):<{name_width}}  {e.action:<16}  {e.reason}"
+        )
     if not entries:
         print("  (no phase is needed)")
     if refusal:
@@ -1534,11 +1634,15 @@ def _run_geofrea(
         dirty=dirty,
         prune_unregistered=True,
         revalidate_phases=revalidate_phases or [],
-        deferred_check=deferred_check_for(country_code, DEFERRED_CHECKS_YAML, data_root(), outputs_dir()),
+        deferred_check=deferred_check_for(
+            country_code, DEFERRED_CHECKS_YAML, data_root(), outputs_dir()
+        ),
         # the caps of config/memory_budget.json apply to a run of the pipeline, not to the tests (COMMAND 131); GEOFREA_MEMORY_CAPS=0 switches them off
         memory_caps=os.environ.get("GEOFREA_MEMORY_CAPS", "1") != "0",
         # the phases declared `preregistered` run on real data only against the annotated tag `prereg-v2`; a synthetic country is ignored
-        preregistration_guard=lambda _phase: verify_preregistration(country_code, _config_source(), REPO_ROOT),
+        preregistration_guard=lambda _phase: verify_preregistration(
+            country_code, _config_source(), REPO_ROOT
+        ),
     )
 
     results = orchestrator.run(
@@ -1668,7 +1772,9 @@ def _main(argv: list[str] | None = None) -> int:
     settings = load_settings(SETTINGS_YAML)
     # a fixed GDAL block cache for this process and, through the environment, for every layer child (COMMAND 88)
     os.environ["GDAL_CACHEMAX"] = str(settings.geospatial.gdal_cachemax_mb)
-    os.environ["GEOFREA_CHECKPOINT_MAX_GB"] = str(settings.checkpoint_max_gb)  # the disk bound of the checkpoints, for every layer child (COMMAND 98)
+    os.environ["GEOFREA_CHECKPOINT_MAX_GB"] = str(
+        settings.checkpoint_max_gb
+    )  # the disk bound of the checkpoints, for every layer child (COMMAND 98)
     parameters = load_parameters(PARAMETERS_JSON)
     audit_config = load_audit_config(AUDIT_YAML)
     technologies = load_technologies(TECHNOLOGIES_YAML)
@@ -1721,13 +1827,16 @@ def _main(argv: list[str] | None = None) -> int:
         return 1
     # A country whose polygon crosses 180 degrees is refused before any phase (COMMAND 126; docs/LIMITATIONS.md).
     try:
-        unchecked = refuse_antimeridian_countries(countries, country_entries, data_root() / "raw" / "gadm")
+        unchecked = refuse_antimeridian_countries(
+            countries, country_entries, data_root() / "raw" / "gadm"
+        )
     except AntimeridianCountryError as exc:
         logger.error("%s", exc)
         return 1
     if unchecked:
         logger.warning(
-            "Antimeridian check not made for %s: no local GADM level-0 polygon before data_acquisition (docs/LIMITATIONS.md)", unchecked
+            "Antimeridian check not made for %s: no local GADM level-0 polygon before data_acquisition (docs/LIMITATIONS.md)",
+            unchecked,
         )
     target_phases = (
         [p.strip() for p in args.phases.split(",") if p.strip()]
@@ -1747,8 +1856,12 @@ def _main(argv: list[str] | None = None) -> int:
     F4_VERSION_REQUEST = args.f4_version
 
     # F6 onwards on a real country runs only on request (`--real-run`, L-244): refused here, before any phase; `--plan` only reports it
-    synthetic_countries = {c for c in countries if countries_config.get(c, {}).get("synthetic_fixture_root")}
-    refusal = real_run_refusal(countries, target_phases, rerun_phases, synthetic_countries, args.real_run)
+    synthetic_countries = {
+        c for c in countries if countries_config.get(c, {}).get("synthetic_fixture_root")
+    }
+    refusal = real_run_refusal(
+        countries, target_phases, rerun_phases, synthetic_countries, args.real_run
+    )
     if refusal and not args.plan:
         logger.error("%s", refusal)
         return 1
@@ -1868,9 +1981,19 @@ def _main(argv: list[str] | None = None) -> int:
             try:
                 manifest = RunManifest.model_validate_json(published.read_text(encoding="utf-8"))
                 run_dir, gate = publish_with_gate(
-                    manifest, published, store, DEFERRED_CHECKS_YAML, data_root(), note=f"--publish-reference of the run {run_id}"
+                    manifest,
+                    published,
+                    store,
+                    DEFERRED_CHECKS_YAML,
+                    data_root(),
+                    note=f"--publish-reference of the run {run_id}",
                 )
-                logger.info("reference kept for %s at %s; verdicts %s", country_code, run_dir, gate.verdicts())
+                logger.info(
+                    "reference kept for %s at %s; verdicts %s",
+                    country_code,
+                    run_dir,
+                    gate.verdicts(),
+                )
             except (PublicationRefused, ValueError, OSError) as exc:
                 logger.error("the reference of %s was NOT published: %s", country_code, exc)
                 all_ok = False
