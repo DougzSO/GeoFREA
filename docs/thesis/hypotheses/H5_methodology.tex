@@ -1,0 +1,61 @@
+%% requires: \usepackage{booktabs}, natbib. No custom macros.
+% ============================================================
+% H5 (Context): methodology. Built from docs/thesis/hypotheses/hypothesis_template.tex.
+% Status in v2: not implemented; rule not approved.
+% Nothing below is a result; nothing is invented: where a rule, a threshold or a result is not approved or not produced it is a placeholder.
+% ============================================================
+
+\section{H5: Context}
+\label{sec:h5-method}
+
+\subsection{Scientific motivation}
+\label{sec:h5-motivation}
+Brazil, Portugal and India differ in the composition of the fleet, in the climate signal and in the quality of the data; a conclusion for one country should not be carried to another without a check.
+
+\subsection{Original hypothesis}
+\label{sec:h5-statement}
+\begin{quote}
+\textbf{H5, context.} The dominant channel and the balance between losses and gains change between countries.
+\end{quote}
+The statement is copied from the hypotheses of v2 in \texttt{docs/METHODOLOGY.md} and is not reformulated here.
+
+\subsection{Operational definition}
+\label{sec:h5-operational}
+\textbf{[Operational rule not yet approved.]} The rule of H5 is not written in METHODOLOGY. What exists is the set of descriptors of M1 and M2 per country: sign and size of $S_i$, losses and gains by technology and region (M-M2-02), and the association class. The meaning of ``dominant channel'' and the criterion for a difference between countries are not defined. H5 will be recorded in \texttt{prereg-v2} before any real run (A-14). A comparison between countries must respect that the association of Portugal and India is exploratory (L-272, L-273, L-276) and that H1 is not evaluable for Portugal (L-275).
+
+\subsection{Inputs and data}
+\label{sec:h5-inputs}
+Planned inputs: outputs of M1 (fleet risk), M2 (supply gap) and F7 (climate evaluation) for BRA, PRT and IND, with the coverage and reliability of each country stated next to every comparison.
+
+\subsection{Mathematical formulation}
+\label{sec:h5-math}
+\textbf{[Pending: equations are written when the rule is approved.]}
+
+\subsection{Parameters and thresholds}
+\label{sec:h5-parameters}
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Parameter & Value & Source \\
+\midrule
+\texttt{[none approved]} & \texttt{[pending]} & \texttt{[to be set before prereg-v2]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tests and validation}
+\label{sec:h5-tests}
+\textbf{[Pending: no implementation, no test.]}
+
+\subsection{Limitations}
+\label{sec:h5-limitations}
+\begin{itemize}
+  \item Not implemented: no statement about differences between countries can be made.
+  \item Three countries are a small sample for a contrast between contexts, and the reliable coverage differs strongly among them (Brazil 77% of the capacity; Portugal and India exploratory).
+\end{itemize}
+
+\subsection{Reproducibility}
+\label{sec:h5-repro}
+Rules of H1 to H5 are recorded in the annotated tag \texttt{prereg-v2} before any real run (METHODOLOGY A-14, M-F7-13); the tag does not exist yet.

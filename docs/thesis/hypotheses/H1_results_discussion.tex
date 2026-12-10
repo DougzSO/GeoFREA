@@ -1,0 +1,251 @@
+%% requires: \usepackage{booktabs}, natbib. Companion of H1_methodology.tex (labels sec:h1-*).
+% ============================================================
+% H1: results and discussion.
+% Part A: methodological screening on SYNTHETIC fields (numbers traced to docs/evidence/, source file named in each table comment).
+% Part B: RESERVED for the official M1 run after the annotated tag prereg-v2. Nothing in Part B is a result.
+% ============================================================
+
+\section{H1: Results and Discussion}
+\label{sec:h1-results}
+
+\subsection{Methodological screening results}
+\label{sec:h1-screening}
+All experiments in this subsection use simulated hydrological signals on the fleet geometry (cells, regions, capacities) of the country named in each table; no real \texttt{delta\_dis} and no hydrological output enter them. They are \emph{methodological screening}, not definitive validation: the numbers of replicates and surrogates are small enough that the exact $95\%$ binomial interval is wide (for example $0.34$ to $0.63$ for $24$ rejections in $50$ replicates, and about $\pm3$ percentage points around $5\%$ at $300$ replicates), and the scenarios cover a limited set of generators. Their purpose is to decide whether a confirmatory test of H1 can be adopted, not to estimate rejection rates to the second decimal. Table~\ref{tab:h1-design} lists the experiments.
+
+\begin{table}[ht]
+\centering
+\caption{Screening experiments. Replicates are independent synthetic data sets; surrogates are the fields generated from one data set to compute one $p$-value, and they are not replicates of the experiment.}
+\label{tab:h1-design}
+\small
+\begin{tabular}{llllll}
+\toprule
+Family & Country & Scenarios & Replicates per scenario & Surrogates $B$ & Source \\
+\midrule
+Cell permutation (approved rule) & BRA & 9 H1 & 100 & 999 & \texttt{m1\_power/scenarios.csv} \\
+Gaussian field (first surrogate null) & BRA & 7 & 40 & 499 & \texttt{m1\_power/surrogate\_null.csv} \\
+Gaussian, MSR, detrended MSR (development) & BRA & 8 & 300 (null), 100 (alternative) & 499 & \texttt{m1\_spatial\_null/null\_dev\_BRA.csv}, \texttt{alt\_dev\_BRA.csv} \\
+Detrended MSR, out of sample & BRA & 6 & 200 & 499 & \texttt{m1\_spatial\_null/null\_val\_BRA.csv} \\
+Arthur, queen weights & BRA, IND, PRT & 6 core + 4 levels & 50 (core), 20 (levels) & 199 & \texttt{m1\_spatial\_null/arthur\_null\_*\_queen.csv} \\
+Arthur, $k$-nearest weights & BRA & 2 & 30 & 199 & \texttt{m1\_spatial\_null/arthur\_null\_BRA\_knn5.csv} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The descriptive criteria are not selective, and the approved permutation is invalid under autocorrelation.}
+With $45$ combinations per replicate and a member spread of $0.03$, the descriptive criteria of H1 (robust opposite signs and cancellation index $\ge0.20$ in $2/3$ of the combinations) were met in $87\%$ of replicates of pure independent noise, $82\%$ of a spatial field of range $300$~km and $57\%$ of one of $1{,}000$~km (Brazil, $220$ plants, $165$ cells, $24$ regions of which $5$ eligible; $100$ replicates; source \texttt{m1\_power/README.md}). The approved cell permutation was valid for independent cells ($0.00$ of rejections) but gave $0.35$ and $0.40$ of rejections at ranges of $300$ and $1{,}000$~km against a nominal $0.05$. For a strong regional effect with $25\%$ of the plants, the criteria were met in $68\%$ of replicates and the verdict changed with the thresholds in $66\%$.
+
+\paragraph{Type I error of the surrogate families.}
+Table~\ref{tab:h1-typeI} gives the number of rejections at $\alpha=0.05$ in the development scenarios (Brazil, $300$ replicates, $B=499$). The Gaussian null rejects almost never, which is more conservative than the nominal level and, as the power results show, comes at a large loss of power. The MSR without detrending is inflated in the scenarios with a trend or a non-stationary variance. Detrending and variance standardization reduce but do not remove the inflation in the stationary scenario.
+
+\begin{table}[ht]
+\centering
+\caption{Rejections at $\alpha=0.05$ out of $300$ null replicates (Brazil, $B=499$); the nominal expectation is $15$. Source: \texttt{m1\_spatial\_null/null\_dev\_BRA.csv}.}
+\label{tab:h1-typeI}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Scenario & Gaussian & MSR & MSR lin. & MSR lin.+scale & MSR quad. & MSR quad.+scale \\
+\midrule
+A stationary, isotropic & 5 & 30 & 27 & 22 & 27 & 22 \\
+B anisotropic & 0 & 12 & 6 & 7 & 9 & 6 \\
+C1 trend only & 0 & 72 & 21 & 23 & 21 & 19 \\
+C2 variance only & 0 & 62 & 50 & 9 & 48 & 9 \\
+C trend and variance & 0 & 99 & 61 & 12 & 52 & 12 \\
+D multiscale, strong & 2 & 23 & 16 & 17 & 15 & 14 \\
+E mask and missing cells & 1 & 17 & 10 & 9 & 8 & 11 \\
+F ensemble members & 0 & 23 & 17 & 16 & 15 & 16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Out-of-sample behaviour of the leading variants.}
+The two leading variants (linear and quadratic trend with variance standardization) were run once on generators not used during development (Mat\'ern, Gaussian and spherical covariances, SAR fields, a masked non-stationary field, multiscale members), with $200$ replicates and $B=499$. Rejection rates were $4.0\%$ to $8.5\%$ (linear) and $3.0\%$ to $9.5\%$ (quadratic); the exact upper limits reached $13.3\%$ and $14.4\%$ in the SAR scenario with $\rho=0.9$ (source \texttt{null\_val\_BRA.csv}). The pre-stated criterion, an interval entirely inside $3$--$7\%$, was not met and could not have been confirmed at this number of replicates.
+
+\paragraph{Power and loss of the regional signal by detrending.}
+For the Gaussian null, power at a regional effect of one standard deviation was $0.32$ at best on a stationary background (alternating signs independent of the trend) and zero on the trend-and-variance background. For the detrended variants with standardization, power at one standard deviation with signs independent of the trend was $0.71$ (linear) and $0.70$ (quadratic) on a stationary background and $0.90$ on the trend-and-variance background; at half a standard deviation it was $0.15$ to $0.18$ and $0.46$ ($100$ replicates). The design target of $80\%$ for moderate and strong effects was not reached on the stationary background.
+
+\begin{table}[ht]
+\centering
+\caption{Share of the true regional effect absorbed by the trend step, $\|He\|^2/\|e\|^2$, for a regional effect $e$ independent of the trend, half aligned with it and fully aligned with a north--south trend. Exact because the trend operator $H$ is linear. Source: \texttt{m1\_spatial\_null/alt\_dev\_BRA.csv}.}
+\label{tab:h1-capture}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Trend model & Independent of trend & Half aligned & Aligned \\
+\midrule
+Linear & 0.05 & 0.40 & 0.65 \\
+Quadratic & 0.11 & 0.41 & 0.72 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Arthur fixed-Moran-$I$ resampling.}
+The optimisation converged in all surrogates for Brazil and India (largest $|I-I_{\text{target}}|=0.001$) and preserved the marginal distribution exactly, because the surrogates are permutations. It did not converge in all surrogates for Portugal (convergence fraction $0.68$ to $0.87$ by scenario). Table~\ref{tab:h1-arthur} reports the rejections in $50$ replicates per core scenario with $B=199$; the realised target $I$ was above $0.7$ in most of the scenarios.
+
+\begin{table}[ht]
+\centering
+\caption{Arthur's null, queen contiguity, $B=199$: rejections at $\alpha=0.05$ and mean target Moran's~$I$ (50 replicates per scenario). Source: \texttt{m1\_spatial\_null/arthur\_null\_*\_queen.csv}.}
+\label{tab:h1-arthur}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{BRA} & \multicolumn{2}{c}{IND} & \multicolumn{2}{c}{PRT} \\
+Scenario & rej./50 & mean $I$ & rej./50 & mean $I$ & rej./50 & mean $I$ \\
+\midrule
+A stationary, isotropic & 27 & 0.77 & 24 & 0.81 & 1 & 0.30 \\
+B anisotropic & 11 & 0.74 & 26 & 0.77 & 1 & 0.21 \\
+C1 trend only & 50 & 0.73 & 44 & 0.94 & 0 & 0.41 \\
+C trend and variance & 41 & 0.54 & 39 & 0.91 & 0 & 0.43 \\
+D multiscale, strong & 17 & 0.69 & 14 & 0.75 & 2 & 0.23 \\
+E mask and missing cells & 23 & 0.76 & 24 & 0.78 & 1 & 0.33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For Brazil and India the rejection rates are far from the nominal $5\%$ in every core scenario; the exact $95\%$ intervals at $50$ replicates ($0.39$ to $0.68$ in the stationary scenario of Brazil, $0.34$ to $0.63$ in that of India) exclude $5\%$. With a stationary exponential field of increasing range, $1$ of $20$, $3$ of $20$, $13$ of $20$ and $8$ of $20$ replicates rejected in Brazil at realised mean $I$ of $0.32$, $0.64$, $0.79$ and $0.80$ (India: $2$, $4$, $14$ and $7$ of $20$ at $0.35$, $0.63$, $0.85$ and $0.89$). A $k$-nearest-neighbour weights matrix (not in the original paper; Brazil, $30$ replicates) gave $3$ of $30$ rejections in the stationary scenario but $17$ of $30$ with trend and variance. In Portugal the test rejected in $0$ to $2$ of $50$ replicates, which reflects the absence of regional structure to test (one region in the structure used) and the non-convergence, not a calibrated test.
+
+\paragraph{Spatial distortion of the surrogates.}
+Preserving Moran's~$I$ did not preserve the spatial structure (Table~\ref{tab:h1-distortion}, first replicate of each scenario, $5$ surrogates each, so the figures are indicative). The mean absolute relative difference of the semivariogram between the observed field and the mean of the surrogates ranged from $0.06$ in the weakest autocorrelation to $3.98$ in the trend scenario of Brazil. Over all Brazilian and Indian scenarios of the diagnostics file, the ratio of the east--west to the north--south semivariance at lags of $150$ to $1{,}200$~km was between $0.82$ and $2.81$ in the observed fields and between $0.86$ and $1.13$ in the surrogates, so directional structure was not preserved.
+
+\begin{table}[ht]
+\centering
+\caption{Distortion of the semivariogram by Arthur's surrogates (queen weights, first replicate, 5 surrogates): mean absolute relative difference of the semivariance, and east--west over north--south ratio, observed and surrogate. Source: \texttt{m1\_spatial\_null/arthur\_diag\_*\_queen.csv}.}
+\label{tab:h1-distortion}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Country & Scenario & Mean abs. rel. diff. & EW/NS observed & EW/NS surrogate \\
+\midrule
+BRA & A stationary, isotropic & 0.89 & 1.02 & 0.94 \\
+BRA & B anisotropic & 1.07 & 1.37 & 0.97 \\
+BRA & C1 trend only & 3.98 & 0.82 & 1.02 \\
+BRA & D multiscale, strong & 0.36 & 0.87 & 0.97 \\
+IND & A stationary, isotropic & 0.26 & 1.10 & 1.05 \\
+IND & B anisotropic & 0.24 & 1.26 & 1.00 \\
+IND & C1 trend only & 0.66 & 0.99 & 1.09 \\
+IND & D multiscale, strong & 0.90 & 0.94 & 0.90 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sparse geometry and isolated cells.}
+On the $0.5^{\circ}$ grid the fleet forms a sparse graph (Table~\ref{tab:h1-geometry}). In Brazil $40$ of the $165$ cells with plants have no queen neighbour and hold $40.2\%$ of the capacity of the cells considered; the graph has $72$ connected components. These cells enter the permutation but contribute nothing to Moran's~$I$, so the constraint of a fixed $I$ does not restrict where $40\%$ of the capacity is placed.
+
+\begin{table}[ht]
+\centering
+\caption{Contiguity structure of the cells with hydropower plants with exact coordinates (queen, valid cells). Source: \texttt{m1\_spatial\_null/arthur\_null\_*\_queen.csv} (columns \texttt{w\_*}).}
+\label{tab:h1-geometry}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Country & Cells & Isolated cells & Capacity in isolated cells & Components \\
+\midrule
+BRA & 165 & 40 & 0.402 & 72 \\
+IND & 135 & 22 & 0.150 & 40 \\
+PRT & 14 & 2 & 0.227 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Dependence among members.}
+Generating independent surrogates for each of the $45$ members would break the dependence among them. In a check with $45$ factorial members (shared climate-model, hydrological-model and scenario components), a single common MSR rotation of the coefficients preserved the cross-member correlation structure exactly (largest difference $1.6\times10^{-15}$), whereas independent rotations per member changed it (largest difference $1.47$ and mean absolute correlation $0.27$ against $0.32$). Because the statistic $T=R(\bar S)$ is a linear function of the member mean and the surrogate operators are linear, the surrogate of the mean equals the mean of the surrogates and the large runs used that identity. This establishes that the dependence can be handled; it does not make the regional $p$-value valid.
+
+\paragraph{Cost.}
+The cell permutation costs about $2$~s per replicate ($45$ members, $999$ permutations); the Gaussian and MSR families about $0.02$~s per replicate ($B=499$) and up to $0.4$~s in SAR scenarios; Arthur's method about $8$ to $12$~s per replicate ($B=199$) in Brazil and India. The pilot of $50$ replicates per core scenario was run in three parallel processes and took more than an hour of wall time.
+
+\paragraph{Summary of the screening.}
+Table~\ref{tab:h1-summary} states, for each family, why it was not adopted. The statements are limited to the scenarios, countries and sample sizes above.
+
+\begin{table}[ht]
+\centering
+\caption{Outcome of the screening by family.}
+\label{tab:h1-summary}
+\small
+\begin{tabular}{p{3.6cm}p{9.4cm}}
+\toprule
+Family & Reason not adopted as a confirmatory test \\
+\midrule
+Cell permutation & Invalid under spatial autocorrelation ($0.35$ and $0.40$ rejections against $0.05$). \\
+Gaussian & Rejects almost never ($0$ to $5$ of $300$); power $\le0.32$ at one standard deviation on a stationary background. \\
+MSR & Inflated with a trend or non-stationary variance (up to $99/300$). \\
+Detrended/standardized MSR & Residual inflation in the stationary scenario ($22/300$, $7.3\%$); out-of-sample upper limits up to $14.4\%$; power $<0.80$ for moderate effects; removes up to $72\%$ of an effect aligned with the trend, so it tests a different question. \\
+Arthur & Rejections of $22\%$ to $100\%$ in Brazil and $28\%$ to $88\%$ in India in the core scenarios; semivariogram and anisotropy distorted; no convergence for all surrogates in Portugal; sparse queen graph. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Empirical H1 results: reserved section}
+\label{sec:h1-empirical}
+\textbf{Reserved.} The subsections below are placeholders. They are filled only from the official run of phase M1 on real data, which is not allowed before the annotated tag \texttt{prereg-v2} exists (METHODOLOGY A-14, M-F7-13). No value in this section is a result, and none may be taken from the screening of the previous subsection.
+
+\subsubsection{Regional sensitivity patterns}
+\textbf{[Pending official run after \texttt{prereg-v2}.]}
+\begin{table}[ht]
+\centering
+\caption{Regional sensitivity $S_r$ per country, region and combination summary. \emph{Placeholder.}}
+\label{tab:h1-res-regional}
+\small
+\begin{tabular}{lllll}
+\toprule
+Country & Region & Plants (reliable) & Capacity share & Median $S_r$ (range over combinations) \\
+\midrule
+\multicolumn{5}{c}{\textbf{[pending official run after \texttt{prereg-v2}]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Positive and negative regional signals}
+\textbf{[Pending official run after \texttt{prereg-v2}.]} Robust negative, robust positive and non-robust regions per country, with the $2/3$ agreement rule.
+
+\subsubsection{Ensemble sign agreement}
+\textbf{[Pending official run after \texttt{prereg-v2}.]} Share of combinations agreeing on each regional sign, reported as an agreement of the ensemble and not as independent observations.
+
+\subsubsection{Capacity-weighted exposure}
+\textbf{[Pending official run after \texttt{prereg-v2}.]} Dimensionless $l_i$ and capacity-equivalent $L_i$ (MW) per region.
+
+\subsubsection{Regional compensation}
+\textbf{[Pending official run after \texttt{prereg-v2}.]} Cancellation index $C_c$ per country, with the national net effect against the sum of regional losses and gains.
+\begin{table}[ht]
+\centering
+\caption{Cancellation index and verdict of the descriptive criteria. \emph{Placeholder.}}
+\label{tab:h1-res-cancel}
+\small
+\begin{tabular}{llll}
+\toprule
+Country & Share of combinations with $C_c\ge0.20$ & Robust opposite signs & Verdict (with classification) \\
+\midrule
+\multicolumn{4}{c}{\textbf{[pending official run after \texttt{prereg-v2}]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Spatial coherence}
+\textbf{[Pending official run after \texttt{prereg-v2}.]} Regional coherence $R_c$ per country, as a descriptive statistic without $p$-value.
+
+\subsubsection{Country comparisons}
+\textbf{[Pending official run after \texttt{prereg-v2}.]} Comparison among Brazil, Portugal and India, stating for each the association coverage and its status (calibrated for Brazil; exploratory for Portugal and India).
+
+\subsubsection{Sensitivity to thresholds and coverage}
+\textbf{[Pending official run after \texttt{prereg-v2}.]} Verdicts over the $8$ alternatives of the threshold grid, \texttt{threshold\_sensitive} classification, and the effect of the association limit on coverage in plants and capacity.
+
+\subsection{Discussion}
+\label{sec:h1-discussion}
+\paragraph{Why inference is not available.}
+The failure to obtain a valid confirmatory test is specific to a combination of conditions and should not be read as a general statement about spatial inference. The fleet is a sparse set of points on a regular grid, and a large part of its capacity sits in cells without neighbours; the hydrological signal is spatially dependent, so permutation-based nulls are invalid; the $45$ members are dependent, so the effective number of independent fields is far smaller than $45$; and the territorial coverage differs by country (for example, one region in the GEM-label structure used by the screening for Portugal, and an association verified for Brazil only). Each candidate method handles one or two of these conditions and none handles them together on this geometry: those that preserve the spatial structure also absorb the regional signal under test, and those that destroy it are invalid. The screening supports this statement for the scenarios, countries and sample sizes reported; it does not show that no valid spatial test of regional organisation exists.
+
+\paragraph{Absence of significance is not absence of heterogeneity.}
+Not reporting a $p$-value does not mean that the fleet is homogeneous, and it must not be read as evidence against H1. Equally, a pattern of opposite regional signs and compensation observed in the real run will not be a demonstration that the pattern is unlikely under a spatially structured null: spatially smooth hydrological change produces regional contrasts by itself, and H1 as formulated asks about their existence and size, not about whether they are surprising.
+
+\paragraph{Why the descriptive pattern remains useful.}
+The regional sensitivities, the robust signs, the cancellation index and the regional coherence characterise where and how strongly the hydropower capacity is exposed, how much the regional movements offset each other, and how consistently the ensemble points in one direction. They feed the description of the exposure of the fleet (and, through $L_i$, H2). Their value is descriptive, and the sensitivity to thresholds and to coverage determines how much weight a reader can place on them.
+
+\subsection{Limitations}
+\label{sec:h1-limitations}
+\begin{itemize}
+  \item H1 is exploratory in v2. No confirmatory $p$-value is reported and no statement of statistical significance is made.
+  \item A $2/3$ agreement of the combinations is a rule of ensemble agreement. It does not represent $45$ independent observations and it is not a significance level.
+  \item Portugal: the screening used the GEM region labels, which are empty for 38 of 41 plants (a single region); the operational region source is GADM level 1 (DEC-117), which gives three candidate regions on the exact plants, but the association of Portugal is exploratory with no registered limit, so H1 is not run there (L-275, L-276); in the screening with GEM labels Arthur's optimisation did not converge for all surrogates ($68\%$ to $87\%$ converged). Portugal runs as exploratory with no calibrated association limit.
+  \item Association coverage and quality differ by country: the distance limit ($1{,}202$~m) is verified only for Brazil, India has about $37.6\%$ of its capacity with exact coordinates, and the reliable sample of India is not extrapolated to its whole fleet (\texttt{docs/evidence/m1\_association/}).
+  \item The screening experiments are synthetic, use small numbers of replicates (Table~\ref{tab:h1-design}), and do not replace the empirical analysis. Their conclusions apply to the scenarios, generators, grids and countries tested.
+  \item The conclusions on the unsupported null families do not extend to other spatial methods or to other fleet geometries; shift-and-rotate resampling was not implemented, and none of the three cited methodological papers evaluates the statistics of H1 on a sparse, clipped geometry (Section~\ref{sec:h1-limits}).
+\end{itemize}

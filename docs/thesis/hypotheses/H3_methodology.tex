@@ -1,0 +1,61 @@
+%% requires: \usepackage{booktabs}, natbib. No custom macros.
+% ============================================================
+% H3 (Adaptive Compensation): methodology. Built from docs/thesis/hypotheses/hypothesis_template.tex.
+% Status in v2: not implemented; rule not approved (depends on M2 and M3).
+% Nothing below is a result; nothing is invented: where a rule, a threshold or a result is not approved or not produced it is a placeholder.
+% ============================================================
+
+\section{H3: Adaptive Compensation}
+\label{sec:h3-method}
+
+\subsection{Scientific motivation}
+\label{sec:h3-motivation}
+The value of adaptive planning depends on whether the regions spared by the climate signal can supply, at an acceptable cost, the energy that the losing regions no longer provide.
+
+\subsection{Original hypothesis}
+\label{sec:h3-statement}
+\begin{quote}
+\textbf{H3, adaptive compensation.} The favoured or low-risk regions hold enough cheap solar and wind potential to compensate for the losses, at a cost slightly above choosing by cost alone.
+\end{quote}
+The statement is copied from the hypotheses of v2 in \texttt{docs/METHODOLOGY.md} and is not reformulated here.
+
+\subsection{Operational definition}
+\label{sec:h3-operational}
+\textbf{[Operational rule not yet approved.]} The rule of H3 is not written in METHODOLOGY: M-M3-03 awaits the author's verdict on the selection rule (cost and risk objective), on the treatment of the gap that no cell can cover and on the use of the hazard exposure; the thresholds for ``enough'' and ``slightly above'' are not defined. Per M-M3-02 the reference is the choice of the cheapest cells first and the risk-adjusted portfolio is compared with it. The rule will be recorded in \texttt{prereg-v2} before any real run (A-14).
+
+\subsection{Inputs and data}
+\label{sec:h3-inputs}
+Planned inputs (M-M3-01): phases F1 to F6 (territory, potential, LCOE), the climate signal per cell and member, the exposure to extremes (M-F4-05) and the gap of M2 (M-M2-01, M-M2-02). Phases M2 and M3 are not designed yet (OQ-121, OQ-122).
+
+\subsection{Mathematical formulation}
+\label{sec:h3-math}
+\textbf{[Pending: equations are written when M2 and M3 are specified and approved.]} Quantities named by the methodology, with no formula yet: the gap per member (M2), the portfolio of cells that covers it per member and its cost range (U-09), and the cost of the cost-only reference.
+
+\subsection{Parameters and thresholds}
+\label{sec:h3-parameters}
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Parameter & Value & Source \\
+\midrule
+\texttt{[none approved]} & \texttt{[pending]} & \texttt{[to be set before prereg-v2]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tests and validation}
+\label{sec:h3-tests}
+\textbf{[Pending: no implementation, no test.]} Every method item of M3 will need at least one test that fails if the item is violated.
+
+\subsection{Limitations}
+\label{sec:h3-limitations}
+\begin{itemize}
+  \item Not implemented: no statement about coverage, cost or compensation can be made.
+  \item Depends on M2 and M3, whose design questions are open (OQ-121, OQ-122).
+\end{itemize}
+
+\subsection{Reproducibility}
+\label{sec:h3-repro}
+Rules of H1 to H5 are recorded in the annotated tag \texttt{prereg-v2} before any real run (METHODOLOGY A-14, M-F7-13); the tag does not exist yet.

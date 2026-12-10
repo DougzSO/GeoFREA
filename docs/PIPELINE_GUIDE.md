@@ -73,7 +73,7 @@ sanity ranges from `config/audit.yaml` (F1b) and invariants V-03 (eligible area 
 
 F7, M2 and M3 are built in later commands, with the design verdicts of the author, and get their records then. M1 runs only after `prereg-v2`.
 
-Read-only diagnostics of M1 (they write only to the directory given and never under `raw/`): `scripts/data/validate_association.py` (calibration and verification of the association against GDW), `scripts/data/association_sensitivity.py` (coverage by class against the distance limit), `scripts/synthetic/m1_power_analysis.py` and `scripts/synthetic/m1_power_surrogate.py` (power of H1 and H2 on synthetic signals over the fleet structure; no `delta_dis`).
+Read-only diagnostics of M1 (they write only to the directory given and never under `raw/`): `scripts/data/validate_association.py` (calibration and verification of the association against GDW), `scripts/data/audit_m1_regions.py` (region field of H1: GEM label against GADM level 1, read-only; evidence in `docs/evidence/m1_regions/`), `scripts/data/association_sensitivity.py` (coverage by class against the distance limit), `scripts/synthetic/m1_power_analysis.py` and `scripts/synthetic/m1_power_surrogate.py` (power of H1 and H2 on synthetic signals over the fleet structure; no `delta_dis`) and `scripts/synthetic/m1_arthur_null.py`, `scripts/synthetic/m1_arthur_pilot.py`, `scripts/synthetic/m1_spatial_null_pilot.py` and `scripts/synthetic/m1_spatial_null.py` (OQ-128 development framework for spatial nulls of H1, synthetic fields only; unvalidated).
 
 ## 4. What each phase costs, and why
 

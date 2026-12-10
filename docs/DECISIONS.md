@@ -226,3 +226,50 @@ Fase: M1, F7
 Implementa: M-M1-01, M-M1-02, M-M1-06, M-M1-07, M-F7-14
 Substitui: DEC-113 (d) on the provisional pooled limit, DEC-113 (c) on the unset thresholds
 
+## [2026-12-09] DEC-115 - H1 exploratory and descriptive in v2; documentation of the hypotheses in LaTeX
+
+Decisão: (a) H1 is an exploratory, descriptive hypothesis in v2: no confirmatory significance test and no reported p-value (OQ-128 option b). The indicators are kept: `S_i`, `L_i` (capacity-equivalent MW) and `l_i`, regional indicators, cancellation index, regional coherence and the 2/3 agreement of the combinations, which is an ensemble-agreement measure and not evidence of independence. (b) Evidence: the cell permutation is invalid under spatial autocorrelation (0.35 and 0.40 against 0.05, 100 replicates); the Gaussian null is conservative with low power; Moran spectral randomization is inflated with trend or non-stationary variance; its detrended and standardized variants keep residual inflation (22/300 in the stationary scenario, out-of-sample upper limits to 14.4%) and absorb up to 72% of a trend-aligned effect; Arthur's fixed-Moran's-I resampling rejected in 22% to 100% of 50 replicates in Brazil and 28% to 88% in India on a sparse cell graph (40 of 165 Brazilian cells isolated, 40.2% of the capacity), with convergence in 68% to 87% of the surrogates in Portugal. All screening, no real `delta_dis`; files in `docs/evidence/m1_power/` and `docs/evidence/m1_spatial_null/`. (c) Each hypothesis H1 to H5 gets its own scientific documentation in `docs/thesis/hypotheses/` (methodology and results/discussion kept separate, written from the code and evidence, placeholders for results not yet produced); H1 written, template for H2 to H5. METHODOLOGY 6.0.0 (MAJOR): M-F7-14 altered, M-F7-15 added. The registered parameters `alpha`, `n_perm` and `seed` of H1 stay in `config/fleet_risk.yaml` (frozen only by `prereg-v2`); whether to drop them is left to the author.
+
+Justificativa: owner instruction of 2026-12-09 after the screening reports; no valid spatial null was found for the sparse fleet geometry, and the descriptive pattern still answers the question of H1.
+
+Referência: OQ-128, L-274, DEC-114, M-F7-14, M-F7-15, U-09.
+
+Fase: M1, F7
+Implementa: M-F7-14, M-F7-15
+Substitui: DEC-114 (c) on the descriptive p-value pending OQ-128
+
+## [2026-12-09] DEC-116 - H1 configuration without p-value; OQ-128 and OQ-129 closed with scope limitation; Portugal not evaluable for H1
+
+Decisão: (a) `alpha`, `n_perm` and `seed` leave `config/fleet_risk.yaml`, `FleetRiskH1` and `H1Rule`; the cell-permutation p-value, `confirmatory` and `cell` leave `evaluate_h1`, which reports `evidential_status: exploratory_descriptive`. The synthetic experiments keep their own scripts, parameters, seeds and results as evidence (`scripts/synthetic/`, `docs/evidence/m1_power/`, `docs/evidence/m1_spatial_null/`); `m1_power_analysis.py` carries a local copy of the historical p-value so it stays reproducible. (b) OQ-128 closed with scope limitation: five spatial-null families were screened, none valid on the sparse fleet geometry; shift-and-rotate was identified and not implemented. (c) Portugal: the GEM region field is empty for 38 of 41 plants (37 exact plants fall in `unknown`), so the structure has one eligible region and H1 is not evaluable there; the GADM level-1 audit (`docs/evidence/m1_regions/`) finds 3 candidate regions, but a change of the region source is not made here (see OQ-130). No region is created or altered. (d) OQ-129 closed with scope limitation: no licensed, independent hydrographic source with plant-river validation power was verified for Portugal or India; both stay exploratory, the Brazilian limit is not transferred. (e) METHODOLOGY 6.0.1 (PATCH).
+
+Justificativa: owner instruction of 2026-12-09 (closure of the pending items of session 2).
+
+Referência: OQ-128, OQ-129, OQ-130, L-272, L-273, L-274, DEC-114, DEC-115, M-F7-14.
+
+Fase: M1
+Implementa: M-F7-14
+Substitui: DEC-114 (a) on `alpha`, `n_perm` and `seed`
+
+## [2026-12-09] DEC-117 - Region of a plant: GADM level 1 for BRA, PRT and IND (OQ-130 closed)
+
+Decisão: (a) The region of a plant is the GADM 4.1 level-1 unit that contains its point, by one point-in-polygon rule for the three countries, over plants with exact coordinates (M-M1-08). The GEM `subnational_unit` stays in the plants table as `region_gem` (original attribute and sensitivity comparison) and is never mixed with GADM inside a country. (b) A plant whose point is in no polygon or on the boundary of two names is left without a region and out of H1, counted and reported with its capacity share (Itaipu, 7,000 MW, 6.4% of the Brazilian exact capacity, lies in the border river; Bemposta II lies on the Spanish side). GADM units drawn in several polygons under one name (Indian parcels `Z..`) are one region. (c) The audit (`docs/evidence/m1_regions/`, GADM 4.1 as published, level-0 hashes equal to `config/countries.yaml`, EPSG:4326) reproduces 10 eligible regions in BRA, 3 in PRT and 6 in IND when the share is taken over the capacity of the plants with a region; with the share taken over the whole capacity of the population, as M-F7-14 defines it, Brazil has 7 (the three regions at 4.9% fall below 5% when Itaipu counts in the denominator). The definition of M-F7-14 is kept. (d) `region_gadm_level: 1` enters `config/fleet_risk.yaml` (pre-registered subset); H1 is `not_evaluable` with fewer than two eligible regions. (e) Portugal's association remains exploratory (OQ-129, L-276): the phase is still refused there until a limit is registered. (f) METHODOLOGY 6.1.0 (MINOR).
+
+Justificativa: owner instruction of 2026-12-09. The GEM label is empty for 37 of 40 exact Portuguese plants and disagrees with the containing unit for 15 Brazilian and 16 Indian plants; GADM gives one geographic classification for the three countries and is already the administrative source of the thesis (M-F1-02, M-M2-01).
+
+Referência: OQ-130, L-275, L-277, DEC-116, M-M1-08, M-F7-14, M-M2-01.
+
+Fase: M1
+Implementa: M-M1-08, M-F7-14
+Substitui: DEC-116 (c) on the region source of Portugal
+
+## [2026-12-09] DEC-118 - fleet_risk table schema 1.1 and GADM-only region source in the operational path
+
+Decisão: (a) `fleet_risk` tables move from schema_version `1.0` to `1.1`: `PlantRow` gains `region_gid`, `region_status` and `region_gem` (additive, nullable or defaulted), which is a minor change by the project precedent (climate tables `1.1`, `1.2`). The meaning of `region` changes from the GEM label to the GADM unit (DEC-117); no M1 table has been written on real data and no reader of `fleet_risk` tables exists in the code (F8 does not read them; `main.py` registers the artifact with `SCHEMA_VERSION`, no longer a literal), so no migration is needed. (b) `build_fleet_risk` requires GADM polygons. The GEM label stands in for the region only with the explicit keyword `synthetic_gem_label_regions=True`, which marks `region_status = "gem_label"`, is refused together with polygons, and is never passed by `run_country`; a call with neither raises `FleetRiskError`. (c) The `H1Rule` of `core/config_schemas.py` (with `alpha`, OQ-050, METHODOLOGY 8.0.0) is the pre-registered rule of the v1 decision-stability hypothesis (`C_k`, `V_k`): it is a different object from the M1 `H1Rule` of `fleet_risk/hypotheses.py`, has no consumer in M1 and is kept unchanged.
+
+Justificativa: owner instruction of 2026-12-09 (final review of Session 2): no silent fallback from GADM to the GEM label, and a schema version that matches the columns written.
+
+Referência: DEC-117, M-M1-08, OQ-101, OQ-050.
+
+Fase: M1
+Implementa: M-M1-08
+Substitui: none

@@ -1,0 +1,78 @@
+%% requires: \usepackage{booktabs}, natbib. TEMPLATE for H2 to H5: copy to H<n>_methodology.tex / H<n>_results_discussion.tex, replace every <...> placeholder.
+% ============================================================
+% Rules of use (docs/thesis/hypotheses/README.md):
+%  * the statement of the hypothesis is copied verbatim from METHODOLOGY (hypotheses of v2); it is never reformulated here;
+%  * equations agree with the code in src/geofrea/ and with the items M-* of METHODOLOGY; every number cites a file of docs/evidence/ or of config/;
+%  * results that were not produced by an official run after prereg-v2 stay as explicit placeholders;
+%  * a statistical limitation is stated, not hidden; only references that can be traced are cited, and the full-text status of each is recorded.
+% ============================================================
+
+\section{H<n>: <short name of the hypothesis>}
+\label{sec:h<n>}
+
+\subsection{Scientific motivation}
+\label{sec:h<n>-motivation}
+% Why the question matters; what a planner would misread without it. No result.
+
+\subsection{Original hypothesis}
+\label{sec:h<n>-statement}
+\begin{quote}
+\textbf{H<n>, <name>.} % verbatim statement from docs/METHODOLOGY.md
+\end{quote}
+% State, separately, the operational reading used in v2 and what is NOT claimed.
+
+\subsection{Operational definition}
+\label{sec:h<n>-operational}
+% Population, unit of analysis, decision rule in words, status (confirmatory, exploratory or descriptive) and who decided it.
+
+\subsection{Inputs and data}
+\label{sec:h<n>-inputs}
+% Phases and tables that feed the rule; coverage by country; provenance and licence pointers (docs/data/).
+
+\subsection{Mathematical formulation}
+\label{sec:h<n>-math}
+% Equations with units. Name the function that implements each one.
+\begin{equation}
+  <quantity> \;=\; <expression> .
+  \label{eq:h<n>-1}
+\end{equation}
+
+\subsection{Parameters and thresholds}
+\label{sec:h<n>-parameters}
+% Values registered in config/ and frozen by prereg-v2, their source of justification, and the sensitivity grid.
+\begin{table}[ht]
+\centering
+\caption{Registered parameters of H<n>.}
+\label{tab:h<n>-parameters}
+\small
+\begin{tabular}{lll}
+\toprule
+Parameter & Value & Justification and alternatives \\
+\midrule
+\multicolumn{3}{c}{\textbf{[to be filled from config/ and the approved decision]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tests and validation}
+\label{sec:h<n>-tests}
+% Synthetic tests, design diagnostics (replicates, surrogates, seeds), validation against independent data. State sample sizes next to every rate.
+
+\subsection{Results}
+\label{sec:h<n>-results}
+\textbf{[Pending official run after \texttt{prereg-v2}.]}
+% Tables and figures from the official run only.
+
+\subsection{Discussion}
+\label{sec:h<n>-discussion}
+% Interpretation limited to what the evidence supports; absence of significance is not absence of an effect.
+
+\subsection{Limitations}
+\label{sec:h<n>-limitations}
+\begin{itemize}
+  \item % statistical and data limitations, ensemble dependence, coverage by country
+\end{itemize}
+
+\subsection{Reproducibility}
+\label{sec:h<n>-repro}
+% Code paths, configuration file, seeds, evidence folder, commit and tag of the official run.

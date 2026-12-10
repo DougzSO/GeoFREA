@@ -1,0 +1,62 @@
+%% requires: \usepackage{booktabs}, natbib. No custom macros.
+% ============================================================
+% H2 (Loss Hotspots): methodology. Built from docs/thesis/hypotheses/hypothesis_template.tex.
+% Status in v2: deterministic rule approved (DEC-114); implemented and tested synthetically; empirical results pending.
+% Nothing below is a result; nothing is invented: where a rule, a threshold or a result is not approved or not produced it is a placeholder.
+% ============================================================
+
+\section{H2: Loss Hotspots}
+\label{sec:h2-method}
+
+\subsection{Scientific motivation}
+\label{sec:h2-motivation}
+A planner who sees only the national total of the hydrological change cannot tell whether the loss is spread across the fleet or sits in a few plants. This distinction determines whether a local or a systemic response is needed.
+
+\subsection{Original hypothesis}
+\label{sec:h2-statement}
+\begin{quote}
+\textbf{H2, loss hotspots.} The losses with a robust sign are concentrated in few regions and plants.
+\end{quote}
+The statement is copied from the hypotheses of v2 in \texttt{docs/METHODOLOGY.md} and is not reformulated here.
+
+\subsection{Operational definition}
+\label{sec:h2-operational}
+Population: plants of one country with a \texttt{reliable} association and a robust negative sensitivity $S_i$ (at least 2/3 of the combinations agree, U-09). The unit of agreement is the combination (climate model, hydrological model, SSP); the combinations share models and are not independent observations. Status in v2: deterministic rule approved on 2026-12-09 (DEC-114); it is a rule, not a significance test. With fewer than \texttt{min\_plants} plants, or with no exposure, H2 is \texttt{not\_evaluable}. The Gini coefficients of $L_i$ by plant and by region are reported as context only.
+
+\subsection{Inputs and data}
+\label{sec:h2-inputs}
+Phase \texttt{fleet\_risk} (M1): the table of plants with association class, capacity $P_i$ and $S_i$ per combination (M-M1-02, M-M1-06). Brazil is the only country with a registered association limit; Portugal and India are exploratory (L-272, L-273, OQ-129 closed with scope limitation).
+
+\subsection{Mathematical formulation}
+\label{sec:h2-math}
+For plant $i$ with capacity $P_i$ and sensitivity $S_i$, the exposure in capacity-equivalent MW is
+\begin{equation}
+  L_i = P_i\,\max(0,-S_i).
+  \label{eq:h2-L}
+\end{equation}
+In each combination the \texttt{ceil}$(f N)$ plants with the largest $L_i$ among the $N$ robust negative plants form the top set $T$ ($f=$ \texttt{top\_fraction}). The share of the exposure and of the capacity carried by $T$ are
+\begin{equation}
+  s_L = \frac{\sum_{i\in T} L_i}{\sum_{i} L_i}, \qquad s_P = \frac{\sum_{i\in T} P_i}{\sum_{i} P_i}.
+  \label{eq:h2-shares}
+\end{equation}
+In a combination, H2 holds when $s_L \ge$ \texttt{min\_top\_share} and $s_L - s_P \ge$ \texttt{min\_excess\_over\_capacity}; the criteria are met when it holds in at least 2/3 of the combinations. The benchmark is the capacity of the same plants, because a permutation of $S$ among plants cannot separate concentration of exposure from concentration of capacity. Implementation: \texttt{hypotheses.evaluate\_h2}.
+
+\subsection{Parameters and thresholds}
+\label{sec:h2-parameters}
+Values registered in \texttt{config/fleet\_risk.yaml} (M-F7-14): top fraction 0.20, minimum 20 plants, minimum top share 0.60, minimum excess over capacity 0.20. Sensitivity grid: fraction in $\{0.10, 0.20\}$, plants in $\{10, 20\}$, share in $\{0.50, 0.60\}$, excess in $\{0.10, 0.20\}$. A verdict that changes among the alternatives is reported as \texttt{threshold\_sensitive}. The values are frozen only by \texttt{prereg-v2}.
+
+\subsection{Tests and validation}
+\label{sec:h2-tests}
+Unit tests of the rule on constructed worlds are in \texttt{tests/unit/test\_fleet\_risk\_hypotheses.py} (exposure ranking with the ceiling, benchmark, \texttt{not\_evaluable}, threshold sensitivity). They check the code against analytical cases and are not evidence about any country.
+
+\subsection{Limitations}
+\label{sec:h2-limitations}
+\begin{itemize}
+  \item The 2/3 rule measures agreement of an ensemble with shared models, not 45 independent observations.
+  \item The rule needs at least 20 robust negative plants; coverage depends on the association of each country.
+  \item The thresholds are conventions approved by the author, not estimated from data.
+\end{itemize}
+
+\subsection{Reproducibility}
+\label{sec:h2-repro}
+Rules of H1 to H5 are recorded in the annotated tag \texttt{prereg-v2} before any real run (METHODOLOGY A-14, M-F7-13); the tag does not exist yet.

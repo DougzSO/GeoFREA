@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-09. Methodology version: 5.0.0. Current milestone: V2-2.
+Last updated: 2026-12-09. Methodology version: 6.1.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -37,9 +37,11 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 | F7 | climate_evaluation | not_started | `docs/phases/F7_climate_evaluation.md` | Rebuilt for v2: 15 members with nominal parameters. The v1 code (regret, satisficing, PRIM) is removed. |
 | F7b | external_validation | conformant | `docs/phases/F7b_external_validation.md` | Kept; GEM validation, separate from the use of GEM as input of M1. |
 | F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Synthesis kept; v1 tables and figures removed; the outputs of M1 to M3 and F7 still to enter. |
-| M1 | fleet_risk | not_started | `docs/phases/M1_fleet_risk.md` | Design closed (OQ-119 option A, dimensionless capacity-based indicators); phase built with synthetic tests only; blocked until `prereg-v2`; H1/H2 thresholds await Douglas. |
+| M1 | fleet_risk | not_started | `docs/phases/M1_fleet_risk.md` | Design closed (OQ-119 option A, dimensionless capacity-based indicators); phase built with synthetic tests only; blocked until `prereg-v2`; H1 exploratory, no p-value, region = GADM level 1 (DEC-115 to DEC-117); texts H1 to H5 in `docs/thesis/hypotheses/`. |
 | M2 | supply_gap | not_started | none yet | Awaiting the design command (OQ-121). |
 | M3 | adaptive_expansion | not_started | none yet | Awaiting the design command (OQ-122). |
+
+Hypothesis documentation (M-F7-15, DEC-115): each hypothesis H1 to H5 has its own scientific text in `docs/thesis/hypotheses/` (`H<n>_methodology.tex` and `H<n>_results_discussion.tex`, kept separate), written from the code and the evidence; results not yet produced stay as placeholders until the run after `prereg-v2`; statistical limitations are stated. All five are written from `hypothesis_template.tex`: H1 exploratory in v2 (no confirmatory inference); H2 to H5 carry explicit placeholders where a rule or a result does not exist yet.
 
 ## Country runs
 
@@ -170,4 +172,7 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-121 M2, OQ-122 M3; M1 wai
 | OQ-125 | CLOSED | Decided: acquire the historical `2015soc` of watergap2-2e, h08 and miroc-integ-land (download running, not yet verified); cwatm excluded from the water metrics of M1 (DEC-111, L-270). |
 | OQ-126 | CLOSED | ISIMIP3b (F4 v2) is the chain of record of the thesis; CMIP6 is legacy (DEC-111, DEC-112). |
 | OQ-127 | CLOSED | V-07 criterion adopted (limit n x 2^-53 and attribution to parent cells); L-268 closed (DEC-111; METHODOLOGY 3.4.0). |
+| OQ-128 | CLOSED WITH SCOPE LIMITATION | H1 exploratory and descriptive, no p-value; no valid spatial null on the sparse fleet geometry (DEC-115, DEC-116, L-274). |
+| OQ-130 | CLOSED | Region of a plant is the GADM 4.1 level-1 unit for BRA, PRT and IND; GEM label kept for comparison (DEC-117, M-M1-08, L-277). |
+| OQ-129 | CLOSED WITH SCOPE LIMITATION | No licensed independent hydrography verified for Portugal or India; both exploratory (DEC-116, L-276). |
 <!-- status-ledger:end -->

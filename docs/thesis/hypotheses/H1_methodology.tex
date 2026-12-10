@@ -1,0 +1,155 @@
+%% requires: \usepackage{booktabs}, natbib (\citep, \citet); no custom macros.
+% ============================================================
+% H1 (heterogeneous effect): methodology.
+% Status in v2: EXPLORATORY / DESCRIPTIVE. No confirmatory significance test (METHODOLOGY M-F7-14, DEC-115, DEC-116; OQ-128 closed with scope limitation).
+% Every number below is traced to a file of docs/evidence/ (see the "source" comments) or to config/fleet_risk.yaml.
+% Results of the official M1 run do not appear here: they belong to H1_results_discussion.tex after prereg-v2.
+% ============================================================
+
+\section{H1: Heterogeneous Hydrological Effect on the Hydropower Fleet}
+\label{sec:h1-method}
+
+\subsection{Scientific motivation and conceptual framing}
+\label{sec:h1-motivation}
+A national summary of the change in river discharge can hide opposite regional movements. A fleet whose plants lose discharge in one basin and gain it in another may show a small net national change even though both regional changes are large, and a planner who reads only the net figure would under-state the exposure of the first region and over-state the relief of the second. Hypothesis H1 asks whether the hydropower fleet of a country is exposed to this kind of heterogeneity. The question is spatial and compensatory by nature: it concerns where the change has one sign and where it has the other, and how much of the regional movement is cancelled when the regions are added together. It is not a question about the national mean.
+
+The analysis is deliberately restricted to capacity-based, dimensionless indicators. It does not convert discharge changes into energy, because the generation of each plant is not available for the three countries in a form comparable across them (METHODOLOGY M-M1-05). H1 is therefore a statement about the \emph{exposure} of installed capacity, not about the energy lost.
+
+\subsection{Original hypothesis and operational interpretation}
+\label{sec:h1-statement}
+The hypothesis is stated in METHODOLOGY (Section on the hypotheses of v2) as follows.
+
+\begin{quote}
+\textbf{H1, heterogeneous effect.} The change in the generation of the fleet has a different sign in different regions, and the net national effect is smaller than the sum of regional losses and gains.
+\end{quote}
+
+In v2 the hydropower channel is measured by the relative change in discharge at the plant, not by generation in MWh, so the operational reading is the following. The descriptive criteria of H1 are \emph{met} for a country when (i) at least one eligible region has a robust negative and another a robust positive regional sensitivity, and (ii) the cancellation index of the regional totals reaches a registered minimum in at least two thirds of the combinations. The opposite signs, the compensation and the coherence are descriptors of the observed pattern of the fleet; they are not a selective test of a hypothesis and they do not support or confirm H1 statistically: the reading of H1 in v2 carries no p-value and no claim of statistical significance (Section~\ref{sec:h1-exploratory}).
+
+\subsection{Hydrological sensitivity indicator}
+\label{sec:h1-sensitivity}
+For plant $i$ and one combination $c$ of hydrological model, climate model and scenario, let $\delta_{i,c}$ be the ratio of the mean discharge of the future window (2041--2070) to that of the reference window (1995--2014) at the river reach associated with the plant (the quantity \texttt{delta\_dis} of the phase \texttt{hydrology\_forcing}). The hydrological sensitivity is
+\begin{equation}
+  S_{i,c} \;=\; \delta_{i,c} - 1 ,
+  \label{eq:h1-S}
+\end{equation}
+a dimensionless proportional change: $S_{i,c}=-0.10$ is a $10\%$ decrease in discharge. This is option~A of the open question OQ-119, adopted in METHODOLOGY 4.0.0 (M-M1-02): the sensitivity is proportional and is never multiplied by a capacity factor to obtain MWh.
+
+\subsection{Capacity-weighted exposure}
+\label{sec:h1-exposure}
+Let $P_i$ be the installed capacity of plant $i$ in MW. The capacity-equivalent exposure to a loss is
+\begin{equation}
+  L_{i,c} \;=\; P_i \,\max\!\bigl(0,\,-S_{i,c}\bigr) .
+  \label{eq:h1-L}
+\end{equation}
+Its unit is MW of installed capacity exposed to a proportional discharge loss. It is \emph{not} dimensionless and it is \emph{not} a loss of power in MW: a plant of $1{,}000$~MW with $S=-0.10$ has $L=100$~MW of capacity-equivalent exposure, which says nothing about how much that plant would generate. The dimensionless form is
+\begin{equation}
+  l_{i,c} \;=\; w_i \,\max\!\bigl(0,\,-S_{i,c}\bigr), \qquad w_i=\frac{P_i}{\sum_j P_j},
+  \label{eq:h1-l}
+\end{equation}
+and $\sum_i l_{i,c}$ is the capacity-weighted mean proportional loss of the fleet. The regional indicators of H1 below are built on the signed sensitivity $S_{i,c}$, not on $L_{i,c}$; the exposure $L_{i,c}$ is the main quantity of H2.
+
+\subsection{Regional aggregation}
+\label{sec:h1-regional}
+Let $\mathcal{R}$ be the set of regions of a country and $r(i)$ the region of plant $i$. The region is the first-level administrative unit of GADM~4.1 that contains the point of the plant, by the same point-in-polygon rule for Brazil, Portugal and India and over the plants with exact coordinates (METHODOLOGY M-M1-08, DEC-117). A point that falls in no polygon, or on the boundary between two differently named units, is left without a region: it is counted and reported with its capacity share, never guessed, and it does not enter H1. The GEM 	exttt{subnational\_unit} is kept only as the original attribute and as a sensitivity comparison; the two classifications are never mixed within a country. For one combination the regional sensitivity and the regional total are
+\begin{equation}
+  S_{r,c} \;=\; \frac{\sum_{i\in r} P_i\,S_{i,c}}{\sum_{i\in r} P_i}, \qquad
+  T_{r,c} \;=\; \sum_{i\in r} P_i\,S_{i,c} .
+  \label{eq:h1-regional}
+\end{equation}
+A region is \emph{eligible} when it holds at least $n_{\min}=5$ plants with a reliable association (Section~\ref{sec:h1-association}) and at least $5\%$ of the capacity of \emph{all} reliable plants of the country, including those left without a region (\texttt{min\_region\_plants}, \texttt{min\_region\_capacity\_share} of \texttt{config/fleet\_risk.yaml}, approved on 2026-12-09). Eligibility prevents a regional sign from resting on one or two plants.
+
+\subsection{Ensemble agreement}
+\label{sec:h1-ensemble}
+The unit of agreement is the combination of hydrological model, climate model and scenario: $3\times5\times3=45$ combinations. A regional sign is \emph{robust} when at least $2/3$ of the combinations agree on it (METHODOLOGY U-09). This is an agreement rule of the ensemble. The combinations are not $45$ independent observations: the three hydrological models are driven by the same five climate models, and each climate model is run under the three scenarios, so combinations share inputs and models. A $2/3$ agreement is a measure of how consistently the ensemble points in one direction, and it carries no information about statistical independence or about a probability of error. It is reported as a descriptive quantity, never as evidence of significance.
+
+\subsection{Spatial coherence and compensation metrics}
+\label{sec:h1-metrics}
+Two statistics per combination describe the geometry of the regional pattern. The \emph{cancellation index} is
+\begin{equation}
+  C_c \;=\; 1 - \frac{\bigl|\sum_{r} T_{r,c}\bigr|}{\sum_{r} \bigl|T_{r,c}\bigr|} \in [0,1] .
+  \label{eq:h1-C}
+\end{equation}
+It is $0$ when every region moves in the same direction and tends to $1$ when regional gains and losses offset each other. The \emph{regional coherence} is
+\begin{equation}
+  R_c \;=\; \frac{\sum_{r} \bigl|T_{r,c}\bigr|}{\sum_{i} P_i\,\bigl|S_{i,c}\bigr|} \in [0,1] .
+  \label{eq:h1-R}
+\end{equation}
+It equals $1$ when, inside every region, all plants move in the same direction, and falls when the plants of a region offset each other. The two statistics answer different questions: $C_c$ measures compensation \emph{between} regions, and $R_c$ measures how organised the signal is \emph{by region} rather than scattered among plants. They are computed by \texttt{cancellation\_index} and \texttt{regional\_coherence} in \texttt{src/geofrea/fleet\_risk/}. The descriptive criterion of H1 uses $C_c$ and the regional signs; $R_c$ is reported next to them. The registered parameters are $C_{\min}=0.20$ in at least $2/3$ of the combinations. Section~\ref{sec:h1-sensitivity-grid} gives the sensitivity grid.
+
+
+\paragraph{Linear and non-linear operations.}
+The signed regional total $T_{r,c}=\sum_{i\in r}P_i S_{i,c}$ is linear in the field $S_{\cdot,c}$ for fixed capacities and regions, and so are the field transformations used in the screening (detrending by least squares and the rotation of Moran-eigenvector coefficients with a common angle): they commute with the average over the members, so the mean of the transformed members equals the transform of the ensemble-mean field. The statistics built on them are not linear. $C_c$ and $R_c$ contain absolute values and a ratio, so in general $R(\bar S)\ne\overline{R_c}$ and $C(\bar S)\ne\overline{C_c}$: two combinations with opposite regional signs can each have a coherence of $1$ while the coherence of their mean is $0$. The statistic $T=R(\bar S)$ of the screening is therefore the coherence \emph{of the ensemble-mean field}, a different quantity from the per-combination $R_c$ that H1 reports; neither is a linear function of the members.
+
+\subsection{Spatial association and coverage}
+\label{sec:h1-association}
+Each hydropower plant of the GEM tracker is associated with the nearest river reach of HydroRIVERS and with a HydroBASINS level-12 basin. An association is \emph{reliable} when the plant has exact coordinates and the reach lies within a per-country distance limit, \emph{approximate} when the coordinates are only approximate, and \emph{unassociated} otherwise. Only reliable plants enter the main result (METHODOLOGY M-M1-06).
+
+The limit is verified against an independent source, the Global Dam Watch (GDW) barrier layer. For Brazil the limit is $1{,}202$~m. Portugal and India have too few verified pairs for a limit to be registered, so both run as exploratory and the Brazilian limit is not transferred to them (METHODOLOGY M-M1-07; limitations L-272 and L-273). Coordinates that are approximate receive no artificial point association; a basin-level complementary analysis is the only use made of them. The reliable sample of India is never extrapolated to its whole fleet. Coverage is therefore reported for every country, in plants and in capacity, together with its sensitivity to the limit (\texttt{docs/evidence/m1\_association/}).
+
+\subsection{Sensitivity grid of the thresholds}
+\label{sec:h1-sensitivity-grid}
+The verdict of H1 is evaluated over the grid $n_{\min}\in\{3,5\}$, regional capacity share $\in\{0.05,0.10\}$ and $C_{\min}\in\{0.10,0.20\}$ ($8$ alternatives). If the verdict changes within the grid, H1 is reported as \texttt{threshold\_sensitive} and is never described as a robust pattern. The registered values are fixed in \texttt{config/fleet\_risk.yaml} before any real run and are not changed after a result is seen.
+
+\subsection{Evaluation of spatial null-model candidates}
+\label{sec:h1-null}
+A confirmatory reading of H1 would require a p-value for the observed regional coherence $R$ under a null in which the signal has no regional organisation. Because the hydrological signal is spatially autocorrelated, a null that ignores the autocorrelation is invalid. Five candidates were examined with synthetic fields built on the \emph{real} fleet geometry (cells, regions, capacities) and with no real \texttt{delta\_dis} (Section~\ref{sec:h1-repro}). The synthetic signal is simulated; the fleet structure is the only real input.
+
+The test statistic of the surrogate-based candidates was fixed before the runs: $T=R(\bar S)$, the regional coherence of the ensemble-mean field $\bar S$, with the one-sided Monte Carlo $p$-value
+\begin{equation}
+  p \;=\; \frac{1+\#\{T^{*}\ge T\}}{B+1}
+  \label{eq:h1-p}
+\end{equation}
+over $B$ surrogate fields. The five candidates are described in turn; their numerical behaviour is in Section~\ref{sec:h1-screening} of the results document.
+
+\paragraph{Conventional spatial permutation (approved rule).}
+The approved rule moves the hydrological signal among the $0.5^{\circ}$ cells; plants of one cell keep one value because they share one \texttt{delta\_dis}. It is exact for independent cells and is invalid for an autocorrelated field, because permuting the cell values destroys the autocorrelation that the null should preserve.
+
+\paragraph{Gaussian variogram-based null.}
+A Gaussian random field with an exponential covariance whose range, sill and nugget are fitted to the empirical semivariogram of the observed cell values; the member covariance is taken from the observed $45\times45$ member covariance. It preserves a fitted second-order structure and assumes stationarity and isotropy of the fitted model. Because the fit is made on the observed field, the regional signal under test enters the fitted covariance.
+
+\paragraph{Moran spectral randomization (MSR).}
+Randomization of the coefficients of the Moran eigenvectors of a spatial weights matrix, as proposed by \citet{wagner2015}, using the pair procedure: coefficients of adjacent eigenvectors are rotated by a common random angle, which preserves the power of each pair and, when the same angle is used for all members, the cross-correlation among the $45$ members exactly. The implementation uses a distance-based weights matrix on the valid cells and keeps the part of the field outside the retained eigenvectors as a permuted residual. In the simulations of the authors (correlation analysis, $n$ from 32 to 1600, 5000 simulations) the type~I error is correct or slightly deflated for stationary data and considerably deflated, that is conservative, when both variables carry a linear trend; the extension to regression is left to further research, and regional-coherence statistics and clipped domains were not examined \citep{wagner2015}.
+
+\paragraph{Detrended and standardized MSR.}
+A variant that writes $Y(s)=\mu(s)+\sigma(s)Z(s)$, removes a polynomial trend $\mu$ (linear or quadratic, by least squares), optionally standardizes a log-linear variance $\sigma$, randomizes the standardized residual $Z$ by MSR and reconstructs $Y^{*}=\mu+\sigma Z^{*}$, keeping $\mu$ and $\sigma$ fixed in every surrogate. This tests regional organisation \emph{beyond} the fitted trend and variance, which is a different question from that of H1 (Section~\ref{sec:h1-exploratory}).
+
+\paragraph{Arthur fixed-Moran-$I$ resampling.}
+The surrogates are permutations of the observed cell values optimised to reach the Moran's~$I$ of the observed surface \citep{arthur2024}. Moran's~$I$ is
+\begin{equation}
+  I \;=\; \frac{N}{|W|}\;\frac{\sum_{i}\sum_{j} w_{ij}\,(x_i-\bar x)(x_j-\bar x)}{\sum_{i}(x_i-\bar x)^2},
+  \label{eq:h1-moran}
+\end{equation}
+with $W$ a row-standardized contiguity matrix \citep{moran1950}. The implementation follows the permutation variant of the paper (greedy pre-freezing until $I>2I_{\text{target}}$, then greedy swaps minimising $(I_{\text{target}}-I)^2$) with queen contiguity on the valid cells, a proposal cap per surrogate and fixed tolerances $\eta=\varepsilon=10^{-3}$ (differences from the paper are listed in the header of the script). The author recommends the method for moderate autocorrelation ($I\lesssim0.7$) and for statistics that sum over all data points \citep{arthur2024}; this value is treated here as an applicability warning and not as a universal constant.
+
+Shift-and-rotate resampling \citep{ridder2024} extracts the environmental layers after randomly translating and rotating the sampling area within a larger window of layers, so that the null variables keep their realistic spatial variation and covariation without any assumption on the degree of spatial structure; the authors advise a window at least two to three times the maximal distance between data points and note a possible limitation when the structure of the data in the study area is very distinctive. It was identified as a further family and was not implemented (Section~\ref{sec:h1-limits}).
+
+\subsection{Justification for retaining H1 as exploratory}
+\label{sec:h1-exploratory}
+No candidate met the pre-stated screening requirements: a type~I error compatible with the nominal $5\%$, a power adequate for moderate and strong regional effects, preservation of the spatial structure, and a statistic that still corresponds to the question of H1. The numbers are in Section~\ref{sec:h1-screening} of the results document. Two structural reasons recur and explain why this is not a matter of choosing a better algorithm.
+
+First, the fleet is sparse on the grid. In Brazil the hydropower plants with exact coordinates occupy $165$ cells of $0.5^{\circ}$, of which $40$ (with $40.2\%$ of the capacity) have no queen neighbour and $72$ connected components exist, the largest with $17$ cells (\texttt{docs/evidence/m1\_spatial\_null/}). A statistic of the autocorrelation computed on such a graph does not describe the continuous hydrological field.
+
+Second, the two readings of H1 differ in what they allow a null to preserve. H1 asks about \emph{all} regional heterogeneity of the sign of the effect, including the part that follows a broad spatial gradient: reading~1. A null that preserves the fitted trend and variance (the detrended variants) asks whether the regional organisation exceeds that background: reading~2. The detrending step removes a large share of an effect that is collinear with the trend (Section~\ref{sec:h1-screening}), so under reading~2 a regional pattern aligned with a gradient is not detectable by construction. A null that preserves no regional structure at all (the permutation) is invalid under autocorrelation, and a null that preserves the whole fitted structure (Gaussian, MSR) absorbs the signal. The scientific object of H1 therefore cannot be separated from the background structure by any of the five candidates as implemented.
+
+Consequently H1 is an \emph{exploratory, descriptive} hypothesis in v2. The indicators of Sections~\ref{sec:h1-sensitivity}--\ref{sec:h1-metrics} are reported with their sensitivity to the thresholds and to the coverage. No $p$-value is reported and the operational code computes none: the significance level, the number of permutations and the seed of the earlier design were removed from the configuration (DEC-116), and the output carries 	exttt{evidential\_status: exploratory\_descriptive}. The parameters, seeds and results of the synthetic experiments are kept as evidence in their own scripts and folders. The question of H1, namely where the sign differs and how much compensation there is, is answered by the descriptive indicators; what is not available is a statement of how unusual the pattern is under a null.
+
+\subsection{Reproducibility and computational implementation}
+\label{sec:h1-repro}
+The H1 and H2 rules are implemented in \texttt{src/geofrea/fleet\_risk/hypotheses.py} and are exercised with synthetic tests only; the phase is registered in the orchestrator and refused on real data until the annotated tag \texttt{prereg-v2} exists. The parameters are in \texttt{config/fleet\_risk.yaml} and are part of the pre-registered digest (subset version~3).
+
+The screening experiments are reproducible from scripts that read only the fleet structure (number of plants, capacity, region and $0.5^{\circ}$ cell of the hydropower plants with exact coordinates; no \texttt{delta\_dis}):
+\texttt{scripts/synthetic/m1\_power\_analysis.py} and \texttt{m1\_power\_surrogate.py} (power analysis and first surrogate null), \texttt{m1\_spatial\_null.py} and \texttt{m1\_spatial\_null\_pilot.py} (Gaussian and MSR families), and \texttt{m1\_arthur\_null.py} and \texttt{m1\_arthur\_pilot.py} (Arthur). The master seed is $20261209$ with one independent stream per analysis, scenario and replicate; results are in \texttt{docs/evidence/m1\_power/} and \texttt{docs/evidence/m1\_spatial\_null/}.
+
+\subsection{Methodological limitations}
+\label{sec:h1-limits}
+\begin{itemize}
+  \item H1 is exploratory in v2: there is no confirmatory test and no significance statement.
+  \item The $2/3$ agreement of $45$ combinations is an ensemble-agreement rule, not $45$ independent observations.
+  \item The conclusions on the null models come from screening experiments on the fleet geometry of Brazil (the power analysis and the Gaussian and MSR pilots), of Brazil, India and Portugal (Arthur), and of synthetic fields only. They do not extend to other spatial methods, other grids or other geographies.
+  \item Shift-and-rotate resampling \citep{ridder2024} was not implemented.
+  \item Full texts consulted (2026-12-09): \citet{arthur2024} (arXiv version), \citet{wagner2015} (accepted manuscript) and \citet{ridder2024} (published version, CC BY-NC 4.0). None of the three evaluates regional-coherence statistics on a sparse, clipped fleet geometry, so no claim is made that any of them is valid there.
+  \item The test statistic $R$ does not represent the composite rule of H1 (opposite robust signs, cancellation, coherence) in full; a $p$-value of $R$ would not confirm all its components.
+  \item The association limit is verified only for Brazil; Portugal and India are exploratory (L-272, L-273), and the sample of India is not extrapolated. No licensed independent hydrographic source able to validate the plant--river association was found for Portugal or India, and the Brazilian limit of $1{,}202$~m is not transferred (L-276; OQ-129 closed with scope limitation).
+  \item The region of a plant is its GADM~4.1 first-level unit (L-277). The GEM label is empty for 37 of the 40 exact Portuguese plants, and it disagrees with the containing unit for 15 Brazilian and 16 Indian plants, which is why it is not the operational source (DEC-117, L-275). On the exact-coordinate plants the audit finds 7 eligible regions in Brazil (10 when the share is taken over the plants that have a region), 3 in Portugal and 6 in India (	exttt{docs/evidence/m1\_regions/}); Portugal and India have no registered association limit, so these counts are not yet those of the H1 population. Itaipu ($7{,}000$~MW) lies in the border river and has no region; Indian plants in the GADM parcels drawn under a state name take that name. No region was created or altered, and the eligibility thresholds are those approved before the audit.
+  \item The screening of Section~\ref{sec:h1-null} was first run with the region labels of the GEM record, before DEC-117 (results kept in \texttt{docs/evidence/m1\_power} and \texttt{m1\_spatial\_null}). The power analysis was repeated for Brazil with the GADM regions (7 eligible regions instead of 5): the descriptive criteria are met under noise with no regional organisation in $64\%$ to $98\%$ of the replicates (against $57\%$ to $87\%$), so the conclusion that they do not discriminate stands and is stronger. The Arthur null was repeated for Portugal only in part (two of ten scenarios): with 12 regions instead of 2 the type~I rate of the stationary scenario is $0.16$ (against $0.02$), so the earlier Portuguese rows depended on the partition. The development and validation pilots, and the Arthur pilot for Brazil and India, were not repeated and are pre-DEC-117 screening (L-274); the repetition commands are in \texttt{docs/evidence/m1\_screening\_gadm/README.md}.
+\end{itemize}

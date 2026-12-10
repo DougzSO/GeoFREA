@@ -14,7 +14,7 @@ thesis/
     costs.tex                 F6: core costs, grid connection, degradation, the AC and DC basis of the IRENA values
     climate.tex               hazard exposure indicators and the validity range of the wind factor
     validation.tex            published potentials, spatial scale and external validation (F7b)
-  hypotheses/             empty until `prereg-v2`
+  hypotheses/             one methodology and one results/discussion file per hypothesis (H1 written; H2 to H5 from `hypothesis_template.tex`); see its README
 ```
 
 Open items of the text:
