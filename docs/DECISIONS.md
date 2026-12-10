@@ -273,3 +273,15 @@ Referência: DEC-117, M-M1-08, OQ-101, OQ-050.
 Fase: M1
 Implementa: M-M1-08
 Substitui: none
+
+## [2026-12-10] DEC-119 - classification of the synthetic screening evidence of H1 after DEC-117
+
+Decisão: (a) H1 stays exploratory and descriptive. No synthetic screening method (cell permutation, Gaussian field, Moran spectral randomization and variants, Arthur's fixed-Moran's-I resampling) is used in the operational flow to compute a p-value, accept or reject H1, or produce confirmatory evidence. (b) The screening depends on the regional partition, because the simulated regional effect, the coherence `R`, the cancellation index and the eligibility of a region are functions of the region of each plant. The results obtained with the GEM `subnational_unit` are therefore **pre-DEC-117**: development history, kept unchanged, which does not validate any method quantitatively for the GADM classification. (c) Classification: Brazil power analysis with GADM, repeated (post-DEC-117 descriptive evidence; it reinforces the low discriminating capacity of the descriptive criteria under noise, 64% to 98% of the replicates against 57% to 87% with GEM regions); Arthur null for Portugal, 2 of 10 scenarios, partial (preliminary; no conclusive type I error is estimated and nothing is generalised); Brazilian spatial pilots (dev/val), Arthur for Brazil and India and the Brazilian k-nearest pilot, not repeated (pre-DEC-117 historical evidence); H2, unchanged (its statistics do not use the partition except through the Gini by region; results and conclusions preserved). (d) The results of Brazil are not generalised to Portugal or India. (e) Completing the experiments is not needed for the current V2, since H1 uses no confirmatory inference; no simulation was run and no checkpoint resumed for this decision. (f) Any future spatial inference for H1 requires a full new screening with GADM, with parameters and criteria documented beforehand. (g) METHODOLOGY 6.1.1 (PATCH): wording of M-F7-14.
+
+Justificativa: owner instruction of 2026-12-10 (closure of Session 2): the evidence that exists must be stated for what it is, with its limits, before the next session.
+
+Referência: DEC-115, DEC-116, DEC-117, DEC-118, OQ-128, L-274, L-278, M-F7-14, M-M1-08.
+
+Fase: M1
+Implementa: M-F7-14
+Substitui: none

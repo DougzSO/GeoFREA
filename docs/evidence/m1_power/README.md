@@ -2,6 +2,8 @@
 
 > Screening before DEC-117: the regions are the GEM `subnational_unit` labels. It was repeated with GADM level-1 regions in `docs/evidence/m1_screening_gadm/power/`; this directory is kept as it was.
 
+> Classification (DEC-119): pre-DEC-117 development history (GEM regions); it does not validate any method quantitatively for the GADM partition. The Brazilian repetition with GADM is in `docs/evidence/m1_screening_gadm/power/`.
+
 Design diagnostic, not evidence for H1 or H2. Data used: number of plants, capacity, subnational region and 0.5 degree cell of the 220 Brazilian hydro plants with exact coordinates (GEM canonical table); no `delta_dis`, no hydrology output. Rules: the ones registered in `config/fleet_risk.yaml` (approved 2026-12-09), never changed by the analysis. 45 combinations per replicate, member spread 0.03, 100 replicates per scenario, base seed 20261209 with one stream per (analysis, scenario, replicate). Scripts: `scripts/synthetic/m1_power_analysis.py` (`scenarios.csv`, `summary.json`) and `scripts/synthetic/m1_power_surrogate.py` (`surrogate_null.csv`, 40 replicates, 499 surrogates).
 
 Structure: 220 plants, 110,140 MW, 165 cells (at most 6 plants per cell), 24 regions of which 5 meet the H1 eligibility (5 plants, 5% of capacity); the top 20% of the plants hold 76.8% of the capacity.

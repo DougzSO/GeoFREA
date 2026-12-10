@@ -2,6 +2,8 @@
 
 > Screening before DEC-117: the regions are the GEM `subnational_unit` labels. The power analysis and the Arthur null for Portugal (partial) were repeated with GADM level-1 regions in `docs/evidence/m1_screening_gadm/`; the other pilots here were not repeated. This directory is kept as it was.
 
+> Classification (DEC-119): pre-DEC-117 historical evidence of development (Brazilian dev/val pilots, Arthur for Brazil and India, Brazilian k-nearest pilot; none repeated with GADM). It does not validate any method quantitatively for the GADM partition and is not used to compute a p-value or decide H1.
+
 Status: development pilots on synthetic fields over the BRA fleet geometry (165 cells, 24 regions). Not validation, not evidence for H1. Nothing here changes M-F7-14, OQ-128 or any registered parameter.
 
 - `null_dev_BRA.csv`: type I rate per method and development scenario (300 replications, B = 499, seed stream `dev`), exact 95% intervals.

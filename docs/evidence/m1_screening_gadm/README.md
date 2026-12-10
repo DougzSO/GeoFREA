@@ -1,5 +1,7 @@
 # H1 screening repeated with GADM level-1 regions (after DEC-117)
 
+> Classification (DEC-119): post-DEC-117. The Brazilian power analysis is descriptive evidence (repeated with GADM, same parameters and seeds). The Arthur null of Portugal is partial (2 of 10 scenarios) and preliminary: no conclusive type I error is estimated and nothing is generalised to other countries or scenarios. The pilots that were not repeated stay pre-DEC-117 historical evidence (`m1_spatial_null/`). H2 is unchanged. Nothing here is used to compute a p-value or to decide H1; future spatial inference would need a full new screening.
+
 The earlier screening (`docs/evidence/m1_power/`, `docs/evidence/m1_spatial_null/`) was run with the GEM `subnational_unit` as the region; it is kept unchanged and is labelled **pre-DEC-117**. This directory repeats the diagnostics that depend on the regional partition with the operational GADM 4.1 level-1 regions (`M1_REGION_SOURCE=gadm` in `scripts/synthetic/m1_power_analysis.py`, which calls `geofrea.fleet_risk.regions`). Same parameters, same seeds, same rules (`config/fleet_risk.yaml`); synthetic fields over the real fleet geometry; no `delta_dis`, no empirical M1 result, no p-value used for any decision.
 
 Provenance. Run date 2026-12-09; code base commit `3c3a6e8` plus the working tree of Session 2 (not yet committed when run); config `config/fleet_risk.yaml` sha256 `db52fa9fd660499c78e418770687e83c978b1aeac2d49ba7952a5957d0650386`; `config/countries.yaml` sha256 `9240efa1b692b252285580401b275adf75d383488ce4a3a322fa75c764453839` (carries the GADM level-0 hashes); GADM files: `docs/evidence/m1_regions/gadm_provenance.json`. The seed is `20261209` (`summary.json`); the Arthur pilot uses its fixed stream (see its header).
@@ -30,7 +32,7 @@ The descriptive criteria of H1 do not discriminate: noise with no regional organ
 | A_stationary_iso | 1 (0.02) | 8 (0.16; 95% interval 0.07 to 0.29) |
 | B_anisotropic | 1 (0.02) | 3 (0.06; 95% interval 0.01 to 0.17) |
 
-With the GEM label Portugal had two regions and the coherence statistic was nearly degenerate, so the earlier Portuguese type I rates were not informative; with the operational partition the first scenario rejects 16%, which is above the nominal level (interval above 0.05). Two scenarios do not show that the null is valid or invalid in Portugal; they show that the earlier Portuguese rows depended on the partition.
+With the GEM label Portugal had two regions and the coherence statistic was nearly degenerate, so the earlier Portuguese type I rates were not informative; with the operational partition the first scenario rejects 16%, which is above the nominal level in that scenario only; this is preliminary (50 replicates, 2 of 10 scenarios). Two scenarios do not show that the null is valid or invalid in Portugal; they show that the earlier Portuguese rows depended on the partition.
 
 ## Not repeated
 
