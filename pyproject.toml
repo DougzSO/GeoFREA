@@ -70,3 +70,10 @@ line-length = 100
 target-version = "py311"
 # docs/evidence/v1_diagnostics/scripts holds the v1.0 diagnostic scripts exactly as they ran (documentation, frozen); they are not reformatted or linted.
 extend-exclude = ["docs/evidence/v1_diagnostics/scripts"]
+
+# The OQ-128 screening scripts are kept exactly as they ran (their outputs in docs/evidence/m1_spatial_null cite them); their style warnings are recorded here, not fixed.
+[tool.ruff.lint.per-file-ignores]
+"scripts/synthetic/m1_arthur_null.py" = ["C408", "RUF046", "RUF100", "F401", "F841", "RUF007"]
+"scripts/synthetic/m1_arthur_pilot.py" = ["C408", "RUF046", "RUF100", "F401", "F841", "RUF007"]
+"scripts/synthetic/m1_spatial_null.py" = ["C408", "RUF046", "RUF100", "F401", "F841", "RUF007"]
+"scripts/synthetic/m1_spatial_null_pilot.py" = ["C408", "RUF046", "RUF100", "F401", "F841", "RUF007"]
