@@ -50,7 +50,7 @@ ZZZ is a 30 x 20 pixel country built by hand so every result can be computed by 
 
 1. `python scripts/synthetic/generate_zzz_fixture.py`: writes the raw layers under `GEOFREA_DATA_DIR/fixtures/synthetic_zzz/` and the climate inputs under `GEOFREA_DATA_DIR/raw/`. It reads `GEOFREA_DATA_DIR` from the environment or from the repository `.env`, as `main.py` does. Use a scratch `GEOFREA_DATA_DIR`: a real data directory is not to be mixed with the fixture (`ZZZ_CLIMATE=0` skips the climate inputs).
 2. `python main.py ZZZ` runs the default phases of `config/settings.yaml` (F1 to F4, the support phases, F3 and the two figure phases `climate_maps` and `overview`; about 3 minutes). `python main.py ZZZ --phases technical_potential,lcoe_modeling` adds F5 and F6.
-3. **F6 onwards is not reached by `main.py ZZZ`**: `sample_size_convergence` fails because `sampler.max_size_for_convergence` is null in `config/experiments.yaml` (the author's ceiling, D-F6-004), and F7 to F8 have no real-country inputs yet. They run, with test values of the configuration and a synthetic power curve, through `pytest tests/synthetic` (the end-to-end tests `tests/synthetic/test_zzz_end_to_end.py` and `test_zzz2_end_to_end.py`, which is what the CI job does).
+3. **F7 onwards is not reached by `main.py ZZZ`**: F7 to F8 have no real-country inputs yet. They run, with test values of the configuration and a synthetic power curve, through `pytest tests/synthetic` (the end-to-end tests `tests/synthetic/test_zzz_end_to_end.py` and `test_zzz2_end_to_end.py`, which is what the CI job does).
 
 ## Tests
 

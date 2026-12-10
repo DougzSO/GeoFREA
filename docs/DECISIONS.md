@@ -285,3 +285,17 @@ Referência: DEC-115, DEC-116, DEC-117, DEC-118, OQ-128, L-274, L-278, M-F7-14, 
 Fase: M1
 Implementa: M-F7-14
 Substitui: none
+
+## [2026-12-10] DEC-120 - F6 replaces the Latin hypercube by deterministic cost scenarios (METHODOLOGY 6.2.0, M-F6-13)
+
+Tipo: STRUCTURAL_EXTEND
+
+Decisão: (a) F6 evaluates a fixed set of scenarios per country and technology: S00 central, S01 to S14 one at a time (capex, fixed O&M, discount rate, lifetime and degradation only on the adverse side, line cost, bay cost, grid tortuosity), S15 all favorable, S16 all adverse; 17 rows in BRA and PRT, 16 in IND (no line-cost range). (b) The summary gives the LCOE of S00, S15 and S16, eight swings (adverse minus favorable; adverse minus nominal for the two one-sided parameters) and `interaction_residual = (S16 - S15) - sum of the swings`; the envelope is deterministic and never a percentile or an interval, and is a bound only after a computational monotonicity check on the loaded ranges (a failed check refuses the range). (c) `gamma` and `eta_loss` stay at their central value in the scenarios and have a separate capacity-factor sensitivity table; the road stays outside (M-F6-10). (d) The sampler configuration, the design matrix and the quantile summaries are removed; `LCOE_TABLE_SCHEMA_VERSION` is 2.0; `config/parameters.json` is unchanged (ranges, including `discount_rate.range`, kept). (e) The nominal LCOE, the supply curves and the nominal tables of the other land scenarios reproduce the DEC-110 outputs to a relative difference of at most 5e-16 on the same F4 v2 inputs; DEC-110 stays a partially comparable historical reference (L-280). (f) `SamplerConfig`, `LCOE_QUANTILES` and the file-name tokens `p10` and `p90` of the envelope maps are kept for now so that F1 to F5 are not made stale by a change that alters no result (L-279). (g) The aggregation of national totals under S00, S15 and S16 is not defined by U-03 or M-F6-06: OQ-131.
+
+Justificativa: owner instruction of 2026-12-10 (Session 3A.1 design, COMMAND 309 decisions D1 to D8, and the owner's verdict to keep the figure-table names): cost uncertainty shifts every cell together (U-03), so a deterministic corner and swing description is exact where monotone and needs no draws; the fingerprints of F1 to F5, `overview` and `fleet_risk` are unchanged (checked with `--plan` against HEAD for BRA, PRT and IND).
+
+Referência: M-F6-06, M-F6-11, M-F6-13, U-03, U-09, DEC-110, OQ-131, L-279, L-280.
+
+Fase: F6
+Implementa: M-F6-13
+Substitui: none (the draw machinery of F6 was never in METHODOLOGY 6.x)

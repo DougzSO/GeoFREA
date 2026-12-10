@@ -50,10 +50,10 @@ reported average and would raise every sampled LCOE. The sampling
 interval is instead centred on the weighted average, with half-width
 equal to the distance between the average and the 5th percentile:
 \begin{equation}
-    \mathrm{CAPEX} \sim \mathcal{U}\!\left[P_5,\; 2\bar{c}-P_5\right],
+    \mathrm{CAPEX} \in \left[P_5,\; 2\bar{c}-P_5\right],
     \label{eq:g2_capex_interval}
 \end{equation}
-where $\bar{c}$ is the weighted average. The mean of the draws equals
+where $\bar{c}$ is the weighted average. The midpoint of the interval equals
 the reported average. The upper tail beyond $2\bar{c}-P_5$ is excluded;
 it reflects small, remote or complex projects, part of which GeoFREA
 represents explicitly through its grid and road costs (Group 3).
@@ -168,12 +168,11 @@ also publishes regional values, which GeoFREA uses:
     \end{tabular}
 \end{table}
 
-The sampling range is the union of two intervals: the regional 2024 value
+The range is the union of two intervals: the regional 2024 value
 $\pm1$ percentage point, by author judgment, and the 2021 country point of
 IRENA's cost-of-financing report (BRA 6.3\% for PV and 4.9\% for wind, IND 5.9\%
-for both, PRT 4.2\% for PV and 3.2\% for wind). The draws are uniform on the
-range. A range built by union is not centred on the central value, so the mean
-of the Latin hypercube draws, which is the midpoint of the range, differs from
+for both, PRT 4.2\% for PV and 3.2\% for wind). A range built by union is not centred on
+the central value, so the midpoint of the range differs from
 the central value in four pairs: BRA PV (7.5\% against 7.7\%), BRA wind (6.8\%
 against 7.7\%), IND PV (4.45\% against 4.0\%) and IND wind (4.35\% against
 3.8\%). The Asian value is dominated by China and likely

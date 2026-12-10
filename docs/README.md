@@ -12,6 +12,7 @@ Index of the documents of GeoFREA v2. The documents describe the current state o
 | `PIPELINE_GUIDE.md` | How the pipeline runs: the graph, when a phase resumes, what each phase costs, the commands. |
 | `STATUS.md` | The central panel: the only manual source of operational state (milestones, phases, country runs, COMMAND 308 matrix). Start here. |
 | `DOC_SYNC_POLICY.md` | How documentation is kept synchronized with the repository (cycle, hooks, external evidence). |
+| `CONFIG_SCOPE_MATRIX.md` | Generated: configuration key, the phases that read it, their artifacts, the phases that become stale downstream (`scripts/maintenance/render_config_scope_matrix.py`). |
 | `DOC_SYNC_MAP.json` | Routing rules of the sync tool: changed file pattern to the documents to evaluate. |
 | `phases/` | One record per phase (`F1` to `F8`, `core`): the contract, the conformance table and the active implementation decisions `D-`. The records of F4 and F7 start empty, M1 has its own record (`M1_fleet_risk`) and the modules M2 to M3 get theirs when they are built. |
 | `data/` | Provenance of data: grid and coverage. |

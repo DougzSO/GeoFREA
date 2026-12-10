@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-10. Methodology version: 6.1.1. Current milestone: V2-2.
+Last updated: 2026-12-10. Methodology version: 6.2.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -33,7 +33,7 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 | F3 | land_eligibility | built_pending_conformance | `docs/phases/F3_land_eligibility.md` | Kept as in v1.1. |
 | F4 | climate_forcing | rework_required | `docs/phases/F4_climate_forcing.md` | ISIMIP3b chain is the chain of record and runs in the orchestrator; sibling phase `hydrology_forcing` (`delta_dis`) built with synthetic tests, no real run before `prereg-v2`; regeneration in the decided run. |
 | F5 | technical_potential | conformant | `docs/phases/F5_technical_potential.md` | Kept; reads the members of the rebuilt F4. |
-| F6 | lcoe_modeling | rework_required | `docs/phases/F6_lcoe_modeling.md` | Kernel and cost ranges kept; the draw machinery (Latin hypercube, 4000 draws) is still in the code. |
+| F6 | lcoe_modeling | built_pending_conformance | `docs/phases/F6_lcoe_modeling.md` | Deterministic cost scenarios (S00 to S16), envelope with monotonicity check, swings (M-F6-13, DEC-120); no draws; real run only in the decided run; OQ-131 open. |
 | F7 | climate_evaluation | not_started | `docs/phases/F7_climate_evaluation.md` | Rebuilt for v2: 15 members with nominal parameters. The v1 code (regret, satisficing, PRIM) is removed. |
 | F7b | external_validation | conformant | `docs/phases/F7b_external_validation.md` | Kept; GEM validation, separate from the use of GEM as input of M1. |
 | F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Synthesis kept; v1 tables and figures removed; the outputs of M1 to M3 and F7 still to enter. |
@@ -66,6 +66,8 @@ These are the states recorded at the migration from the former progress file; th
 ## Regression
 
 Workflow `.github/workflows/regression.yml`; fixtures `tests/fixtures/v01/zzz.npz`: V-01 fixtures on the ZZZ country, in the repository, no external download; refrozen only with the author's authorization.
+
+F6 scenarios (COMMAND 309, DEC-120), checked 2026-12-10 on the DEC-110 inputs (outputs read, nothing written to the data directory): 28 output hashes and 5 F4 v2 input hashes per country match the manifests (reference a839c95, dirty tree), 57 PASS and 0 FAIL in each validation JSON; the new F6 reproduces `lcoe_nominal`, the supply curves and the restrictive and permissive tables of BRA, PRT and IND with a relative difference of at most 5e-16 (L-280). `--plan` against HEAD: only `lcoe_modeling` (configuration) and `lcoe_maps` (code) change fingerprint; F1 to F5, `overview` and `fleet_risk` are unchanged. Local suite: 2,804 passed, 2 skipped (three failures of the first run fixed and rerun); hand validation 25 of 25 (wind) and 23 of 23 (solar).
 
 ## COMMAND 308 execution
 
