@@ -829,17 +829,14 @@ def _build_phase_specs(
         return result
 
     def lcoe_modeling_run(context: PhaseContext) -> LcoeSummary:
-        """F6: LCOE summaries, design matrix and nominal supply curves per technology; fails loudly while parameters are absent."""
+        """F6: LCOE scenarios, summaries with the cost envelope, CF sensitivity and nominal supply curves per technology; fails loudly while parameters are absent."""
         if max_batch_gb is None:
             raise RuntimeError("lcoe_modeling needs settings.yaml memory.max_batch_gb (A-10)")
-        sampler = load_experiments(EXPERIMENTS_YAML).sampler
         result = build_lcoe(
             context.country_code,
             load_technologies(TECHNOLOGIES_YAML),
             context.require_country_params("technologies"),
             technologies,
-            sampler_seed=sampler.seed,
-            sampler_size=sampler.adopted_size,
             max_batch_gb=max_batch_gb,
             production=production,
             elevation_sensitivity=elevation_sensitivities(technologies),
@@ -855,7 +852,10 @@ def _build_phase_specs(
                 f"lcoe_summary_{tech}", entry.lcoe_summary, LCOE_TABLE_SCHEMA_VERSION
             )
             context.register_artifact(
-                f"design_matrix_{tech}", entry.design_matrix, LCOE_TABLE_SCHEMA_VERSION
+                f"lcoe_scenarios_{tech}", entry.lcoe_scenarios, LCOE_TABLE_SCHEMA_VERSION
+            )
+            context.register_artifact(
+                f"lcoe_cf_sensitivity_{tech}", entry.lcoe_cf_sensitivity, LCOE_TABLE_SCHEMA_VERSION
             )
             context.register_artifact(
                 f"supply_curve_{tech}", entry.supply_curve, LCOE_TABLE_SCHEMA_VERSION
@@ -895,7 +895,7 @@ def _build_phase_specs(
         return result
 
     def lcoe_maps_run(context: PhaseContext) -> LcoeMapsSummary:
-        """F6 (D-F6-015): COG and maps of the LCOE at m0 (nominal, p10, p50, p90), the nominal LCOE by SSP and the supply curve."""
+        """F6 (D-F6-015): COG and maps of the LCOE at m0 (nominal and the two ends of the cost envelope), the nominal LCOE by SSP and the supply curve."""
         experiments = load_experiments(EXPERIMENTS_YAML)
         core = experiments.windows["core"]
         result = build_lcoe_maps(
@@ -1124,7 +1124,7 @@ def _build_phase_specs(
             | {
                 f"{kind}_{tech}"
                 for tech in technologies
-                for kind in ("lcoe_summary", "design_matrix", "supply_curve")
+                for kind in ("lcoe_summary", "lcoe_scenarios", "lcoe_cf_sensitivity", "supply_curve")
             }
             | {
                 f"lcoe_nominal_{tech}__{scenario}"
@@ -1137,7 +1137,7 @@ def _build_phase_specs(
                 if cap is not None
             },
             summarize=lambda out: "; ".join(
-                f"{t}: {e.n_rows} cell-members, {e.n_samples} samples, "
+                f"{t}: {e.n_rows} cell-members, {e.n_scenarios} scenarios, "
                 f"nominal LCOE at m0 median {e.lcoe_nominal_m0_median} USD/MWh"
                 for t, e in out.technologies.items()
             ),
@@ -1180,7 +1180,7 @@ def _build_phase_specs(
             | {
                 f"lcoe_{stat}_{tech}"
                 for tech in technologies
-                for stat in ("nominal", "p10", "p50", "p90")
+                for stat in ("nominal", "p10", "p90")
             }
             | {
                 f"lcoe_nominal_{tech}__{ssp_slug(ssp)}"
@@ -1541,7 +1541,6 @@ def _run_geofrea(
         preregistration_guard=lambda _phase: verify_preregistration(country_code, _config_source(), REPO_ROOT),
     )
 
-    orchestrator.record_seed("sampler", load_experiments(EXPERIMENTS_YAML).sampler.seed)
     results = orchestrator.run(
         _country_phase_specs(
             country_code,

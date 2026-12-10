@@ -151,7 +151,7 @@ def test_the_lcoe_maps_writer_agrees_with_the_modes_of_the_table(tmp_path, mode)
     ids = _forcing(_members())["cell_id"].unique()
     values = np.linspace(40.0, 90.0, len(ids))
     pd.DataFrame(
-        {"cell_id": ids, "member": "m0", **{f"lcoe_{s}": values for s in ("nominal", "p10", "p50", "p90")}}
+        {"cell_id": ids, "member": "m0", **{c: values for c in ("lcoe_nominal", "lcoe_envelope_low", "lcoe_envelope_high")}}
     ).to_parquet(tmp_path / "lcoe_summary_wind__0p05.parquet")
     pd.concat(
         [
@@ -180,7 +180,7 @@ def test_the_lcoe_maps_writer_agrees_with_the_modes_of_the_table(tmp_path, mode)
         figures_dir=tmp_path / "figures",
         members_file=members,
     )
-    assert len(result.figures) == {"summary": 1, "all": 6}[mode]
+    assert len(result.figures) == {"summary": 1, "all": 5}[mode]
     for path in result.figures:
         assert mode in T.figure_type("lcoe_maps", unscaled_name(path.name)).modes
         assert path.parent == tmp_path / "figures"

@@ -210,7 +210,7 @@ def test_no_legacy_opex_names():
 def test_loaders_validate_the_real_registry_and_experiments():
     technologies, experiments = load_technologies(TECHNOLOGIES), load_experiments(EXPERIMENTS)
     assert set(technologies.technologies) == {"solar", "wind"}
-    assert experiments.sampler.method == "latin_hypercube" and experiments.sampler.seed == 42
+    assert not hasattr(experiments, "sampler")  # nothing is drawn any more (M-F6-13)
     assert "opex_fixed_frac" in experiments.uncertain_parameters
     validate_registry(technologies, experiments)
     validate_run_technologies(["solar", "wind"], technologies)

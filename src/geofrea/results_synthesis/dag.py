@@ -1,9 +1,8 @@
 """T-M1: the framework DAG, drawn from the graph of the orchestrator and not by hand (D-F8-019).
 
 The graph is `phase_graph(phase specs)` of `geofrea.core.orchestrator`: an edge from phase A to phase B when B requires an artifact that A produces.
-The member and sample axes are marked on the phases that `thesis_figures.dag_axes` lists; a name in that list that is not a phase of the graph
-is an error, so the marking cannot drift from the code. The figure holds no data: the number of members and the size of the sample are read
-from the `members` artifact and the sampler of `experiments.yaml`.
+The member and cost-scenario axes are marked on the phases that `thesis_figures.dag_axes` lists; a name in that list that is not a phase of the graph
+is an error, so the marking cannot drift from the code. The figure holds no data: the number of members is read from the `members` artifact.
 """
 
 from __future__ import annotations
@@ -63,7 +62,7 @@ def edges(graph: Mapping[str, Sequence[str]]) -> list[tuple[str, str]]:
 
 
 def t_m1(ctx: BuildContext) -> None:
-    """T-M1: the phases of the pipeline as a DAG with the member and sample axes.
+    """T-M1: the phases of the pipeline as a DAG with the member and cost-scenario axes.
 
     Implements: T-M1.
     """
@@ -73,7 +72,7 @@ def t_m1(ctx: BuildContext) -> None:
             "no phase graph was given (the thesis build of main.py gives the graph of the orchestrator)"
         )
     axes = ctx.experiments.thesis_figures.dag_axes
-    unknown = sorted((set(axes.member) | set(axes.sample)) - set(graph))
+    unknown = sorted((set(axes.member) | set(axes.scenario)) - set(graph))
     if unknown:
         raise NotBuilt(
             f"thesis_figures.dag_axes names {unknown}, which are not phases of the graph"
@@ -85,14 +84,13 @@ def t_m1(ctx: BuildContext) -> None:
         n_members = len(members)
     except MissingArtifactError:
         pass
-    sample = ctx.experiments.sampler.adopted_size
     where = positions(graph)
     member_text = f"{n_members} members" if n_members is not None else "members"
     text = (
         "Framework of GeoFREA as the directed acyclic graph of its phases, drawn from the requires and produces of the phase specifications "
         "(an arrow from A to B when B reads an artifact that A produces). "
         f"Blue marks the phases that run along the member axis ({member_text}: the reference and the GCM by SSP by window projections); "
-        f"orange marks those that run along the sample axis (draws of the uncertain parameters, {sample} in the first batch)."
+        f"orange marks those that run along the cost-scenario axis (the deterministic cost scenarios, S00 to S16)."
     )
 
     def draw():
@@ -121,8 +119,8 @@ def t_m1(ctx: BuildContext) -> None:
                     )
                 )
             for phase, (x, y) in where.items():
-                on_member, on_sample = phase in axes.member, phase in axes.sample
-                edge = MEMBER_COLOR if on_member else SAMPLE_COLOR if on_sample else "#444444"
+                on_member, on_scenario = phase in axes.member, phase in axes.scenario
+                edge = MEMBER_COLOR if on_member else SAMPLE_COLOR if on_scenario else "#444444"
                 ax.add_patch(
                     FancyBboxPatch(
                         (x - BOX_W / 2, y - BOX_H / 2),
@@ -131,7 +129,7 @@ def t_m1(ctx: BuildContext) -> None:
                         boxstyle="round,pad=0.0,rounding_size=0.05",
                         facecolor="white",
                         edgecolor=edge,
-                        linewidth=1.4 if (on_member or on_sample) else 0.6,
+                        linewidth=1.4 if (on_member or on_scenario) else 0.6,
                         zorder=2,
                     )
                 )
@@ -144,7 +142,7 @@ def t_m1(ctx: BuildContext) -> None:
                     fontsize=5.5,
                     zorder=3,
                 )
-                if on_member and on_sample:
+                if on_member and on_scenario:
                     ax.plot(
                         [x - BOX_W / 2, x + BOX_W / 2],
                         [y - BOX_H / 2] * 2,
@@ -164,6 +162,6 @@ def t_m1(ctx: BuildContext) -> None:
         extra={
             "edges": [list(e) for e in edges(graph)],
             "member_axis": sorted(axes.member),
-            "sample_axis": sorted(axes.sample),
+            "scenario_axis": sorted(axes.scenario),
         },
     )

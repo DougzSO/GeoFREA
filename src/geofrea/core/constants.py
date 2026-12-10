@@ -86,6 +86,7 @@ GAMMA_PROFILE: tuple[float, ...] = tuple(round(0.10 + 0.05 * i, 2) for i in rang
 # The (lower, upper) boundaries of the H4 profiles of the sensitivity rows (descriptive variants only; the primary pair is `hypothesis_rules.H4`).
 H4_SENSITIVITY_BOUNDARIES: tuple[tuple[float, float], ...] = ((0.30, 0.70), (0.45, 0.55))
 
-# Quantiles. The quantile over the parameter samples that defines MR and the quantiles that F6 summarises per cell.
+# Quantiles. The quantile over the parameter samples that defines MR.
 MR_QUANTILE: float = 0.9
+# Retired with the F6 scenarios (no consumer); kept only so that the code fingerprint of F1 to F5 does not change.
 LCOE_QUANTILES: tuple[float, ...] = (0.1, 0.5, 0.9)

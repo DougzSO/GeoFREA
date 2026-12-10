@@ -194,10 +194,10 @@ def test_the_synthetic_country_resolves_and_its_group_3_values_reach_the_kernel_
         assert resolved.nominal["reference_project_mw"] == 100.0
         assert resolved.nominal["transmission_loss_per_km"] == 0.0
         assert g3.long_distance_flag_km == 100.0
-        names = [s.name for s in resolved.specs]
+        names = [s.name for s in resolved.ranges]
         assert {"degradation_weight", "line_cost_usd_per_km", "bay_cost_usd", "tortuosity_grid"} <= set(names)
         # the degradation weight is a position between the bounds, uniform on [0, 1]
-        spec = next(s for s in resolved.specs if s.name == "degradation_weight")
+        spec = next(s for s in resolved.ranges if s.name == "degradation_weight")
         assert (spec.low, spec.high, spec.distribution) == (0.0, 1.0, "uniform")
 
 
@@ -284,7 +284,7 @@ def test_an_excluded_road_resolves_for_f6_with_a_fixed_zero_in_the_design(parame
         "ZZZ", "wind", registry.technologies["wind"], zzz.technologies.wind, connection
     )
     assert resolved.nominal["road_cost_usd_per_km"] == 0.0
-    spec = next(s for s in resolved.specs if s.name == "road_cost_usd_per_km")
+    spec = next(s for s in resolved.ranges if s.name == "road_cost_usd_per_km")
     assert (spec.low, spec.nominal, spec.high) == (0.0, 0.0, 0.0)
     assert resolved.group3.road_cost_excluded
 

@@ -1,4 +1,4 @@
-"""F6 pipeline on small tables built here: summaries, design matrix, supply curves, memory, failures (M-F6-01 to M-F6-06, V-03, A-09)."""
+"""F6 pipeline on small tables built here: scenarios, summaries with the cost envelope, supply curves, memory, failures (M-F6-01 to M-F6-06, M-F6-13, V-03, A-09)."""
 
 from __future__ import annotations
 
@@ -26,10 +26,10 @@ from geofrea.lcoe_modeling.kernel import CellInputs, SampleInputs
 from geofrea.lcoe_modeling.pipeline import (
     PROVENANCE_KEY,
     build_lcoe,
-    iter_member_summaries,
+    iter_member_blocks,
     lcoe_dir,
 )
-from geofrea.lcoe_modeling.summary import SummaryError, summarize_draws
+from geofrea.lcoe_modeling.scenarios import SCENARIO_KEYS, SCENARIO_PARAMETERS, SWING_COLUMNS
 from geofrea.lcoe_modeling.supply_curve import supply_curve
 from geofrea.technical_potential.pipeline import PROVENANCE_KEY as POTENTIAL_KEY
 from geofrea.technical_potential.rescale import solar_rescale_terms, wind_rescale_terms
@@ -170,13 +170,13 @@ def _stage(tmp_path, tech, restrictive_drop=(), **kw):
     return {"potential_dir": pdir, "candidates_dir": cdir, "climate_dir": kdir}
 
 
-def _run(tmp_path, tech, n=40, seed=7, gb=1.0, **kw):
+def _run(tmp_path, tech, gb=1.0, **kw):
     dirs = _stage(tmp_path, tech, **kw)
     registry = load_technologies(TECHNOLOGIES)
     zzz = load_parameters(PARAMETERS).countries["ZZZ"]
     out = tmp_path / "out"
     result = build_lcoe(
-        "ZZZ", registry, zzz, [tech], sampler_seed=seed, sampler_size=n, max_batch_gb=gb,
+        "ZZZ", registry, zzz, [tech], max_batch_gb=gb,
         out_dir=out, **dirs,
     )  # fmt: skip
     return result.technologies[tech], out
@@ -225,7 +225,7 @@ def test_the_other_land_scenarios_get_a_nominal_lcoe_table_with_no_draws(tmp_pat
     zzz = load_parameters(PARAMETERS).countries["ZZZ"]
     out = tmp_path / "out"
     result = build_lcoe(
-        "ZZZ", registry, zzz, [tech], sampler_seed=7, sampler_size=24, max_batch_gb=1.0,
+        "ZZZ", registry, zzz, [tech], max_batch_gb=1.0,
         out_dir=out, **dirs,
     )  # fmt: skip
     entry = result.technologies[tech]
@@ -259,59 +259,21 @@ def test_a_missing_table_of_another_land_scenario_is_refused_before_the_run(tmp_
     zzz = load_parameters(PARAMETERS).countries["ZZZ"]
     with pytest.raises(FileNotFoundError, match="permissive"):
         build_lcoe(
-            "ZZZ", registry, zzz, ["wind"], sampler_seed=7, sampler_size=16, max_batch_gb=1.0,
+            "ZZZ", registry, zzz, ["wind"], max_batch_gb=1.0,
             out_dir=tmp_path / "out", **dirs,
         )  # fmt: skip
 
 
-# -- the summaries ------------------------------------------------------------------------------------
-
-
 @pytest.mark.unit
-def test_summary_equals_numpy_on_the_full_block():
-    rng = np.random.default_rng(1)
-    draws = rng.uniform(20.0, 90.0, (50, 201))
-    reference = draws.copy()
-    got = summarize_draws(draws)
-    np.testing.assert_allclose(got.mean, reference.mean(axis=1), rtol=1e-12)
-    np.testing.assert_allclose(got.var, reference.var(axis=1, ddof=1), rtol=1e-11)
-    for name, q in (("p10", 0.1), ("p50", 0.5), ("p90", 0.9)):
-        np.testing.assert_allclose(
-            getattr(got, name), np.quantile(reference, q, axis=1, method="linear"), rtol=1e-13
-        )
-    assert (got.n_nonfinite == 0).all()
+def test_cells_per_block_follows_the_budget_and_never_falls_below_one():
+    assert cells_per_block(1.0, 20) == int(1e9 // (4 * 8 * 20))
+    assert cells_per_block(1e-9, 20) == 1
+    with pytest.raises(LcoeInputError):
+        cells_per_block(0.0, 20)
 
 
-@pytest.mark.unit
-def test_summary_with_infinite_draws_keeps_the_order_statistics_and_counts_them():
-    """D-F6-007: mean and variance over the finite draws, quantiles over all draws, `+inf` counted."""
-    draws = np.tile(np.arange(1.0, 11.0), (3, 1))  # 1..10 in every row
-    draws[0, 3:] = np.inf  # 3 finite draws: 1, 2, 3
-    draws[1, :] = np.inf  # no finite draw
-    draws[2, 9] = np.inf  # one infinite draw
-    got = summarize_draws(draws.copy())
-    assert got.n_nonfinite.tolist() == [7, 10, 1]
-    assert got.mean[0] == pytest.approx(2.0) and got.var[0] == pytest.approx(1.0)
-    assert np.isnan(got.mean[1]) and np.isnan(got.var[1])
-    assert np.isposinf([got.p10[1], got.p50[1], got.p90[1]]).all()  # inf, not NaN
-    assert got.p50[0] == np.inf and got.p10[0] == pytest.approx(
-        1.9
-    )  # 10th percentile of [1,2,3,inf*7]
-    assert got.mean[2] == pytest.approx(np.mean(np.arange(1.0, 10.0)))
-    assert got.p90[2] == np.inf  # the position 8.1 interpolates towards the infinite last draw
-
-
-@pytest.mark.unit
-def test_summary_rejects_a_single_draw_a_nan_and_a_wrong_dtype():
-    with pytest.raises(SummaryError):
-        summarize_draws(np.ones((3, 1)))
-    with pytest.raises(SummaryError, match="NaN"):
-        summarize_draws(np.array([[1.0, np.nan, 2.0]]))
-    with pytest.raises(SummaryError):
-        summarize_draws(np.ones((3, 4), dtype="float32"))
-
-
-def _random_cells_and_samples(n_cells, n_draws, seed=3):
+def _random_cells_and_scenarios(n_cells, seed=3):
+    """Random cells and a 17-row scenario block (the rows are arbitrary: they test the blocking, not the economics)."""
     rng = np.random.default_rng(seed)
     cells = CellInputs(
         p_mw=rng.uniform(10, 300, n_cells),
@@ -323,73 +285,66 @@ def _random_cells_and_samples(n_cells, n_draws, seed=3):
         degradation_low=np.zeros(n_cells),
         degradation_high=np.full(n_cells, 0.01),
     )
-    n = n_draws + 1
-    samples = SampleInputs(
-        capex_usd_per_kw=rng.uniform(800, 1200, n),
-        opex_fixed_frac=rng.uniform(0.02, 0.06, n),
-        opex_var_usd_per_mwh=np.full(n, 2.0),
-        lifetime_years=rng.integers(15, 26, n).astype(float),
-        discount_rate=rng.uniform(0.03, 0.08, n),
-        degradation_weight=rng.uniform(0.0, 1.0, n),
-        line_cost_usd_per_km=rng.uniform(5e4, 1.5e5, n),
-        bay_cost_usd=rng.uniform(1e6, 3e6, n),
-        road_cost_usd_per_km=rng.uniform(2.5e4, 7.5e4, n),
-        tortuosity_grid=rng.uniform(1.2, 1.3, n),
-        tortuosity_road=rng.uniform(1.2, 1.3, n),
-        reference_project_mw=np.full(n, 100.0),
-        transmission_loss_per_km=np.zeros(n),
-        energy_parameter=np.ones(n),
-    )
-    return cells, samples.take(slice(0, 1)), samples.take(slice(1, None))
+    n = 17
+
+    def draw(n_rows):
+        return SampleInputs(
+            capex_usd_per_kw=rng.uniform(800, 1200, n_rows),
+            opex_fixed_frac=rng.uniform(0.02, 0.06, n_rows),
+            opex_var_usd_per_mwh=np.full(n_rows, 2.0),
+            lifetime_years=rng.integers(15, 26, n_rows).astype(float),
+            discount_rate=rng.uniform(0.03, 0.08, n_rows),
+            degradation_weight=rng.uniform(0.0, 1.0, n_rows),
+            line_cost_usd_per_km=rng.uniform(5e4, 1.5e5, n_rows),
+            bay_cost_usd=rng.uniform(1e6, 3e6, n_rows),
+            road_cost_usd_per_km=rng.uniform(2.5e4, 7.5e4, n_rows),
+            tortuosity_grid=rng.uniform(1.2, 1.3, n_rows),
+            tortuosity_road=rng.uniform(1.2, 1.3, n_rows),
+            reference_project_mw=np.full(n_rows, 100.0),
+            transmission_loss_per_km=np.zeros(n_rows),
+            energy_parameter=np.ones(n_rows),
+        )
+
+    return cells, draw(n), draw(3)
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize("block", [1, 7, 53, 10_000])
-def test_the_summary_does_not_depend_on_the_block_size(block):
-    """Exact quantiles: the cell block size changes the memory, never the numbers ."""
-    cells, nominal, draws = _random_cells_and_samples(53, 120)
+def test_the_scenario_lcoe_does_not_depend_on_the_block_size(block):
+    """The cell block size changes the memory, never the numbers."""
+    cells, scenarios, cf = _random_cells_and_scenarios(53)
 
     def collect(size):
-        out = {k: np.empty(len(cells)) for k in ("nominal", "mean", "var", "p10", "p50", "p90")}
-        for window, nom, stats in iter_member_summaries(cells, nominal, draws, size):
-            out["nominal"][window] = nom
-            for k in ("mean", "var", "p10", "p50", "p90"):
-                out[k][window] = getattr(stats, k)
-        return out
+        main, side = np.empty((len(cells), 17)), np.empty((len(cells), 3))
+        for window, lcoe, lcoe_cf in iter_member_blocks(cells, scenarios, cf, size):
+            main[window], side[window] = lcoe, lcoe_cf
+        return main, side
 
     whole, chunked = collect(10_000), collect(block)
-    for key in whole:
-        np.testing.assert_allclose(chunked[key], whole[key], rtol=1e-13)
+    for a, b in zip(whole, chunked, strict=True):
+        np.testing.assert_allclose(b, a, rtol=1e-13)
 
 
 @pytest.mark.unit
-def test_the_peak_memory_of_the_summaries_respects_the_block_budget():
-    """A-10, D-F6-005: with a 4 MB budget the allocations of the loop stay below it, far below the whole cells-by-samples array."""
-    n_cells, n_draws = 20_000, 255
-    cells, nominal, draws = _random_cells_and_samples(n_cells, n_draws)
-    budget_gb = 0.004
-    block = cells_per_block(budget_gb, n_draws)
-    assert block == int(budget_gb * 1e9 // (4 * 8 * (n_draws + 1)))
-    whole_bytes = n_cells * n_draws * 8
+def test_the_peak_memory_of_the_scenario_blocks_respects_the_block_budget():
+    """A-10, D-F6-005: with a 1 MB budget the allocations of the loop stay below it, far below the whole cells-by-scenarios array."""
+    n_cells = 40_000
+    cells, scenarios, cf = _random_cells_and_scenarios(n_cells)
+    budget_gb = 0.001
+    block = cells_per_block(budget_gb, 17)
+    assert block == int(budget_gb * 1e9 // (4 * 8 * 17))
+    whole_bytes = n_cells * 17 * 8
     tracemalloc.start()
     try:
         base = tracemalloc.get_traced_memory()[0]
         tracemalloc.reset_peak()
-        for _ in iter_member_summaries(cells, nominal, draws, block):
+        for _ in iter_member_blocks(cells, scenarios, cf, block):
             pass
         peak = tracemalloc.get_traced_memory()[1] - base
     finally:
         tracemalloc.stop()
     assert peak <= budget_gb * 1e9, f"peak {peak} B over the {budget_gb * 1e9:.0f} B budget"
-    assert peak < whole_bytes / 5
-
-
-@pytest.mark.unit
-def test_cells_per_block_follows_the_budget_and_never_falls_below_one():
-    assert cells_per_block(1.0, 500) == int(1e9 // (4 * 8 * 501))
-    assert cells_per_block(1e-9, 500) == 1
-    with pytest.raises(LcoeInputError):
-        cells_per_block(0.0, 500)
+    assert peak < whole_bytes / 3
 
 
 # -- one summary row recomputed by hand (M-F6-01, V-03) ----------------------------------------------------
@@ -398,49 +353,45 @@ def test_cells_per_block_follows_the_budget_and_never_falls_below_one():
 @pytest.mark.unit
 @pytest.mark.parametrize("tech", TECHS)
 def test_a_summary_row_is_reproduced_by_recomputing_the_kernel_by_hand(tmp_path, tech):
-    result, _out = _run(tmp_path, tech, n=60)
+    """S00, S15, S16, the eight swings and the residual of one row, from plain year-by-year arithmetic on the stored scenario vectors."""
+    result, _out = _run(tmp_path, tech)
     summary = pd.read_parquet(result.lcoe_summary)
-    design = pd.read_parquet(result.design_matrix).set_index("sample")
+    scenarios = pd.read_parquet(result.lcoe_scenarios).set_index("scenario_id")
     potential = pd.read_parquet(
         tmp_path / "potential" / f"potential_{tech}__central__0p05.parquet"
     ).astype({"member": str})
     candidates = pd.read_parquet(
         tmp_path / "candidates" / f"candidates_{tech}__central__0p05.parquet"
     ).set_index("cell_id")
-    forcing = pd.read_parquet(tmp_path / "climate" / "forcing__0p05.parquet").astype({"member": str})
     registry = load_technologies(TECHNOLOGIES)
     zzz = _tech_params(load_parameters(PARAMETERS), "ZZZ", tech)
     resolved = resolve_technology_costs(
         "ZZZ", tech, registry.technologies[tech], zzz, load_parameters(PARAMETERS).countries["ZZZ"].connection
     )
-    energy_key = resolved.energy_key
-    x0 = resolved.nominal[energy_key]
-
     cell, member = 117, "m_b"
     prow = potential[(potential.cell_id == cell) & (potential.member == member)].iloc[0]
-    d_t = float(forcing[(forcing.cell_id == cell) & (forcing.member == member)]["dT"].iloc[0])
     dg, dr = candidates.loc[cell, "dist_sub_km"], candidates.loc[cell, "dist_road_km"]
     bounds = _bounds(resolved, candidates.loc[cell, "pvcz_zone"])
 
-    def lcoe_of(sample):
-        s = {
-            k: float(design.loc[sample, k]) if k in design.columns else resolved.nominal[k]
-            for k in resolved.nominal
-        }
-        x = s[energy_key]
-        if tech == "solar":  # the energy rescale of M-F5-02 written out
-            factor = (1 + x * d_t) / (1 + x0 * d_t)
-        else:  # M-F5-03: eta_loss is a scalar factor
-            factor = x / x0
-        return _hand_lcoe(prow.P_MW, dg, dr, prow.E_MWh * factor, s, bounds)
+    def lcoe_of(sid):
+        s = {k: float(scenarios.loc[sid, k]) for k in resolved.nominal if k in scenarios.columns}
+        return _hand_lcoe(prow.P_MW, dg, dr, prow.E_MWh, s, bounds)  # the energy parameter is nominal in every cost scenario
 
-    draws = np.array([lcoe_of(i) for i in range(1, 61)])
     row = summary[(summary.cell_id == cell) & (summary.member == member)].iloc[0]
-    assert row.lcoe_nominal == pytest.approx(lcoe_of(0), rel=1e-11)
-    assert row.lcoe_mean == pytest.approx(draws.mean(), rel=1e-11)
-    assert row.lcoe_var == pytest.approx(draws.var(ddof=1), rel=1e-9)
-    for column, q in (("lcoe_p10", 0.1), ("lcoe_p50", 0.5), ("lcoe_p90", 0.9)):
-        assert row[column] == pytest.approx(np.quantile(draws, q), rel=1e-11)
+    assert row.lcoe_nominal == pytest.approx(lcoe_of("S00"), rel=1e-11)
+    assert row.lcoe_envelope_low == pytest.approx(lcoe_of("S15"), rel=1e-11)
+    assert row.lcoe_envelope_high == pytest.approx(lcoe_of("S16"), rel=1e-11)
+    one = scenarios[scenarios["kind"] == "one_at_a_time"]
+    total = 0.0
+    for p in SCENARIO_PARAMETERS:
+        rows = one[one["parameter"] == p.key]
+        favorable = lcoe_of(rows[rows["side"] == "favorable"].index[0]) if (rows["side"] == "favorable").any() else lcoe_of("S00")
+        swing = lcoe_of(rows[rows["side"] == "adverse"].index[0]) - favorable
+        assert row[p.swing] == pytest.approx(swing, rel=1e-9, abs=1e-9)
+        total += swing
+    assert row.interaction_residual == pytest.approx(
+        (lcoe_of("S16") - lcoe_of("S15")) - total, rel=1e-6, abs=1e-7
+    )
     assert row.n_nonfinite == 0
 
 
@@ -450,7 +401,7 @@ def test_nominal_lcoe_equals_the_direct_lcoe_of_the_f5_table_and_the_rescale_is_
     tmp_path, tech
 ):
     """V-03: at `s0` the rescale factor is 1, so `lcoe_nominal` is the LCOE of the stored F5 energy."""
-    result, _ = _run(tmp_path, tech, n=10)
+    result, _ = _run(tmp_path, tech)
     summary = pd.read_parquet(result.lcoe_summary).astype({"member": str})
     potential = pd.read_parquet(
         tmp_path / "potential" / f"potential_{tech}__central__0p05.parquet"
@@ -497,77 +448,82 @@ def test_rescale_terms_reproduce_the_f5_rescale_functions_and_are_one_at_the_nom
     np.testing.assert_allclose(offset + slope * 0.9, 1.0, rtol=1e-14)
 
 
-# -- design matrix, determinism, what is persisted ----------------------------------------------------------
+# -- scenarios, determinism, what is persisted ----------------------------------------------------------
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize("tech", TECHS)
-def test_the_design_matrix_is_nominal_first_in_range_integer_lifetime_and_reproducible(
-    tmp_path, tech
-):
-    result, _ = _run(tmp_path / "a", tech, n=80, seed=11)
-    design = pd.read_parquet(result.design_matrix)
-    zzz = _tech_params(load_parameters(PARAMETERS), "ZZZ", tech)
+def test_the_scenario_table_is_nominal_first_inside_the_ranges_and_deterministic(tmp_path, tech):
+    result, _ = _run(tmp_path / "a", tech)
+    scenarios = pd.read_parquet(result.lcoe_scenarios)
     registry = load_technologies(TECHNOLOGIES)
-    keys = registry.technologies[tech].uncertain_parameters
-    assert design["sample"].tolist() == list(range(81))
-    assert design.columns.tolist() == ["sample", *keys]
+    zzz = _tech_params(load_parameters(PARAMETERS), "ZZZ", tech)
     connection = load_parameters(PARAMETERS).countries["ZZZ"].connection
-    specs = {
-        spec.name: spec
-        for spec in resolve_technology_costs(
-            "ZZZ", tech, registry.technologies[tech], zzz, connection
-        ).specs
-    }  # the values and ranges as F6 uses them: Group 3 costs in 2024 USD, the degradation as a weight in [0, 1]
-    for key in keys:
-        spec = specs[key]
-        assert design.loc[0, key] == spec.nominal  # sample 0 is the nominal vector
-        assert design[key].between(spec.low, spec.high).all()
-    assert (design["lifetime_years"] == design["lifetime_years"].round()).all()
-    again, _ = _run(tmp_path / "b", tech, n=80, seed=11)
-    pd.testing.assert_frame_equal(design, pd.read_parquet(again.design_matrix))
-    pd.testing.assert_frame_equal(
-        pd.read_parquet(result.lcoe_summary), pd.read_parquet(again.lcoe_summary)
-    )
-    other, _ = _run(tmp_path / "c", tech, n=80, seed=12)
-    assert not design.equals(pd.read_parquet(other.design_matrix))
+    resolved = resolve_technology_costs("ZZZ", tech, registry.technologies[tech], zzz, connection)
+    ranges = {r.name: r for r in resolved.ranges}
+    assert scenarios["scenario_id"].iloc[0] == "S00" and scenarios["scenario_id"].iloc[-2:].tolist() == ["S15", "S16"]
+    for key in SCENARIO_KEYS:
+        assert scenarios.loc[0, key] == ranges[key].nominal
+        assert scenarios[key].between(ranges[key].low, ranges[key].high).all()
+    assert (scenarios["lifetime_years"] == scenarios["lifetime_years"].round()).all()
+    assert result.n_scenarios == len(scenarios)
+    again, _ = _run(tmp_path / "b", tech)
+    pd.testing.assert_frame_equal(scenarios, pd.read_parquet(again.lcoe_scenarios))
+    pd.testing.assert_frame_equal(pd.read_parquet(result.lcoe_summary), pd.read_parquet(again.lcoe_summary))
+    pd.testing.assert_frame_equal(pd.read_parquet(result.lcoe_cf_sensitivity), pd.read_parquet(again.lcoe_cf_sensitivity))
 
 
 @pytest.mark.unit
-def test_no_sample_level_array_is_persisted_and_the_metadata_records_the_run(tmp_path):
-    result, out = _run(tmp_path, "wind", n=64)
+def test_the_files_the_metadata_and_the_schema_version_of_the_run(tmp_path):
+    result, out = _run(tmp_path, "wind")
     assert sorted(p.name for p in out.iterdir()) == [
-        "design_matrix_wind__0p05.parquet",
+        "lcoe_cf_sensitivity_wind__0p05.parquet",
         "lcoe_nominal_wind__permissive__0p05.parquet",
         "lcoe_nominal_wind__restrictive__0p05.parquet",
+        "lcoe_scenarios_wind__0p05.parquet",
         "lcoe_summary_wind__0p05.parquet",
         "supply_curve_wind__0p05.parquet",
     ]
     summary = pq.read_table(result.lcoe_summary)
     assert summary.column_names == [
-        "cell_id",
-        "member",
-        "lcoe_nominal",
-        "lcoe_mean",
-        "lcoe_var",
-        "lcoe_p10",
-        "lcoe_p50",
-        "lcoe_p90",
-        "n_nonfinite",
-    ]
-    assert (
-        summary.num_rows == 30 * len(MEMBERS) == result.n_rows
-    )  # one row per cell-member, not per sample
+        "cell_id", "member", "lcoe_nominal", "lcoe_envelope_low", "lcoe_envelope_high", *SWING_COLUMNS,
+        "interaction_residual", "n_nonfinite",
+    ]  # fmt: skip
+    assert summary.num_rows == 30 * len(MEMBERS) == result.n_rows  # one row per cell-member
+    assert summary.schema.metadata[b"geofrea_schema_version"] == b"2.0"
     meta = json.loads(summary.schema.metadata[PROVENANCE_KEY.encode()])
-    assert meta["n_samples"] == 64 and meta["seed"] == 7
     assert meta["c3_applied"] is False and meta["price_base_year_usd"] == 2024
-    assert meta["variance_ddof"] == 1 and "s >= 1" in meta["summary_samples"]
+    assert "seed" not in meta and "n_samples" not in meta and "quantiles" not in meta
+    assert meta["scenarios"][0] == "S00" and "S15" in meta["scenarios"] and "percentile" in meta["envelope"]
+    assert all(c["holds"] for c in meta["envelope_conditions"].values() if c["blocking"])
     assert not list(out.glob("*.partial"))
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize("tech", TECHS)
+def test_the_cf_sensitivity_is_a_separate_table_with_the_ends_of_the_energy_parameter(tmp_path, tech):
+    """D4: gamma or eta_loss move the capacity factor only in `lcoe_cf_sensitivity`; the cost envelope keeps them at the central value."""
+    result, _ = _run(tmp_path, tech)
+    cf = pd.read_parquet(result.lcoe_cf_sensitivity)
+    summary = pd.read_parquet(result.lcoe_summary)
+    assert list(cf.columns) == ["cell_id", "member", "lcoe_nominal", "cf_nominal", "cf_at_x_min", "cf_at_x_max", "lcoe_at_x_min", "lcoe_at_x_max"]
+    np.testing.assert_allclose(cf["lcoe_nominal"], summary["lcoe_nominal"], rtol=1e-13)
+    meta = json.loads(pq.read_schema(result.lcoe_cf_sensitivity).metadata[b"geofrea_cf_sensitivity"])
+    registry = load_technologies(TECHNOLOGIES)
+    zzz = _tech_params(load_parameters(PARAMETERS), "ZZZ", tech)
+    resolved = resolve_technology_costs("ZZZ", tech, registry.technologies[tech], zzz, load_parameters(PARAMETERS).countries["ZZZ"].connection)
+    x = {r.name: r for r in resolved.ranges}[resolved.energy_key]
+    assert meta == {"energy_parameter": resolved.energy_key, "x_min": x.low, "x_nominal": x.nominal, "x_max": x.high}
+    moving = cf[cf["member"].astype(str) != "m0"]  # the solar energy at m0 (dT = 0) does not depend on gamma
+    assert ((moving["lcoe_at_x_min"] != moving["lcoe_nominal"]) | (moving["lcoe_at_x_max"] != moving["lcoe_nominal"])).all()
+    assert (moving["cf_at_x_min"] != moving["cf_at_x_max"]).all()
+    scenarios = pd.read_parquet(result.lcoe_scenarios)
+    assert scenarios["energy_parameter"].nunique() == 1 and scenarios.loc[0, "energy_parameter"] == x.nominal
+
+
+@pytest.mark.unit
 def test_a_masked_cell_member_has_no_row_in_any_f6_table(tmp_path):
-    result, _ = _run(tmp_path, "solar", n=20, drop={(105, "m_a"), (110, "m_b")})
+    result, _ = _run(tmp_path, "solar", drop={(105, "m_a"), (110, "m_b")})
     summary = pd.read_parquet(result.lcoe_summary).astype({"member": str})
     assert len(summary) == 30 * 3 - 2
     assert summary[(summary.cell_id == 105) & (summary.member == "m_a")].empty
@@ -580,21 +536,21 @@ def test_a_masked_cell_member_has_no_row_in_any_f6_table(tmp_path):
 
 @pytest.mark.unit
 def test_zero_energy_gives_infinite_lcoe_a_persisted_count_and_leaves_other_cells_alone(tmp_path):
-    """D-F6-007: the cell is not an error; its nominal and every draw are `+inf`, the mean and variance are NaN."""
-    result, _ = _run(tmp_path, "wind", n=30, zero_energy_cell=104)
+    """D-F6-007: the cell is not an error; every scenario is `+inf`, the swings and the residual are NaN, the count is the number of scenarios."""
+    result, _ = _run(tmp_path, "wind", zero_energy_cell=104)
     summary = pd.read_parquet(result.lcoe_summary).astype({"member": str})
     row = summary[(summary.cell_id == 104) & (summary.member == "m_a")].iloc[0]
-    assert np.isposinf([row.lcoe_nominal, row.lcoe_p10, row.lcoe_p50, row.lcoe_p90]).all()
-    assert row.n_nonfinite == 30 and np.isnan(row.lcoe_mean) and np.isnan(row.lcoe_var)
+    assert np.isposinf([row.lcoe_nominal, row.lcoe_envelope_low, row.lcoe_envelope_high]).all()
+    assert row.n_nonfinite == result.n_scenarios and row[list(SWING_COLUMNS)].isna().all() and np.isnan(row.interaction_residual)
     others = summary.drop(row.name)
-    assert np.isfinite(others[["lcoe_nominal", "lcoe_mean", "lcoe_p90"]]).all().all()
+    assert np.isfinite(others.drop(columns=["member"])).all().all()
     assert (others["n_nonfinite"] == 0).all()
-    assert result.n_nonfinite_nominal == 1 and result.n_draw_nonfinite == 30
+    assert result.n_nonfinite_nominal == 1 and result.n_nonfinite_scenarios == result.n_scenarios
 
 
 @pytest.mark.unit
 def test_supply_curve_orders_cells_by_nominal_lcoe_with_cumulative_totals(tmp_path):
-    result, _ = _run(tmp_path, "solar", n=10)
+    result, _ = _run(tmp_path, "solar")
     supply = pd.read_parquet(result.supply_curve).astype({"member": str})
     summary = pd.read_parquet(result.lcoe_summary).astype({"member": str})
     potential = pd.read_parquet(tmp_path / "potential" / "potential_solar__central__0p05.parquet").astype(
@@ -638,7 +594,7 @@ def test_real_countries_fail_loud_listing_only_the_group_3_costs_and_citing_oq_0
     with pytest.raises(LcoeMissingInputError) as caught:
         build_lcoe(
             iso, registry, parameters.countries[iso], TECHS,
-            sampler_seed=42, sampler_size=500, max_batch_gb=1.0,
+            max_batch_gb=1.0,
             potential_dir=tmp_path / "none", candidates_dir=tmp_path / "none",
             climate_dir=tmp_path / "none", out_dir=tmp_path / "out",
         )  # fmt: skip
@@ -703,7 +659,7 @@ def test_a_stale_f5_table_is_refused(tmp_path):
     with pytest.raises(LcoeInputError, match="rerun F5"):
         build_lcoe(
             "ZZZ", registry, load_parameters(PARAMETERS).countries["ZZZ"], ["solar"],
-            sampler_seed=1, sampler_size=10, max_batch_gb=1.0, out_dir=tmp_path / "out", **dirs,
+            max_batch_gb=1.0, out_dir=tmp_path / "out", **dirs,
         )  # fmt: skip
     assert not list((tmp_path / "out").glob("*.parquet"))
 
@@ -717,7 +673,7 @@ def test_a_cell_missing_from_the_candidates_or_the_forcing_is_refused(tmp_path):
     with pytest.raises(LcoeInputError, match="not in candidates_wind__central"):
         build_lcoe(
             "ZZZ", registry, load_parameters(PARAMETERS).countries["ZZZ"], ["wind"],
-            sampler_seed=1, sampler_size=10, max_batch_gb=1.0, out_dir=tmp_path / "out", **dirs,
+            max_batch_gb=1.0, out_dir=tmp_path / "out", **dirs,
         )  # fmt: skip
     dirs = _stage(tmp_path / "again", "wind")
     fpath = dirs["climate_dir"] / "forcing__0p05.parquet"
@@ -726,7 +682,7 @@ def test_a_cell_missing_from_the_candidates_or_the_forcing_is_refused(tmp_path):
     with pytest.raises(LcoeInputError, match="forcing.parquet lacks"):
         build_lcoe(
             "ZZZ", registry, load_parameters(PARAMETERS).countries["ZZZ"], ["wind"],
-            sampler_seed=1, sampler_size=10, max_batch_gb=1.0, out_dir=tmp_path / "out2", **dirs,
+            max_batch_gb=1.0, out_dir=tmp_path / "out2", **dirs,
         )  # fmt: skip
 
 
@@ -737,7 +693,7 @@ def test_a_missing_f3_f4_or_f5_input_raises_file_not_found_after_the_parameter_c
     with pytest.raises(FileNotFoundError, match="F6 input missing"):
         build_lcoe(
             "ZZZ", registry, parameters.countries["ZZZ"], ["wind"],
-            sampler_seed=1, sampler_size=10, max_batch_gb=1.0,
+            max_batch_gb=1.0,
             potential_dir=tmp_path / "x", candidates_dir=tmp_path / "x", climate_dir=tmp_path / "x",
             out_dir=tmp_path / "out",
         )  # fmt: skip
@@ -760,7 +716,7 @@ def test_a_failed_run_leaves_no_table_that_looks_complete(tmp_path):
     with pytest.raises(LcoeInputError, match="capacity factor above 1"):
         build_lcoe(
             "ZZZ", registry, load_parameters(PARAMETERS).countries["ZZZ"], ["wind"],
-            sampler_seed=1, sampler_size=10, max_batch_gb=1.0, out_dir=out, **dirs,
+            max_batch_gb=1.0, out_dir=out, **dirs,
         )  # fmt: skip
     assert not list(out.glob("*.parquet")) and not list(out.glob("*.partial"))
 
@@ -777,11 +733,10 @@ def test_table_writer_appends_chunks_validates_them_and_names_the_file_only_on_s
             "cell_id": [1, 2],
             "member": ["m0", "m0"],
             "lcoe_nominal": [1.0, 2.0],
-            "lcoe_mean": [1.0, 2.0],
-            "lcoe_var": [0.0, 0.0],
-            "lcoe_p10": [1.0, 2.0],
-            "lcoe_p50": [1.0, 2.0],
-            "lcoe_p90": [1.0, 2.0],
+            "lcoe_envelope_low": [0.9, 1.8],
+            "lcoe_envelope_high": [1.1, 2.2],
+            **{c: [0.1, 0.2] for c in SWING_COLUMNS},
+            "interaction_residual": [0.0, 0.0],
             "n_nonfinite": [0, 0],
         }
     )
@@ -804,7 +759,7 @@ def test_table_writer_appends_chunks_validates_them_and_names_the_file_only_on_s
         pytest.raises(TableSchemaError),
         TableWriter(tmp_path / "c.parquet", schema_version="1", row_model=LcoeSummaryRow) as writer,
     ):
-        writer.write(frame.drop(columns=["lcoe_p90"]))
+        writer.write(frame.drop(columns=["lcoe_envelope_high"]))
 
 
 @pytest.mark.unit
@@ -868,7 +823,7 @@ def test_a_technology_with_an_altitude_sensitivity_also_gets_the_supply_curve_wi
     registry = load_technologies(TECHNOLOGIES)
     zzz = load_parameters(PARAMETERS).countries["ZZZ"]
     result = build_lcoe(
-        "ZZZ", registry, zzz, ["wind"], sampler_seed=7, sampler_size=40, max_batch_gb=1.0,
+        "ZZZ", registry, zzz, ["wind"], max_batch_gb=1.0,
         out_dir=tmp_path / "out", elevation_sensitivity={"wind": 3000.0, "solar": None}, **dirs,
     )  # fmt: skip
     entry = result.technologies["wind"]
@@ -898,7 +853,7 @@ def test_a_technology_with_an_altitude_sensitivity_also_gets_the_supply_curve_wi
     # without the argument no second curve is written (solar has no sensitivity)
     solar_dirs = _stage(tmp_path / "s", "solar")
     solar = build_lcoe(
-        "ZZZ", registry, zzz, ["solar"], sampler_seed=7, sampler_size=40, max_batch_gb=1.0,
+        "ZZZ", registry, zzz, ["solar"], max_batch_gb=1.0,
         out_dir=tmp_path / "out_solar", elevation_sensitivity={"wind": 3000.0, "solar": None}, **solar_dirs,
     )  # fmt: skip
     assert solar.technologies["solar"].supply_curve_below_elevation_sensitivity is None
@@ -928,8 +883,8 @@ def test_f6_computes_only_the_members_that_carry_the_channels_of_the_technology(
         )
     registry = load_technologies(TECHNOLOGIES)
     zzz = load_parameters(PARAMETERS).countries["ZZZ"]
-    wind = build_lcoe("ZZZ", registry, zzz, ["wind"], sampler_seed=7, sampler_size=40, max_batch_gb=1.0, out_dir=tmp_path / "ow", **wind_dirs)  # fmt: skip
-    solar = build_lcoe("ZZZ", registry, zzz, ["solar"], sampler_seed=7, sampler_size=40, max_batch_gb=1.0, out_dir=tmp_path / "os", **solar_dirs)  # fmt: skip
+    wind = build_lcoe("ZZZ", registry, zzz, ["wind"], max_batch_gb=1.0, out_dir=tmp_path / "ow", **wind_dirs)  # fmt: skip
+    solar = build_lcoe("ZZZ", registry, zzz, ["solar"], max_batch_gb=1.0, out_dir=tmp_path / "os", **solar_dirs)  # fmt: skip
     assert wind.technologies["wind"].n_members == len(MEMBERS) - 1
     assert solar.technologies["solar"].n_members == len(MEMBERS)
     assert no_wind not in set(pd.read_parquet(wind.technologies["wind"].lcoe_summary)["member"])
@@ -939,8 +894,8 @@ def test_f6_computes_only_the_members_that_carry_the_channels_of_the_technology(
 @pytest.mark.unit
 def test_cells_with_a_missing_distance_or_zone_are_left_out_and_counted(tmp_path):
     """Group 3: a cell with a NaN distance, or (PV) no thermal zone, has no LCOE row and is counted; it is never given a zero connection cost."""
-    clean, _ = _run(tmp_path / "clean", "solar", n=16)
-    result, _ = _run(tmp_path / "holes", "solar", n=16, nan_distance_cell=105, no_zone_cell=110)
+    clean, _ = _run(tmp_path / "clean", "solar")
+    result, _ = _run(tmp_path / "holes", "solar", nan_distance_cell=105, no_zone_cell=110)
     summary = pd.read_parquet(result.lcoe_summary)
     assert not {105, 110} & set(summary["cell_id"])
     assert result.n_excluded_cell_members == 2 * len(MEMBERS)
@@ -957,7 +912,7 @@ def test_cells_with_a_missing_distance_or_zone_are_left_out_and_counted(tmp_path
 
 @pytest.mark.unit
 def test_wind_does_not_need_the_zone_so_a_cell_without_one_stays(tmp_path):
-    result, _ = _run(tmp_path / "wind", "wind", n=16, no_zone_cell=110)
+    result, _ = _run(tmp_path / "wind", "wind", no_zone_cell=110)
     assert result.n_excluded_cell_members == 0
     assert 110 in set(pd.read_parquet(result.lcoe_summary)["cell_id"])
 
@@ -973,14 +928,14 @@ def _build_twice(tmp_path, tech, name, dirs, **kw):
     registry = load_technologies(TECHNOLOGIES)
     zzz = load_parameters(PARAMETERS).countries["ZZZ"]
     return build_lcoe(
-        "ZZZ", registry, zzz, [tech], sampler_seed=7, sampler_size=40, max_batch_gb=1.0,
+        "ZZZ", registry, zzz, [tech], max_batch_gb=1.0,
         out_dir=tmp_path / name, elevation_sensitivity={"wind": 3000.0, "solar": None}, **dirs, **kw,
     )  # fmt: skip
 
 
 def _fail_at_member(monkeypatch, pipeline, at_call):
     """Make the `at_call`-th member (counting those computed in this run) raise a `_PowerLoss`; the list holds the members computed."""
-    real = pipeline.iter_member_summaries
+    real = pipeline.iter_member_blocks
     computed: list[int] = []
 
     def spy(*args, **kwargs):
@@ -989,7 +944,7 @@ def _fail_at_member(monkeypatch, pipeline, at_call):
             raise _PowerLoss
         yield from real(*args, **kwargs)
 
-    monkeypatch.setattr(pipeline, "iter_member_summaries", spy)
+    monkeypatch.setattr(pipeline, "iter_member_blocks", spy)
     return computed
 
 

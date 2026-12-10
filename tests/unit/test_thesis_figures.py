@@ -168,5 +168,5 @@ def test_the_axes_of_the_shipped_configuration_name_phases_of_the_real_graph():
         )
     )
     axes = _experiments().thesis_figures.dag_axes
-    assert set(axes.member) | set(axes.sample) <= set(graph)
+    assert set(axes.member) | set(axes.scenario) <= set(graph)
     assert graph.get("results_synthesis")

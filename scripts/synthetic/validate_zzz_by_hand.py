@@ -432,66 +432,58 @@ def lcoe_textbook(
 
 
 def validate_f6(cell: pd.Series, f5: dict) -> None:
+    import json
+
+    import pyarrow.parquet as pq
+
     cid = int(cell["cell_id"])
-    design = table(f"lcoe_modeling/data/design_matrix_{TECH}{SFX}.parquet").set_index("sample")
+    scen = table(f"lcoe_modeling/data/lcoe_scenarios_{TECH}{SFX}.parquet").set_index("scenario_id")
     summ = table(f"lcoe_modeling/data/lcoe_summary_{TECH}{SFX}.parquet")
     opex_var = val(TECH, "opex_var_usd_per_mwh")
+    bounds = degradation_bounds(int(cell["pvcz_zone"]))
+    dist_sub, dist_road = float(cell["dist_sub_km"]), float(cell["dist_road_km"])
+
+    def lcoe_of(sid: str, p: float, e: float) -> float:
+        return lcoe_textbook(p, e, dist_sub, dist_road, scen.loc[sid].to_dict(), opex_var, bounds)
+
     for m in ("m0", MEMBER):
         cf, e, p = f5[m]
-        s0 = design.loc[0].to_dict()
-        want = lcoe_textbook(
-            p, e, float(cell["dist_sub_km"]), float(cell["dist_road_km"]), s0, opex_var,
-            degradation_bounds(int(cell["pvcz_zone"])),
-        )
         row = summ[(summ["cell_id"] == cid) & (summ["member"] == m)].iloc[0]
-        check(
-            f"F6 {TECH} cell {cid} {m}: nominal LCOE (textbook loop over the years)",
-            want,
-            float(row["lcoe_nominal"]),
-            1e-9,
-        )
-    # draws s >= 1: the energy scales with the sampled eta_loss (wind) or gamma (solar) exactly as F5 stores it for the nominal value
+        check(f"F6 {TECH} cell {cid} {m}: nominal LCOE (textbook loop over the years)", lcoe_of("S00", p, e), float(row["lcoe_nominal"]), 1e-9)
     cf0, e0, p = f5[MEMBER]
-    draws = []
+    row = summ[(summ["cell_id"] == cid) & (summ["member"] == MEMBER)].iloc[0]
+    check("F6 same: envelope low (S15, every parameter at its favorable limit)", lcoe_of("S15", p, e0), float(row["lcoe_envelope_low"]), 1e-9)
+    check("F6 same: envelope high (S16, every parameter at its adverse limit)", lcoe_of("S16", p, e0), float(row["lcoe_envelope_high"]), 1e-9)
+    one = scen[scen["kind"] == "one_at_a_time"]
+    swing_total = 0.0
+    for column in [c for c in summ.columns if c.startswith("swing_")]:
+        swing_total += float(row[column])
+    for column, key in (("swing_capex", "capex_usd_per_kw"), ("swing_wacc", "discount_rate"), ("swing_bay_cost", "bay_cost_usd")):
+        rows = one[one["parameter"] == key]
+        want = lcoe_of(rows[rows["side"] == "adverse"].index[0], p, e0) - lcoe_of(rows[rows["side"] == "favorable"].index[0], p, e0)
+        check(f"F6 same: {column} (adverse minus favorable limit)", want, float(row[column]), 1e-8)
+    for column, key in (("swing_lifetime", "lifetime_years"), ("swing_degradation", "degradation_weight")):
+        sid = one[one["parameter"] == key].index[0]
+        check(f"F6 same: {column} (adverse minus nominal)", lcoe_of(sid, p, e0) - lcoe_of("S00", p, e0), float(row[column]), 1e-8)
+    check(
+        "F6 same: interaction residual (envelope width minus the sum of the eight swings)",
+        (lcoe_of("S16", p, e0) - lcoe_of("S15", p, e0)) - swing_total,
+        float(row["interaction_residual"]),
+        1e-7,
+    )
+    # the capacity-factor sensitivity: the energy scales with gamma (solar) or eta_loss (wind) exactly as F5 stores it for the nominal value
+    cf_path = OUT / f"lcoe_modeling/data/lcoe_cf_sensitivity_{TECH}{SFX}.parquet"
+    meta = json.loads((pq.read_schema(cf_path).metadata or {})[b"geofrea_cf_sensitivity"].decode())
+    cf_row = table(f"lcoe_modeling/data/lcoe_cf_sensitivity_{TECH}{SFX}.parquet")
+    cf_row = cf_row[(cf_row["cell_id"] == cid) & (cf_row["member"] == MEMBER)].iloc[0]
     forcing = table(f"climate_forcing/data/forcing{SFX}.parquet")
     f = forcing[(forcing["cell_id"] == cid) & (forcing["member"] == MEMBER)].iloc[0]
-    for s_idx in design.index[1:]:
-        s = design.loc[s_idx].to_dict()
+    for label, x in (("x_min", meta["x_min"]), ("x_max", meta["x_max"])):
         if TECH == "wind":
-            e_s = e0 * s["eta_loss"] / val("wind", "eta_loss")
+            e_s = e0 * x / val("wind", "eta_loss")
         else:
-            e_s = (
-                e0
-                * (1 + s["gamma"] * float(f["dT"]))
-                / (1 + val("solar", "gamma") * float(f["dT"]))
-            )
-        draws.append(
-            lcoe_textbook(
-                p, e_s, float(cell["dist_sub_km"]), float(cell["dist_road_km"]), s, opex_var,
-                degradation_bounds(int(cell["pvcz_zone"])),
-            )
-        )
-    draws = np.array(draws)
-    row = summ[(summ["cell_id"] == cid) & (summ["member"] == MEMBER)].iloc[0]
-    check(
-        f"F6 cell {cid} {MEMBER}: mean over the {len(draws)} draws",
-        float(draws.mean()),
-        float(row["lcoe_mean"]),
-        1e-9,
-    )
-    check(
-        "F6 same: variance over the draws (ddof=1)",
-        float(draws.var(ddof=1)),
-        float(row["lcoe_var"]),
-        1e-8,
-    )
-    check(
-        "F6 same: p10 (linear interpolation of order statistics)",
-        float(np.quantile(draws, 0.1)),
-        float(row["lcoe_p10"]),
-        1e-9,
-    )
-    check("F6 same: p90", float(np.quantile(draws, 0.9)), float(row["lcoe_p90"]), 1e-9)
+            e_s = e0 * (1 + x * float(f["dT"])) / (1 + val("solar", "gamma") * float(f["dT"]))
+        check(f"F6 same: LCOE at {label} of {meta['energy_parameter']}", lcoe_of("S00", p, e_s), float(cf_row[f"lcoe_at_{label}"]), 1e-9)
 
 
 def main() -> int:

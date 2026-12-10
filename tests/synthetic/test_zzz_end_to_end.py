@@ -47,7 +47,6 @@ PHASES = [
     "lcoe_maps",
     "results_synthesis",
 ]
-INITIAL_SIZE, CEILING = 16, 64
 SCENARIOS = ("central", "restrictive", "permissive")
 MASKED_MEMBER = "m_cnrm_cm6_1_ssp370_2071_2100"
 N_NO_WIND = 6  # the MIROC6 members: no wind channel (M-F4-02 item 6)
@@ -81,13 +80,8 @@ def zzz(tmp_path_factory):
     technologies = data / "technologies_with_synthetic_rule.yaml"
     technologies.write_text(yaml.safe_dump(registry, sort_keys=False), encoding="utf-8")
     experiments_text = (REPO / "config" / "experiments.yaml").read_text(encoding="utf-8")
-    for old, new in (
-        ("initial_size: 500", f"initial_size: {INITIAL_SIZE}"),
-        ("adopted_size: 4000", f"adopted_size: {INITIAL_SIZE}"),
-        ("max_size_for_convergence: 4000", f"max_size_for_convergence: {CEILING}"),
-    ):
-        assert experiments_text.count(old) == 1, old
-        experiments_text = experiments_text.replace(old, new)
+    # the copy differs from the repository file by a comment: the trace of the reads (matched by text) follows the copy, as it did when the sample sizes were edited
+    experiments_text += "\n# synthetic copy\n"
     experiments = data / "experiments_zzz.yaml"
     experiments.write_text(experiments_text, encoding="utf-8")
 
@@ -505,27 +499,23 @@ def _hand_lcoe(p, dist_sub, dist_road, e_year1, s, d_bounds):
 
 @pytest.mark.synthetic
 @pytest.mark.parametrize("tech", ["solar", "wind"])
-def test_f6_produces_the_summary_design_matrix_and_supply_curve_from_the_f5_table(zzz, tech):
+def test_f6_produces_the_summary_scenarios_cf_sensitivity_and_supply_curve_from_the_f5_table(zzz, tech):
     art = _phase(zzz, "lcoe_modeling")
     potential = pd.read_parquet(
         _phase(zzz, "technical_potential") / f"potential_{tech}__central__0p05.parquet"
     )
     summary = pd.read_parquet(art / f"lcoe_summary_{tech}__0p05.parquet")
-    design = pd.read_parquet(art / f"design_matrix_{tech}__0p05.parquet")
+    scenarios = pd.read_parquet(art / f"lcoe_scenarios_{tech}__0p05.parquet")
+    cf = pd.read_parquet(art / f"lcoe_cf_sensitivity_{tech}__0p05.parquet")
     supply = pd.read_parquet(art / f"supply_curve_{tech}__0p05.parquet")
-    assert len(summary) == len(potential) == len(supply)  # one row per cell-member, in every table
-    assert len(design) == INITIAL_SIZE + 1 and design["sample"].iloc[0] == 0
-    assert (
-        np.isfinite(
-            summary[["lcoe_nominal", "lcoe_mean", "lcoe_var", "lcoe_p10", "lcoe_p50", "lcoe_p90"]]
-        )
-        .all()
-        .all()
-    )
-    assert (summary["lcoe_p10"] <= summary["lcoe_p50"]).all() and (
-        summary["lcoe_p50"] <= summary["lcoe_p90"]
-    ).all()
-    assert (summary["n_nonfinite"] == 0).all()
+    assert not list(art.glob("design_matrix_*")), "no design matrix is written any more"
+    assert len(summary) == len(potential) == len(supply) == len(cf)  # one row per cell-member, in every table
+    assert next(iter(scenarios["scenario_id"])) == "S00" and list(scenarios["scenario_id"])[-2:] == ["S15", "S16"]
+    assert (summary["n_nonfinite"] == 0).all() and np.isfinite(summary.drop(columns=["member"])).all().all()
+    assert (summary["lcoe_envelope_low"] <= summary["lcoe_nominal"]).all()
+    assert (summary["lcoe_nominal"] <= summary["lcoe_envelope_high"]).all()
+    swings = [c for c in summary.columns if c.startswith("swing_")]
+    assert len(swings) == 8 and (summary[swings] >= 0).all().all()
     cells = potential.drop_duplicates("cell_id")
     assert summary["cell_id"].nunique() == len(cells)  # no cell lost
 
@@ -551,11 +541,11 @@ def test_f6_writes_the_nominal_lcoe_of_the_other_land_scenarios_with_no_draws(zz
 @pytest.mark.synthetic
 @pytest.mark.parametrize("tech", ["solar", "wind"])
 def test_f6_summary_row_is_reproduced_by_hand_from_the_pipeline_tables(zzz, tech):
-    """A row of the F6 summary, recomputed from the F5 and F3 tables, the F4 forcing and the stored design matrix by plain arithmetic."""
+    """A row of the F6 summary, recomputed from the F5 and F3 tables, the F4 forcing and the stored scenario vectors by plain arithmetic."""
 
     art = _phase(zzz, "lcoe_modeling")
     summary = pd.read_parquet(art / f"lcoe_summary_{tech}__0p05.parquet").astype({"member": str})
-    design = pd.read_parquet(art / f"design_matrix_{tech}__0p05.parquet").set_index("sample")
+    scenarios = pd.read_parquet(art / f"lcoe_scenarios_{tech}__0p05.parquet").set_index("scenario_id")
     potential = pd.read_parquet(
         _phase(zzz, "technical_potential") / f"potential_{tech}__central__0p05.parquet"
     ).astype({"member": str})
@@ -566,37 +556,37 @@ def test_f6_summary_row_is_reproduced_by_hand_from_the_pipeline_tables(zzz, tech
         {"member": str}
     )
     nominal, degradation_model = _group3_nominal(tech)
-    energy_key = "gamma" if tech == "solar" else "eta_loss"
     warm = forcing[(forcing["member"] != "m0")].merge(potential, on=["cell_id", "member"])
     pick = warm.iloc[len(warm) // 2]
     cell, member = int(pick["cell_id"]), pick["member"]
-    d_t = float(pick["dT"])
 
-    def lcoe_of(sample):
-        s = {
-            k: float(design.loc[sample, k]) if k in design.columns else v
-            for k, v in nominal.items()
-        }
-        x, x0 = s[energy_key], nominal[energy_key]
-        factor = (1 + x * d_t) / (1 + x0 * d_t) if tech == "solar" else x / x0
+    def lcoe_of(scenario_id):
+        s = {k: float(scenarios.loc[scenario_id, k]) for k in nominal if k in scenarios.columns}
         return _hand_lcoe(
             pick["P_MW"],
             candidates.loc[cell, "dist_sub_km"],
             candidates.loc[cell, "dist_road_km"],
-            pick["E_MWh"] * factor,
+            pick["E_MWh"],  # the energy parameter stays at its nominal value in every cost scenario
             s,
             _bounds(degradation_model, candidates.loc[cell, "pvcz_zone"]),
         )
 
-    draws = np.array([lcoe_of(i) for i in range(1, len(design))])
     row = summary[(summary["cell_id"] == cell) & (summary["member"] == member)].iloc[0]
-    assert row["lcoe_nominal"] == pytest.approx(lcoe_of(0), rel=1e-10)
-    assert row["lcoe_mean"] == pytest.approx(draws.mean(), rel=1e-10)
-    assert row["lcoe_var"] == pytest.approx(draws.var(ddof=1), rel=1e-8)
-    for column, q in (("lcoe_p10", 0.1), ("lcoe_p50", 0.5), ("lcoe_p90", 0.9)):
-        assert row[column] == pytest.approx(np.quantile(draws, q), rel=1e-10)
-
-
+    assert row["lcoe_nominal"] == pytest.approx(lcoe_of("S00"), rel=1e-10)
+    assert row["lcoe_envelope_low"] == pytest.approx(lcoe_of("S15"), rel=1e-10)
+    assert row["lcoe_envelope_high"] == pytest.approx(lcoe_of("S16"), rel=1e-10)
+    one_at_a_time = scenarios[scenarios["kind"] == "one_at_a_time"]
+    for column, key in (("swing_capex", "capex_usd_per_kw"), ("swing_wacc", "discount_rate")):
+        rows = one_at_a_time[one_at_a_time["parameter"] == key]
+        favorable = lcoe_of(rows[rows["side"] == "favorable"].index[0])
+        adverse = lcoe_of(rows[rows["side"] == "adverse"].index[0])
+        assert row[column] == pytest.approx(adverse - favorable, rel=1e-8)
+    lifetime = one_at_a_time[one_at_a_time["parameter"] == "lifetime_years"].index[0]
+    assert row["swing_lifetime"] == pytest.approx(lcoe_of(lifetime) - lcoe_of("S00"), rel=1e-8)
+    total = sum(row[c] for c in summary.columns if c.startswith("swing_"))
+    assert row["interaction_residual"] == pytest.approx(
+        (lcoe_of("S16") - lcoe_of("S15")) - total, rel=1e-6, abs=1e-8
+    )
 
 
 # -- the scale check: F3 to F6 at 0.1 degree with the same code (V-07) --------------
@@ -1403,7 +1393,7 @@ def test_f8_t_m1_draws_the_graph_of_the_orchestrator_and_marks_the_axes_of_the_c
     assert provenance["member_axis"] == sorted(
         ["climate_forcing", "technical_potential", "lcoe_modeling"]
     )
-    assert set(provenance["sample_axis"]) <= set(graph)
+    assert set(provenance["scenario_axis"]) <= set(graph)
     assert "Framework of GeoFREA as the directed acyclic graph" in provenance["caption"]
 
 

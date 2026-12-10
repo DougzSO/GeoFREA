@@ -100,7 +100,7 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
     "lcoe_modeling": _scope(
         technologies=[WHOLE],
         parameters=[f"countries.{_ISO}"],
-        experiments=["sampler", "uncertain_parameters", "land_availability", "windows"],
+        experiments=["uncertain_parameters", "land_availability", "windows"],
         settings=["run.technologies"],
     ),
     "external_validation": _scope(
@@ -124,7 +124,6 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
         parameters=[WHOLE],
         experiments=[
             "land_availability",
-            "sampler",
             "thesis_figures",
             "uncertain_parameters",
             "windows",

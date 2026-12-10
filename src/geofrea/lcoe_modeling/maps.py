@@ -3,10 +3,10 @@
 Reads `lcoe_summary_<tech>.parquet` (F6), `supply_curve_<tech>.parquet`, `cells_<tech>__central.parquet` (every country cell, for the extent)
 and `members.yaml` (F4), and writes, under `outputs/<ISO3>/lcoe_modeling/`:
 
-  - `lcoe_maps/data/lcoe_<stat>_<tech>.tif`, `<stat>` = `nominal`, `p10`, `p50`, `p90`: the LCOE of the reference member `m0` in USD2024/MWh,
+  - `lcoe_maps/data/lcoe_<stat>_<tech>.tif`, `<stat>` = `nominal`, `p10`, `p90` (the corners S15 and S16 of the cost envelope: the labels are file-name tokens kept from the table of figure types, they are not percentiles): the LCOE of the reference member `m0` in USD2024/MWh,
     COG on the lattice of the active scale, nodata where a cell is not a candidate or its LCOE is not finite;
   - `lcoe_maps/data/lcoe_nominal_<tech>__<ssp>.tif`: the nominal LCOE of the core window, the median over the members of that SSP (all GCMs);
-  - `lcoe_maps/maps/<ISO3>_F6_lcoe-nominal_<tech>_central_ref.png` (T-R11), and with `figures: all` the three quantile maps, the maps by SSP and
+  - `lcoe_maps/maps/<ISO3>_F6_lcoe-nominal_<tech>_central_ref.png` (T-R11), and with `figures: all` the two envelope maps (`lcoe-p10`, `lcoe-p90`), the maps by SSP and
     `lcoe_maps/figures/<ISO3>_F6_supply-curve_<tech>_central_ref.png`, in the common style of `viz/mapstyle.py` (diagnostics, A-08).
 
 `settings.yaml` `figures` decides the PNGs: `all` draws all of them, `summary` only the nominal map at `m0`, `none` none. The rasters are
@@ -39,7 +39,9 @@ from geofrea.viz.context import technology_name
 from geofrea.viz.figure_table import figure_path
 
 CENTRAL = "central"
-STATISTICS = {"nominal": "lcoe_nominal", "p10": "lcoe_p10", "p50": "lcoe_p50", "p90": "lcoe_p90"}
+# `p10` and `p90` are file-name tokens of the figure table (`viz/figure_table.py`, type 28), kept so that the code fingerprint of the phases that import the table does not change:
+# they name the favorable and the adverse corner of the deterministic cost envelope (S15, S16), never a percentile.
+STATISTICS = {"nominal": "lcoe_nominal", "p10": "lcoe_envelope_low", "p90": "lcoe_envelope_high"}
 LABEL = "LCOE (USD2024/MWh)"
 
 
@@ -97,7 +99,7 @@ def build_lcoe_maps(
     figures_dir: Path | None = None,
     data_dir: Path | None = None,
 ) -> LcoeMapsSummary:
-    """COG rasters and PNG maps of the LCOE at `m0` (nominal, p10, p50, p90) and the nominal LCOE of the core window by SSP.
+    """COG rasters and PNG maps of the LCOE at `m0` (nominal and the two ends of the cost envelope) and the nominal LCOE of the core window by SSP.
 
     Implements: T-R11 (F6 diagnostic figure; the thesis figure is made by F8).
 
@@ -167,7 +169,7 @@ def build_lcoe_maps(
                         col0,
                         iso=iso,
                         technology=technology_name(tech),
-                        variable="Nominal LCOE" if stat == "nominal" else f"LCOE, {stat.upper()}",
+                        variable="Nominal LCOE" if stat == "nominal" else ("LCOE, favorable corner S15" if stat == "p10" else "LCOE, adverse corner S16"),
                         label=LABEL,
                         kind="lcoe",
                         subtitle="Reference climate · central land scenario",

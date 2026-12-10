@@ -44,16 +44,8 @@ def refuse_network(patch) -> None:
 def experiments_text(
     initial_size: int, ceiling: int, country: str = "ZZZ", target_gw: float = 0.0001
 ) -> str:
-    """`config/experiments.yaml` with the test sizes of the sample convergence (`country` and `target_gw` are kept for the callers and unused)."""
-    text = (REPO / "config" / "experiments.yaml").read_text(encoding="utf-8")
-    for old, new in (
-        ("initial_size: 500", f"initial_size: {initial_size}"),
-        ("adopted_size: 4000", f"adopted_size: {initial_size}"),
-        ("max_size_for_convergence: 4000", f"max_size_for_convergence: {ceiling}"),
-    ):
-        assert text.count(old) == 1, old
-        text = text.replace(old, new)
-    return text
+    """`config/experiments.yaml` as it is (`initial_size`, `ceiling`, `country` and `target_gw` are kept for the callers and unused: nothing is sampled)."""
+    return (REPO / "config" / "experiments.yaml").read_text(encoding="utf-8")
 
 
 def prepare_configuration(

@@ -140,7 +140,7 @@ def test_zzz_has_a_value_and_a_range_for_every_uncertain_parameter_all_synthetic
             assert entry.synthetic and entry.value is not None, f"ZZZ {tech} {key}"
             assert entry.range is not None, f"ZZZ {tech} {key}: no range"
             assert entry.range.min <= entry.value <= entry.range.max
-            assert entry.range.min < entry.range.max  # the sampler has a span to draw from
+            assert entry.range.min < entry.range.max  # the scenarios have two distinct limits
         assert params.opex_var_usd_per_mwh.value is not None
 
 

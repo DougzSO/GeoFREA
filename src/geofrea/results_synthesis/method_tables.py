@@ -238,15 +238,13 @@ def t_m3(ctx: BuildContext) -> None:
                     "flag": _flag(v),
                 }
             )
-        sampler = ctx.experiments.sampler
         write_table(
             ctx,
             T_M3,
             "uncertain_parameters",
             pd.DataFrame(rows),
-            f"Futures design for {technology}: uncertain parameters, sampled by {sampler.method} (N = {sampler.adopted_size}, seed {sampler.seed}); draws are independent (U-03).",
+            f"Cost parameters of {technology} with their ranges; the deterministic cost scenarios S00 to S16 of F6 vary the eight cost parameters between the limits of these ranges (M-F6-13, U-03).",
             technology=technology,
-            extra={"sampler": sampler.model_dump(mode="json")},
         )
     ctx.begin()
     if not ctx.reader.has("members"):

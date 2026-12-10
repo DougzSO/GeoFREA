@@ -36,7 +36,6 @@ from geofrea.climate_forcing.wind_mask import masked_variant
 from geofrea.core import paths as core_paths
 from geofrea.core.config_loader import (
     load_audit_config,
-    load_experiments,
     load_parameters,
     load_settings,
     load_technologies,
@@ -111,7 +110,6 @@ def _run(iso: str, out: Path, dirs: dict[str, Path], with_f6: bool) -> None:
     params = load_parameters(config / "parameters.json").countries[iso]
     technologies = load_technologies(config / "technologies.yaml")
     run_technologies = tuple(settings.run.technologies)
-    sampler = load_experiments(config / "experiments.yaml").sampler
     for variant, climate in dirs.items():
         root = climate.parent
         potential, lcoe = root / "technical_potential", root / "lcoe_modeling"
@@ -123,7 +121,7 @@ def _run(iso: str, out: Path, dirs: dict[str, Path], with_f6: bool) -> None:
         )  # fmt: skip
         if with_f6:
             build_lcoe(
-                iso, technologies, params, run_technologies, sampler_seed=sampler.seed, sampler_size=sampler.adopted_size,
+                iso, technologies, params, run_technologies,
                 max_batch_gb=settings.memory.max_batch_gb, production=False, potential_dir=potential, climate_dir=climate,
                 out_dir=lcoe, elevation_sensitivity=entry.elevation_sensitivities(run_technologies),
             )  # fmt: skip

@@ -11,7 +11,6 @@ from geofrea.climate_forcing import hazards, members
 from geofrea.core import constants
 from geofrea.data_acquisition.fetchers import cmip6, era5, wind
 from geofrea.land_eligibility import pipeline as land_pipeline
-from geofrea.lcoe_modeling import summary as lcoe_summary
 from geofrea.siting_layers import physical_layers
 
 EXPERIMENTS = Path(__file__).resolve().parents[2] / "config" / "experiments.yaml"
@@ -30,8 +29,15 @@ def test_the_reference_period_of_the_configuration_is_the_one_the_modules_read()
 
 
 @pytest.mark.unit
-def test_the_lcoe_quantiles_have_one_definition():
-    assert not hasattr(lcoe_summary, "QUANTILES") and constants.LCOE_QUANTILES == (0.1, 0.5, 0.9)
+def test_f6_summarises_no_quantile_and_no_phase_reads_the_retired_constant():
+    """`LCOE_QUANTILES` stays in `constants` only to keep the code fingerprint of F1 to F5; nothing may read it (M-F6-13)."""
+    src = Path(__file__).resolve().parents[2] / "src"
+    hits = [
+        p.relative_to(src).as_posix()
+        for p in src.rglob("*.py")
+        if p.name != "constants.py" and "LCOE_QUANTILES" in p.read_text(encoding="utf-8")
+    ]
+    assert hits == []
 
 
 @pytest.mark.unit

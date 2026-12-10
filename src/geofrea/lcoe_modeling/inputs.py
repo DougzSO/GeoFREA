@@ -32,7 +32,8 @@ from geofrea.lcoe_modeling.connection import (
     resolve_group3,
 )
 from geofrea.lcoe_modeling.kernel import KERNEL_PARAMETER_KEYS, CellInputs
-from geofrea.lcoe_modeling.sampling import UncertainSpec
+from geofrea.lcoe_modeling.monotonicity import verify_envelope
+from geofrea.lcoe_modeling.scenarios import SCENARIO_KEYS, ParameterRange
 from geofrea.technical_potential.cf_models import CfModel, CfModelError, get_cf_model
 from geofrea.technical_potential.pipeline import PROVENANCE_KEY as POTENTIAL_PROVENANCE_KEY
 from geofrea.technical_potential.table_schemas import POTENTIAL_TABLE_SCHEMA_VERSION
@@ -88,24 +89,27 @@ class ResolvedLcoe:
     model: CfModel
     energy_key: str
     nominal: Mapping[str, float]  # every kernel key and the energy key
-    specs: tuple[UncertainSpec, ...]  # the uncertain parameters, in registry order
+    ranges: tuple[ParameterRange, ...]  # the ranges of the registry's uncertain parameters, in registry order (the eight cost parameters and the energy key)
+    envelope: Mapping[str, object] | None = None  # the conditions checked for S15 and S16 (`monotonicity.verify_envelope`)
     group3: Group3 | None = None  # the connection and degradation values of Group 3, with the costs in 2024 USD
 
 
-def cells_per_block(max_batch_gb: float, n_samples: int) -> int:
-    """Cells per block so that `LIVE_BLOCKS` cell-by-sample float64 arrays of `n_samples + 1` samples fit in `max_batch_gb`.
+def cells_per_block(max_batch_gb: float, n_scenarios: int) -> int:
+    """Cells per block so that `LIVE_BLOCKS` cell-by-scenario float64 arrays of `n_scenarios` columns fit in `max_batch_gb`.
 
     Implements: A-10, D-F6-005.
     """
     if max_batch_gb <= 0:
         raise LcoeInputError("memory.max_batch_gb must be positive")
-    return max(1, int(max_batch_gb * 1.0e9 // (LIVE_BLOCKS * BYTES_PER_VALUE * (n_samples + 1))))
+    return max(1, int(max_batch_gb * 1.0e9 // (LIVE_BLOCKS * BYTES_PER_VALUE * n_scenarios)))
 
 
 def _range_problem(key: str, low: float, high: float) -> str | None:
     """Why the range `[low, high]` of `key` lies outside the domain of the kernel (D-F6-010), or None."""
     if key == "lifetime_years" and low < 1:
         return "lifetime below one year"
+    if key == "lifetime_years" and (low != int(low) or high != int(high)):
+        return "lifetime bounds are not whole years"
     if key == "discount_rate" and low < 0:
         return "negative discount rate"
     if key == "degradation_weight" and (low < 0 or high > 1):
@@ -149,7 +153,7 @@ def resolve_technology_costs(
     uncertain = set(tech_cfg.uncertain_parameters)
     missing: list[str] = []
     nominal: dict[str, float] = {}
-    specs: dict[str, UncertainSpec] = {}
+    ranges: dict[str, ParameterRange] = {}
     for key in (*TECHNOLOGY_KEYS, energy_key):
         entry = getattr(tech_params, key, None)
         if entry is None:
@@ -175,7 +179,7 @@ def resolve_technology_costs(
                         f"{key} range [{entry.range.min}, {entry.range.max}] ({problem})"
                     )
                 else:
-                    specs[key] = UncertainSpec(
+                    ranges[key] = ParameterRange(
                         key,
                         float(entry.value),
                         entry.range.min,
@@ -208,7 +212,19 @@ def resolve_technology_costs(
             if problem is not None:
                 missing.append(f"{key} range [{low}, {high}] ({problem})")
             else:
-                specs[key] = UncertainSpec(key, group3.nominal[key], low, high, distribution)
+                ranges[key] = ParameterRange(key, group3.nominal[key], low, high, distribution)
+    envelope = None
+    if not missing:
+        absent = [k for k in (*SCENARIO_KEYS, energy_key) if k not in ranges]
+        missing.extend(f"{k} range (the cost scenarios need a range for it, M-F6-13; list it in `uncertain_parameters`)" for k in absent)
+    if not missing:
+        pairs = (
+            [group3.degradation.single] if group3.degradation.single is not None else list(group3.degradation.by_zone.values())
+        )
+        report = verify_envelope({k: ranges[k] for k in SCENARIO_KEYS}, nominal, energy_key, pairs)
+        if not report.holds:
+            missing.extend(f"envelope condition {item}" for item in report.failures)
+        envelope = report.as_dict()
     if missing:
         raise LcoeMissingInputError(iso, technology, missing)
     return ResolvedLcoe(
@@ -217,7 +233,8 @@ def resolve_technology_costs(
         model=model,
         energy_key=energy_key,
         nominal=nominal,
-        specs=tuple(specs[k] for k in tech_cfg.uncertain_parameters),
+        ranges=tuple(ranges[k] for k in tech_cfg.uncertain_parameters),
+        envelope=envelope,
         group3=group3,
     )
 

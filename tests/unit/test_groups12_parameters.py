@@ -1,7 +1,7 @@
 """The Group 1 and Group 2 values recorded in `config/parameters.json` against the tables of the .tex (M-F5-01, M-F5-03, M-F6-07, U-05).
 
 Not a check of the sources (the audit `docs/_audit/audit_groups1-2.md` did that); a check that the file holds what the tables say,
-with the schema of U-05, and that the F6 sampler reproduces the IRENA mean (eq:g2_capex_interval).
+with the schema of U-05, and that the middle of the CAPEX range is the IRENA mean (eq:g2_capex_interval).
 """
 
 from __future__ import annotations
@@ -13,8 +13,8 @@ import pytest
 
 from geofrea.core.config_loader import load_parameters, load_technologies
 from geofrea.core.production import audit_parameters
-from geofrea.lcoe_modeling.design import build_design
-from geofrea.lcoe_modeling.sampling import UncertainSpec, draw_lhs
+from geofrea.lcoe_modeling.inputs import _range_problem
+from geofrea.lcoe_modeling.scenarios import SCENARIO_KEYS, ParameterRange, build_scenarios
 from geofrea.technical_potential.pipeline import resolve_technology
 from geofrea.technical_potential.power_curve import (
     PowerCurve,
@@ -107,11 +107,19 @@ def test_capex_is_the_irena_mean_on_the_symmetric_interval_without_ilr(tech, iso
 
 @pytest.mark.unit
 @pytest.mark.parametrize("tech, iso", sorted(CAPEX))
-def test_the_mean_of_10000_capex_draws_is_the_irena_mean(tech, iso):
+def test_the_middle_of_the_capex_range_is_the_irena_mean_and_the_corners_use_its_ends(tech, iso):
     c = _tech(iso, tech).capex_usd_per_kw
-    spec = UncertainSpec("capex_usd_per_kw", c.value, c.range.min, c.range.max, c.range.distribution)
-    draws = draw_lhs([spec], 10_000, seed=20261016)["capex_usd_per_kw"].to_numpy()[1:]
-    assert abs(draws.mean() / CAPEX[(tech, iso)][0] - 1.0) < 0.01
+    assert (c.range.min + c.range.max) / 2 == pytest.approx(CAPEX[(tech, iso)][0], rel=1e-12)  # the symmetric interval keeps the IRENA mean at its middle
+    nominal = {k: 1.0 for k in ("opex_var_usd_per_mwh", "reference_project_mw", "transmission_loss_per_km", "road_cost_usd_per_km", "tortuosity_road", "energy")}
+    nominal.update({"capex_usd_per_kw": c.value, "opex_fixed_frac": 0.02, "discount_rate": 0.05, "lifetime_years": 30.0, "degradation_weight": 0.0,
+                    "line_cost_usd_per_km": 1e5, "bay_cost_usd": 1e6, "tortuosity_grid": 1.25})  # fmt: skip
+    ranges = {k: ParameterRange(k, nominal[k], nominal[k] * 0.9, nominal[k] * 1.1) for k in SCENARIO_KEYS}
+    ranges["capex_usd_per_kw"] = ParameterRange("capex_usd_per_kw", c.value, c.range.min, c.range.max)
+    ranges["lifetime_years"] = ParameterRange("lifetime_years", 30.0, 25.0, 30.0)
+    ranges["degradation_weight"] = ParameterRange("degradation_weight", 0.0, 0.0, 1.0)
+    table = build_scenarios(ranges, nominal, "energy").set_index("scenario_id")
+    assert (table.loc["S01", "capex_usd_per_kw"], table.loc["S02", "capex_usd_per_kw"]) == (c.range.min, c.range.max)
+    assert (table.loc["S15", "capex_usd_per_kw"], table.loc["S16", "capex_usd_per_kw"]) == (c.range.min, c.range.max)
 
 
 @pytest.mark.unit
@@ -147,12 +155,10 @@ def test_the_discount_rate_is_the_regional_irena_2024_value_and_nothing_is_a_pro
 
 
 @pytest.mark.unit
-def test_the_design_rounds_the_lifetime_to_whole_years_so_the_crf_never_sees_a_fraction():
-    """A non-integer lifetime is not supported by the F6 kernel: the draw is continuous and the design matrix rounds it (D-F6-010)."""
-    spec = UncertainSpec("lifetime_years", 30.0, 25.0, 30.0, "uniform")
-    design = build_design([spec], 200, seed=1)
-    assert (design["lifetime_years"] == np.round(design["lifetime_years"])).all()
-    assert design["lifetime_years"].iloc[0] == 30.0
+def test_a_lifetime_range_with_a_fraction_of_a_year_is_refused_so_the_crf_never_sees_a_fraction():
+    """The F6 kernel sums whole years (D-F6-010): a range whose bound is not a whole number is refused, not rounded."""
+    assert _range_problem("lifetime_years", 25.5, 30.0) == "lifetime bounds are not whole years"
+    assert _range_problem("lifetime_years", 25.0, 30.0) is None
 
 
 @pytest.mark.unit
@@ -214,41 +220,18 @@ def test_the_real_countries_have_every_f5_input_and_the_real_curve_is_usable(iso
 
 
 @pytest.mark.unit
-def test_the_discrete_uniform_lifetime_gives_each_whole_year_from_25_to_30_a_frequency_of_one_sixth():
-    """10,000 draws of the recorded lifetime: every integer 25..30 has frequency 1/6 within 1 percentage point, and nothing else is drawn."""
-    t = _tech("BRA", "solar")
-    spec = UncertainSpec(
-        "lifetime_years",
-        t.lifetime_years.value,
-        t.lifetime_years.range.min,
-        t.lifetime_years.range.max,
-        t.lifetime_years.range.distribution,
-    )
-    draws = draw_lhs([spec], 10_000, seed=7)["lifetime_years"].iloc[1:]  # row 0 is the nominal vector
-    assert set(draws.unique()) == {25.0, 26.0, 27.0, 28.0, 29.0, 30.0}
-    frequency = draws.value_counts(normalize=True)
-    for year in range(25, 31):
-        assert frequency[float(year)] == pytest.approx(1 / 6, abs=0.01), year
-    design = build_design([spec], 200, seed=1)
-    assert (design["lifetime_years"] == np.round(design["lifetime_years"])).all()
-
-
-@pytest.mark.unit
-def test_a_discrete_uniform_range_needs_integer_bounds():
-    with pytest.raises(Exception, match="integer"):
-        UncertainSpec("lifetime_years", 30.0, 25.5, 30.0, "discrete_uniform")
+@pytest.mark.parametrize("iso", COUNTRIES)
+def test_the_recorded_lifetime_is_30_years_with_25_as_the_adverse_whole_year(iso):
+    """The recorded lifetime range is the whole years 25 to 30; the nominal value is the favorable limit and 25 is the adverse scenario."""
+    t = _tech(iso, "solar")
+    assert (t.lifetime_years.value, t.lifetime_years.range.min, t.lifetime_years.range.max) == (30, 25.0, 30.0)
+    assert t.lifetime_years.range.distribution == "discrete_uniform"
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize("tech", ["solar", "wind"])
 @pytest.mark.parametrize("iso", COUNTRIES)
-def test_the_lhs_draws_of_the_discount_rate_stay_inside_its_range_and_the_central_value_is_inside_it(tech, iso):
-    """COMMAND 161: the min and the max of the draws are inside the range of each of the six pairs; the nominal sample is the central value."""
+def test_the_central_discount_rate_is_inside_its_range_which_is_not_centred_on_it(tech, iso):
+    """COMMAND 161: the nominal value is inside the range of each of the six pairs; the corners use the ends, not the central value."""
     r = _tech(iso, tech).discount_rate
     assert r.range.min <= r.value <= r.range.max
-    spec = UncertainSpec("discount_rate", r.value, r.range.min, r.range.max, r.range.distribution)
-    column = draw_lhs([spec], 10_000, seed=20261116)["discount_rate"].to_numpy()
-    assert column[0] == r.value  # row 0 is the nominal vector
-    draws = column[1:]
-    assert r.range.min <= draws.min() and draws.max() <= r.range.max
-    assert draws.mean() == pytest.approx((r.range.min + r.range.max) / 2, abs=1e-4)  # uniform: the mean is the midpoint, not the central value

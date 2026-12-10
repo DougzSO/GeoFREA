@@ -139,7 +139,7 @@ def test_lcoe_modeling_reads_the_potential_of_every_land_scenario_forcing_and_me
         | {
             f"{kind}_{tech}"
             for tech in ("solar", "wind")
-            for kind in ("lcoe_summary", "design_matrix", "supply_curve")
+            for kind in ("lcoe_summary", "lcoe_scenarios", "lcoe_cf_sensitivity", "supply_curve")
         }
         | {
             f"lcoe_nominal_{tech}__{scenario}"

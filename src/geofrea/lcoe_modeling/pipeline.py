@@ -1,18 +1,19 @@
-"""F6 lcoe_modeling end to end for one country: LCOE summaries, design matrix and nominal supply curves per technology.
+"""F6 lcoe_modeling end to end for one country: the deterministic cost scenarios, their summaries and the nominal supply curves per technology.
 
 Reads, per technology, `potential_<tech>__central.parquet` (F5), `candidates_<tech>__central.parquet` (F3: the real distances),
 `forcing.parquet` and `members.yaml` (F4); writes under `outputs/<ISO3>/lcoe_modeling/data/`:
 
-  - `lcoe_summary_<tech>.parquet`: per (cell, member), the nominal LCOE and the mean, variance, p10, p50 and p90 over the draws;
-  - `design_matrix_<tech>.parquet`: the Latin hypercube design, sample 0 the nominal vector (M-F6-06);
+  - `lcoe_scenarios_<tech>.parquet`: the cost scenarios (S00 nominal, the one-at-a-time rows, the corners S15 and S16), each with its full parameter vector
+    (M-F6-13);
+  - `lcoe_summary_<tech>.parquet`: per (cell, member), the nominal LCOE, the deterministic envelope `[S15, S16]`, the eight individual swings and the
+    interaction residual (M-F6-06);
+  - `lcoe_cf_sensitivity_<tech>.parquet`: per (cell, member), the LCOE at the two ends of the range of `gamma` or `eta_loss`, separate from the cost envelope;
   - `supply_curve_<tech>.parquet`: per member, the cells in increasing nominal LCOE with cumulative capacity and energy (M-F6-06);
-  - `lcoe_nominal_<tech>__<scenario>.parquet`, for the restrictive and permissive land scenarios: the nominal LCOE per cell and member, no
-    draws (M-F6-06, D-F6-018).
+  - `lcoe_nominal_<tech>__<scenario>.parquet`, for the restrictive and permissive land scenarios: the nominal LCOE per cell and member (D-F6-018).
 
-Nothing is read before every parameter, range and price year is checked: a missing one raises `LcoeMissingInputError` listing all of them
-(A-09). Members are the outer loop and cells are processed in blocks that hold every sample, so the quantiles are exact and the memory
-stays under `memory.max_batch_gb` (A-10, D-F6-005). No sample-level array is ever written. See docs/phases/F6_lcoe_modeling.md
-for the decisions.
+Nothing is read before every parameter, range and price year is checked and the monotonicity conditions of the envelope hold: a missing or failing one
+raises `LcoeMissingInputError` listing all of them (A-09). Members are the outer loop and cells are processed in blocks of every scenario, so the memory
+stays under `memory.max_batch_gb` (A-10, D-F6-005). Nothing is drawn: the run is deterministic. See docs/phases/F6_lcoe_modeling.md for the decisions.
 """
 
 from __future__ import annotations
@@ -34,13 +35,12 @@ from geofrea.core.cache_key import file_sha256
 from geofrea.core.checkpoint import CheckpointStore, make_key
 from geofrea.core.code_fingerprint import cached_code_fingerprint
 from geofrea.core.config_schemas import TechnologiesFile
-from geofrea.core.constants import LCOE_QUANTILES, PRICE_BASE_YEAR_USD
+from geofrea.core.constants import PRICE_BASE_YEAR_USD
 from geofrea.core.run_logging import PeriodicProgress
 from geofrea.core.scale import scaled_name
 from geofrea.core.schemas import CountryParams
 from geofrea.core.tables import TableWriter, write_table
 from geofrea.land_eligibility.scenarios import LAND_SCENARIOS
-from geofrea.lcoe_modeling.design import build_design, samples_from_design
 from geofrea.lcoe_modeling.inputs import (
     LcoeInputError,
     ResolvedLcoe,
@@ -50,17 +50,27 @@ from geofrea.lcoe_modeling.inputs import (
     resolve_all,
 )
 from geofrea.lcoe_modeling.kernel import (
+    ENERGY_PARAMETER_KEY,
+    KERNEL_PARAMETER_KEYS,
     KERNEL_VERSION,
     CellInputs,
     SampleInputs,
     lcoe_block,
 )
-from geofrea.lcoe_modeling.summary import BlockSummary, summarize_draws
+from geofrea.lcoe_modeling.scenarios import (
+    SCENARIO_KEYS,
+    SWING_COLUMNS,
+    ScenarioSummary,
+    build_scenarios,
+    samples_from_scenarios,
+    summarize_scenarios,
+)
 from geofrea.lcoe_modeling.supply_curve import supply_curve
 from geofrea.lcoe_modeling.table_schemas import (
     LCOE_TABLE_SCHEMA_VERSION,
-    DesignMatrixRow,
+    LcoeCfSensitivityRow,
     LcoeNominalRow,
+    LcoeScenarioRow,
     LcoeSummaryRow,
     SupplyCurveRow,
 )
@@ -76,20 +86,21 @@ class TechLcoe(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     technology: str
-    n_samples: int
-    seed: int
+    n_scenarios: int
     cells_per_block: int
     n_cells: int
     n_members: int
     n_rows: int
     n_nonfinite_nominal: int
-    n_draw_nonfinite: int
+    n_nonfinite_scenarios: int  # scenario entries that are not finite, over every cell-member
     lcoe_nominal_m0_min: float | None
     lcoe_nominal_m0_median: float | None
     n_excluded_cell_members: int = 0  # left out because the distance or the PV zone is missing (never given a zero cost)
     long_distance_share_of_capacity: float | None = None  # share of the reference member's capacity beyond `long_distance_flag_km` of a substation
     lcoe_summary: Path
-    design_matrix: Path
+    lcoe_scenarios: Path
+    lcoe_cf_sensitivity: Path
+    envelope_conditions: dict[str, object]
     supply_curve: Path
     supply_curve_below_elevation_sensitivity: Path | None = (
         None  # OQ-058: the curve without the cells above the sensitivity altitude
@@ -110,42 +121,42 @@ def lcoe_dir(iso: str) -> Path:
     return path
 
 
-def iter_member_summaries(
+def iter_member_blocks(
     cells: CellInputs,
-    nominal_samples: SampleInputs,
-    draw_samples: SampleInputs,
+    scenario_samples: SampleInputs,
+    cf_samples: SampleInputs,
     block_cells: int,
-) -> Iterator[tuple[slice, np.ndarray, BlockSummary]]:
-    """For each block of at most `block_cells` cells: the slice, the nominal LCOE and the summary of the draws.
+) -> Iterator[tuple[slice, np.ndarray, np.ndarray]]:
+    """For each block of at most `block_cells` cells: the slice, the LCOE of every scenario `(C, S)` and the LCOE at the CF sensitivity ends `(C, 3)`.
 
     Implements: A-10.
 
-    Only one block of draws is alive at a time, so the peak is bounded by the block size and not by the number of cells.
+    Only one block is alive at a time, so the peak is bounded by the block size and not by the number of cells.
     """
     for start in range(0, len(cells), block_cells):
         window = slice(start, min(start + block_cells, len(cells)))
         part = cells.take(window)
-        nominal = lcoe_block(part, nominal_samples)[:, 0]
-        draws = lcoe_block(part, draw_samples)
-        yield window, nominal, summarize_draws(draws)
+        yield window, lcoe_block(part, scenario_samples), lcoe_block(part, cf_samples)
 
 
-def _check_summary(summary: BlockSummary, nominal: np.ndarray, member: str) -> None:
-    """V-03: positive costs, ordered quantiles, non-negative variance."""
-    finite_var = summary.var[np.isfinite(summary.var)]
-    if (
-        (nominal < 0).any()
-        or (summary.p10 > summary.p50).any()
-        or (summary.p50 > summary.p90).any()
-        or (finite_var < 0).any()
-    ):
+def _check_summary(summary: ScenarioSummary, member: str) -> None:
+    """V-03: positive costs, an envelope that brackets the nominal LCOE, non-negative individual effects."""
+    tol = 1e-9
+    swings = np.column_stack([summary.swings[c] for c in SWING_COLUMNS])
+    with np.errstate(invalid="ignore"):
+        broken = (
+            (summary.nominal < 0).any()
+            or (summary.envelope_low > summary.nominal * (1 + tol) + tol).any()
+            or (summary.nominal > summary.envelope_high * (1 + tol) + tol).any()
+            or (swings[np.isfinite(swings)] < -tol * max(1.0, float(np.nanmax(np.abs(swings)) if np.isfinite(swings).any() else 1.0))).any()
+        )
+    if broken:
         raise LcoeInputError(f"member {member}: a summary breaks its invariants (V-03)")
 
 
 def _provenance(
     resolved: ResolvedLcoe,
-    n_samples: int,
-    seed: int,
+    scenario_ids: Sequence[str],
     block_cells: int,
     max_batch_gb: float,
     production: bool,
@@ -154,17 +165,15 @@ def _provenance(
         "technology": resolved.technology,
         "cf_model": resolved.cf_model_name,
         "nominal_parameters": dict(resolved.nominal),
-        "uncertain_parameters": [s.name for s in resolved.specs],
-        "distributions": {s.name: s.distribution for s in resolved.specs},
+        "ranges": {r.name: [r.low, r.nominal, r.high] for r in resolved.ranges},
+        "scenario_parameters": list(SCENARIO_KEYS),
+        "scenarios": list(scenario_ids),
         "energy_parameter": resolved.energy_key,
-        "n_samples": n_samples,
-        "seed": seed,
+        "envelope": "deterministic: S15 (every parameter at its favorable limit) to S16 (every parameter at its adverse limit); not a percentile or an interval",
+        "envelope_conditions": resolved.envelope,
+        "technology_tag": resolved.technology,
         "kernel_version": KERNEL_VERSION,
         "price_base_year_usd": PRICE_BASE_YEAR_USD,
-        "summary_samples": "draws s >= 1; the nominal vector s0 is lcoe_nominal and enters no statistic",
-        "quantiles": list(LCOE_QUANTILES),
-        "quantile_method": "linear interpolation (Hyndman-Fan type 7)",
-        "variance_ddof": 1,
         "cells_per_block": block_cells,
         "max_batch_gb": max_batch_gb,
         "c3_applied": False,
@@ -188,19 +197,16 @@ def _provenance(
 
 
 def _empty_summary_frame() -> pd.DataFrame:
-    return pd.DataFrame(
-        {
-            "cell_id": pd.Series(dtype="int64"),
-            "member": pd.Series(dtype="object"),
-            "lcoe_nominal": pd.Series(dtype="float64"),
-            "lcoe_mean": pd.Series(dtype="float64"),
-            "lcoe_var": pd.Series(dtype="float64"),
-            "lcoe_p10": pd.Series(dtype="float64"),
-            "lcoe_p50": pd.Series(dtype="float64"),
-            "lcoe_p90": pd.Series(dtype="float64"),
-            "n_nonfinite": pd.Series(dtype="int64"),
-        }
-    )
+    columns = {"cell_id": "int64", "member": "object", "lcoe_nominal": "float64", "lcoe_envelope_low": "float64", "lcoe_envelope_high": "float64"}
+    columns.update({c: "float64" for c in SWING_COLUMNS})
+    columns.update({"interaction_residual": "float64", "n_nonfinite": "int64"})
+    return pd.DataFrame({name: pd.Series(dtype=dtype) for name, dtype in columns.items()})
+
+
+def _empty_cf_frame() -> pd.DataFrame:
+    columns = {"cell_id": "int64", "member": "object"}
+    columns.update({c: "float64" for c in ("lcoe_nominal", "cf_nominal", "cf_at_x_min", "cf_at_x_max", "lcoe_at_x_min", "lcoe_at_x_max")})
+    return pd.DataFrame({name: pd.Series(dtype=dtype) for name, dtype in columns.items()})
 
 
 def _empty_supply_frame() -> pd.DataFrame:
@@ -220,6 +226,7 @@ def _save_member(store: CheckpointStore, result: dict) -> None:
     """Store a finished member: its frames first and the record with its totals last, so a member is whole in the store or absent from it."""
     name = result["member"]
     stored = store.save_frame(f"{name}_summary", result["summary"]) if result["summary"] is not None else True
+    stored = (store.save_frame(f"{name}_cf", result["cf"]) if result["cf"] is not None else True) and stored
     stored = store.save_frame(f"{name}_supply", result["supply"]) and stored
     if result["below"] is not None:
         stored = store.save_frame(f"{name}_below", result["below"]) and stored
@@ -230,7 +237,7 @@ def _save_member(store: CheckpointStore, result: dict) -> None:
         arrays["nominal_all"] = result["nominal_all"]
     meta = {
         key: result[key]
-        for key in ("n_rows", "n_nonfinite", "n_draw", "n_excluded", "long_distance_share", "is_reference")
+        for key in ("n_rows", "n_nonfinite", "n_scenario_nonfinite", "n_excluded", "long_distance_share", "is_reference")
     }
     meta["has_summary"] = result["summary"] is not None
     meta["has_below"] = result["below"] is not None
@@ -248,18 +255,20 @@ def _load_member(store: CheckpointStore, member: str) -> dict | None:
         return None
     arrays, meta = stored
     summary = store.load_frame(f"{member}_summary") if meta["has_summary"] else None
+    cf = store.load_frame(f"{member}_cf") if meta["has_summary"] else None
     supply = store.load_frame(f"{member}_supply")
     below = store.load_frame(f"{member}_below") if meta["has_below"] else None
-    if (meta["has_summary"] and summary is None) or supply is None or (meta["has_below"] and below is None):
+    if (meta["has_summary"] and (summary is None or cf is None)) or supply is None or (meta["has_below"] and below is None):
         return None
     return {
         "member": member,
         "cell_id": arrays["cell_id"],
         "summary": summary,
+        "cf": cf,
         "supply": supply,
         "below": below,
         "nominal_all": arrays.get("nominal_all"),
-        **{key: meta[key] for key in ("n_rows", "n_nonfinite", "n_draw", "n_excluded", "long_distance_share", "is_reference")},
+        **{key: meta[key] for key in ("n_rows", "n_nonfinite", "n_scenario_nonfinite", "n_excluded", "long_distance_share", "is_reference")},
     }
 
 
@@ -325,16 +334,14 @@ def build_technology_lcoe(
     forcing_path: Path,
     members: Sequence[str],
     out_dir: Path,
-    n_samples: int,
-    seed: int,
     max_batch_gb: float,
     production: bool = False,
     other_scenarios: Mapping[str, tuple[Path, Path]] | None = None,
     elevation_sensitivity_m: float | None = None,
 ) -> TechLcoe:
-    """Summary, design matrix and supply curve of one technology.
+    """Scenarios, summary, capacity-factor sensitivity and supply curve of one technology.
 
-    Implements: M-F6-01, M-F6-05, M-F6-06.
+    Implements: M-F6-01, M-F6-05, M-F6-06, M-F6-13.
 
     With `elevation_sensitivity_m` (OQ-058) a second supply curve is written without the candidates above that altitude
     (`supply_curve_<tech>__below_<N>m.parquet`); the summary and the central curve keep every candidate.
@@ -344,14 +351,23 @@ def build_technology_lcoe(
         KernelInputError: a sample or cell is outside the domain of the kernel.
     """
     tech = resolved.technology
-    design = build_design(resolved.specs, n_samples, seed)
-    samples = samples_from_design(design, resolved.nominal, resolved.energy_key)
-    nominal_samples, draw_samples = samples.take(slice(0, 1)), samples.take(slice(1, None))
-    block_cells = cells_per_block(max_batch_gb, n_samples)
-    x = samples.energy_parameter
-    x_range = (float(x.min()), float(x.max()))
+    by_name = {r.name: r for r in resolved.ranges}
+    scenarios = build_scenarios({k: by_name[k] for k in SCENARIO_KEYS}, resolved.nominal, resolved.energy_key)
+    scenario_samples = samples_from_scenarios(scenarios)
+    nominal_samples = scenario_samples.take(slice(0, 1))
+    energy_range = by_name[resolved.energy_key]
+    x_range = (energy_range.low, energy_range.high)
+    # the capacity-factor sensitivity: the nominal vector with the energy parameter at the nominal value and at each end of its range
+    cf_samples = SampleInputs.from_mapping(
+        {
+            **{k: float(resolved.nominal[k]) for k in KERNEL_PARAMETER_KEYS},
+            ENERGY_PARAMETER_KEY: np.array([energy_range.nominal, energy_range.low, energy_range.high]),
+        },
+        3,
+    )
+    block_cells = cells_per_block(max_batch_gb, len(scenarios) + 3)
     out_dir = Path(out_dir)
-    provenance = _provenance(resolved, n_samples, seed, block_cells, max_batch_gb, production)
+    provenance = _provenance(resolved, list(scenarios['scenario_id']), block_cells, max_batch_gb, production)
 
     summary_path = out_dir / scaled_name("lcoe_modeling", f"lcoe_summary_{tech}.parquet")
     supply_path = out_dir / scaled_name("lcoe_modeling", f"supply_curve_{tech}.parquet")
@@ -367,18 +383,24 @@ def build_technology_lcoe(
             "cell_id"
         )[ELEVATION_COLUMN]
     )
-    design_path = out_dir / scaled_name("lcoe_modeling", f"design_matrix_{tech}.parquet")
+    scenarios_path = out_dir / scaled_name("lcoe_modeling", f"lcoe_scenarios_{tech}.parquet")
+    cf_path = out_dir / scaled_name("lcoe_modeling", f"lcoe_cf_sensitivity_{tech}.parquet")
+    cf_provenance = {
+        **provenance,
+        "geofrea_cf_sensitivity": json.dumps(
+            {"energy_parameter": resolved.energy_key, "x_min": energy_range.low, "x_nominal": energy_range.nominal, "x_max": energy_range.high}, sort_keys=True
+        ),
+    }
     if resolved.group3 is not None and resolved.group3.road_cost_excluded:
         logger.warning(
             "%s %s: the access road is not billed (road_cost_excluded, no sourced cost): the LCOE is a lower bound; see sensitivity road_cost_high", iso, tech
         )
     progress = PeriodicProgress(logger, len(members), f"{iso} {tech} LCOE members", every=5)
-    n_rows = n_nonfinite_nominal = n_draw_nonfinite = n_excluded_total = 0
+    n_rows = n_nonfinite_nominal = n_scenario_nonfinite = n_excluded_total = 0
     long_distance_share: float | None = None
     seen_cells: set[int] = set()
     m0_nominal: np.ndarray | None = None
-    # the finished members are kept in `interim/<ISO>/lcoe_modeling/<tech>_ckpt` (COMMAND 98): a member does not depend on another (the draws are slices of
-    # one design matrix made from the seed), so a run that starts again after an interruption takes them from the store, in the same order
+    # the finished members are kept in `interim/<ISO>/lcoe_modeling/<tech>_ckpt` (COMMAND 98): a member does not depend on another (nothing is drawn), so a run that starts again after an interruption takes them from the store, in the same order
     store = CheckpointStore(
         core_paths.interim(iso, "lcoe_modeling") / f"{tech}_ckpt",
         make_key(
@@ -406,24 +428,44 @@ def build_technology_lcoe(
         """The summary, the supply curve and the totals of one member; stored at once."""
         nominal_all = np.empty(len(item.cells))
         frames = []
-        n_nonfinite = n_draw = 0
-        for window, nominal, stats in iter_member_summaries(item.cells, nominal_samples, draw_samples, block_cells):
-            _check_summary(stats, nominal, item.member)
-            nominal_all[window] = nominal
-            n_nonfinite += int((~np.isfinite(nominal)).sum())
-            n_draw += int(stats.n_nonfinite.sum())
+        cf_frames = []
+        n_nonfinite = n_scenario_nonfinite_member = 0
+        for window, block, cf_block in iter_member_blocks(item.cells, scenario_samples, cf_samples, block_cells):
+            stats = summarize_scenarios(block, scenarios)
+            _check_summary(stats, item.member)
+            nominal_all[window] = stats.nominal
+            n_nonfinite += int((~np.isfinite(stats.nominal)).sum())
+            n_scenario_nonfinite_member += int(stats.n_nonfinite.sum())
+            ids = item.cell_id[window]
+            names = np.full(window.stop - window.start, item.member, dtype=object)
             frames.append(
                 pd.DataFrame(
                     {
-                        "cell_id": item.cell_id[window],
-                        "member": np.full(window.stop - window.start, item.member, dtype=object),
-                        "lcoe_nominal": nominal,
-                        "lcoe_mean": stats.mean,
-                        "lcoe_var": stats.var,
-                        "lcoe_p10": stats.p10,
-                        "lcoe_p50": stats.p50,
-                        "lcoe_p90": stats.p90,
+                        "cell_id": ids,
+                        "member": names,
+                        "lcoe_nominal": stats.nominal,
+                        "lcoe_envelope_low": stats.envelope_low,
+                        "lcoe_envelope_high": stats.envelope_high,
+                        **{column: stats.swings[column] for column in SWING_COLUMNS},
+                        "interaction_residual": stats.interaction_residual,
                         "n_nonfinite": stats.n_nonfinite,
+                    }
+                )
+            )
+            cells_here = item.cells.take(window)
+            factor = cells_here.energy_offset[:, None] + cells_here.energy_slope[:, None] * np.array([[energy_range.nominal, energy_range.low, energy_range.high]])
+            cf_here = item.cf[window]
+            cf_frames.append(
+                pd.DataFrame(
+                    {
+                        "cell_id": ids,
+                        "member": names,
+                        "lcoe_nominal": cf_block[:, 0],
+                        "cf_nominal": cf_here,
+                        "cf_at_x_min": cf_here * factor[:, 1],
+                        "cf_at_x_max": cf_here * factor[:, 2],
+                        "lcoe_at_x_min": cf_block[:, 1],
+                        "lcoe_at_x_max": cf_block[:, 2],
                     }
                 )
             )
@@ -444,12 +486,13 @@ def build_technology_lcoe(
             "member": item.member,
             "cell_id": item.cell_id,
             "summary": pd.concat(frames, ignore_index=True) if frames else None,
+            "cf": pd.concat(cf_frames, ignore_index=True) if cf_frames else None,
             "supply": supply_curve(item.member, item.cell_id, nominal_all, item.cells.p_mw, item.cells.energy_mwh),
             "below": below,
             "nominal_all": nominal_all if is_reference else None,
             "n_rows": len(item.cells),
             "n_nonfinite": n_nonfinite,
-            "n_draw": n_draw,
+            "n_scenario_nonfinite": n_scenario_nonfinite_member,
             "n_excluded": item.n_excluded,
             "long_distance_share": share,
             "is_reference": is_reference,
@@ -466,6 +509,14 @@ def build_technology_lcoe(
             extra_metadata=provenance,
             empty_frame=_empty_summary_frame(),
         ) as summary_writer,
+        TableWriter(
+            cf_path,
+            schema_version=LCOE_TABLE_SCHEMA_VERSION,
+            row_model=LcoeCfSensitivityRow,
+            compression="zstd",
+            extra_metadata=cf_provenance,
+            empty_frame=_empty_cf_frame(),
+        ) as cf_writer,
         TableWriter(
             supply_path,
             schema_version=LCOE_TABLE_SCHEMA_VERSION,
@@ -505,9 +556,10 @@ def build_technology_lcoe(
                 continue  # a member with no F5 rows yields nothing
             if result["summary"] is not None:
                 summary_writer.write(result["summary"])
+                cf_writer.write(result["cf"])
             n_rows += result["n_rows"]
             n_nonfinite_nominal += result["n_nonfinite"]
-            n_draw_nonfinite += result["n_draw"]
+            n_scenario_nonfinite += result["n_scenario_nonfinite"]
             seen_cells.update(result["cell_id"].tolist())
             supply_writer.write(result["supply"])
             if below_writer is not None:
@@ -519,10 +571,10 @@ def build_technology_lcoe(
             progress.step()
     store.clear()  # the tables are written and closed: nothing is left to resume
     write_table(
-        design.reset_index(),
-        design_path,
+        scenarios,
+        scenarios_path,
         schema_version=LCOE_TABLE_SCHEMA_VERSION,
-        row_model=DesignMatrixRow,
+        row_model=LcoeScenarioRow,
         extra_metadata=provenance,
     )
     scenario_tables = {
@@ -542,35 +594,36 @@ def build_technology_lcoe(
     finite_m0 = m0_nominal[np.isfinite(m0_nominal)] if m0_nominal is not None else np.array([])
     result = TechLcoe(
         technology=tech,
-        n_samples=n_samples,
-        seed=seed,
+        n_scenarios=len(scenarios),
         cells_per_block=block_cells,
         n_cells=len(seen_cells),
         n_members=len(members),
         n_rows=n_rows,
         n_nonfinite_nominal=n_nonfinite_nominal,
-        n_draw_nonfinite=n_draw_nonfinite,
+        n_nonfinite_scenarios=n_scenario_nonfinite,
         lcoe_nominal_m0_min=float(finite_m0.min()) if finite_m0.size else None,
         lcoe_nominal_m0_median=float(np.median(finite_m0)) if finite_m0.size else None,
         n_excluded_cell_members=n_excluded_total,
         long_distance_share_of_capacity=long_distance_share,
         lcoe_summary=summary_path,
-        design_matrix=design_path,
+        lcoe_scenarios=scenarios_path,
+        lcoe_cf_sensitivity=cf_path,
+        envelope_conditions=dict(resolved.envelope or {}),
         supply_curve=supply_path,
         supply_curve_below_elevation_sensitivity=below_path,
         lcoe_nominal_scenarios=scenario_tables,
     )
     logger.info(
-        "%s %s: %d cell-members, %d samples, %d cells per block, nominal LCOE at m0 min %s median %s USD/MWh, %d non-finite draws, "
+        "%s %s: %d cell-members, %d scenarios, %d cells per block, nominal LCOE at m0 min %s median %s USD/MWh, %d non-finite scenario entries, "
         "%d cell-members excluded (missing distance or zone), %s of the capacity beyond the long-distance flag",
         iso,
         tech,
         n_rows,
-        n_samples,
+        len(scenarios),
         block_cells,
         result.lcoe_nominal_m0_min,
         result.lcoe_nominal_m0_median,
-        n_draw_nonfinite,
+        n_scenario_nonfinite,
         n_excluded_total,
         "n/a" if long_distance_share is None else f"{long_distance_share:.1%}",
     )
@@ -583,8 +636,6 @@ def build_lcoe(
     country_params: CountryParams,
     run_technologies: Sequence[str],
     *,
-    sampler_seed: int,
-    sampler_size: int,
     max_batch_gb: float,
     production: bool = False,
     potential_dir: Path | None = None,
@@ -627,8 +678,6 @@ def build_lcoe(
                 members_file, required_channels(technologies.technologies[tech].cf_model)
             ),
             out_dir=Path(out_dir),
-            n_samples=sampler_size,
-            seed=sampler_seed,
             max_batch_gb=max_batch_gb,
             production=production,
             elevation_sensitivity_m=(elevation_sensitivity or {}).get(tech),

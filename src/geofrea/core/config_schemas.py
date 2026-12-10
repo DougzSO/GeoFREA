@@ -73,18 +73,15 @@ class UncertainParameterSpec(BaseModel):
 
 
 class SamplerConfig(BaseModel):
-    """Parameter sampler (U-02, U-04, A-12)."""
+    """Retired parameter sampler of v1 (no file declares it and no phase reads it); the class stays only so that the code fingerprint of F1 to F5 does not change."""
 
     model_config = ConfigDict(extra="forbid")
 
     method: Literal["latin_hypercube"]
     seed: int
     initial_size: int = Field(gt=0)
-    # the size F6 and F7 run at: the one the convergence protocol adopted (U-04, V182); `initial_size` only starts the doubling
     adopted_size: int = Field(gt=0)
-    # ceiling of the doubling of the sample size (U-04); null until the author sets it
     max_size_for_convergence: int | None
-    # the Jaccard distance between the top-k sets of consecutive sizes below which the size is adopted (U-04)
     convergence_tolerance: float = Field(gt=0)
 
 
@@ -380,12 +377,12 @@ class GcmAgreementConfig(BaseModel):
 
 
 class DagAxes(BaseModel):
-    """The phases drawn on the member axis and on the sample axis of the T-M1 graph."""
+    """The phases drawn on the member axis and on the cost-scenario axis of the T-M1 graph."""
 
     model_config = ConfigDict(extra="forbid")
 
     member: list[str]
-    sample: list[str]
+    scenario: list[str]
 
 
 class ThesisFiguresConfig(BaseModel):
@@ -459,7 +456,6 @@ class ExperimentsFile(BaseModel):
     gcm_ensemble: dict[str, Any]
     windows: dict[str, Any]
     uncertain_parameters: dict[str, UncertainParameterSpec]
-    sampler: SamplerConfig
     land_availability: LandAvailability
     hazard_indicators: HazardIndicators
     thesis_figures: ThesisFiguresConfig
