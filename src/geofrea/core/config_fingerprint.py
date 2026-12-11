@@ -44,6 +44,7 @@ CONFIG_FILES = {
     "published_potential": "published_potential.yaml",
     "fleet_risk": "fleet_risk.yaml",
     "supply_gap": "supply_gap.yaml",
+    "adaptive_expansion": "adaptive_expansion.yaml",
 }
 TURBINES = "turbines"  # directory of the reference power curves; every file in it is part of the fingerprint
 
@@ -106,6 +107,13 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
         parameters=[f"countries.{_ISO}"],
         settings=["wind_cf_integral"],
         turbines=[WHOLE],
+    ),
+    # M3: its own registered file (`config/adaptive_expansion.yaml`: axes and arithmetic constants) and the registered scenarios of M2 that define the fleet overlap
+    # audit; the potential, the cost and the gap arrive through the manifests of F5, F6 and M2, so no parameter of those phases is read here
+    "adaptive_expansion": _scope(
+        adaptive_expansion=[WHOLE],
+        supply_gap=[WHOLE],
+        countries=[_ISO],
     ),
     "climate_maps": _scope(settings=["figures"]),
     "technical_potential": _scope(

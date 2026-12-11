@@ -29,6 +29,7 @@ LAYERS = (
     "technical_potential",
     "fleet_risk",  # M1 reads the F5 wind kernel and the curve loader (D-A1), so it follows technical_potential
     "supply_gap",  # M2 reads the tables and the functions of M1 and the F5 wind kernel, so it follows fleet_risk
+    "adaptive_expansion",  # M3 reads the tables of M2 and the functions of M1 and M2, so it follows supply_gap
     "lcoe_modeling",
     "external_validation",
     "overview",

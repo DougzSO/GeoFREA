@@ -1,0 +1,28 @@
+# M3 (adaptive_expansion) registered configuration (METHODOLOGY M-M3-01 to M-M3-06; DEC-130 to DEC-142). Part of the pre-registered subset (`core.preregistration`).
+#
+# Approved by Douglas on 2026-12-10 (Session 6B, decisions D0 to D17). Frozen only by the tag `prereg-v2`; until then registered, not pre-registered.
+# No risk function, no low-risk definition (OQ-134), no cost-premium threshold (OQ-135), no value of lost load, no probability, no solver and no minimum
+# of regional support is registered. Every entry below is an axis, a label or a numerical constant of the arithmetic, never a scientific threshold.
+#
+# rules:                    B0 least cost (the mandatory baseline) and I (B0 restricted to the regions that M2 classifies `favourable` for the technology)
+# pooling_modes:            P0 no inter-region compensation (main); P1 national pooling, a copper-plate hypothesis (always reported beside P0)
+# fleet_scenarios:          the nested scenarios of M2 (DEC-126); an axis of sensitivity, never a future
+# cost_scenarios:           the deterministic corners of F6 (M-F6-13): S00 central, S15 favorable, S16 adverse; a range, never a climate future (U-03)
+# land_scenarios:           U-06; `central` feeds the decisions; the other two are reported as the land range. F6 writes S15 and S16 for `central` only
+# demand_scenario:          D3 supply-only counterfactual (DEC-127); D1 stays national context and never enters the optimisation (OQ-138)
+# expected_members:         5 climate models x 3 SSPs (U-01); checked against the members found, never imposed
+# supply_curve_points:      reporting resolution of the regional supply curves (points at equal shares of the regional potential); not a scientific value
+# rho_descriptive_grid:     relative differences `rho - 1` at which the share of members is described; descriptive only, NOT a threshold of "slightly above" (OQ-135)
+# numeric_tolerance:        relative tolerance of the arithmetic checks (conservation, rho >= 1); not a scientific tolerance
+# reference_member:         the member without climate change (m0) used by the H4-B comparison for the same energy (DEC-138)
+rules: [B0, I]
+pooling_modes: [P0, P1]
+fleet_scenarios: [F0, F1, F2, F3]
+cost_scenarios: [S00, S15, S16]
+land_scenarios: [central, restrictive, permissive]
+demand_scenario: supply_only_counterfactual
+expected_members: 15
+reference_member: m0
+supply_curve_points: 21
+rho_descriptive_grid: [0.01, 0.05, 0.10, 0.25]
+numeric_tolerance: 1.0e-9

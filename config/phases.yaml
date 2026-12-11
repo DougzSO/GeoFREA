@@ -27,5 +27,6 @@ phases:
   - {id: potential_maps, code: null, name_en: Potential maps, group: Potential}
   - {id: lcoe_modeling, code: F6, name_en: Levelized cost, group: Economics}
   - {id: lcoe_maps, code: null, name_en: Cost maps, group: Economics}
+  - {id: adaptive_expansion, code: M3, name_en: Adaptive expansion, group: Fleet}
   - {id: external_validation, code: F7b, name_en: External validation, group: Validation}
   - {id: results_synthesis, code: F8, name_en: Results synthesis, group: Synthesis}

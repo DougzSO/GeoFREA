@@ -54,6 +54,7 @@ SUBSET: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("experiments", EXPERIMENT_SELECTORS),
     ("fleet_risk", ("*",)),  # M1: association limits and the H1 / H2 rules
     ("supply_gap", ("*",)),  # M2: the nested fleet scenarios, the hours per year and the member contract
+    ("adaptive_expansion", ("*",)),  # M3: the rules, the pooling modes, the cost, land and fleet axes and the arithmetic constants
 )
 
 # values that mark a country as a test fixture (`VerifiedValue.synthetic`): the guard ignores such a country

@@ -105,6 +105,7 @@ def test_build_phase_specs_returns_all_phases_in_order():
         "hydrology_forcing",
         "fleet_risk",
         "supply_gap",
+        "adaptive_expansion",
         "climate_maps",
         "overview",
     ]

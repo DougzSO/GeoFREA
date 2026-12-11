@@ -78,6 +78,7 @@ import yaml
 from dotenv import load_dotenv
 from pydantic import BaseModel
 
+from geofrea.adaptive_expansion.pipeline import AdaptiveExpansionSummary
 from geofrea.climate_forcing.external_inputs import ExternalInputsReport, check_external_inputs
 from geofrea.climate_forcing.members import load_ensemble
 from geofrea.climate_forcing.pipeline import (
@@ -234,6 +235,7 @@ AUDIT_YAML = REPO_ROOT / "config" / "audit.yaml"
 EXPERIMENTS_YAML = REPO_ROOT / "config" / "experiments.yaml"
 FLEET_RISK_YAML = REPO_ROOT / "config" / "fleet_risk.yaml"
 SUPPLY_GAP_YAML = REPO_ROOT / "config" / "supply_gap.yaml"
+ADAPTIVE_EXPANSION_YAML = REPO_ROOT / "config" / "adaptive_expansion.yaml"
 TECHNOLOGIES_YAML = REPO_ROOT / "config" / "technologies.yaml"
 PUBLISHED_POTENTIAL_YAML = REPO_ROOT / "config" / "published_potential.yaml"
 POWER_CURVES_DIR = REPO_ROOT / "config" / "turbines"  # reference turbine curves (M-F5-03)
@@ -365,6 +367,7 @@ def _config_source() -> DiskConfigSource:
             "published_potential": PUBLISHED_POTENTIAL_YAML,
             "fleet_risk": FLEET_RISK_YAML,
             "supply_gap": SUPPLY_GAP_YAML,
+            "adaptive_expansion": ADAPTIVE_EXPANSION_YAML,
         },
         POWER_CURVES_DIR,
     )
@@ -905,6 +908,69 @@ def _build_phase_specs(
         context.register_artifact("supply_gap", result.supply_gap, SUPPLY_GAP_SCHEMA_VERSION)
         return result
 
+    def adaptive_expansion_run(context: PhaseContext):
+        """M3 (M-M3-01 to M-M3-06): least-cost (B0) and favourable-region (I) portfolios that cover the gap of M2, by member, fleet scenario, cost and land scenario
+        and pooling; refused on real data before `prereg-v2`. It reads the outputs of F5, F6, M1 and M2; nothing is downloaded and no solver is used."""
+        from geofrea.adaptive_expansion.config import load_config as load_expansion_config
+        from geofrea.adaptive_expansion.contracts import SCHEMA_VERSION as EXPANSION_SCHEMA_VERSION
+        from geofrea.adaptive_expansion.inputs import run_country as run_expansion
+        from geofrea.core import paths as core_paths
+        from geofrea.fleet_risk.config import load_config as load_fleet_config
+        from geofrea.fleet_risk.inputs import atmosphere_inputs
+        from geofrea.fleet_risk.regions import read_region_polygons
+        from geofrea.supply_gap.config import load_config as load_supply_config
+
+        countries = load_countries(COUNTRIES_YAML)[context.country_code]
+        fleet_cfg = load_fleet_config(FLEET_RISK_YAML)
+        if fleet_cfg.region_gadm_level is None:
+            raise ValueError(
+                "fleet_risk.yaml has no region_gadm_level (the region of a unit is the GADM unit, DEC-117)"
+            )
+        registry = load_technologies(TECHNOLOGIES_YAML)
+        params = context.require_country_params("technologies")
+        resolved = {}
+        for tech in ("solar", "wind"):
+            try:
+                resolved[tech] = resolve_technology(
+                    context.country_code, tech, registry.technologies[tech], getattr(params.technologies, tech),
+                    POWER_CURVES_DIR, production, wind_cf_integral,
+                )  # fmt: skip
+            except MissingParameterError as exc:
+                logger.warning("adaptive_expansion %s: %s", tech, exc)
+                resolved[tech] = None
+        siting_dir = output_dir(
+            context.country_code, "siting_layers", "data", outputs=context.outputs_dir
+        )
+        atmosphere = atmosphere_inputs(
+            context.country_code,
+            climate_dir=output_dir(
+                context.country_code, "climate_forcing", "data", outputs=context.outputs_dir
+            ),
+            siting_dir=siting_dir,
+            solar=resolved["solar"],
+            wind=resolved["wind"],
+        )
+        raw = core_paths.fetched_raw("gem", "").parent
+        polygons = read_region_polygons(
+            context.country_code,
+            raw,
+            fleet_cfg.region_gadm_level,
+            countries.get("gadm_level0_sha256"),
+        )
+        result = run_expansion(
+            context.country_code,
+            cfg=load_expansion_config(ADAPTIVE_EXPANSION_YAML),
+            supply_cfg=load_supply_config(SUPPLY_GAP_YAML),
+            polygons=polygons,
+            forcing=atmosphere.forcing,
+            gamma=atmosphere.gamma,
+            root=context.outputs_dir,
+        )
+        context.register_artifact(
+            "adaptive_expansion", result.adaptive_expansion, EXPANSION_SCHEMA_VERSION
+        )
+        return result
+
     def climate_maps_run(context: PhaseContext) -> MapsSummary:
         """F4 (J-5): one diagnostic map per member."""
         smoothing = load_experiments(EXPERIMENTS_YAML).absolute_maps.display_smoothing
@@ -1412,6 +1478,26 @@ def _build_phase_specs(
             ),
         ),
         PhaseSpec(
+            name="adaptive_expansion",
+            output_model=AdaptiveExpansionSummary,
+            run=adaptive_expansion_run,
+            requires=frozenset(
+                {"supply_gap", "lcoe_modeling", "technical_potential", "forcing", "fleet_risk"}
+            )
+            | {
+                f"potential_{tech}__{scenario}"
+                for tech in technologies
+                for scenario in LAND_SCENARIOS
+            }
+            | {f"lcoe_summary_{tech}" for tech in technologies},
+            produces=frozenset({"adaptive_expansion"}),
+            preregistered=True,
+            summarize=lambda out: (
+                f"rules {', '.join(out.rules)}; pooling {', '.join(out.pooling_modes)}; {out.n_members} future members; "
+                f"{out.n_atoms_input} candidate atoms read"
+            ),
+        ),
+        PhaseSpec(
             name="climate_maps",
             output_model=MapsSummary,
             run=climate_maps_run,
@@ -1447,6 +1533,7 @@ def _build_phase_specs(
                 "published_potential": PUBLISHED_POTENTIAL_YAML,
                 "fleet_risk": FLEET_RISK_YAML,
                 "supply_gap": SUPPLY_GAP_YAML,
+                "adaptive_expansion": ADAPTIVE_EXPANSION_YAML,
             },
             POWER_CURVES_DIR,
         )
