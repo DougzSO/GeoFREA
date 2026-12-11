@@ -14,7 +14,7 @@ Index of the documents of GeoFREA v2. The documents describe the current state o
 | `DOC_SYNC_POLICY.md` | How documentation is kept synchronized with the repository (cycle, hooks, external evidence). |
 | `CONFIG_SCOPE_MATRIX.md` | Generated: configuration key, the phases that read it, their artifacts, the phases that become stale downstream (`scripts/maintenance/render_config_scope_matrix.py`). |
 | `DOC_SYNC_MAP.json` | Routing rules of the sync tool: changed file pattern to the documents to evaluate. |
-| `phases/` | One record per phase (`F1` to `F8`, `core`): the contract, the conformance table and the active implementation decisions `D-`. The records of F4 and F7 start empty, M1 and M2 have their own records (`M1_fleet_risk`, `M2_supply_gap`) and M3 gets its own when it is built. |
+| `phases/` | One record per phase (`F1` to `F8`, `core`): the contract, the conformance table and the active implementation decisions `D-`. The records of F4 and F7 start empty, M1, M2 and M3 have their own records (`M1_fleet_risk`, `M2_supply_gap`, `M3_adaptive_expansion`). |
 | `data/` | Provenance of data: grid and coverage. |
 | `figures/` | Style guide, the single specification of the figures and examples. |
 | `evidence/` | Measurement and audit reports that the documents cite, by subject: `costs/`, `land_and_potential/`, `climate/`, `infrastructure/`, `v1_diagnostics/`. |

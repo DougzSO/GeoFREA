@@ -34,6 +34,7 @@
     "external_validation": "docs/phases/F7b_external_validation.md",
     "results_synthesis": "docs/phases/F8_results_synthesis.md",
     "supply_gap": "docs/phases/M2_supply_gap.md",
+    "adaptive_expansion": "docs/phases/M3_adaptive_expansion.md",
     "core": "docs/phases/core.md"
   },
   "rules": [

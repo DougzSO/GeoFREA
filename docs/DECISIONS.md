@@ -435,3 +435,185 @@ Referência: M-M2-03, L-287.
 Fase: M2
 Implementa: M-M2-03
 Substitui: none
+
+## [2026-12-10] DEC-130 - acceptance of M1 and M2 as implemented and synthetically tested (METHODOLOGY 9.0.0, M-M3-01)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decision D0 of Session 6B. M1 (`e14cbbb`) and M2 (`c8d6c9c`) are accepted as implemented and synthetically tested, so that M3 can be built on their outputs. They are not empirically validated and no real run exists before `prereg-v2`.
+
+Justificativa: owner approval of 2026-12-10 (Session 6B). The status vocabulary keeps the two apart: `built_pending_conformance` is the nearest valid state.
+
+Referência: M-M3-01, STATUS.
+
+Fase: M3
+Implementa: M-M3-01
+Substitui: none
+
+## [2026-12-10] DEC-131 - selection rules B0 and I and one solution per member (METHODOLOGY 9.0.0, M-M3-01)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decisions D1, D2 and D17. B0 is the mandatory least-cost baseline: sort the candidate atoms by ascending LCOE with the tie-break `(LCOE, atom_id)` and fill fractionally up to the target energy, separately for each member, country, fleet scenario, cost scenario, land scenario and pooling mode. I repeats B0 on the atoms of regions that M2 classifies `favourable` for the technology; it is a geographic restriction, not a risk function. Each of the 15 members has its own solution and there is no common portfolio. No epsilon-constraint, weighted sum, CVaR, mean-variance, minimax regret, robust-optimisation budget or MGA is a decision rule, and no external solver is used.
+
+Justificativa: with one coverage constraint the problem is a fractional knapsack whose optimum is the sorted fill, so it is analytically testable and needs no weight or threshold that has no source. I is a subset of B0, hence `rho >= 1` at the same energy is a theorem.
+
+Referência: M-M3-01, U-09, OQ-122.
+
+Fase: M3
+Implementa: M-M3-01
+Substitui: none
+
+## [2026-12-10] DEC-132 - spatial unit of M3 (METHODOLOGY 9.0.0, M-M3-06)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decision D3. Cost and potential stay at 0.05 degrees; the climate dependence respects the native 0.5 degree lattice of ISIMIP3b. No single `native_block_id` is invented: the table records the native cell ids, the bilinear weights, a deterministic climate-support id, the GADM region and the 0.05 degree cell. The numbers of 0.05 degree cells and of native cells and their ratio are reported, and no statistical inference is made on fine cell counts.
+
+Justificativa: F4 interpolates the native grid bilinearly, so neighbouring 0.05 degree cells are not independent (each combines up to four native cells).
+
+Referência: M-M3-06, M-F4, L-294.
+
+Fase: M3
+Implementa: M-M3-06
+Substitui: none
+
+## [2026-12-10] DEC-133 - regional adapter, classes and support (METHODOLOGY 9.0.0, M-M3-06)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decisions D4 and D16. The adapter lives in `adaptive_expansion`, consumes F5, M1 and M2 and does not modify M2. A cell is assigned to its GADM level 1 region by the cell centre (point in polygon, the policy of M1); an ambiguous or unmatched cell is not assigned. M2 classes and support flags are reused; `k` and `q` are not invented. A region with no eligible plant is `no_fleet_support`; a row without class or an unassigned cell is `class_unavailable`.
+
+Justificativa: the support criteria are already decided in M2 (DEC-128); a second criterion would be a new threshold without a source.
+
+Referência: M-M3-06, DEC-128, OQ-132.
+
+Fase: M3
+Implementa: M-M3-06
+Substitui: none
+
+## [2026-12-10] DEC-134 - overlap of the fleet and the potential (METHODOLOGY 9.0.0, M-M3-06)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decision D5. F3, F5 and F6 do not read any fleet table (tested), so the F5 potential is `gross_technical_potential`. M3 identifies the cells that hold located units of each nested scenario using the contractual outputs of M1 only, with the states `gross_potential`, `overlap_identified`, `net_new_potential_verified` and `net_new_potential_not_evaluable`. It never subtracts MW from MWh, never assumes that a point plant fills the 0.05 degree cell and does not choose among the treatments T-a, T-b and T-c.
+
+Justificativa: a net potential is not proven by the available data (the capacity of a plant against the potential of a cell have different units and footprints).
+
+Referência: M-M3-06, V-06, OQ-136.
+
+Fase: M3
+Implementa: M-M3-06
+Substitui: none
+
+## [2026-12-10] DEC-135 - coverage of the gap and uncovered energy (METHODOLOGY 9.0.0, M-M3-02)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decision D8. The cover is lexicographic: first maximise the covered energy up to `min(gap, reachable potential)`, then minimise the cost. The tables report the original gap, the covered and uncovered energy, the available potential, the saturated candidates and a status (`zero_gap`, `fully_covered`, `partially_covered`, `uncoverable`, `not_evaluable`) per member, region, country and technology group. There is no value of lost load and no monetary penalty; the uncovered energy stays in MWh/yr.
+
+Justificativa: a price for unserved energy has no documented primary source in the scope of the thesis.
+
+Referência: M-M3-02, OQ-137.
+
+Fase: M3
+Implementa: M-M3-02
+Substitui: none
+
+## [2026-12-10] DEC-136 - pooling (METHODOLOGY 9.0.0, M-M3-02)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decision D9. P0: each region covers its own deficit with its own candidates (the main, conservative result). P1: national pooling, labelled `copper_plate_pooling_hypothesis`. The transfers that P1 implies are a diagnostic table (`m3_transfers`) under the proportional-allocation convention and are not a physical flow. P0 is always reported beside P1; P2 is out of scope.
+
+Justificativa: the regional deficits add to at least the national deficit (no netting), so pooling is an assumption on the network that the method does not model.
+
+Referência: M-M3-02, M-M2-01.
+
+Fase: M3
+Implementa: M-M3-02
+Substitui: none
+
+## [2026-12-10] DEC-137 - rho and comparability, cost metric (METHODOLOGY 9.0.0, M-M3-03)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decisions D10 and D11. `rho` is the cost of I over the cost of B0 at the same covered energy: when I covers less than B0, B0 is recomputed for exactly the energy that I covered and the extra uncovered energy of I is reported apart. It is reported continuously per member, scenario, rule and pooling, with the individual values, the median, the worst case, the range and an optional descriptive grid, and no binary verdict and no chosen `delta` (OQ-135 stays open). `rho >= 1` holds mathematically; `rho < 1` triggers a comparability audit; with zero covered energy `rho` is `not_applicable`, never infinite. The cost is the LCOE-weighted annual energy cost (LCOE times first-year energy), a comparative metric and not a financial cost.
+
+Justificativa: the F6 envelope is a range of cost scenarios and not a tolerance on `rho`.
+
+Referência: M-M3-03, M-F6-13, OQ-135.
+
+Fase: M3
+Implementa: M-M3-03
+Substitui: none
+
+## [2026-12-10] DEC-138 - H4 as the cost of the same gap (METHODOLOGY 9.0.0, M-M3-04)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decision D12. H4-B is the primary comparison: the cost of covering the same future gap with the potential and the LCOE of the future member against those of the reference member `m0`. If the reference cannot cover it the status is `not_comparable` or `uncoverable`. H4-A (levels of cost, coverage and deficit) is complementary context. The decomposition separates the potential effect, the cost effect and an interaction residual. No future-to-reference ratio is invented when the reference gap is zero, and a larger gap is not confused with a higher unit cost.
+
+Justificativa: under the supply-only counterfactual the reference gap is zero by construction, so a ratio of gaps is undefined.
+
+Referência: M-M3-04, H4.
+
+Fase: M3
+Implementa: M-M3-04
+Substitui: none
+
+## [2026-12-10] DEC-139 - H5 channels and coverage reporting (METHODOLOGY 9.0.0, M-M3-05)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decisions D14 and D15. H5 keeps two channels apart. Technological: for solar and wind the median gross loss in energy; for hydro the prevalence of robustly negative capacity as a separate exposure metric, never summed or compared with MWh. Climatic C1: solar decomposes radiation and temperature from the M1 equation with a check of the positive domain; wind reports factor-level effects (a per-cell energy decomposition needs Weibull parameters that F5 does not keep per cell); hydro uses the discharge channel. C2 and C3 stay context. H5 is reported before and after the selection and for B0 against I, descriptively across BRA, PRT and IND, with no statistics. No new minimum coverage threshold is created: denominators, units, capacity, F4 coverage, the number of source climate cells and the `not_evaluable` components are reported.
+
+Justificativa: a minimum coverage has no primary source (OQ-132 stays open).
+
+Referência: M-M3-05, H5, OQ-132, L-293.
+
+Fase: M3
+Implementa: M-M3-05
+Substitui: none
+
+## [2026-12-10] DEC-140 - demand of the optimisation (METHODOLOGY 9.0.0, M-M3-02)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decision D13. The D3 `supply_only_counterfactual` demand stays the demand of M3. The official plans (D1) remain national context only and never enter the optimisation (OQ-138 stays open).
+
+Justificativa: the official figures are not harmonised with the boundary of the modelled energy (DEC-127).
+
+Referência: M-M3-02, DEC-127, OQ-138.
+
+Fase: M3
+Implementa: M-M3-02
+Substitui: none
+
+## [2026-12-10] DEC-141 - no `low_risk` and the circularity of the selection (METHODOLOGY 9.0.0, M-M3-01)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decisions D6 and D7. `low_risk` is not defined: the classes `favourable`, `adverse`, `indeterminate`, `no_fleet_support` and `class_unavailable` are preserved and none of the last four is ever treated as favourable. The result is descriptive and conditioned on the same ensemble that classified the regions, and this selection bias is documented. H3 is descriptive for the favourable regions. A leave-one-GCM-out run is a possible supplementary diagnostic and is not implemented as a rule.
+
+Justificativa: the definition of low risk needs a threshold with no source (OQ-134 stays open with a scope limitation).
+
+Referência: M-M3-01, H3, OQ-134, L-295.
+
+Fase: M3
+Implementa: M-M3-01
+Substitui: none
+
+## [2026-12-10] DEC-142 - no external solver (METHODOLOGY 9.0.0, M-M3-01)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: decision D17. B0 and I are solved by deterministic sorting and fractional filling. No solver dependency is added to the project.
+
+Justificativa: the problem has a closed-form optimum (DEC-131), so a solver would add a dependency and no information.
+
+Referência: M-M3-01.
+
+Fase: M3
+Implementa: M-M3-01
+Substitui: none

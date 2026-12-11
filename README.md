@@ -30,6 +30,7 @@ The names of the phases (the id is what the code, the manifests and the output f
 | - | `potential_maps` | Potential maps | Potential | yes |
 | F6 | `lcoe_modeling` | Levelized cost | Economics | yes |
 | - | `lcoe_maps` | Cost maps | Economics | yes |
+| M3 | `adaptive_expansion` | Adaptive expansion | Fleet | yes |
 | F7b | `external_validation` | External validation | Validation | yes |
 | F8 | `results_synthesis` | Results synthesis | Synthesis | yes |
 <!-- phases:end -->
