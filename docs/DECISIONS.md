@@ -617,3 +617,17 @@ Referência: M-M3-01.
 Fase: M3
 Implementa: M-M3-01
 Substitui: none
+
+## [2026-12-13] DEC-143 - scope closure of the M2 and M3 open items (Session 6B.1)
+
+Tipo: STRUCTURAL_PRESERVE
+
+Descrição: by the owner's order of Session 6B.1, with no change of method or code: OQ-122 (extremes stay context), OQ-134 (no `low_risk`), OQ-135 (`rho` with no threshold), OQ-137 (no hydro energy conversion) and OQ-138 (D3 demand; official plans not ingested) are closed with scope limitation. The fleet overlap part of OQ-136 is closed with the same limitation (gross potential, four overlap states, no net claim); OQ-136 stays open only for the `C_m` that no phase writes. The reopening criterion of each item is in its row of `docs/OPEN_QUESTIONS.md`.
+
+Justificativa: each closed item would need a threshold, a metric or a data source that does not exist in v2.
+
+Referência: DEC-131, DEC-134, DEC-137, DEC-139, DEC-140, DEC-141, L-288, L-289, L-292, L-295, L-296, L-297.
+
+Fase: M3
+Implementa: M-M3-01
+Substitui: none

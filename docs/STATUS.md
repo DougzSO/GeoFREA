@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-10. Methodology version: 9.0.0. Current milestone: V2-2.
+Last updated: 2026-12-13. Methodology version: 9.0.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -133,11 +133,12 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Session 4B (M1 by technology), closed on the code and documents side: M1 implemented by component with synthetic tests only (DEC-121 to DEC-124, METHODOLOGY 7.0.0). Open: the value verification of the 135 future `dis` products before `prereg-v2` (OQ-133; inventory of the 45 references in `docs/evidence/2015soc_acquisition/future_dis_references.csv`, no download; the 180 `dis` products match their manifests by sha256) and the fleet coverage by the F4 candidate cells (OQ-132). No real run; M2 not started.
 - Session 5B (M2), closed on the code and documents side: M2 implemented with synthetic tests only (DEC-125 to DEC-129, METHODOLOGY 8.0.0); OQ-121 resolved. Open: the definition of `low_risk` and the cost premium of H3 (OQ-134, OQ-135), the planned units against the potential and the F5 regional potential (OQ-136), the hydro conversion data (OQ-137) and the official demand context, whose documents were not consulted (OQ-138).
 - Session 6B (M3), closed on the code and documents side: M3 implemented with synthetic tests only (DEC-130 to DEC-142, METHODOLOGY 9.0.0). Open: the hazard exposure in M3 (OQ-122), the cost premium and `low_risk` (OQ-134, OQ-135), the net potential (OQ-136), the support criteria (OQ-132). No real run; H3 to H5 are not confirmed by synthetic tests.
+- Session 6B.1 (2026-12-13), consolidation: OQ-122, OQ-134, OQ-135, OQ-137 and OQ-138 closed with scope limitation and the overlap part of OQ-136 closed (DEC-143). Open: `C_m` not emitted (OQ-136), fleet coverage to be measured in Session 8B (OQ-132), values of the 135 future `dis` unverified for lack of the 45 references (OQ-133, gate of `prereg-v2`). The `--plan` of `c8d6c9c` and `4af9687` differ only by the new M3 line: `lcoe_modeling` (COMMAND 309 configuration) and `climate_forcing` `refused` (F4 v2 artifact keys) predate M3. Evidence: `docs/evidence/session_6b1/audit.md`.
 - Session 7A: consolidation and approval of the final rules of H1 to H5 in `prereg-v2`.
 
 ## References
 
-Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-122 M3, OQ-134 to OQ-138; M1, M2 and M3 wait for `prereg-v2`). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
+Open questions: `docs/OPEN_QUESTIONS.md` (before `prereg-v2`: OQ-133 and OQ-136; OQ-132 is measured by the official run; M1, M2 and M3 wait for `prereg-v2`). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
 
 ## 2026-12-05 OPERATIONAL CLOSEOUT
 
@@ -177,7 +178,7 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-122 M3, OQ-134 to OQ-138;
 | OQ-119 | CLOSED | Option A (DEC-113): `sensitivity_proportional_discharge`, `S_i = delta_dis_i - 1`; dimensionless, capacity-based; no MWh per plant. |
 | OQ-120 | CLOSED | GIPT September 2026 (sha256 `34749042...`) supplies `Other IDs (unit/phase)`: 13,573 records CC BY 4.0, 2,586 CC BY-NC 4.0 (TZ ID), 0 `unassigned`; all hydro is CC BY 4.0 (DEC-114, L-271). |
 | OQ-121 | CLOSED | Design of M2 decided (DEC-125 to DEC-129): reference energy, supply-only counterfactual demand, nested planned scenarios F0 to F3, reference year R1, H3 rule; M2 built with synthetic tests only. |
-| OQ-122 | OPEN | Awaiting the previously documented owner/evidence disposition. |
+| OQ-122 | CLOSED WITH SCOPE LIMITATION | Extremes enter neither the M3 selection nor H5 in v2 (DEC-143, L-296). |
 | OQ-123 | CLOSED | MPI and UKESM tasmax and pr 2041-2070 copied and verified; hazard_context covers five models; 2071-2100 hazard excluded on purpose (L-265). |
 | OQ-124 | CLOSED | Protocol approved (DEC-111). Thresholds of H1 and H2 approved 2026-12-09 and registered in `config/fleet_risk.yaml` (DEC-114); frozen by `prereg-v2` with the digest; H3 to H5 still to be drafted. |
 | OQ-125 | CLOSED | Decided: acquire the historical `2015soc` of watergap2-2e, h08 and miroc-integ-land (download running, not yet verified); cwatm excluded from the water metrics of M1 (DEC-111, L-270). |
@@ -186,4 +187,8 @@ Open questions: `docs/OPEN_QUESTIONS.md` (blockers: OQ-122 M3, OQ-134 to OQ-138;
 | OQ-128 | CLOSED WITH SCOPE LIMITATION | H1 exploratory and descriptive, no p-value; no valid spatial null on the sparse fleet geometry (DEC-115, DEC-116, L-274). |
 | OQ-130 | CLOSED | Region of a plant is the GADM 4.1 level-1 unit for BRA, PRT and IND; GEM label kept for comparison (DEC-117, M-M1-08, L-277). |
 | OQ-129 | CLOSED WITH SCOPE LIMITATION | No licensed independent hydrography verified for Portugal or India; both exploratory (DEC-116, L-276). |
+| OQ-134 | CLOSED WITH SCOPE LIMITATION | `low_risk` is neither defined nor used in v2 (DEC-143, L-295). |
+| OQ-135 | CLOSED WITH SCOPE LIMITATION | `rho` continuous, no premium threshold (DEC-143, L-297). |
+| OQ-137 | CLOSED WITH SCOPE LIMITATION | No hydro energy conversion in v2 (DEC-143, L-289). |
+| OQ-138 | CLOSED WITH SCOPE LIMITATION | D3 is the demand of v2; official plans not ingested (DEC-143, L-288). |
 <!-- status-ledger:end -->
