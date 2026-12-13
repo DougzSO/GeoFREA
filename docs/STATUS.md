@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-13. Methodology version: 10.0.0. Current milestone: V2-2.
+Last updated: 2026-12-13. Methodology version: 11.0.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -135,6 +135,9 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Session 6B (M3), closed on the code and documents side: M3 implemented with synthetic tests only (DEC-130 to DEC-142, METHODOLOGY 9.0.0). Open: the hazard exposure in M3 (OQ-122), the cost premium and `low_risk` (OQ-134, OQ-135), the net potential (OQ-136), the support criteria (OQ-132). No real run; H3 to H5 are not confirmed by synthetic tests.
 - Session 6B.1 (2026-12-13), consolidation: OQ-122, OQ-134, OQ-135, OQ-137 and OQ-138 closed with scope limitation and the overlap part of OQ-136 closed (DEC-143). Open: `C_m` not emitted (OQ-136), fleet coverage to be measured in Session 8B (OQ-132), values of the 135 future `dis` unverified for lack of the 45 references (OQ-133, gate of `prereg-v2`). The `--plan` of `c8d6c9c` and `4af9687` differ only by the new M3 line: `lcoe_modeling` (COMMAND 309 configuration) and `climate_forcing` `refused` (F4 v2 artifact keys) predate M3. Evidence: `docs/evidence/session_6b1/audit.md`.
 - Session 6B.2 (2026-12-13): `C_m` of H3 written by M3 with synthetic tests only (DEC-144, METHODOLOGY 10.0.0); the 135 future `dis` equal the official cut-outs of their 45 sources (DEC-145), OQ-133 closed. No real M1, M2 or M3 analysis; next is Session 6C.
+- Session 6C (2026-12-13): computational and presentation fingerprints separated (DEC-146, METHODOLOGY 11.0.0); three 0.05 degree manifests rebaselined; no phase run.
+- Session 8B, visual products to regenerate: `climate_maps` and `lcoe_maps` of BRA, IND and PRT (the latter after `lcoe_modeling`, with `envlow` and `envhigh` maps). `overview` and `potential_maps` only if the content of an input changes.
+- Before the `prereg-v2` digest (owner): decide whether the acquisition keys of `climate_acquisition.yaml` enter the pre-registered selectors. The 0.1 degree manifests were not rebaselined, so their `land_eligibility` shows a changed code fingerprint.
 - Session 7A: consolidation and approval of the final rules of H1 to H5 in `prereg-v2`.
 
 ## References

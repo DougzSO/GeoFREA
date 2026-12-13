@@ -659,3 +659,17 @@ Referência: M-M1-01, M-F4-03, DEC-124, L-284; `docs/evidence/2015soc_acquisitio
 Fase: M1
 Implementa: M-M1-01
 Substitui: item (d) of DEC-124
+
+## [2026-12-13] DEC-146 - computational and presentation fingerprints are separated (A-02)
+
+Tipo: ARCHITECTURE
+
+Decisão: (a) no computational phase hashes a figure or `viz` module: the roots of F3, F4 and F6 list their numeric modules and the F4 map builders moved to `maps.py` of each chain. (b) A drawing phase hashes only its own rows of the figure table. (c) The ISIMIP3b chain enters the code fingerprint of `climate_forcing` and `hazard_context`, and the acquisition keys it reads enter their configuration fingerprint; before, no change of that chain staled any phase. (d) Figure type 28 is `envlow` and `envhigh`; `p10`, `p50` and `p90` are no longer operational; historical files, manifests and the legacy validator are unchanged. (e) The `code_fingerprint` of `land_eligibility`, `overview` and `potential_maps` of the three 0.05 degree manifests was rewritten under proof; `hazard_context`, `climate_forcing`, `climate_maps` and `lcoe_maps` run again. (f) Three invariant tests of F4 v2 now name the fingerprint registries and the v2 `maps` module.
+
+Justificativa: owner authorization of Session 6C. A change of a label or of a figure must not stale a numeric result, and no code that can change a result may be outside the fingerprint.
+
+Referência: A-02, M-F4-01, M-F6-13, D-F6-036, L-279; `docs/evidence/infrastructure/fingerprint_split_6c.md`.
+
+Fase: core
+Implementa: A-02
+Substitui: item of D-F6-036 that deferred the rename of the envelope tokens
