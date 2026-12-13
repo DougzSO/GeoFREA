@@ -34,10 +34,17 @@ from .contracts import (
     CG_OUTSIDE_GRID,
     CH_CLIMATIC_C1,
     CH_TECHNOLOGICAL,
+    CLASS_FAVOURABLE,
+    CLASS_NO_SUPPORT,
     CLASS_UNAVAILABLE,
     COMBINED,
     COST_METRIC,
     COST_METRIC_NOTE,
+    H3_DECOMPOSITION,
+    H3_EVALUATED,
+    H3_NO_GAP,
+    H3_NO_POTENTIAL,
+    H3_ZERO_GAP,
     NATIVE_GRID_ASSUMPTION,
     OV_OVERLAP,
     PHASE,
@@ -53,6 +60,7 @@ from .contracts import (
     TABLE_ATOMS,
     TABLE_CELL_SUPPORT,
     TABLE_COVERAGE,
+    TABLE_H3_COVERAGE,
     TABLE_H4,
     TABLE_H5,
     TABLE_MEMBERS,
@@ -67,6 +75,7 @@ from .contracts import (
     AtomRow,
     CellSupportRow,
     CoverageRow,
+    H3CoverageRow,
     H4Row,
     H5Row,
     MemberRow,
@@ -185,6 +194,217 @@ def _gap_lookups(m2_members: pd.DataFrame, m2_regions: pd.DataFrame) -> tuple[di
             continue
         reg.setdefault((s, g, p), {})[gid] = None if pd.isna(v) else float(v)
     return nat, reg
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------
+# C_m of H3 (M-M3-07)
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+H3_TECHS = (TECH_SOLAR, TECH_WIND)
+
+
+def _favourable_region(classes, f, gid, potential: dict) -> tuple[dict, str | None]:
+    """Favourable potential per technology of one region, or the reason why it is unknown. `potential` is {technology: MWh/yr} of the region."""
+    if not potential:
+        return dict.fromkeys(H3_TECHS), H3_NO_POTENTIAL
+    cls = {
+        t: k.resolve_region_class(True, (t, f, gid) in classes, classes.get((t, f, gid)))
+        for t in potential
+    }
+    if CLASS_FAVOURABLE not in cls.values():
+        # no favourable technology: a real zero only where every class is known
+        if CLASS_UNAVAILABLE in cls.values():
+            return dict.fromkeys(H3_TECHS), CLASS_UNAVAILABLE
+        if set(cls.values()) == {CLASS_NO_SUPPORT}:
+            return dict.fromkeys(H3_TECHS), CLASS_NO_SUPPORT
+    split = {
+        t: (potential.get(t, 0.0) if cls.get(t) == CLASS_FAVOURABLE else 0.0) for t in H3_TECHS
+    }
+    return split, None
+
+
+def _h3_coverage(iso, atoms, m2_members, m2_regions, cfg, fleet_scenarios, gp) -> pd.DataFrame:
+    """P0 (each region alone) and P1 (national copper plate, `sum P / sum G`) of the favourable gross potential over the deficits of M2."""
+    classes = _class_lookup(m2_regions)
+    national, regional = _gap_lookups(m2_members, m2_regions)
+    summed = {}
+    if "sum_regional_deficits_mwh_yr" in m2_members.columns:
+        m = m2_members[m2_members["technology"].eq(COMBINED) & m2_members["row_kind"].eq("member")]
+        summed = {
+            (s, g, p): float(v)
+            for s, g, p, v in zip(
+                m["scenario"], m["gcm"], m["ssp"], m["sum_regional_deficits_mwh_yr"], strict=True
+            )
+            if not pd.isna(v)
+        }
+    # deficit of the units that M2 could not place in a region: part of the M2 regional sum, covered by no region
+    r = m2_regions[m2_regions["technology"].eq(COMBINED) & m2_regions["row_kind"].eq("member")]
+    r = r[r["region_gid"].isna() & r["regional_deficit_mwh_yr"].notna()]
+    unplaced = r.groupby(["scenario", "gcm", "ssp"])["regional_deficit_mwh_yr"].sum().to_dict()
+    pot = atoms.groupby(["land_scenario", "member", "region_gid", "technology"])["e_mwh"].sum()
+    by_case: dict = {}
+    for (land, mem, gid, t), v in pot.items():
+        by_case.setdefault((land, mem), {}).setdefault(gid, {})[t] = float(v)
+    present = {
+        key: set(g["technology"])
+        for key, g in atoms.groupby(["land_scenario", "member"], sort=False)
+    }
+    rows: list[dict] = []
+    for land in cfg.land_scenarios:
+        for member, (gcm, ssp) in gp.items():
+            if (land, member) not in present:
+                continue
+            complete = set(H3_TECHS) <= present[(land, member)]
+            regions = by_case.get((land, member), {})
+            for f in fleet_scenarios:
+                key = (f, gcm, ssp)
+                gaps = regional.get(key, {})
+                known_gaps = bool(gaps) and all(v is not None for v in gaps.values())
+                if known_gaps and key in summed:
+                    total = sum(gaps.values()) + unplaced.get(key, 0.0)
+                    if not math.isclose(total, summed[key], rel_tol=1e-9, abs_tol=1e-6):
+                        raise AdaptiveExpansionError(
+                            f"M2 regional deficits {total} differ from their sum {summed[key]} {key}"
+                        )
+                base = {
+                    "country_code": iso,
+                    "fleet_scenario": f,
+                    "member": member,
+                    "land_scenario": land,
+                    "m2_national_deficit_mwh_yr": national.get(key),
+                    "potential_basis": POTENTIAL_BASIS,
+                }
+                if not known_gaps:
+                    for pooling in cfg.pooling_modes:
+                        rows.append(_h3_row(base, COMBINED, pooling, None, status=H3_NO_GAP))
+                    continue
+                per_region = []
+                for gid in sorted(set(gaps) | set(regions)):
+                    potential = regions.get(gid, {}) if complete else {}
+                    split, reason = _favourable_region(classes, f, gid, potential)
+                    p = None if reason else sum(split.values())
+                    per_region.append((gid, gaps.get(gid, 0.0), split, p, reason))
+                if unplaced.get(key, 0.0) > 0.0:
+                    none = dict.fromkeys(H3_TECHS)
+                    per_region.append((None, unplaced[key], none, None, CLASS_UNAVAILABLE))
+                for pooling in cfg.pooling_modes:
+                    _h3_emit(rows, base, pooling, per_region)
+    return _frame(rows, H3CoverageRow)
+
+
+def _h3_row(base, technology, pooling, gid, *, status, **values) -> dict:
+    row = dict.fromkeys(H3CoverageRow.model_fields)
+    row.update(base)
+    row.update(technology=technology, pooling=pooling, region_gid=gid, status=status)
+    row.update(n_regions=0, n_regions_not_evaluable=0)
+    row.update(values)
+    return row
+
+
+def _h3_emit(rows, base, pooling, per_region) -> None:
+    """Rows of one case. P0 writes every region and the national sum without compensation; P1 writes the national pool only."""
+    gap = sum(g for _, g, _, _, _ in per_region)
+    unknown = [(g, r) for _, g, _, p, r in per_region if p is None and g > 0]
+    known = [p for _, _, _, p, _ in per_region if p is not None]
+    missing = any(r == H3_NO_POTENTIAL for _, r in unknown)
+    fav = None if missing or not known else sum(known)
+    # a region without class adds no favourable potential, so its gap stays uncovered; missing potential data leaves the sum unknown
+    deficit = (
+        None
+        if missing
+        else sum(g if p is None else max(g - p, 0.0) for _, g, _, p, _ in per_region)
+    )
+    surplus = sum(max(p - g, 0.0) for _, g, _, p, _ in per_region if p is not None)
+    counts = {
+        "n_regions": sum(gid is not None for gid, *_ in per_region),
+        "n_regions_not_evaluable": sum(
+            gid is not None and p is None for gid, _, _, p, _ in per_region
+        ),
+        "gap_without_class_mwh_yr": sum(g for g, r in unknown if r != H3_NO_POTENTIAL),
+    }
+    if gap <= 0.0:
+        status = H3_ZERO_GAP
+    elif missing:
+        status = H3_NO_POTENTIAL
+    elif fav is None:
+        reasons = {r for _, r in unknown}
+        status = CLASS_UNAVAILABLE if CLASS_UNAVAILABLE in reasons else CLASS_NO_SUPPORT
+    else:
+        status = H3_EVALUATED
+    if pooling == POOL_P0:
+        for gid, g, split, p, reason in per_region:
+            if gid is None:
+                continue  # it enters the national sums only
+            st = H3_ZERO_GAP if g <= 0.0 else (reason or H3_EVALUATED)
+            rows.append(
+                _h3_row(
+                    base,
+                    COMBINED,
+                    pooling,
+                    gid,
+                    status=st,
+                    gap_mwh_yr=g,
+                    favourable_potential_mwh_yr=p,
+                    coverage_c=p / g if st == H3_EVALUATED else None,
+                    uncovered_mwh_yr=0.0 if g <= 0.0 else (None if p is None else max(g - p, 0.0)),
+                    surplus_mwh_yr=None if p is None else max(p - g, 0.0),
+                    n_regions=1,
+                    n_regions_not_evaluable=int(p is None),
+                )
+            )
+            for t in H3_TECHS:
+                rows.append(
+                    _h3_row(
+                        base,
+                        t,
+                        pooling,
+                        gid,
+                        status=H3_DECOMPOSITION,
+                        favourable_potential_mwh_yr=split[t],
+                        n_regions=1,
+                    )
+                )
+        national = {
+            "coverage_c": None,  # a national ratio would compensate between regions
+            "uncovered_mwh_yr": deficit,
+            "surplus_mwh_yr": surplus,
+        }
+    else:
+        transfer = None
+        if deficit is not None and fav is not None:
+            transfer = min(deficit, surplus)
+        national = {
+            "coverage_c": fav / gap if status == H3_EVALUATED else None,
+            "uncovered_mwh_yr": None if fav is None else max(gap - fav, 0.0),
+            "surplus_mwh_yr": None if fav is None else max(fav - gap, 0.0),
+            "implicit_transfer_mwh_yr": transfer,
+        }
+    rows.append(
+        _h3_row(
+            base,
+            COMBINED,
+            pooling,
+            None,
+            status=status,
+            gap_mwh_yr=gap,
+            favourable_potential_mwh_yr=fav,
+            **national,
+            **counts,
+        )
+    )
+    for t in H3_TECHS:
+        values = [split[t] for _, _, split, _, _ in per_region if split[t] is not None]
+        rows.append(
+            _h3_row(
+                base,
+                t,
+                pooling,
+                None,
+                status=H3_DECOMPOSITION,
+                favourable_potential_mwh_yr=None if missing or not values else sum(values),
+                n_regions=counts["n_regions"],
+            )
+        )
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -466,6 +686,10 @@ def build_adaptive_expansion(
         TABLE_SUPPLY_CURVE: (_supply_curves(iso, atoms, cfg), SupplyCurveRow),
         TABLE_CELL_SUPPORT: (_cell_support_rows(iso, cell_support), CellSupportRow),
         TABLE_OVERLAP: (_overlap_rows(iso, atoms, overlap_cells, cfg), OverlapRow),
+        TABLE_H3_COVERAGE: (
+            _h3_coverage(iso, atoms, m2_members, m2_regions, cfg, fleet_scenarios, gp),
+            H3CoverageRow,
+        ),
     }
     for stem, (df, model) in tables.items():
         write_table(

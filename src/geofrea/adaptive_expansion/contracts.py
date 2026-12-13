@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 PHASE = "adaptive_expansion"
 
 TECH_SOLAR = "solar"
@@ -117,6 +117,7 @@ TABLE_REGIONAL_POTENTIAL = "m3_regional_potential"
 TABLE_SUPPLY_CURVE = "m3_supply_curve"
 TABLE_CELL_SUPPORT = "m3_cell_support"
 TABLE_OVERLAP = "m3_overlap"
+TABLE_H3_COVERAGE = "m3_h3_coverage"
 PROVENANCE_STEM = "m3_provenance"
 TABLE_STEMS = (
     TABLE_MEMBERS,
@@ -131,6 +132,7 @@ TABLE_STEMS = (
     TABLE_SUPPLY_CURVE,
     TABLE_CELL_SUPPORT,
     TABLE_OVERLAP,
+    TABLE_H3_COVERAGE,
 )
 
 
@@ -351,3 +353,36 @@ CG_ASSESSED = "assessed"
 CG_ABSENT_FORCING = "absent_forcing"
 CG_OUTSIDE_GRID = "capacity_outside_f4_grid"
 CG_OTHER = "not_assessed_other_reason"
+
+
+# C_m of H3 (M-M3-07): status of one row
+H3_EVALUATED = "evaluated"
+H3_ZERO_GAP = "not_applicable_zero_gap"
+H3_NO_POTENTIAL = "potential_not_provided"
+H3_NO_GAP = "gap_not_available"
+H3_DECOMPOSITION = "decomposition_only"
+
+
+class H3CoverageRow(_Row):
+    """C_m of H3: favourable gross potential of F5 over the combined solar_wind deficit of M2 (M-M3-07). `region_gid` null is the national row.
+    The `solar` and `wind` rows only split the favourable potential and carry no gap. A value that cannot be known is null, never zero."""
+
+    country_code: str
+    technology: str
+    fleet_scenario: str
+    member: str
+    land_scenario: str
+    pooling: str
+    region_gid: str | None
+    gap_mwh_yr: float | None
+    favourable_potential_mwh_yr: float | None
+    coverage_c: float | None
+    uncovered_mwh_yr: float | None
+    surplus_mwh_yr: float | None
+    implicit_transfer_mwh_yr: float | None
+    m2_national_deficit_mwh_yr: float | None
+    gap_without_class_mwh_yr: float | None
+    n_regions: int
+    n_regions_not_evaluable: int
+    status: str
+    potential_basis: str

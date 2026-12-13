@@ -184,6 +184,7 @@ def test_the_adapter_reads_f5_f6_m1_m2_and_writes_every_table(run):
         "m3_supply_curve",
         "m3_cell_support",
         "m3_overlap",
+        "m3_h3_coverage",
     ):
         assert stem in t, stem
     assert (d / f"m3_provenance_{ISO}.json").is_file()
