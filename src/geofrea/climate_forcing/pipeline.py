@@ -1,4 +1,4 @@
-"""F4 climate_forcing end to end for one country: forcing, members.yaml, hazard context, maps (J-3, J-4, J-5).
+"""F4 climate_forcing end to end for one country: forcing, members.yaml and hazard context (J-3, J-4). The maps (J-5) are in `maps.py`.
 
 Library functions used by the orchestrator phases in main.py and by the thin scripts in `scripts/`. Everything
 reads the global CMIP6 files (registry), the ISIMIP3b crops, the ERA5 annual maxima and the F2a aligned grid of the
@@ -14,7 +14,6 @@ import pandas as pd
 import yaml
 from pydantic import BaseModel, ConfigDict
 
-from geofrea.climate_forcing.figures import draw_country, read_members
 from geofrea.climate_forcing.forcing import country_cells, forcing_frames, write_forcing
 from geofrea.climate_forcing.hazards import (
     HazardDataError,
@@ -39,7 +38,6 @@ from geofrea.core.config_loader import load_experiments
 from geofrea.core.scale import scaled_name
 from geofrea.core.tables import write_table
 from geofrea.data_acquisition.cmip6_registry import Cmip6Registry
-from geofrea.viz.context import country_context
 
 ISIMIP_MAX_DISTANCE_DEG = 0.4  # half the 0.5 degree diagonal (0.354) plus a margin
 
@@ -71,14 +69,6 @@ class HazardSummary(BaseModel):
     n_hazard_members: int
     n_rows: int
     hazard_context: Path
-
-
-class MapsSummary(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    country_code: str
-    n_figures: int
-    figures: list[Path]
 
 
 def aligned_mask_path(iso: str) -> Path:
@@ -273,31 +263,3 @@ def build_hazard_context(iso: str, experiments_yaml: Path) -> HazardSummary:
         n_rows=len(out),
         hazard_context=path,
     )
-
-
-def build_maps(iso: str, figures_mode: str, display_smoothing: str = "auto") -> MapsSummary:
-    """J-5: the figures of the climate forcing under `climate_maps/maps/` (`climate_forcing/figures.py`, spec v2 T-09), from forcing.parquet and members.yaml.
-
-    Args:
-        iso: Country code.
-        figures_mode: `settings.yaml` `figures` (A-08). `all` draws the ensemble sheets (one per SSP and window), the three summary grids and the
-            supplementary sheets of the members under `maps/members/`; `summary` the ensemble sheets and the grids; `none` nothing.
-        display_smoothing: `auto` or `off` (`experiments.yaml` `absolute_maps.display_smoothing`).
-    """
-    if figures_mode not in ("all", "summary", "none"):
-        raise ValueError(f"figures must be all, summary or none, got {figures_mode!r}")
-    if figures_mode == "none":
-        return MapsSummary(country_code=iso, n_figures=0, figures=[])
-    art = artifacts_dir(iso)
-    forcing = pd.read_parquet(art / scaled_name("climate_forcing", "forcing.parquet"))
-    members = read_members(art / scaled_name("climate_forcing", "members.yaml"))
-    ctx = country_context(iso, forcing["cell_id"].to_numpy())
-    figures = draw_country(
-        iso,
-        forcing,
-        members,
-        ctx,
-        display_smoothing=display_smoothing,
-        with_members=figures_mode == "all",
-    )
-    return MapsSummary(country_code=iso, n_figures=len(figures), figures=figures)

@@ -9,7 +9,7 @@ import pytest
 import rasterio
 from rasterio.transform import from_origin
 
-from geofrea.climate_forcing.pipeline import build_maps
+from geofrea.climate_forcing.maps import build_maps
 from geofrea.overview.figures import build_overview
 from tests.unit.test_overview_figures import (
     ISO,

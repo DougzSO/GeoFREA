@@ -466,7 +466,8 @@ def test_nothing_is_imported_from_craei_and_adapted_files_carry_provenance():
 def test_the_acquisition_config_is_read_by_no_phase():
     phases = Path(__file__).resolve().parents[2] / "src" / "geofrea"
     users = [p for p in phases.rglob("*.py") if "climate_acquisition" not in p.parts and "climate_acquisition.yaml" in p.read_text(encoding="utf-8")]
-    assert users == []
+    # the fingerprint registry names the file to sign the keys the v2 chain reads through `load_config` (DEC-146); it reads no value for a result
+    assert users == [phases / "core" / "config_fingerprint.py"]
 
 
 # ---------------------------------------------------------------- integrity: quarantine, checksum, publication, idempotence, selection

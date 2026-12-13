@@ -80,14 +80,13 @@ from pydantic import BaseModel
 
 from geofrea.adaptive_expansion.pipeline import AdaptiveExpansionSummary
 from geofrea.climate_forcing.external_inputs import ExternalInputsReport, check_external_inputs
+from geofrea.climate_forcing.maps import MapsSummary, build_maps
 from geofrea.climate_forcing.members import load_ensemble
 from geofrea.climate_forcing.pipeline import (
     ForcingSummary,
     HazardSummary,
-    MapsSummary,
     build_forcing,
     build_hazard_context,
-    build_maps,
 )
 from geofrea.climate_forcing_v2.pipeline import ForcingSummaryV2, HazardSummaryV2
 from geofrea.config_models.audit import AuditConfig, AuditInputs
@@ -236,6 +235,7 @@ EXPERIMENTS_YAML = REPO_ROOT / "config" / "experiments.yaml"
 FLEET_RISK_YAML = REPO_ROOT / "config" / "fleet_risk.yaml"
 SUPPLY_GAP_YAML = REPO_ROOT / "config" / "supply_gap.yaml"
 ADAPTIVE_EXPANSION_YAML = REPO_ROOT / "config" / "adaptive_expansion.yaml"
+CLIMATE_ACQUISITION_YAML = REPO_ROOT / "config" / "climate_acquisition.yaml"
 TECHNOLOGIES_YAML = REPO_ROOT / "config" / "technologies.yaml"
 PUBLISHED_POTENTIAL_YAML = REPO_ROOT / "config" / "published_potential.yaml"
 POWER_CURVES_DIR = REPO_ROOT / "config" / "turbines"  # reference turbine curves (M-F5-03)
@@ -368,6 +368,7 @@ def _config_source() -> DiskConfigSource:
             "fleet_risk": FLEET_RISK_YAML,
             "supply_gap": SUPPLY_GAP_YAML,
             "adaptive_expansion": ADAPTIVE_EXPANSION_YAML,
+            "climate_acquisition": CLIMATE_ACQUISITION_YAML,
         },
         POWER_CURVES_DIR,
     )
@@ -975,9 +976,9 @@ def _build_phase_specs(
         """F4 (J-5): one diagnostic map per member."""
         smoothing = load_experiments(EXPERIMENTS_YAML).absolute_maps.display_smoothing
         if use_v2:
-            from geofrea.climate_forcing_v2 import pipeline as v2
+            from geofrea.climate_forcing_v2 import maps as v2_maps
 
-            built = v2.build_maps_v2(
+            built = v2_maps.build_maps_v2(
                 context.country_code, figures, smoothing, root=context.outputs_dir
             )
             result = MapsSummary(
@@ -1387,7 +1388,7 @@ def _build_phase_specs(
             | {f"lcoe_summary_{tech}" for tech in technologies}
             | {f"supply_curve_{tech}" for tech in technologies},
             produces=frozenset({"lcoe_maps"})
-            | {f"lcoe_{stat}_{tech}" for tech in technologies for stat in ("nominal", "p10", "p90")}
+            | {f"lcoe_{stat}_{tech}" for tech in technologies for stat in ("nominal", "envlow", "envhigh")}
             | {
                 f"lcoe_nominal_{tech}__{ssp_slug(ssp)}"
                 for tech in technologies
@@ -1534,6 +1535,7 @@ def _build_phase_specs(
                 "fleet_risk": FLEET_RISK_YAML,
                 "supply_gap": SUPPLY_GAP_YAML,
                 "adaptive_expansion": ADAPTIVE_EXPANSION_YAML,
+                "climate_acquisition": CLIMATE_ACQUISITION_YAML,
             },
             POWER_CURVES_DIR,
         )

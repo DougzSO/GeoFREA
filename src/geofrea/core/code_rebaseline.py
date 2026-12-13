@@ -44,10 +44,11 @@ from geofrea.core.atomic_io import replace_durable
 from geofrea.core.code_fingerprint import (
     PHASE_CODE_ROOTS,
     SRC_ROOT,
-    _file_digest,
     _module_file,
     closure_fingerprint,
     closure_modules,
+    phase_closure_fingerprint,
+    phase_module_digest,
 )
 from geofrea.core.config_rebaseline import RebaselineRefused, commit_in_force, load_manifest
 from geofrea.core.orchestrator import (
@@ -71,7 +72,12 @@ class EntryPoint:
 
 
 # the phases whose fingerprint may be rebaselined, with the function their `PhaseSpec` runs; an entry is added with the change it serves and stays
-ENTRY_POINTS: dict[str, EntryPoint] = {}
+ENTRY_POINTS: dict[str, EntryPoint] = {
+    # the split of the numeric and the drawing modules and the row scope of the figure table (DEC-146)
+    "land_eligibility": EntryPoint("land_eligibility.pipeline", "build_eligibility"),
+    "overview": EntryPoint("overview.figures", "build_overview"),
+    "potential_maps": EntryPoint("technical_potential.maps", "build_potential_maps"),
+}
 
 
 @dataclass
@@ -82,32 +88,34 @@ class Tree:
     src_root: Path
     roots: tuple[str, ...]
     fingerprint: str = ""
+    unscoped: str = ""  # the fingerprint with the whole figure table, as recorded before the row scope
     digests: dict[str, str] = field(default_factory=dict)  # every module of the hashed set -> normalised-AST digest
     reachable: dict[str, str] = field(default_factory=dict)  # the modules reachable from the entry point -> digest
 
 
-def _digests(src_root: Path, names: Sequence[str]) -> dict[str, str]:
+def _digests(src_root: Path, names: Sequence[str], phase: str) -> dict[str, str]:
     out: dict[str, str] = {}
     for name in names:
         path = _module_file(src_root, name)
         if path is None:
             raise RebaselineRefused(f"module {name!r} has no file under {src_root}")
-        out[name] = _file_digest(path, name)
+        out[name] = phase_module_digest(phase, path, name)
     return out
 
 
-def measure(label: str, src_root: Path, roots: tuple[str, ...], entry: EntryPoint) -> Tree:
+def measure(label: str, src_root: Path, roots: tuple[str, ...], entry: EntryPoint, phase: str = "") -> Tree:
     """The hashed set, the fingerprint and the reachable set of a tree for the roots and the entry point given."""
     tree = Tree(label, Path(src_root), tuple(roots))
-    tree.fingerprint = closure_fingerprint(tree.roots, tree.src_root)
-    tree.digests = _digests(tree.src_root, closure_modules(tree.roots, tree.src_root))
+    tree.fingerprint = phase_closure_fingerprint(phase, tree.roots, tree.src_root)
+    tree.unscoped = closure_fingerprint(tree.roots, tree.src_root)
+    tree.digests = _digests(tree.src_root, closure_modules(tree.roots, tree.src_root), phase)
     entry_file = _module_file(tree.src_root, entry.module)
     if entry_file is None:
         raise RebaselineRefused(f"{label}: the entry module {entry.module} does not exist")
     defined = {n.name for n in ast.walk(ast.parse(entry_file.read_text(encoding="utf-8"))) if isinstance(n, ast.FunctionDef)}
     if entry.function not in defined:
         raise RebaselineRefused(f"{label}: {entry.module} does not define {entry.function}")
-    tree.reachable = _digests(tree.src_root, closure_modules((entry.module,), tree.src_root))
+    tree.reachable = _digests(tree.src_root, closure_modules((entry.module,), tree.src_root), phase)
     return tree
 
 
@@ -253,7 +261,7 @@ def prove(
     roots = tuple(new_roots) if new_roots is not None else PHASE_CODE_ROOTS[phase]
     commit = new_commit if new_commit is not None else compute_git_commit(repo)
     dirty = new_tree_dirty if new_tree_dirty is not None else compute_dirty(repo)
-    new = measure("new tree", src_root, roots, entry)
+    new = measure("new tree", src_root, roots, entry, phase)
     proof = Proof(
         phase,
         iso,
@@ -288,9 +296,9 @@ def prove(
         for suffix, old_commit in candidates:
             with tempfile.TemporaryDirectory(prefix="geofrea_code_rebaseline_") as tmp:
                 old_src = extract_tree(repo, old_commit, Path(tmp))
-                old = measure(f"commit {old_commit[:10]}", old_src, old_roots(old_src, phase), entry)
+                old = measure(f"commit {old_commit[:10]}", old_src, old_roots(old_src, phase), entry, phase)
                 # A: the commit reproduces the recorded fingerprint with the roots it had
-                if old.fingerprint != recorded:
+                if recorded not in (old.fingerprint, old.unscoped):
                     failure += (
                         f" commit {old_commit[:10]} ({'first after' if suffix else 'in force on'} {label} {date}) gives {old.fingerprint[:12]} with its own "
                         f"roots, the manifest recorded {recorded[:12]};"

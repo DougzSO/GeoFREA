@@ -63,6 +63,41 @@ TECHNICAL_POTENTIAL_FIGURE_MODULES = (
     "state_figures",
 )
 
+# The other packages that mix numeric and drawing code, split the same way: the phase that computes hashes the numeric modules, the phase
+# that draws hashes the figure modules (and what they import)
+LAND_ELIGIBILITY_NUMERIC_MODULES = (
+    "admin1",
+    "cells",
+    "eligibility",
+    "errors",
+    "fractions",
+    "min_area",
+    "pipeline",
+    "scenarios",
+    "table_schemas",
+    "windows",
+)
+LAND_ELIGIBILITY_FIGURE_MODULES = ("figures", "map_raster")
+LCOE_NUMERIC_MODULES = ("connection", "inputs", "kernel", "monotonicity", "pipeline", "scenarios", "supply_curve", "table_schemas")
+LCOE_FIGURE_MODULES = ("maps",)
+CLIMATE_FORCING_NUMERIC_MODULES = (
+    "change_factors",
+    "external_inputs",
+    "forcing",
+    "hazards",
+    "members",
+    "pipeline",
+    "table_schemas",
+    "wind_mask",
+)
+CLIMATE_FORCING_FIGURE_MODULES = ("figures", "maps")
+CLIMATE_FORCING_V2_NUMERIC_MODULES = ("contracts", "diagnostics", "factors", "inputs", "pipeline", "products", "series")
+CLIMATE_FORCING_V2_FIGURE_MODULES = ("maps",)
+
+# the phases that draw: their code fingerprint is the presentation one (A-02). Every other phase is computational and reaches no drawing module
+PRESENTATION_PHASES = frozenset({"climate_maps", "overview", "potential_maps", "lcoe_maps"})
+FIGURE_TABLE_MODULE = "viz.figure_table"  # a phase that draws hashes only its own rows of this table
+
 # phase -> packages (all their files) or modules (one file) that start its closure, as dotted names under `geofrea`
 PHASE_CODE_ROOTS: dict[str, tuple[str, ...]] = {
     "data_acquisition": ("data_acquisition",),
@@ -70,18 +105,20 @@ PHASE_CODE_ROOTS: dict[str, tuple[str, ...]] = {
     "grid_alignment": ("grid_alignment",),
     "external_inputs": ("climate_forcing.external_inputs",),
     "siting_layers": ("siting_layers",),
-    "land_eligibility": ("land_eligibility",),
-    "climate_forcing": ("climate_forcing",),
-    "hazard_context": ("climate_forcing.hazards", "climate_forcing.pipeline"),
+    "land_eligibility": tuple(f"land_eligibility.{m}" for m in LAND_ELIGIBILITY_NUMERIC_MODULES),
+    # both chains: the run picks one at run time (`main.f4_chain`), and no line that can change an F4 result may be outside the fingerprint
+    "climate_forcing": tuple(f"climate_forcing.{m}" for m in CLIMATE_FORCING_NUMERIC_MODULES)
+    + tuple(f"climate_forcing_v2.{m}" for m in CLIMATE_FORCING_V2_NUMERIC_MODULES),
+    "hazard_context": ("climate_forcing.hazards", "climate_forcing.pipeline", "climate_forcing_v2.pipeline"),
     "hydrology_forcing": ("hydrology_forcing",),
     "fleet_risk": ("fleet_risk",),
     "supply_gap": ("supply_gap",),
     "adaptive_expansion": ("adaptive_expansion",),
-    "climate_maps": ("climate_forcing.figures", "climate_forcing.pipeline"),
+    "climate_maps": ("climate_forcing.maps", "climate_forcing_v2.maps"),
     # the numeric modules only: the tables of the potential. The figure modules (`maps`, `absolute_maps`, `display_layers`, `state_figures`,
     # `question_figures`) belong to `potential_maps`, so an edit of a figure does not invalidate F5 (COMMAND 73, R71-06)
     "technical_potential": tuple(f"technical_potential.{m}" for m in TECHNICAL_POTENTIAL_NUMERIC_MODULES),
-    "lcoe_modeling": ("lcoe_modeling",),
+    "lcoe_modeling": tuple(f"lcoe_modeling.{m}" for m in LCOE_NUMERIC_MODULES),
     "external_validation": ("external_validation",),
     "lcoe_maps": ("lcoe_modeling.maps",),
     "potential_maps": tuple(f"technical_potential.{m}" for m in TECHNICAL_POTENTIAL_FIGURE_MODULES),
@@ -407,8 +444,51 @@ def closure_fingerprint(roots: tuple[str, ...], src_root: Path | None = None) ->
 
 
 def code_fingerprint(phase: str, src_root: Path | None = None) -> str:
-    """SHA-256 of the normalised source of the modules of `phase` (`phase_modules`), each with its dotted name."""
-    return closure_fingerprint(PHASE_CODE_ROOTS[phase], src_root)
+    """SHA-256 of the normalised source of the modules of `phase` (`phase_modules`), each with its dotted name; of the figure table, a phase
+    that draws hashes only its own rows."""
+    return phase_closure_fingerprint(phase, PHASE_CODE_ROOTS[phase], src_root)
+
+
+def _figure_table_digest(path: Path, phase: str) -> str:
+    """The digest of the figure table without the `FigureType` rows of the other phases: a row that names its phase by a string literal
+    belongs to that phase only (`figure_target` filters by it). Everything else of the module, and a row whose phase is not a literal, stays."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    _strip_docstrings(tree)
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Assign)
+            and any(isinstance(t, ast.Name) and t.id == "FIGURE_TYPES" for t in node.targets)
+            and isinstance(node.value, ast.Tuple)
+        ):
+            node.value.elts = [
+                row
+                for row in node.value.elts
+                if not (
+                    isinstance(row, ast.Call)
+                    and len(row.args) > 1
+                    and isinstance(row.args[1], ast.Constant)
+                    and row.args[1].value != phase
+                )
+            ]
+    return hashlib.sha256(ast.dump(tree, annotate_fields=True, include_attributes=False).encode("utf-8")).hexdigest()
+
+
+def phase_module_digest(phase: str, path: Path, name: str) -> str:
+    """The digest of module `name` as the fingerprint of `phase` takes it."""
+    if name == FIGURE_TABLE_MODULE and phase in PRESENTATION_PHASES:
+        return _figure_table_digest(path, phase)
+    return _file_digest(path, name)
+
+
+def phase_closure_fingerprint(phase: str, roots: tuple[str, ...], src_root: Path | None = None) -> str:
+    """`closure_fingerprint(roots)` with each module taken as `phase` takes it (`phase_module_digest`)."""
+    root = Path(src_root) if src_root is not None else SRC_ROOT
+    digest = hashlib.sha256()
+    for name in closure_modules(roots, root):
+        path = _module_file(root, name)
+        assert path is not None
+        digest.update(f"{name}:{phase_module_digest(phase, path, name)}\n".encode())
+    return digest.hexdigest()
 
 
 @cache

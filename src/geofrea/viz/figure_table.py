@@ -95,7 +95,7 @@ FIGURE_TYPES = (
         comparison=True,
     ),
     FigureType(27, "lcoe_maps", f"F6_lcoe-nominal_{_ONE}_central_ref", "maps", _BOTH),
-    FigureType(28, "lcoe_maps", f"F6_lcoe-(?:p10|p50|p90)_{_ONE}_central_ref", "maps", _ALL),
+    FigureType(28, "lcoe_maps", f"F6_lcoe-(?:envlow|envhigh)_{_ONE}_central_ref", "maps", _ALL),
     FigureType(29, "lcoe_maps", f"F6_lcoe-nominal_{_ONE}_(?!central_){_ONE}_{_ONE}", "maps", _ALL),
     FigureType(30, "lcoe_maps", f"F6_supply-curve_{_ONE}_central_ref", "figures", _ALL),
 )  # fmt: skip

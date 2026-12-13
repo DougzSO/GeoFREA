@@ -24,7 +24,6 @@ from pydantic import BaseModel, ConfigDict
 from geofrea.climate_acquisition.config import load_config
 from geofrea.climate_acquisition.manifest import Manifest
 from geofrea.climate_forcing.change_factors import bilinear_to_points
-from geofrea.climate_forcing.figures import draw_country, read_members
 from geofrea.climate_forcing.forcing import (
     ForcingGapError,
     country_cells,
@@ -50,7 +49,6 @@ from geofrea.core.constants import REFERENCE_PERIOD
 from geofrea.core.scale import scaled_name
 from geofrea.core.tables import write_table
 from geofrea.data_acquisition.isimip3b_registry import Isimip3bRegistry
-from geofrea.viz.context import country_context
 
 from .contracts import MemberKey, Window
 from .factors import change_factors
@@ -78,10 +76,6 @@ def outputs_root() -> Path:
 
 def data_dir(iso: str, phase: str, root: Path | None = None) -> Path:
     return core_paths.output_dir(iso, phase, "data", outputs=root or outputs_root())
-
-
-def maps_dir(iso: str, root: Path | None = None) -> Path:
-    return core_paths.output_dir(iso, "climate_maps", "maps", outputs=root or outputs_root())
 
 
 def _aligned_mask(iso: str) -> Path:
@@ -374,29 +368,6 @@ def build_hazard_context_v2(iso: str, experiments_yaml: Path, root: Path | None 
         "n_rows": len(table),
         "hazard_context": path,
     }
-
-
-# ------------------------------------------------------------------------------------------------------------------------- maps
-
-
-def build_maps_v2(iso: str, figures_mode: str, display_smoothing: str = "auto", root: Path | None = None) -> dict:
-    """The figures of the climate forcing (the sheets of `climate_forcing/figures.py`) for the core window and the 2071-2100 sensitivity window, from the v2
-    tables, under `outputs_f4v2/<ISO>/climate_maps/maps/`."""
-    if figures_mode not in ("all", "summary", "none"):
-        raise ValueError(f"figures must be all, summary or none, got {figures_mode!r}")
-    if figures_mode == "none":
-        return {"country": iso, "n_figures": 0, "figures": []}
-    d = data_dir(iso, "climate_forcing", root)
-    parts = [("", None)] + [(f"_{SENSITIVITY_STEM}", None)]
-    forcing = pd.concat(
-        [pd.read_parquet(d / scaled_name("climate_forcing", f"forcing{s}.parquet")) for s, _ in parts], ignore_index=True
-    )
-    members = [m for s, _ in parts for m in read_members(d / scaled_name("climate_forcing", f"members{s}.yaml"))]
-    ctx = country_context(iso, forcing["cell_id"].to_numpy())
-    figures = draw_country(
-        iso, forcing, members, ctx, out_dir=maps_dir(iso, root), display_smoothing=display_smoothing, with_members=figures_mode == "all"
-    )
-    return {"country": iso, "n_figures": len(figures), "figures": [str(p) for p in figures]}
 
 
 # ------------------------------------------------------------------------------------------------------------------------- phase summaries

@@ -54,7 +54,7 @@ CASES = [
     (22, "potential_maps", Q.change_total_name(ISO), "potential_maps/figures", "all"),
     (24, "potential_maps", "ZZZ_F5_capacity-per-cell_solar_central_ref.png", "potential_maps/maps", "all"),
     (27, "lcoe_maps", "ZZZ_F6_lcoe-nominal_wind_central_ref.png", "lcoe_maps/maps", "summary all"),
-    (28, "lcoe_maps", "ZZZ_F6_lcoe-p90_wind_central_ref.png", "lcoe_maps/maps", "all"),
+    (28, "lcoe_maps", "ZZZ_F6_lcoe-envhigh_wind_central_ref.png", "lcoe_maps/maps", "all"),
     (29, "lcoe_maps", "ZZZ_F6_lcoe-nominal_wind_SSP3-7.0_2041-2070.png", "lcoe_maps/maps", "all"),
     (30, "lcoe_maps", "ZZZ_F6_supply-curve_wind_central_ref.png", "lcoe_maps/figures", "all"),
 ]

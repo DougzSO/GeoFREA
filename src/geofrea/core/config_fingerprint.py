@@ -45,10 +45,12 @@ CONFIG_FILES = {
     "fleet_risk": "fleet_risk.yaml",
     "supply_gap": "supply_gap.yaml",
     "adaptive_expansion": "adaptive_expansion.yaml",
+    "climate_acquisition": "climate_acquisition.yaml",
 }
 TURBINES = "turbines"  # directory of the reference power curves; every file in it is part of the fingerprint
 
 _ISO = "{iso}"
+_V2_ACQUISITION = ["gcms", "scenarios", "future_window", "extra_future_windows", "manifest_file"]
 
 
 def _scope(**files: list[str]) -> dict[str, list[str]]:
@@ -84,8 +86,9 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
         ],
         settings=["geospatial.pvcz_csv", "geospatial.pvcz_max_distance_km"],
     ),
-    "climate_forcing": _scope(experiments=["gcm_ensemble"]),
-    "hazard_context": _scope(experiments=["gcm_ensemble", "hazard_indicators"]),
+    # the ISIMIP3b chain also reads the members and windows of its acquisition file
+    "climate_forcing": _scope(experiments=["gcm_ensemble"], climate_acquisition=_V2_ACQUISITION),
+    "hazard_context": _scope(experiments=["gcm_ensemble", "hazard_indicators"], climate_acquisition=_V2_ACQUISITION),
     # the ensemble, the windows and the soc of the phase are constants of `hydrology_forcing.contracts` (code fingerprint); no file key is read
     "hydrology_forcing": _scope(),
     # M1: the association limits, the radius and the H1 / H2 rules (`config/fleet_risk.yaml`), the GEM country name, and for the solar and wind
