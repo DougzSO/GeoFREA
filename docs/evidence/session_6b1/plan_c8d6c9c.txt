@@ -1,0 +1,64 @@
+# --plan, all phases, BRA PRT IND, no --real-run
+PLAN BRA (scale 0p05deg): target phases ['data_acquisition', 'data_quality_audit', 'external_inputs', 'grid_alignment', 'siting_layers', 'land_eligibility', 'climate_forcing', 'hazard_context', 'hydrology_forcing', 'fleet_risk', 'supply_gap', 'climate_maps', 'overview', 'technical_potential', 'potential_maps', 'lcoe_modeling', 'lcoe_maps', 'external_validation', 'results_synthesis'], rerun []; nothing is executed and no manifest is written
+  data_acquisition     Data acquisition         resume            manifest status 'success' ; fingerprints unchanged
+  data_quality_audit   Data audit               resume            manifest status 'success' ; fingerprints unchanged
+  external_inputs      Climate inputs registry  resume            manifest status 'success' ; fingerprints unchanged
+  grid_alignment       Grid alignment           resume            manifest status 'success' ; fingerprints unchanged
+  climate_forcing      Climate signal           refused           Phase 'climate_forcing' has a successful manifest entry, but its recorded artifact keys differ
+  climate_maps         Climate maps             resume            manifest status 'success' ; fingerprints unchanged
+  hazard_context       Hazard context           resume            manifest status 'success' ; fingerprints unchanged
+  hydrology_forcing    Hydrology signal         execute           no manifest entry yet
+  siting_layers        Siting layers            resume            manifest status 'success' ; fingerprints unchanged
+  fleet_risk           Fleet risk               execute           no manifest entry yet
+  land_eligibility     Land eligibility         resume            manifest status 'success' ; fingerprints unchanged
+  overview             Country overview         resume            manifest status 'success' ; fingerprints unchanged
+  supply_gap           Supply gap               execute           no manifest entry yet
+  technical_potential  Technical potential      resume            manifest status 'success' ; fingerprints unchanged
+  lcoe_modeling        Levelized cost           execute           the configuration it reads changed since it ran (fingerprint 3820394e898c -> fb5012e848c3)
+  external_validation  External validation      execute           manifest status 'stale_upstream', does not resume (invalidated by siting_layers)
+  lcoe_maps            Cost maps                execute           the code it runs changed since it ran (fingerprint 624612d1ac39 -> 06f302a2b3cf)
+  potential_maps       Potential maps           resume            manifest status 'success' ; fingerprints unchanged
+  results_synthesis    Results synthesis        execute           manifest status 'stale_upstream', does not resume (invalidated by siting_layers)
+  NOTE: run refused: the phases lcoe_modeling, external_validation, lcoe_maps, results_synthesis (F6 onwards) were requested for the real countries BRA, PRT, IND without --real-run. Add --real-run to run them on real data (the pre-registration guard still applies), or use --plan to see what the invocation would do.
+PLAN PRT (scale 0p05deg): target phases ['data_acquisition', 'data_quality_audit', 'external_inputs', 'grid_alignment', 'siting_layers', 'land_eligibility', 'climate_forcing', 'hazard_context', 'hydrology_forcing', 'fleet_risk', 'supply_gap', 'climate_maps', 'overview', 'technical_potential', 'potential_maps', 'lcoe_modeling', 'lcoe_maps', 'external_validation', 'results_synthesis'], rerun []; nothing is executed and no manifest is written
+  data_acquisition     Data acquisition         resume            manifest status 'success' ; fingerprints unchanged
+  data_quality_audit   Data audit               resume            manifest status 'success' ; fingerprints unchanged
+  external_inputs      Climate inputs registry  resume            manifest status 'success' ; fingerprints unchanged
+  grid_alignment       Grid alignment           resume            manifest status 'success' ; fingerprints unchanged
+  climate_forcing      Climate signal           refused           Phase 'climate_forcing' has a successful manifest entry, but its recorded artifact keys differ
+  climate_maps         Climate maps             resume            manifest status 'success' ; fingerprints unchanged
+  hazard_context       Hazard context           resume            manifest status 'success' ; fingerprints unchanged
+  hydrology_forcing    Hydrology signal         execute           no manifest entry yet
+  siting_layers        Siting layers            resume            manifest status 'success' ; fingerprints unchanged
+  fleet_risk           Fleet risk               execute           no manifest entry yet
+  land_eligibility     Land eligibility         resume            manifest status 'success' ; fingerprints unchanged
+  overview             Country overview         resume            manifest status 'success' ; fingerprints unchanged
+  supply_gap           Supply gap               execute           no manifest entry yet
+  technical_potential  Technical potential      resume            manifest status 'success' ; fingerprints unchanged
+  lcoe_modeling        Levelized cost           execute           the configuration it reads changed since it ran (fingerprint 85e871f57a83 -> d88b183ff09b)
+  external_validation  External validation      execute           manifest status 'stale_upstream', does not resume (invalidated by climate_forcing)
+  lcoe_maps            Cost maps                execute           the code it runs changed since it ran (fingerprint 624612d1ac39 -> 06f302a2b3cf)
+  potential_maps       Potential maps           resume            manifest status 'success' ; fingerprints unchanged
+  results_synthesis    Results synthesis        execute           manifest status 'stale_upstream', does not resume (invalidated by climate_forcing)
+  NOTE: run refused: the phases lcoe_modeling, external_validation, lcoe_maps, results_synthesis (F6 onwards) were requested for the real countries BRA, PRT, IND without --real-run. Add --real-run to run them on real data (the pre-registration guard still applies), or use --plan to see what the invocation would do.
+PLAN IND (scale 0p05deg): target phases ['data_acquisition', 'data_quality_audit', 'external_inputs', 'grid_alignment', 'siting_layers', 'land_eligibility', 'climate_forcing', 'hazard_context', 'hydrology_forcing', 'fleet_risk', 'supply_gap', 'climate_maps', 'overview', 'technical_potential', 'potential_maps', 'lcoe_modeling', 'lcoe_maps', 'external_validation', 'results_synthesis'], rerun []; nothing is executed and no manifest is written
+  data_acquisition     Data acquisition         resume            manifest status 'success' ; fingerprints unchanged
+  data_quality_audit   Data audit               resume            manifest status 'success' ; fingerprints unchanged
+  external_inputs      Climate inputs registry  resume            manifest status 'success' ; fingerprints unchanged
+  grid_alignment       Grid alignment           resume            manifest status 'success' ; fingerprints unchanged
+  climate_forcing      Climate signal           refused           Phase 'climate_forcing' has a successful manifest entry, but its recorded artifact keys differ
+  climate_maps         Climate maps             resume            manifest status 'success' ; fingerprints unchanged
+  hazard_context       Hazard context           resume            manifest status 'success' ; fingerprints unchanged
+  hydrology_forcing    Hydrology signal         execute           no manifest entry yet
+  siting_layers        Siting layers            resume            manifest status 'success' ; fingerprints unchanged
+  fleet_risk           Fleet risk               execute           no manifest entry yet
+  land_eligibility     Land eligibility         resume            manifest status 'success' ; fingerprints unchanged
+  overview             Country overview         resume            manifest status 'success' ; fingerprints unchanged
+  supply_gap           Supply gap               execute           no manifest entry yet
+  technical_potential  Technical potential      resume            manifest status 'success' ; fingerprints unchanged
+  lcoe_modeling        Levelized cost           execute           the configuration it reads changed since it ran (fingerprint c07fe85d4477 -> 268d5a322fcf)
+  external_validation  External validation      execute           manifest status 'stale_upstream', does not resume (invalidated by climate_forcing)
+  lcoe_maps            Cost maps                execute           the code it runs changed since it ran (fingerprint 624612d1ac39 -> 06f302a2b3cf)
+  potential_maps       Potential maps           resume            manifest status 'success' ; fingerprints unchanged
+  results_synthesis    Results synthesis        execute           manifest status 'stale_upstream', does not resume (invalidated by climate_forcing)
+  NOTE: run refused: the phases lcoe_modeling, external_validation, lcoe_maps, results_synthesis (F6 onwards) were requested for the real countries BRA, PRT, IND without --real-run. Add --real-run to run them on real data (the pre-registration guard still applies), or use --plan to see what the invocation would do.
