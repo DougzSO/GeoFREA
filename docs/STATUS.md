@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-13. Methodology version: 9.0.0. Current milestone: V2-2.
+Last updated: 2026-12-13. Methodology version: 10.0.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -39,7 +39,7 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 | F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Synthesis kept; v1 tables and figures removed; the outputs of M1 to M3 and F7 still to enter. |
 | M1 | fleet_risk | built_pending_conformance | `docs/phases/M1_fleet_risk.md` | Three components (hydro, solar, wind), H1/H2 per technology (METHODOLOGY 7.0.0); synthetic tests only (accepted as implemented, not empirically validated, DEC-130); blocked until `prereg-v2`; H1 exploratory; region = GADM level 1. |
 | M2 | supply_gap | built_pending_conformance | `docs/phases/M2_supply_gap.md` | Reference energy and variation of solar and wind, nested scenarios F0 to F3, supply-only counterfactual demand; synthetic tests only; hydro separate; blocked until `prereg-v2`. |
-| M3 | adaptive_expansion | built_pending_conformance | `docs/phases/M3_adaptive_expansion.md` | B0 and I portfolios, P0 and P1, rho, H4-B, H5 and fleet overlap (DEC-130 to DEC-142); synthetic tests only; blocked until `prereg-v2`. |
+| M3 | adaptive_expansion | built_pending_conformance | `docs/phases/M3_adaptive_expansion.md` | B0 and I portfolios, P0 and P1, rho, H4-B, H5, fleet overlap and `C_m` of H3 (DEC-130 to DEC-144); synthetic tests only; blocked until `prereg-v2`. |
 
 Hypothesis documentation (M-F7-15, DEC-115): each hypothesis H1 to H5 has its own scientific text in `docs/thesis/hypotheses/` (`H<n>_methodology.tex` and `H<n>_results_discussion.tex`, kept separate), written from the code and the evidence; results not yet produced stay as placeholders until the run after `prereg-v2`; statistical limitations are stated. All five are written from `hypothesis_template.tex`: H1 exploratory in v2 (no confirmatory inference); H2 to H5 carry explicit placeholders where a rule or a result does not exist yet.
 
@@ -134,11 +134,12 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Session 5B (M2), closed on the code and documents side: M2 implemented with synthetic tests only (DEC-125 to DEC-129, METHODOLOGY 8.0.0); OQ-121 resolved. Open: the definition of `low_risk` and the cost premium of H3 (OQ-134, OQ-135), the planned units against the potential and the F5 regional potential (OQ-136), the hydro conversion data (OQ-137) and the official demand context, whose documents were not consulted (OQ-138).
 - Session 6B (M3), closed on the code and documents side: M3 implemented with synthetic tests only (DEC-130 to DEC-142, METHODOLOGY 9.0.0). Open: the hazard exposure in M3 (OQ-122), the cost premium and `low_risk` (OQ-134, OQ-135), the net potential (OQ-136), the support criteria (OQ-132). No real run; H3 to H5 are not confirmed by synthetic tests.
 - Session 6B.1 (2026-12-13), consolidation: OQ-122, OQ-134, OQ-135, OQ-137 and OQ-138 closed with scope limitation and the overlap part of OQ-136 closed (DEC-143). Open: `C_m` not emitted (OQ-136), fleet coverage to be measured in Session 8B (OQ-132), values of the 135 future `dis` unverified for lack of the 45 references (OQ-133, gate of `prereg-v2`). The `--plan` of `c8d6c9c` and `4af9687` differ only by the new M3 line: `lcoe_modeling` (COMMAND 309 configuration) and `climate_forcing` `refused` (F4 v2 artifact keys) predate M3. Evidence: `docs/evidence/session_6b1/audit.md`.
+- Session 6B.2 (2026-12-13): `C_m` of H3 written by M3 with synthetic tests only (DEC-144, METHODOLOGY 10.0.0); the 135 future `dis` equal the official cut-outs of their 45 sources (DEC-145), OQ-133 closed. No real M1, M2 or M3 analysis; next is Session 6C.
 - Session 7A: consolidation and approval of the final rules of H1 to H5 in `prereg-v2`.
 
 ## References
 
-Open questions: `docs/OPEN_QUESTIONS.md` (before `prereg-v2`: OQ-133 and OQ-136; OQ-132 is measured by the official run; M1, M2 and M3 wait for `prereg-v2`). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
+Open questions: `docs/OPEN_QUESTIONS.md` (OQ-132 is measured by the official run; M1, M2 and M3 wait for `prereg-v2`). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
 
 ## 2026-12-05 OPERATIONAL CLOSEOUT
 
@@ -187,8 +188,10 @@ Open questions: `docs/OPEN_QUESTIONS.md` (before `prereg-v2`: OQ-133 and OQ-136;
 | OQ-128 | CLOSED WITH SCOPE LIMITATION | H1 exploratory and descriptive, no p-value; no valid spatial null on the sparse fleet geometry (DEC-115, DEC-116, L-274). |
 | OQ-130 | CLOSED | Region of a plant is the GADM 4.1 level-1 unit for BRA, PRT and IND; GEM label kept for comparison (DEC-117, M-M1-08, L-277). |
 | OQ-129 | CLOSED WITH SCOPE LIMITATION | No licensed independent hydrography verified for Portugal or India; both exploratory (DEC-116, L-276). |
+| OQ-133 | CLOSED | 135 future `dis` equal the official server cut-outs of their 45 sources (DEC-145, L-284). |
 | OQ-134 | CLOSED WITH SCOPE LIMITATION | `low_risk` is neither defined nor used in v2 (DEC-143, L-295). |
 | OQ-135 | CLOSED WITH SCOPE LIMITATION | `rho` continuous, no premium threshold (DEC-143, L-297). |
+| OQ-136 | CLOSED WITH SCOPE LIMITATION | `C_m` written by M3 (DEC-144); gross potential, overlap unresolved (L-292, L-298). |
 | OQ-137 | CLOSED WITH SCOPE LIMITATION | No hydro energy conversion in v2 (DEC-143, L-289). |
 | OQ-138 | CLOSED WITH SCOPE LIMITATION | D3 is the demand of v2; official plans not ingested (DEC-143, L-288). |
 <!-- status-ledger:end -->

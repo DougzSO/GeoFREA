@@ -631,3 +631,31 @@ Referência: DEC-131, DEC-134, DEC-137, DEC-139, DEC-140, DEC-141, L-288, L-289,
 Fase: M3
 Implementa: M-M3-01
 Substitui: none
+
+## [2026-12-13] DEC-144 - C_m of H3 in M3 (METHODOLOGY 10.0.0, M-M3-07)
+
+Tipo: METHODOLOGY_REVISION
+
+Descrição: by the owner's order of Session 6B.2, M3 writes `m3_h3_coverage` (schema 1.1) from the deficits of M2 and the F5 potential, with P0 as the main result and P1 as a copper-plate hypothesis. The denominator is the sum of the regional `solar_wind` deficits, not the netted national deficit of M-M2-06, which is reported beside it. The M2 code and tables do not change. OQ-136 is closed: the coverage is implemented and tested on synthetic inputs; the potential stays gross and the fleet overlap unresolved (L-292), and the two technologies are summed on independently computed potentials (L-298).
+
+Justificativa: a netted denominator would let the gain of one region hide the deficit of another, which P0 forbids, and M3 already holds the regional potential, so M2 does not need to change.
+
+Referência: M-M3-07, M-M2-06, DEC-128, DEC-143, L-291, L-292, L-298.
+
+Fase: M3
+Implementa: M-M3-07
+Substitui: none
+
+## [2026-12-13] DEC-145 - value validation of the 135 future dis products (OQ-133 closed)
+
+Tipo: DATA_CONTRACT
+
+Decisão: the value validation of the 135 future `dis` products is complete. Each product was compared with the official ISIMIP server cut-out of its global file, over the same bounding box, after the catalogue sha512 of that file was checked against the acquisition plan: 135 of 135 EQUAL, 45 of 45 global files, 527,604,840 values, 0 differences. The full download of the 45 global files (11.66 GB) was not needed. OQ-133 is closed.
+
+Justificativa: owner authorization of Session 6B.2 (remote cut-out with a pilot, full download only when needed). The pilot returned values identical to the local product. A cut-out has no catalogue checksum, which L-284 declares.
+
+Referência: M-M1-01, M-F4-03, DEC-124, L-284; `docs/evidence/2015soc_acquisition/future_value_verification.md`.
+
+Fase: M1
+Implementa: M-M1-01
+Substitui: item (d) of DEC-124
