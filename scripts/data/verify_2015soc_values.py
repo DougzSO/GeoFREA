@@ -9,9 +9,16 @@ divergence it stops, keeps the global file for inspection and reports. `qtot` is
 Compared per product: time axis (raw numbers, units, calendar), coordinates (exact, contiguous in the global grid), dimension order, dtype,
 units attribute, fill-value attributes, NaN mask and every value (all 1,980 months).
 
+Future products (OQ-133, `--future`): the 135 future 2015soc `dis` products (45 global files x 3 countries, `config/climate_acquisition_2015soc.yaml`
+and the plan `isimip3b_v2_plan.json`) are compared with the `cutout_bbox` of the ISIMIP files service over the same box, one job at a time.
+The catalogue checksum of each global file is first read from the data API and must equal the one of the plan. A cut is deleted only after
+an equal comparison is written to the report; a divergent or unreadable one is kept in `_verification/2015soc_dis_future/`. The report is
+resumable: products already EQUAL are skipped. A cut has no catalogue checksum, so its identity rests on the service and the source checksum.
+
 Usage (repository root, `.venv`):
     python scripts/data/verify_2015soc_values.py --config config/climate_acquisition_2015soc.yaml --plan   (default; no network, no write)
     python scripts/data/verify_2015soc_values.py --config config/climate_acquisition_2015soc.yaml --run
+    python scripts/data/verify_2015soc_values.py --config config/climate_acquisition_2015soc.yaml --future --report <csv> [--run]
 """
 
 from __future__ import annotations
@@ -24,7 +31,8 @@ import os
 import shutil
 import sys
 import time
-from datetime import datetime
+import zipfile
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -147,6 +155,155 @@ def groups_of(plan: dict, variable: str = "dis") -> dict[str, dict]:
     return g
 
 
+FUTURE_PLAN, FUTURE_MANIFEST = "isimip3b_v2_plan.json", "isimip3b_v2_manifest.json"
+
+
+def future_items(plan: dict) -> list[dict]:
+    """The 135 future 2015soc `dis` products in a stable order; raises when they are not 135 products of 45 global files."""
+    items = sorted(
+        (
+            i
+            for i in plan["items"]
+            if i["variable"] == "dis" and i["soc"] == "2015soc" and i["scenario"] != "historical"
+        ),
+        key=lambda i: (i["global_path"], i["country"]),
+    )
+    if len(items) != 135 or len({i["global_path"] for i in items}) != 45:
+        raise ValueError(f"expected 135 products of 45 global files, got {len(items)}")
+    return items
+
+
+def _cutout(session, cfg: dict, item: dict, work: Path, timeout_s: int = 1800) -> tuple[Path, str]:
+    """Server cut of the global file over the box of the product; returns the extracted .nc and the job id."""
+    west, east, south, north = item["bbox"]
+    body = {
+        "paths": [item["global_path"]],
+        "operations": [
+            {
+                "operation": "cutout_bbox",
+                "bbox": [west, east, south, north],
+                "compute_mean": False,
+                "output_csv": False,
+            }
+        ],
+    }
+    resp = session.post(cfg["files_api"], json=body, timeout=120)
+    resp.raise_for_status()
+    job = resp.json()
+    url, started = job["job_url"], time.time()
+    while job["status"] in ("queued", "started"):
+        if time.time() - started > timeout_s:
+            raise TimeoutError(f"cut-out job not finished: {url}")
+        time.sleep(10)
+        got = session.get(url, timeout=60)
+        got.raise_for_status()
+        job = got.json()
+    if job["status"] != "finished":
+        raise RuntimeError(f"cut-out job {job['status']}: {url}")
+    zpath = work / "cut.zip"
+    with session.get(job["file_url"], stream=True, timeout=300) as got, open(zpath, "wb") as f:
+        got.raise_for_status()
+        f.writelines(got.iter_content(1 << 20))
+    with zipfile.ZipFile(zpath) as z:
+        members = [m for m in z.namelist() if m.endswith(".nc")]
+        if len(members) != 1 or z.testzip():
+            raise RuntimeError(f"bad cut-out zip: {members}")
+        z.extract(members[0], work)
+    zpath.unlink()
+    return work / members[0], url.rsplit("/", 1)[-1]
+
+
+def _catalogue_checksum(session, cfg: dict, path: str) -> str | None:
+    got = session.get(f"{cfg['data_api']}/files", params={"path": path}, timeout=120)
+    got.raise_for_status()
+    found = [r for r in got.json()["results"] if r["path"] == path]
+    return found[0]["checksum"] if len(found) == 1 else None
+
+
+def run_future(cfg: dict, data: Path, report: Path, run: bool) -> int:
+    from geofrea.climate_acquisition.__main__ import _session
+
+    root = data / "raw" / "isimip3b"
+    plan = json.loads((root / FUTURE_PLAN).read_text(encoding="utf-8"))
+    manifest = json.loads((root / FUTURE_MANIFEST).read_text(encoding="utf-8"))["entries"]
+    items = future_items(plan)
+    rows = []
+    if report.is_file():
+        with open(report, encoding="utf-8", newline="") as f:
+            rows = [r for r in csv.DictReader(f) if r["result"] == "EQUAL"]
+    done = {r["product"] for r in rows}
+    todo = [i for i in items if i["rel_path"] not in done]
+    print(json.dumps({"products": len(items), "already_equal": len(done), "todo": len(todo)}))
+    if not run:
+        print("--plan: nothing downloaded, nothing written")
+        return 0
+    work = data / "_verification" / "2015soc_dis_future"
+    work.mkdir(parents=True, exist_ok=True)
+    session, checksums, failed = _session(), {}, 0
+    for n, it in enumerate(todo, 1):
+        if shutil.disk_usage(data).free < 50e9:
+            print("stop: less than 50 GB free", file=sys.stderr)
+            return 2
+        lp = root / it["rel_path"]
+        row = {
+            "product": it["rel_path"],
+            "ghm": it["ghm"],
+            "gcm": it["gcm"],
+            "scenario": it["scenario"],
+            "country": it["country"],
+            "global_path": it["global_path"],
+            "plan_sha512_global": it["global_checksum"],
+            "catalogue_sha512_global": "",
+            "method": "isimip_cutout_bbox",
+            "job_id": "",
+            "cut_sha256": "",
+            "local_sha256": _sha256(lp),
+            "local_sha256_manifest": manifest[it["rel_path"]]["sha256"],
+            "n_time": "",
+            "n_cells": "",
+            "n_values": "",
+            "n_mismatch": "",
+            "max_abs_diff": "",
+            "compared_utc": "",
+            "result": "",
+        }
+        cut = None
+        try:
+            path = it["global_path"]
+            if path not in checksums:
+                checksums[path] = _catalogue_checksum(session, cfg, path)
+            row["catalogue_sha512_global"] = checksums[path]
+            if checksums[path] != it["global_checksum"]:
+                raise RuntimeError("catalogue checksum differs from the plan (another file version)")
+            cut, row["job_id"] = _cutout(session, cfg, it, work)
+            row["cut_sha256"] = _sha256(cut)
+            res = compare(cut, lp)
+            import xarray as xr
+
+            with xr.open_dataset(cut, decode_times=False) as c, xr.open_dataset(lp, decode_times=False) as loc:
+                if c["dis"].shape != loc["dis"].shape:
+                    res["problems"].append(f"shape {c['dis'].shape} != {loc['dis'].shape}")
+            for key in ("n_time", "n_cells", "n_values", "n_mismatch", "max_abs_diff"):
+                row[key] = res[key]
+            row["result"] = "EQUAL" if not res["problems"] else "DIVERGENT: " + "; ".join(res["problems"])
+            if row["local_sha256"] != row["local_sha256_manifest"]:
+                row["result"] += " | local sha256 differs from the manifest"
+        except Exception as exc:  # noqa: BLE001 - one product that cannot be compared is reported, the others go on
+            row["result"] = f"NOT_COMPARED: {type(exc).__name__}: {exc}"
+        row["compared_utc"] = datetime.now(UTC).isoformat(timespec="seconds")
+        rows.append(row)
+        with open(report, "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(row), lineterminator="\n")
+            w.writeheader()
+            w.writerows(sorted(rows, key=lambda r: r["product"]))
+        if row["result"] == "EQUAL":
+            cut.unlink()
+        else:
+            failed += 1
+        print(f"{n}/{len(todo)} {row['country']} {row['ghm']} {row['gcm']} {row['scenario']} {row['result'][:200]}", flush=True)
+    return 1 if failed else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     from geofrea.climate_acquisition.config import load_config
     from geofrea.climate_acquisition.global_source import (
@@ -162,6 +319,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--config", type=Path, required=True)
     ap.add_argument("--data-dir")
     ap.add_argument("--limit-sources", type=int)
+    ap.add_argument("--future", action="store_true")
+    ap.add_argument("--report", type=Path, help="report CSV of --future (resumable)")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--plan", action="store_true")
     mode.add_argument("--run", action="store_true")
@@ -169,6 +328,10 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = load_config(args.config)
     data = Path(args.data_dir or os.environ["GEOFREA_DATA_DIR"])
+    if args.future:
+        if args.report is None:
+            ap.error("--future needs --report")
+        return run_future(cfg, data, args.report, args.run)
     root = data / "raw" / "isimip3b"
     plan = json.loads((root / cfg["plan_file"]).read_text(encoding="utf-8"))
     manifest = Manifest(root / cfg["manifest_file"], root)

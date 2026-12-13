@@ -32,4 +32,4 @@ Global sha256 (first 12 hex) per source: h08: 9e086abdf9bb, e265b7350a66, dbc734
 
 ## Remaining limits
 
-`qtot` not verified by value; the 180 future files were not compared here (their equivalence rests on the earlier ssp126 proof and the manifest hashes).
+`qtot` not verified by value; the 180 future files were not compared here; the 135 future `dis` files are compared in `future_value_verification.md`.
