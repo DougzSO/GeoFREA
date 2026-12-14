@@ -42,4 +42,4 @@ jobs:
         run: python scripts/maintenance/lint_docs.py
 
       - name: Unit tests
-        run: pytest tests/unit -m "not slow" -n 3 -p no:cacheprovider -q
+        run: pytest tests/unit -m "not slow" -n 3 -p no:cacheprovider -q --durations=50 --durations-min=1
