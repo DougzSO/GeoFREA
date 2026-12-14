@@ -1,7 +1,9 @@
 """Print the digests of the pre-registered subset of the configuration and the text of the message of the tag `prereg-v2` (METHODOLOGY M-F7-13).
 
 Read-only: it creates no tag, writes no file and changes nothing. The tag is created once by the author, on the commit that fills the subset, with the text
-this script prints. It also checks that the records of the climate inputs on disk are the pinned ones (needs `GEOFREA_DATA_DIR` or `--records-dir`; exit 1 otherwise):
+this script prints. Before any digest it reads every pinned input of the countries and compares its SHA-256, with no metadata cache and no option to skip it
+(M-F4-09): the computational and validation entries of `config/raw_inputs/` and the climate files F4 consumes. It needs `GEOFREA_DATA_DIR` and takes several
+minutes per country; exit 1 on any difference, and nothing is printed:
 
     python scripts/maintenance/preregistration_digest.py                    # the registered countries (those that are not synthetic)
     python scripts/maintenance/preregistration_digest.py --countries PRT IND BRA
@@ -19,8 +21,23 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 
+from geofrea.core import input_integrity
+from geofrea.core import paths as core_paths
 from geofrea.core import preregistration as prereg
 from geofrea.core.config_fingerprint import CONFIG_FILES, DiskConfigSource
+
+
+def verify_data(countries: list[str]) -> None:
+    """Read every pinned input of `countries` and the climate files F4 consumes; raise on the first country that differs."""
+    from geofrea.climate_forcing_v2 import pipeline as v2
+    from geofrea.hydrology_forcing.pipeline import verify_hydrology_inputs
+
+    verifier = input_integrity.shared_verifier(core_paths.data_root(), "full")
+    for iso in countries:
+        report = verifier.verify(iso)
+        manifest, root, cfg = v2.acquisition_manifest()
+        climate = v2.verify_forcing_inputs(iso, cfg, manifest, root) + v2.verify_hazard_context_inputs(iso) + len(verify_hydrology_inputs(iso))
+        print(f"verified {iso}: {report}; {climate} climate files", file=sys.stderr)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -39,6 +56,11 @@ def main(argv: list[str] | None = None) -> int:
             prereg.check_input_records(iso, source, args.records_dir)
     except (prereg.PreregistrationError, KeyError, OSError) as exc:
         print(f"climate input records: {exc}")
+        return 1
+    try:
+        verify_data(countries)
+    except Exception as exc:  # noqa: BLE001 - any integrity error refuses the digest
+        print(f"input verification failed, no digest: {exc}")
         return 1
     if args.check:
         conflict = prereg.tag_conflict(countries, source, args.repo)

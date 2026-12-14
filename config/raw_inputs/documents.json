@@ -1,0 +1,1885 @@
+{
+ "schema_version": "1.0",
+ "scope": "documents",
+ "sources": {
+  "acer": {
+   "institution": "ACER (EU)",
+   "identification": "Unit Investment Cost indicators report",
+   "version": "2023",
+   "version_date": "2023",
+   "url": "https://www.acer.europa.eu/Reports/UIC_report_2023.pdf",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  },
+  "aneel_bpr": {
+   "institution": "ANEEL",
+   "identification": "Banco de Precos de Referencia, substation and line datasets (CSV)",
+   "version": "accessed 2026-11-02",
+   "version_date": "2026-11-02",
+   "url": "https://dadosabertos.aneel.gov.br/dataset/bpr-banco-de-precos-de-referencia-subestacao",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  },
+  "aneel_rea": {
+   "institution": "ANEEL",
+   "identification": "Resolucoes autorizativas (rea*ti.pdf)",
+   "version": "[NV]",
+   "version_date": "[NV]",
+   "url": "[NV]",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  },
+  "dnit": {
+   "institution": "DNIT",
+   "identification": "Custo Medio Gerencial, base SICRO 2",
+   "version": "2016-01",
+   "version_date": "2016-01",
+   "url": "https://www.gov.br/dnit/pt-br/assuntos/planejamento-e-pesquisa/custos-referenciais/custo-medio-gerencial/ANEXOIXCUSTOMDIOGERENCIALJANEIRO2016N10.pdf",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  },
+  "epe_r1": {
+   "institution": "[NV] (EPE planning reports, by folder name)",
+   "identification": "R1 reports and extracted text",
+   "version": "[NV]",
+   "version_date": "[NV]",
+   "url": "[NV]",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  },
+  "ind_costs": {
+   "institution": "CTUIL (India)",
+   "identification": "Indicative Capital Cost of Dedicated Transmission Systems",
+   "version": "December 2025 (file stamp)",
+   "version_date": "2025-12",
+   "url": "https://www.ctuil.in/uploads/assets/176633158052Indicative Capital Cost.docx",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  },
+  "pv_degradation": {
+   "institution": "DuraMAT",
+   "identification": "public PV fleet degradation results",
+   "version": "2022-02-02",
+   "version_date": "2022-02-02",
+   "url": "[NV]",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  },
+  "solar_basis": {
+   "institution": "several (see each entry)",
+   "identification": "sources of the solar capacity basis",
+   "version": "accessed 2026-11-16",
+   "version_date": "2026-11-16",
+   "url": "[NV]",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  },
+  "vth": {
+   "institution": "[NV] (CERC and others, by file name)",
+   "identification": "regulatory and tariff documents",
+   "version": "[NV]",
+   "version_date": "[NV]",
+   "url": "[NV]",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  }
+ },
+ "entries": [
+  {
+   "path": "external/acer/UIC_report_2023.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 2160172,
+   "sha256": "03f1f4041bd2eb6b0559cef12f39fe3c1527831e1aa09f285faaffd399920922",
+   "source": "acer",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-amortecedor-condutor-1.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 5387,
+   "sha256": "8c8196acb895ec6f781232aabc1b2664a1b978b2f371f8c02bcab2cd4e3a071b",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-amortecedor-condutor-2.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 65210,
+   "sha256": "355aa04cb8bedb51a3e645ee2e23f625ba2180dfc222d1f07efa3d4971e4ef8a",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-amortecedor-condutor-3.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 1258,
+   "sha256": "60ab4c3d502124228bcc025ca3602e3b58527adbfa51684d9b29e271744e6c7f",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-amortecedor-pr-convencional-1.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 3186,
+   "sha256": "68deb1331f7d6727e9e48c85bc770f5d5b8fcd11340fbc920fe07903eb79f14c",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-amortecedor-pr-convencional-2.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 3942,
+   "sha256": "0ef84a600165681b6c4680a0196157362393c94ee907b8f4550bd55245fccc2f",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-cabo-condutor.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 66797,
+   "sha256": "905dceea17a8721658c06caf8e2f1fc5ad0ac2c15f39155cffbed5a8d2b6841b",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-cabo-pr-convencional.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 12597,
+   "sha256": "ff69bd1e2a97dde5567425cd40804152f5de12ad42a0444f2bbb0e60eb2568af",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-cabo-pr-optico.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 600,
+   "sha256": "080b2279a43b61bfda86f22b8c06e32d3f0e9a722e5ed470827374b2a27f6853",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-cabos-estruturais.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 611,
+   "sha256": "bd644651e0a0a31bce93ea1b52fdaff899702c46cb46f84f046fea2ec8c7ccb8",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-concretagem.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 4206,
+   "sha256": "36587bf5ba8711ff5bd28f8488ae17aa93f6a17ff03d3f136291f38a6796e710",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-conjunto-ancoragem-cabo-condutor.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 9645,
+   "sha256": "bd3f26215fd42568a138cdd07d07aad9358fc378075bff2ceeabf777dfc3cc25",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-conjunto-ancoragem-pr-convencional.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 5159,
+   "sha256": "14f407c6420bd7ef2d76733fc55d1b671d4ca5d4a42e33559d39bfab46efac67",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-conjunto-jumper-condutor.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 9487,
+   "sha256": "5b8014386f543205638f2f8a149229dd6343a038593edf801203253092f4886d",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-conjunto-suspensao-cabo-condutor.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 9789,
+   "sha256": "22df2ae2c3a76cc652e22c87c68a8b3ea95630d1f6dc1b239f38817be7e0b9d5",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-conjunto-suspensao-pr-convencional.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 5255,
+   "sha256": "6aabb3c4f15ad817899b04cbf292702e8dd42a5115ed5436efffbebce32c16cb",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-escavacao.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 9441,
+   "sha256": "9c3aa716ed67994861000f66953970f96968e464ecbf953681d22dccf60346f0",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-estaiamento.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 3077,
+   "sha256": "6721513d3268f3f464b5fe5f37a5916d48041ad1ff095fbc7faf33ecf1bcd6be",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-estrutura-aco.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 48501,
+   "sha256": "7e900f81872b88d33ffa498b0f56003302408ecde8c4e34fdb259d8e2875b8ea",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-estrutura-concreto.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 562,
+   "sha256": "a96c3538128ee0d28444831bc0c5c1d78a7b5594939d3314ddb37ce3dbfb5c98",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-fundacao-grelha.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 4699,
+   "sha256": "b1ff2fa45dc3cc8bb60d6d398dc182f77c1bb4f282588ab4ee0eb6bba3d5921f",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-hastes-tirantes.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 7784,
+   "sha256": "afd06f200e383e8da43e180c447e7eceb2a75286debf390c267e501b92deebf2",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-isoladores.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 5996,
+   "sha256": "e9e60b5544994739e742e664224e4ca4d5467c2909261e855154cc245ccb2837",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-item-infraestrutura-geral.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 293292,
+   "sha256": "8947fbb5a52c618f0333a2be583c27a8e12c49f1488d75c6b60a6d1072a3bf2d",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-item-infraestrutura-manobra.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 39697,
+   "sha256": "bf4950f9928952d7eb8bbed930e14c91302ceb0aa3075a883e4ce1bd3bce58d8",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-item-modulo-equipamento.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 152240,
+   "sha256": "b86c348a38af6ffa4fb76674d219733fcd153b3b784483c5a7d512024e8b35c0",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-item-modulo-manobra.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 1624165,
+   "sha256": "bd6a8afa58f9be981ebef8a6240413a024d681c2e8f98a6db58c541d6e8b2df4",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-itens-diversos.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 505,
+   "sha256": "3ba008eb626d4fef2e431d3d290e93ffc34a4f7de0ff322c80df64a3663b4b5e",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-limpeza-faixa.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 10101,
+   "sha256": "75f758467ca736f324cdb50e54c97f91d47f7d6c47ad9a2b7a103aedd30a3326",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/banco-preco-referencia-terrenos-servidoes.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 10291,
+   "sha256": "73cb972062d71536a3cb705a81d24e5241564930485c16f6729acc1dfe7c2caf",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/bpr-banco-de-precos-de-referencia-linha-de-transmissao.html",
+   "root": "data",
+   "class": "document",
+   "bytes": 105311,
+   "sha256": "47d2f69572c65afb9823887c2bf18c91f4a3c9e41db431c059a450879680edb6",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/bpr-banco-de-precos-de-referencia-subestacao.html",
+   "root": "data",
+   "class": "document",
+   "bytes": 31894,
+   "sha256": "950dce883c9f48b76cbf03dafa0c9cfd5fa32f04a70573aac58bb742129fc9eb",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/dm-bpr-banco-de-precos-de-referencia-item-infraestrutura-manobra.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 165039,
+   "sha256": "e57ddcd4aec293aa94865ee2422a6269d99bdd0e12556b32d7955a76411af812",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/dm-bpr-banco-de-precos-de-referencia-item-modulo-manobra.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 168072,
+   "sha256": "4a03643a1d9b3b0bff15717e06dddb93b68f1347de6870ee4d83ca7f3d674cf5",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/el138_modules.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 395,
+   "sha256": "3d0f3dae5731f9996321a5e0c7e2c599752845fa2945665f8bbb69ad8f0de892",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_bpr/urls.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 10807,
+   "sha256": "1fb59efe2f6393d2d747c7cfafda0d8ae6b0967f647841eb38e592d3c8b71f67",
+   "source": "aneel_bpr",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_rea/rea202211737ti.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 5447,
+   "sha256": "c8f5a0ca770bf796a200248310eae5bef55b19b99478d5e98d36e8accfc1879a",
+   "source": "aneel_rea",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_rea/rea202212491ti.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 5447,
+   "sha256": "2c022c788a1cca5c10fb34a693248951f5cc72d47ddceb976449ac9ac502b996",
+   "source": "aneel_rea",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_rea/rea202313828ti.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 5447,
+   "sha256": "890922ca9c73e496f0979db2cc00024ae731b5b2972946cf81aaf4e99c31520d",
+   "source": "aneel_rea",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/aneel_rea/rea202314524ti.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 5447,
+   "sha256": "fe80846ea2664d27aaa93bf78b03f3ec98dfe868651fed63d4dda902d23d50dc",
+   "source": "aneel_rea",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/dnit/cmg_2016-01.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 132036,
+   "sha256": "2717346edf630ac127062676f90ff336a768912676e57e0134c0a52202951acd",
+   "source": "dnit",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/cuiaba2019.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 257709,
+   "sha256": "0fdde3b23585be4fd17b79da893468ae2055299840111ccd6a9cb813df72c536",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/cuiaba2019.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 7146666,
+   "sha256": "bf9a9e9c733703355d82133914e80def78d7eca1cab5336f07ae903a6836040f",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/dit_sp_2024.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 284689,
+   "sha256": "a1f48168da211faa157119d6032692ae4c97c9744e1b88ef10afe1395249adc3",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/dit_sp_2024.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 7766180,
+   "sha256": "7254fb8814868317cce7f55973c7dafe35bed3bf5e567f6083acbc2410cd74d6",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/goias2025.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 76269,
+   "sha256": "f3db1484dff404bce56655fcf8c89b6c180944dd5f6bdfb8eab04901a9c0c7a0",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/goias2025.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 3230225,
+   "sha256": "fbb537dbd224c7e027ab3ab30b45534a9d12e1c919e75803d90845cc3fbe54ee",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/guarulhos2021.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 219985,
+   "sha256": "4fd5ae96ba041742c0904396c0797564b00e711f51ad55c564a5a76358a02c78",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/guarulhos2021.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 4300897,
+   "sha256": "49ae8ba26e6496191d1347c9c473a7ffd796a584ff85244ed0805233f5dadf0e",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/jau2022.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 136392,
+   "sha256": "b32a1db92b1698aec29c7ddb01e43e4efbab183c73c055fe698c57238872ac3e",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/jau2022.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 4288409,
+   "sha256": "fb48e52c0cc273be0b43635efb92cfbc8bffa0aae6d4a9deb92b6e7d8c547304",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/niteroi2019.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 279530,
+   "sha256": "82abf7be8a95b5b2597fd9256e28aa818160e5a3fee67b89da708c1120fb5020",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/niteroi2019.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 17978517,
+   "sha256": "bae66312f8d5434a0f3732b368cb07815adfa628f30038c176fbf42c91f5fc51",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/novoprogresso2018.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 459027,
+   "sha256": "b1edf62025dcaf4047e22ff635cf2e94a3e71dff388ff5e84f7494178fdb5d0c",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/novoprogresso2018.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 19365657,
+   "sha256": "3c89c48864a21ecd7d0c952721ce644973dc9f06e0a990de73eec472da0ad807",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/re043_2023.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 124310,
+   "sha256": "f951fad12e44b343854d6d3510d41e9a5b7452c57681f5adcf29cebf0f39afd2",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/re043_2023.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 3295043,
+   "sha256": "5abca148e1489728bf8bac5074d84f57178420f957ff8b660b0126097fd42caf",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/rmpoa2019.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 933656,
+   "sha256": "61250848f97251be5f163ae843e5f5eed11ad2ae5322768f207ccd59e6346340",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/rmpoa2019.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 13811548,
+   "sha256": "987daad7c8e5672b7c4d37a7b3a30aa6a41139f9ff6edfecae886e622c964d09",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/spcentral2024.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 212930,
+   "sha256": "bf6de559527fc2946135f3889e3835ccff12cd1a3e51b009729eb3e093d85280",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/spcentral2024.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 10191418,
+   "sha256": "9d7eea917d390436cc403831d99d6819a6d9f5c7fa654d500720c0508dd23362",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/tresmarias2022.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 84365,
+   "sha256": "4c097854c2a4ba243c907afd0be3e25966475a0bb437a7768f320487c41f830e",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/epe_r1/tresmarias2022.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 6778563,
+   "sha256": "41427c23d596e40f99f58b4936a2fb2d4e81b0a51ecf970c892c9e4c2c05217c",
+   "source": "epe_r1",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/ind_costs/ctuil_indicative_capital_cost.docx",
+   "root": "data",
+   "class": "document",
+   "bytes": 43772,
+   "sha256": "1779b0e7d216c84b4d48eb7153890a2acba7b401e7158718f0e29f083a750db6",
+   "source": "ind_costs",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/ind_costs/ctuil_indicative_capital_cost.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 3170,
+   "sha256": "80b5c57ab84ced61f813076f49a05db17ba6f573fe7aa114d609c6952db70549",
+   "source": "ind_costs",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/pv_degradation/Fleet_results_public_2022_02_02.csv",
+   "root": "data",
+   "class": "document",
+   "bytes": 314352,
+   "sha256": "517aad30af4cbe7bd95c0222fc8787e11c2ed188c9481ac3bf69f94eab65c1f3",
+   "source": "pv_degradation",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/solar_basis/cerc_order_517_mp_2024.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 456989,
+   "sha256": "6597405d63ba7b9668369e1c1dbbf00ad111a24cafe116e5a1b7f0752dbe1627",
+   "source": "solar_basis",
+   "baseline": "historical",
+   "validation_status": "url_record_matches",
+   "title": "Order in Petition No. 517/MP/2024 (CERC)",
+   "url": "https://cercind.gov.in/2026/orders/517-MP-2024.pdf",
+   "accessed": "2026-11-16"
+  },
+  {
+   "path": "external/solar_basis/extracts.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 54013,
+   "sha256": "0f707959ffd315130461887fc5e00ac5cc5c01e244d0c7ceefdcd9e1bbde4591",
+   "source": "solar_basis",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/solar_basis/irena2025/extracts_2025.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 5827,
+   "sha256": "da61906b23998ff25f19f5d7a5a2ed056ad481ea4dc85b7c6ad25aa374b47e69",
+   "source": "solar_basis",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/solar_basis/irena2025/irena_rpgc_2025_executive_summary.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 2737306,
+   "sha256": "2046b4146b69197a6d62f769a50fd76b87c31f558fbc8b8c4f621339e8b46905",
+   "source": "solar_basis",
+   "baseline": "historical",
+   "validation_status": "url_record_matches",
+   "title": "Renewable Power Generation Costs in 2025: Executive Summary (IRENA)",
+   "url": "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Jul/IRENA_TEC_RPGC_2025_Executive_summary_2026.pdf",
+   "accessed": "2026-11-16"
+  },
+  {
+   "path": "external/solar_basis/irena2025/irena_rpgc_2025_full.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 73385028,
+   "sha256": "38c8c70b848187c89d64b8817f0ebe831a9587c00257c1cc93195f22833a0eab",
+   "source": "solar_basis",
+   "baseline": "historical",
+   "validation_status": "url_record_matches",
+   "title": "Renewable Power Generation Costs in 2025 (IRENA, full report)",
+   "url": "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Jul/IRENA_TEC_RPGC_in_2025_2026.pdf",
+   "accessed": "2026-11-16"
+  },
+  {
+   "path": "external/solar_basis/irena2025/manifest.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 2007,
+   "sha256": "ebb834ef58e79f22950ea99b3dec2409a9f7e0ae264bad8f227c38269b482af3",
+   "source": "solar_basis",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/solar_basis/irena_rpgc_2024.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 51516161,
+   "sha256": "ffe8ce4bde29616f3edf9ef1a86dbb6ae2d5381a0ecb9bb1f71bb20204b6bada",
+   "source": "solar_basis",
+   "baseline": "historical",
+   "validation_status": "url_record_matches",
+   "title": "Renewable Power Generation Costs in 2024 (IRENA)",
+   "url": "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2025/Jul/IRENA_TEC_RPGC_in_2024_2025.pdf",
+   "accessed": "2026-11-16"
+  },
+  {
+   "path": "external/solar_basis/manifest.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 5501,
+   "sha256": "5e14f7f6df5cba31f27b734e27b435687a153e1aa98dd55d00a8ee0e2c59fdb3",
+   "source": "solar_basis",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/solar_basis/mnre_re_statistics_2024_25.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 3645198,
+   "sha256": "02180d30c8f4a6e78731af06319a78b04007b5dfbab29cdb80ce19062233a96d",
+   "source": "solar_basis",
+   "baseline": "historical",
+   "validation_status": "url_record_matches",
+   "title": "Renewable Energy Statistics 2024-25 (MNRE)",
+   "url": "https://cdnbbsr.s3waas.gov.in/s3716e1b8c6cd17b771da77391355749f3/uploads/2025/11/20251106791170361.pdf",
+   "accessed": "2026-11-16"
+  },
+  {
+   "path": "external/solar_basis/ons_rt_dgl_0189_2025.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 3083302,
+   "sha256": "97111f4024da02af3ba6156adc8846588ea93bee1a0a09314668a756fef96b79",
+   "source": "solar_basis",
+   "baseline": "historical",
+   "validation_status": "url_record_matches",
+   "title": "Diagnóstico e Perspectiva da Evolução dos Cortes de Geração no Brasil (ONS, RT DGL 0189/2025)",
+   "url": "https://www.ons.org.br/AcervoDigitalDocumentosEPublicacoes/RT%20DGL-ONS%200189-2025%20-%20GT%20Curtailment%20rev1.pdf",
+   "accessed": "2026-11-16"
+  },
+  {
+   "path": "external/solar_basis/q161/abeeolica_boletim_anual_2025.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 12112111,
+   "sha256": "946c0394114249698f4dc55ffb789539537806b6127434651824b71fac8c1c58",
+   "source": "solar_basis",
+   "baseline": "historical",
+   "validation_status": "url_record_matches",
+   "title": "Boletim Anual de Geração Eólica 2025 (ABEEólica)",
+   "url": "https://abeeolica.org.br/wp-content/uploads/2025/05/424_ABEEOLICA_BOLETIM-ANUAL-2025_PT_Final-Aprovado.pdf",
+   "accessed": "2026-11-17"
+  },
+  {
+   "path": "external/solar_basis/q161/epe_nt_dee_re_004_2019.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 1045071,
+   "sha256": "0cb81cbbb55866b2699ffe1bb767f524b3a517582e3d562b6202e573fd428758",
+   "source": "solar_basis",
+   "baseline": "historical",
+   "validation_status": "url_record_matches",
+   "title": "Nota Técnica EPE-DEE-RE-004/2019-r0 (EPE), annexed to NT 94/2018/DPE/SPE (MME)",
+   "url": "https://www.gov.br/mme/pt-br/arquivos/nota-t-cnica-epe-dee-re-004-2019-r0.pdf",
+   "accessed": "2026-11-17"
+  },
+  {
+   "path": "external/solar_basis/q161/manifest.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 2893,
+   "sha256": "5a2f9b9449d3018f4694631fa6571cb6535f6cd8a3731c6f513635d235ce05cb",
+   "source": "solar_basis",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/solar_basis/ren_dados_tecnicos_2024.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 1035468,
+   "sha256": "9f4184f713d7455198e43bf22f0c48da343116e9c040b267c97f4e8f7fd579db",
+   "source": "solar_basis",
+   "baseline": "historical",
+   "validation_status": "url_record_matches",
+   "title": "Dados Técnicos 2024: Sistema Elétrico Nacional (REN)",
+   "url": "https://datahub.ren.pt/media/vizdjf5o/dados-t%C3%A9cnicos-2024.pdf",
+   "accessed": "2026-11-16"
+  },
+  {
+   "path": "external/vth/cerc_gna_2022.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 595889,
+   "sha256": "e8365a8ce180080bcd114fb4dddf00bfade266e25c3e6add553f05d9e14cc4ae",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/cerc_gna_2022_pages.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 36280,
+   "sha256": "f1a6ab504575ac430e946228ebbda605a94a4fce76910f05d20d579504bc937d",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/cerc_gna_principal_2022.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 18205743,
+   "sha256": "d74731439dddfb2d9b9addd85dae5c24d2f2d8417dcf7a1e1a5bef7e3afc9fba",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/cerc_gna_principal_pages.json",
+   "root": "data",
+   "class": "document",
+   "bytes": 431,
+   "sha256": "f1d27ff3866796c5da57cdeeebd84f36bf616296f353388e81a32cf8825e0e58",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg01_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 415557,
+   "sha256": "ba630bdcda8b387366ef2f3c3804c1758e989ba4b30c9cf2ae91edb84e3f394c",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg01_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2676,
+   "sha256": "ad73d3b5207b41d4f42bd4ad7296fdf263e2c1199cce4f0cec3d663d20917723",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg02_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 531387,
+   "sha256": "915bc8bda4dee2747642469130f2368fa119c3a4f8b860ebd9b37635e63601bc",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg02_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 3274,
+   "sha256": "883304deb4d3d222ad00b5c6e8beb94c167097e151f423397be89cf40c01484f",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg03_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 420817,
+   "sha256": "cda80ce7ee70ad1098f7c2796143c62026b8dc5235cd9ac7f52f8fdb8b74e475",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg03_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 3423,
+   "sha256": "1f9aadab8fb9fd639ecd086fce2e40d23c7a912728b99c176598a9624a24ef09",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg04_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 444403,
+   "sha256": "64660790f5ae661dd6fd9850571c0c0289b1e735c7ea4ebb3d5befd1d2d382f3",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg04_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2559,
+   "sha256": "9659050119de8f6f4732bbd269266ed398855f2df55abe7986d452a7f554f052",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg05_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 334441,
+   "sha256": "3f25b14c7208533d72bbbcffd3d32693453ae8487215a0ddbfcdcda1c50abdd4",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg05_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2862,
+   "sha256": "d8c28091e8e3bbccd64d16c133705eedcfdfd7b9d21706f3f85bf9b263ee7dec",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg06_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 402686,
+   "sha256": "664c6eccebd12b837807d791d3ffc1aac0cbc0e6be834bd20dd59c2bba551c38",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg06_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2828,
+   "sha256": "29576dfff419ae33080ce3692485d474e068ca5c077b6b5c133c945737d69cf8",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg07_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 342343,
+   "sha256": "873c48c7b46d17466203794f0108ca868c74ddc32d8ed3c9e79e1d585b52022b",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg07_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2805,
+   "sha256": "c755a0ab2c415fc7153022a3b31613de5425c5530706cd7d76f11422a4510eeb",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg08_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 429506,
+   "sha256": "9dfc0d74db7b069f935b2d0163f90d6109eb0a2b389cd84c2c267a05fb0bc675",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg08_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2885,
+   "sha256": "4a60d75b7b68113909c12a63bb258a4e9968611eb0c13172d71a419a67b7a9e0",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg09_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 433968,
+   "sha256": "697d4070e2bdb3836fdb5ef90d71ef683e33d6d75ba6ad196cf1fd8ae1903cad",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg09_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 3079,
+   "sha256": "aa63b20b362eaf53e423e1189e65e3e1e72a6a2e231dbc8513e821e20636c879",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg10_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 385379,
+   "sha256": "3b0268c529ca8eb2da071aa52850dc27009c0f00609e5ef6e4cefff4bd40839d",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg10_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2385,
+   "sha256": "b6b363e6cb04526e46c3035c0c5db517e5f9e774439c341c2a07dfb95b710819",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg11_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 428677,
+   "sha256": "250861bfdadcfae3879639f12858e318814d7d03ce50151ff0f9da227cefea3a",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg11_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2954,
+   "sha256": "dadfbe0af7af9b4861706d59fe16e3f386df46ea6f1cbcee82c1a48e54c8eff9",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg12_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 480911,
+   "sha256": "4656334af3705d32084a038220bcd2461c2105e45d8e6c3be8d9b0cd5138a8a6",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg12_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 3045,
+   "sha256": "6ab4c347931b55d89845b57910798d4e9a24623d58d437a6fc04bce956b53d4c",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg13_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 533055,
+   "sha256": "8cdc5ff9c8c0a7a81125897bcfd88003d6850dff46baf314d98488e442511209",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg13_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 3005,
+   "sha256": "02aac9d94a77bc80bfd2642d03de1235be474faed032c74424443db218193886",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg14_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 536018,
+   "sha256": "8851c1d6cdb280f13769bef2f425d5c963e58a9e9de1c8cd9b3fdae3fa035e65",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg14_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2948,
+   "sha256": "e7e798a557071e7df307a664a11f083afd51bb916ea26f50e0318ec6215ecfb0",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg15_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 420899,
+   "sha256": "80b2b68e690a3bfee3072622dc0f5a297f7eb50dd06d737b8ec27eedbb5b0d04",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg15_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2664,
+   "sha256": "b920b5ee1fbe4c963207dae0a42562715ab913b849c31f02791ddbffd6469a4f",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg16_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 460166,
+   "sha256": "5514ca5b7a6dce837ee579144ec11110772d8527f923aab53e3318f6b1b162cd",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg16_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2769,
+   "sha256": "37eeb86af8ef1f3bb17e70f0aba3e953e2488fa54681f1ce33b114d8995675ce",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg17_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 466799,
+   "sha256": "2497ae88813bb093500253a5602333bd44533df58682f72501d5623ae0d40db8",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg17_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2957,
+   "sha256": "05709f389bf3691d8013a652dbff44502ed205b63386da047ad9d11638217da3",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg18_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 497396,
+   "sha256": "ea829f4ab2b11f989d6f78414d3e4905b6f552b46fca87b0e60d919c49eac5b4",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg18_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2845,
+   "sha256": "080c3fc4db122ae5778e1c3cbd899a8154312cc6e4a97ecc21a5c21583d9c3ad",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg19_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 419479,
+   "sha256": "8e12f0f0467640253580f48c4bcb99c4d6598d693a37480a8cd35f610e9d8967",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg19_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2830,
+   "sha256": "685eee67a8e246dcd5d248922b9ead8f2403051518823a156e2a093cf9224bae",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg20_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 461309,
+   "sha256": "ecf0aa608106c785b926cfed2577eb8c0f3e80a1ca692b52d5a5f85cbd6526d7",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg20_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2631,
+   "sha256": "cba585b0f9b5858fef5bde64c1b30c91fc908da4d993d5996c8186768a53d208",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg21_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 443928,
+   "sha256": "d6f2509b52abc9dc8a82735746b70c62b169bd2af91e1f287c5bc74ed1881e26",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg21_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2959,
+   "sha256": "3be45558a6f5b1e23c1066957c0b6721d875b18243265153c5fe80932016981d",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg22_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 434349,
+   "sha256": "7cbd1f59ece3c2cd95d35b148d0b4d4aa4a79004036896c786102430add890dd",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg22_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2505,
+   "sha256": "27728bc084d08efeb3e08fb4b89f31c67d1d542ea825e2ae33e8b3de17abf348",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg23_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 324954,
+   "sha256": "23f3aed5e82c036c8746792b2ab01f5af0c9122ddc29f314727bab9869e00a94",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg23_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2469,
+   "sha256": "aaf873c047d0c8686af3611c0f84e070b7f7c83710b82a33d2026994760fb721",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg24_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 388384,
+   "sha256": "ad49086fc52612755cf75becef4af467d0a50afc092fd845be310a672d85699e",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg24_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2418,
+   "sha256": "134d258b9e78163421c265a3bbfbc2250dd93b9c6739375ff48eb3569b5d0979",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg25_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 456921,
+   "sha256": "77b0cc325821b5d59038dec2a153ff0403b6327e986ab6738a50f956e7f2657e",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg25_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2684,
+   "sha256": "cc242db0bc1a30a0aa5d2584ef1e713ba1664a4425ea9bef314b89609a0a9ee4",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg26_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 430976,
+   "sha256": "3cae5aff172ac450c044be3ede45f3d86abf845c72af3237bcb27ffaafac49fb",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg26_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2705,
+   "sha256": "8f8ee6e7ae963fa34cc24a00aaf26ba010c8327117dd02004c2ed88658d3a5fe",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg27_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 377945,
+   "sha256": "650f7b565ca63bf35f4ed5062a73fac815013af18306f25ce1211490ab105ee2",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg27_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2645,
+   "sha256": "a9e09a191ec0045c1f2a24c1ede83662af258bee30c13a17fa05f2ad3fd3de6f",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg28_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 457525,
+   "sha256": "9912c885315ccc24ed7d846e85379b4cfc42397774bfed528c3e12a4a512b864",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg28_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2894,
+   "sha256": "c092ec765e64ffbb2bab4fc4fd3c05df2fe51fdcaec3bd5c054f072afb30893c",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg29_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 396778,
+   "sha256": "7d9f3826109a5c49b7333f25ca00842a834388e4812f9c0d099c0bd45ec4fd52",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg29_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2972,
+   "sha256": "86dca2c6e7640e4f05319d3a45ca490d0cbc7bb779871c506bf365909ce92436",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg30_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 441416,
+   "sha256": "5c352837f3f53c0cf30935343763b984942dc9752eb1b39b0b874120e2fd3363",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg30_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2577,
+   "sha256": "e8137ff0496348b5b3dc2822f323b66091bf35f2f8ec1533d44eaed70d04e9d8",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg31_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 483757,
+   "sha256": "01073872dcd6c24565e03e16225b85f904cd0f36a6206ea70a016748b7912297",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg31_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2825,
+   "sha256": "9c0efbcef4ec7382bb9bce083de5d791e847ea77fa3b1d5be7b6e02383739735",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg32_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 464615,
+   "sha256": "86f068f208d8b3b4b718f131254c7aee7373786323f483079638f0d0e66bf180",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg32_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 3031,
+   "sha256": "c252cccc8c1141e6ac34bd2b7d17300c14966f4c29d0c76c21547e5922fa6ee1",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg33_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 370636,
+   "sha256": "25fc3709c9c77eb808b0df649b5dd0cdce5d1c623e4baec49c7c784bc085bcc2",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg33_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2704,
+   "sha256": "9777ed4b9cd0553dc805cfce0af4512d87fe724edae94b52128212401279ae74",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg34_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 445385,
+   "sha256": "d48ed48af1ae66f20f5c9edcdacd1504df61d160c12a1fe6ff104dea79cb5184",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg34_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2788,
+   "sha256": "ef1bf48bf84418adc4f9cacd53d0da0d5417aa8d4da6b30a8b1fbb9204547f47",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg35_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 471433,
+   "sha256": "fac35bc75670f75ad0971f5b43045c1737045595e2c0e91e5b64954d035025a4",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg35_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2798,
+   "sha256": "b2393c2ce7e5f84c3f55848e91e7ae0612379d1e34bd36486d613e350eff945d",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg36_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 441838,
+   "sha256": "7cd534e91de5c2d22931211da64712309bc4bc421a3842ee7dfb5d3409552cfc",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg36_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2971,
+   "sha256": "d65021ce4d7d70f0c707daf9966316f83469d4796838357ef11528e2816c0e10",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg37_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 371055,
+   "sha256": "f6e6617544b33bd84f60764985db98b4a19ad9eecb745297c818e24dc029d648",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg37_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2983,
+   "sha256": "57044f070d1db6db23f85c230e00026f8fc3da76cab7d9c11bcd284871becd6d",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg38_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 440590,
+   "sha256": "7eebb07400d98d028da6946a393986400866e74eba236eccdf861e4c6874289c",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg38_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2754,
+   "sha256": "aae97f588c3191f1850bef313b3feb3f99b14ad737b8731db8d153f00a2da6c8",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg39_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 412268,
+   "sha256": "19f3241b3c6a9de3e858640f16f0f13d9d4ef3ddae0255e19856c87f6e6b5528",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg39_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2471,
+   "sha256": "d681e3f6be7502f6f6b442bd138d55c8a59e54fd400484117494feb36b02c609",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg40_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 404177,
+   "sha256": "80330ac3ce4dbe7f52d20ceb4b36d31b3d37d8b023ddcc201dd837d2c8e88fa9",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg40_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2434,
+   "sha256": "55b22abd41deb89653cc2f7542b29b7d74cff0885b56489570df1015477e893a",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg41_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 432643,
+   "sha256": "985d8d9ca6d002b919d9bf0465f8a517de13c29c347838f9cbeb7a75b4375bea",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg41_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 2800,
+   "sha256": "1f7c0724dbd15a70839c69d395ee85bc7562238105eccfc2cecf1e5c94b690f9",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg42_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 448926,
+   "sha256": "2f1972170a50211aea0546668a4576436f80826f3f9cd61775f9b5107dfe9ddc",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg42_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 1201,
+   "sha256": "9c6ba6eea418538e61020aeef511f48675e2e38fb2cc7b5cfdca67796fd80c70",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg43_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 364989,
+   "sha256": "0b2e3fcf52f093ef9a547e4cb39cdbe880675dc2de15083d482bcc149c92c0fc",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg43_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 1533,
+   "sha256": "9e5d9d6049020bacc0999beabb4e5756da52e65139e14fe171ee2374c53b196d",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg44_0.jpg",
+   "root": "data",
+   "class": "document",
+   "bytes": 281984,
+   "sha256": "60f577abcc4b4f0452c100c6d8d5782dd717567bf85358beac99d7fcb6013224",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ocr/pg44_0.txt",
+   "root": "data",
+   "class": "document",
+   "bytes": 1918,
+   "sha256": "5763a2eb7107373d1e6d539f76aac31e285b5fff24d80b2411561ebd0b6b87df",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ons_submodulo_2_1_rev2.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 60313,
+   "sha256": "b47c96676a06e9ed98e4e75570ab77f3f8532f3d3bc3fe6e5ce9fa72a7b810fe",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ons_submodulo_3_1.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 214409,
+   "sha256": "200fd1c4786ffb4e23e0b1730e97e414f822df9ddb89ddba6d2e2ba92c47c75a",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/prodist_modulo3_v8.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 5541,
+   "sha256": "e9cbc289c560ed047363560fdf4f15577ebdac513b5c3e3ce7b18f493b56751b",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  },
+  {
+   "path": "external/vth/ren_dados_tecnicos_2024.pdf",
+   "root": "data",
+   "class": "document",
+   "bytes": 1035464,
+   "sha256": "d8a3c4fd51e610c626c956c3f71e9948c3b344c1e70ab6fce7f64548dfe1cefb",
+   "source": "vth",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14_not_compared"
+  }
+ ]
+}

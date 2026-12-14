@@ -1,0 +1,1884 @@
+{
+ "schema_version": "1.0",
+ "scope": "PRT",
+ "sources": {
+  "cmip6": {
+   "institution": "WCRP / ESGF",
+   "identification": "CMIP6 (CDS route), legacy chain",
+   "version": "[NV]",
+   "version_date": "[NV]",
+   "url": "https://pcmdi.llnl.gov/CMIP6/TermsOfUse/",
+   "license": "CC BY 4.0 (CMIP6 terms 6.2; per-model licence not read)",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "copernicus_dem": {
+   "institution": "ESA / Copernicus",
+   "identification": "Copernicus DEM GLO-30",
+   "version": "GLO-30",
+   "version_date": "[NV]",
+   "url": "https://registry.opendata.aws/copernicus-dem/",
+   "license": "Copernicus DEM licence (text not read)",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "era5": {
+   "institution": "ECMWF / Copernicus C3S",
+   "identification": "ERA5 single levels, 10 m gust",
+   "version": "[NV]",
+   "version_date": "[NV]",
+   "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
+   "license": "CC-BY (CDS page)",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "fabdem": {
+   "institution": "University of Bristol",
+   "identification": "FABDEM",
+   "version": "V1-2",
+   "version_date": "[NV]",
+   "url": "https://data.bris.ac.uk/data/dataset/s5hqmjcdj8yo2ibzi9b4ew3sn",
+   "license": "CC BY-NC-SA 4.0",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "gadm": {
+   "institution": "GADM",
+   "identification": "GADM database",
+   "version": "4.1",
+   "version_date": "[NV]",
+   "url": "https://gadm.org",
+   "license": "academic and non-commercial use; no redistribution",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "gem": {
+   "institution": "Global Energy Monitor",
+   "identification": "Global Integrated Power Tracker; GIPT crosswalk September 2026",
+   "version": "2026-08-09",
+   "version_date": "2026-08-09",
+   "url": "https://globalenergymonitor.org",
+   "license": "CC BY 4.0, part CC BY-NC 4.0",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "grip4": {
+   "institution": "PBL / GLOBIO",
+   "identification": "GRIP4 roads",
+   "version": "4",
+   "version_date": "[NV]",
+   "url": "https://www.globio.info/download-grip-dataset",
+   "license": "CC0",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "gwa": {
+   "institution": "DTU / World Bank",
+   "identification": "Global Wind Atlas layers",
+   "version": "3",
+   "version_date": "[NV]",
+   "url": "https://globalwindatlas.info/en/about/TermsOfUse",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  },
+  "hydrosheds": {
+   "institution": "HydroSHEDS",
+   "identification": "HydroRIVERS / HydroBASINS",
+   "version": "1.0",
+   "version_date": "[NV]",
+   "url": "https://www.hydrosheds.org/products/hydrorivers",
+   "license": "HydroSHEDS licence agreement (text not read)",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "osm_grid": {
+   "institution": "OpenStreetMap contributors",
+   "identification": "power lines and substations, per-country extract",
+   "version": "extraction 2025-05 or later",
+   "version_date": "[NV]",
+   "url": "https://www.openstreetmap.org/copyright",
+   "license": "ODbL 1.0",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "osm_substations": {
+   "institution": "OpenStreetMap contributors",
+   "identification": "substations (Overpass)",
+   "version": "osm_base 2026-11-02",
+   "version_date": "2026-11-02",
+   "url": "https://www.openstreetmap.org/copyright",
+   "license": "ODbL 1.0",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "wdpa": {
+   "institution": "UNEP-WCMC / IUCN",
+   "identification": "World Database on Protected Areas",
+   "version": "[NV]",
+   "version_date": "[NV]",
+   "url": "https://www.protectedplanet.net/en/legal",
+   "license": "WDPA terms: no commercial use, no redistribution",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "worldcover": {
+   "institution": "ESA",
+   "identification": "WorldCover 10 m",
+   "version": "2020 v100",
+   "version_date": "[NV]",
+   "url": "https://esa-worldcover.org/en/data-access",
+   "license": "CC BY 4.0",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "worldpop": {
+   "institution": "WorldPop",
+   "identification": "population 2020",
+   "version": "2020",
+   "version_date": "[NV]",
+   "url": "https://www.worldpop.org/",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  }
+ },
+ "discovery": [
+  {
+   "phases": [
+    "data_acquisition"
+   ],
+   "glob": "raw/gadm/PRT/gadm41_PRT_0_mainland.*"
+  },
+  {
+   "phases": [
+    "data_acquisition"
+   ],
+   "glob": "raw/gadm/PRT/gadm41_PRT_1_mainland.*"
+  },
+  {
+   "phases": [
+    "adaptive_expansion",
+    "data_acquisition",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "glob": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_0.*"
+  },
+  {
+   "phases": [
+    "adaptive_expansion",
+    "data_acquisition",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "glob": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_1.*"
+  },
+  {
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "glob": "raw/land_cover/PRT/ESA_WorldCover_10m_2020_v100_*_Map.tif"
+  },
+  {
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "glob": "raw/gwa/PRT/*.tif"
+  },
+  {
+   "phases": [
+    "data_acquisition"
+   ],
+   "glob": "raw/gwa/PRT/*.rule.json"
+  },
+  {
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "glob": "raw/population/PRT/*.tif"
+  },
+  {
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "glob": "raw/copernicus_dem30/PRT/*.tif"
+  },
+  {
+   "phases": [
+    "grid_alignment"
+   ],
+   "glob": "raw/esa_worldcover/PRT/*.tif"
+  },
+  {
+   "phases": [
+    "data_acquisition",
+    "grid_alignment"
+   ],
+   "glob": "raw/infrastructure_roads/_global/region4/*.*"
+  },
+  {
+   "phases": [
+    "fleet_risk"
+   ],
+   "glob": "raw/hydrosheds/PRT/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu.*"
+  },
+  {
+   "phases": [
+    "data_quality_audit",
+    "hazard_context"
+   ],
+   "glob": "raw/era5/PRT/*_annual_max.nc"
+  },
+  {
+   "phases": [
+    "adaptive_expansion",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "glob": "raw/gem_canonical_v2/*.parquet"
+  },
+  {
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "glob": "raw/hydrosheds/_global/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.*"
+  }
+ ],
+ "entries": [
+  {
+   "path": "external/fabdem/N36W008_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 114917,
+   "sha256": "ca4fa2831d7cbf8547023a7bfd72f1feb517e9aface820dcd7f0639a4c9ddea1",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N36W009_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 68051,
+   "sha256": "7a83255a1501d6a0d77735148172d7c1d5366c025d8957da52a55f12b12bedce",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N37W008_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 23008616,
+   "sha256": "0c4679847901303d713684a17a7df4659432e238bf58202166b50c0dcae4fc9e",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N37W009_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 20549430,
+   "sha256": "4e622e5ad729515aef33c4fbbf07a34b38b3212baa11bf5a147cf2f6d9ee6c1b",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N38W007_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 24479004,
+   "sha256": "d821cce05ed61af81b1aea2f4e380b4ba37e7850a9b3589d64064027a9a9e812",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N38W008_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 24573212,
+   "sha256": "b254c60b08e1cffe778e5a1c4683239e36f254216bb415b7cb4b76bc1af045ef",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N38W009_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 21031171,
+   "sha256": "39bf7503eb5d6addb2f91a45bbc44cba5b07402a9d5daadbc9dc7d98a4e150ee",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N38W010_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 4815102,
+   "sha256": "afd79be19bb71dde02011b1ab3de3bcefb6b19dc3c46ac364b26ffe279d63d78",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N39W007_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 25012069,
+   "sha256": "e1f74d3c48ce66994787e69bae2fff11b366ad042e9fb443d99edd330846dfcd",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N39W008_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 26362107,
+   "sha256": "8803e9c7e3f55d8215d6a64a7f43450fc9cc5cd0dd0fc1e9f9419cc1d14b019e",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N39W009_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 25893632,
+   "sha256": "16ccba1178e80d346f92b0f18251241fe0bc2ea47f90d866da044e88e90570d0",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N39W010_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 5367695,
+   "sha256": "6f67e53df79c8e1be4a97792ab514b9530b31d8791dbc309aa3cf9bed54833aa",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N40W007_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 25274782,
+   "sha256": "62381afc1280df4b20a660a69496378a35545da9b176c86cd32c6d11c9675146",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N40W008_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 27154583,
+   "sha256": "53ebc6276c63194dc16706d29ea9b6fc4e579ab282b84554f93f19dc81f04a9b",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N40W009_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 20944103,
+   "sha256": "448de13ea12241e0f11572749f0dd660ce90c3fc3d5f93fc2c76f96c4874050d",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N41W007_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 25919044,
+   "sha256": "4d68bb75be9b6c5b1ba17077afbf27804507a16800afdcbfeeac59e7b1fb28bc",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N41W008_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 28120277,
+   "sha256": "3c60bad5f4199e7484ab029c587945b7600b2b0e8a07a2d27edf270bb1419490",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N41W009_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 22099908,
+   "sha256": "0825768db197fa68a0ab28b4f5ced1e5b9cd1b4fbbb4e624947a40fe17b355b8",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/fabdem/N42W009_FABDEM_V1-2.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 25100324,
+   "sha256": "c590acc0063047d779e08c0ef703b0e2fa5df6bd0ac98aff1a24565d58c0ca78",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "slope",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "external/osm_substations/PRT_substations_osm.geojson",
+   "root": "data",
+   "class": "computational",
+   "bytes": 7967729,
+   "sha256": "e9a7b72cb2d83dbb51ce5d41da1adaa9262a630eeb63553ac8586a5b850555a2",
+   "source": "osm_substations",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "points of interconnection",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/cmip6/PRT/gfdl_esm4_historical_tas_PRT.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 125228,
+   "sha256": "1593ad55a8e8a069483be5f9e9d4d050a486bc21749da47085fd2a7651ced99e",
+   "source": "cmip6",
+   "phases": [
+    "data_quality_audit"
+   ],
+   "purpose": "data quality audit of the legacy chain",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/cmip6/PRT/miroc6_historical_tas_PRT.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 127175,
+   "sha256": "3dbd391e5ad2d847d898c2b3a9b57c55a65a206c4b6ffb4fed48524eeb69648e",
+   "source": "cmip6",
+   "phases": [
+    "data_quality_audit"
+   ],
+   "purpose": "data quality audit of the legacy chain",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N36_00_W008_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 248792,
+   "sha256": "c22117319ec62455978ea2db4a53ccbe3fb8242f8b06751e0203d244a7777c4b",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N36_00_W009_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 93775,
+   "sha256": "c0263d579d3655cd5c09c20c9e99b3a8888951ce066f2fbd96d73be4260c649a",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N37_00_W008_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 41485504,
+   "sha256": "2d9b199976c8c899a2264aa360dfe2451e54ddec10c814f6029b7ef0549966f3",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N37_00_W009_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 37323646,
+   "sha256": "a3eb9f2d344cf407e0dac80808e2ef4f5d3452e4ba8b00c8d1d1aa274c23d6df",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N38_00_W007_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 42259463,
+   "sha256": "aadee74aad31b67bc4987c3bacfdaf812f855ae45f813cb03f8633fc44239e09",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N38_00_W008_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 43641546,
+   "sha256": "f3cb8c992c4975863cd2204bd15b88ed16a5c383b10a602fe927b53bf327a917",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N38_00_W009_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 42878142,
+   "sha256": "ea19dc693d73f638a9d50a12e108c211ea39c0be775d252b45f96dd38066ba9a",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N38_00_W010_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 8966215,
+   "sha256": "5679589263f12d21ece43c475fd7fe17fb69854b41e513cb9aee25c9441d1c9f",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N39_00_W007_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 42624763,
+   "sha256": "67e034cc87cd1fecfbbd5fce631cbe9efa67f2407e582aaaa064d4f9df80903a",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N39_00_W008_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 44510900,
+   "sha256": "9e598aca06f934568ffbdd142a02bb1df9b476973aad3c6d23a7c32c77902419",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N39_00_W009_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 47805885,
+   "sha256": "1d57c2d490d68ff64583b54a3297f7c0934a66908c44bfc25c9aab9576f58412",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N39_00_W010_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 9915311,
+   "sha256": "d9eae6dfb209711e76327debb86f5f577f41a5946fb14469e8625e337e7e150b",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N40_00_W007_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 41347631,
+   "sha256": "bab932f240c66b54fa5c2c314c3e1f4c222212a06cdf03edae298d5447e6eced",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N40_00_W008_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 43333075,
+   "sha256": "bfee8bbb9a2db0784bd25ed1b27ab656b2cb30e8bbed47cd116abc0212de7bb5",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N40_00_W009_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 38392651,
+   "sha256": "cd2751fbf2ec30fbb06a7e65d6dc1eda749b9b01d433ed275df2453b897fa108",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N41_00_W007_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 41406815,
+   "sha256": "bbad4c516282421b4cc5f2e1e243462613897827206fd79b60a1c7b6627125c9",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N41_00_W008_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 44038002,
+   "sha256": "860fb53b25e4ebc2a519458e8e457211e808c7f0f10d80a3b0dc4d4c03e22715",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N41_00_W009_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 37449439,
+   "sha256": "122e7f63f33715394bc44f792bef58075cf8d6adf7115d7a49605d427ce3bd24",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/Copernicus_DSM_COG_10_N42_00_W009_00_DEM.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 41697541,
+   "sha256": "0ef055ae8c70ee79dbd642cb21a07ec5f7591a5390c69227b7b8e56805982658",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "elevation",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/copernicus_dem30/PRT/manifest.json",
+   "root": "data",
+   "class": "computational",
+   "bytes": 3511,
+   "sha256": "3a2255a17fd333b0b9402fed94dd9e1d4999d8ec369d99aebc2acb28ba37f3d3",
+   "source": "copernicus_dem",
+   "phases": [
+    "grid_alignment",
+    "siting_layers"
+   ],
+   "purpose": "tile list",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/era5/PRT/PRT_fg10_annual_max.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 32863,
+   "sha256": "b7fdfb012e6bcbc35647cfd3852a76c5922dfdf7ebfd1ca1a9219b39dd1294af",
+   "source": "era5",
+   "phases": [
+    "data_quality_audit",
+    "hazard_context"
+   ],
+   "purpose": "gust hazard context",
+   "coverage": "gap: 1.58% outside the extent",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_0_mainland.cpg",
+   "root": "data",
+   "class": "computational",
+   "bytes": 5,
+   "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+   "source": "gadm",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "country polygon (mainland)",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_0_mainland.dbf",
+   "root": "data",
+   "class": "computational",
+   "bytes": 68,
+   "sha256": "70cd228a820eb3f42204048c556cc94c3df84a79e3735b1dcd4d6e285abd743f",
+   "source": "gadm",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "country polygon (mainland)",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_0_mainland.prj",
+   "root": "data",
+   "class": "computational",
+   "bytes": 145,
+   "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+   "source": "gadm",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "country polygon (mainland)",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_0_mainland.rule",
+   "root": "data",
+   "class": "computational",
+   "bytes": 81,
+   "sha256": "8f6b33cf8a4c255a54cbabce862261005f333711e84f2079ab11012c42134ed8",
+   "source": "gadm",
+   "phases": [
+    "data_acquisition"
+   ],
+   "purpose": "read or checked beside the listed input",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_0_mainland.shp",
+   "root": "data",
+   "class": "computational",
+   "bytes": 2132696,
+   "sha256": "9d513f880b8715963e9fdbfcefa1b05e7a4f3e4d314f568ab26c9f51c6dbf153",
+   "source": "gadm",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "country polygon (mainland)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_0_mainland.shx",
+   "root": "data",
+   "class": "computational",
+   "bytes": 108,
+   "sha256": "b6c85e6336dc130a2f1329ad807231e80b4d662bd3162e82661ce665ca2e0fb1",
+   "source": "gadm",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "country polygon (mainland)",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_1_mainland.cpg",
+   "root": "data",
+   "class": "computational",
+   "bytes": 5,
+   "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+   "source": "gadm",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "land_eligibility"
+   ],
+   "purpose": "admin-1 units (mainland)",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_1_mainland.dbf",
+   "root": "data",
+   "class": "computational",
+   "bytes": 16244,
+   "sha256": "d21dacd0d025ae1cc8873def8b576d80197f7ac8b29dd54f5de3280313c77f53",
+   "source": "gadm",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "land_eligibility"
+   ],
+   "purpose": "admin-1 units (mainland)",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_1_mainland.prj",
+   "root": "data",
+   "class": "computational",
+   "bytes": 145,
+   "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+   "source": "gadm",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "land_eligibility"
+   ],
+   "purpose": "admin-1 units (mainland)",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_1_mainland.rule",
+   "root": "data",
+   "class": "computational",
+   "bytes": 81,
+   "sha256": "8f6b33cf8a4c255a54cbabce862261005f333711e84f2079ab11012c42134ed8",
+   "source": "gadm",
+   "phases": [
+    "data_acquisition"
+   ],
+   "purpose": "read or checked beside the listed input",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_1_mainland.shp",
+   "root": "data",
+   "class": "computational",
+   "bytes": 6261224,
+   "sha256": "5c4e948a719772b5b105476b168ee0dc247aa1df7f5e27c850f281b11e98fdb6",
+   "source": "gadm",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "land_eligibility"
+   ],
+   "purpose": "admin-1 units (mainland)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_1_mainland.shx",
+   "root": "data",
+   "class": "computational",
+   "bytes": 244,
+   "sha256": "e1b616898b22541b2da2a93fceb887b7947818c3884d5c9c9cab36c3d4d9764a",
+   "source": "gadm",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "land_eligibility"
+   ],
+   "purpose": "admin-1 units (mainland)",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_0.cpg",
+   "root": "data",
+   "class": "computational",
+   "bytes": 5,
+   "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+   "source": "gadm",
+   "phases": [
+    "adaptive_expansion",
+    "data_acquisition",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "regions of the fleet units",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_0.dbf",
+   "root": "data",
+   "class": "computational",
+   "bytes": 119,
+   "sha256": "8430abb659f3e3e8ad1e28b9fe66a065fc29394da3fc7bf02307905ec9f26e0d",
+   "source": "gadm",
+   "phases": [
+    "adaptive_expansion",
+    "data_acquisition",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "regions of the fleet units",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_0.prj",
+   "root": "data",
+   "class": "computational",
+   "bytes": 145,
+   "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+   "source": "gadm",
+   "phases": [
+    "adaptive_expansion",
+    "data_acquisition",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "regions of the fleet units",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_0.shp",
+   "root": "data",
+   "class": "computational",
+   "bytes": 4876864,
+   "sha256": "9bf13b07b5b687037fe09a161ce641c29f40e64377a68ad5e9667fe231f07183",
+   "source": "gadm",
+   "phases": [
+    "adaptive_expansion",
+    "data_acquisition",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "regions of the fleet units",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_0.shx",
+   "root": "data",
+   "class": "computational",
+   "bytes": 108,
+   "sha256": "684aad55923ce838830e1ec8064c8e5b490e48c003ac13144a38fa6f0b76f8e1",
+   "source": "gadm",
+   "phases": [
+    "adaptive_expansion",
+    "data_acquisition",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "regions of the fleet units",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_1.cpg",
+   "root": "data",
+   "class": "computational",
+   "bytes": 5,
+   "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+   "source": "gadm",
+   "phases": [
+    "adaptive_expansion",
+    "data_acquisition",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "regions of the fleet units",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_1.dbf",
+   "root": "data",
+   "class": "computational",
+   "bytes": 3506,
+   "sha256": "c2d84cc16081413be4c99d2948bae43184c447359ee774d78d1581b2d74a688b",
+   "source": "gadm",
+   "phases": [
+    "adaptive_expansion",
+    "data_acquisition",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "regions of the fleet units",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_1.prj",
+   "root": "data",
+   "class": "computational",
+   "bytes": 145,
+   "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+   "source": "gadm",
+   "phases": [
+    "adaptive_expansion",
+    "data_acquisition",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "regions of the fleet units",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_1.shp",
+   "root": "data",
+   "class": "computational",
+   "bytes": 9005496,
+   "sha256": "f3549ee64e476d1c54f0dc94626173768fb745dcf2584a234c0c5cd01447c78a",
+   "source": "gadm",
+   "phases": [
+    "adaptive_expansion",
+    "data_acquisition",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "regions of the fleet units",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_1.shx",
+   "root": "data",
+   "class": "computational",
+   "bytes": 260,
+   "sha256": "af236fdba9509e9a354326b07660f3443e66ff7d8f2d03120944f0ee66b4ebfe",
+   "source": "gadm",
+   "phases": [
+    "adaptive_expansion",
+    "data_acquisition",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "regions of the fleet units",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gem/PRT/gem_solar_wind_PRT.parquet",
+   "root": "data",
+   "class": "validation",
+   "bytes": 37311,
+   "sha256": "cdd9bf8d91087a480a1e4ce9689268138decb9d9107de15d394134dff8293667",
+   "source": "gem",
+   "phases": [
+    "external_validation"
+   ],
+   "purpose": "existing plants, validation",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gwa/PRT/PRT_air_density_100m.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 4754470,
+   "sha256": "3d9ee127b04300945bd597e78b6f8d4746bcf41bab49c2a5ac717e0f4aa9e222",
+   "source": "gwa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "air density",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gwa/PRT/PRT_air_density_150m.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 4753018,
+   "sha256": "05a94f778f086b3737221b70e55ca05cc02c74f356e61b6089ca5af089ff9301",
+   "source": "gwa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "air density",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gwa/PRT/PRT_air_density_200m.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 4751110,
+   "sha256": "52d12bf0ad7d9dec1988e701f9008f9ddc884c1549020e1fcb0538cb029373a3",
+   "source": "gwa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "air density",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gwa/PRT/PRT_weibull_a_100m.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 16781640,
+   "sha256": "d76a3cfc761fca930645db6e8551c0ac2f4f3d6d792f6913df1f9f4b9bb470c1",
+   "source": "gwa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "wind Weibull parameters",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gwa/PRT/PRT_weibull_a_150m.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 16728350,
+   "sha256": "f21710f0731ad8db21a7179e1f1af9954c078d27a408ea8ba28161c8de3f1a3d",
+   "source": "gwa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "wind Weibull parameters",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gwa/PRT/PRT_weibull_a_200m.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 16600104,
+   "sha256": "b72b941d6d9981ec16817fc1944b4e30088e259fa767f3543990e789cfd97180",
+   "source": "gwa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "wind Weibull parameters",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gwa/PRT/PRT_weibull_k_100m.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 15711569,
+   "sha256": "1781d330047c0695d9de073d07c5415b647d807aedfe29bb171472b775414bfb",
+   "source": "gwa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "wind Weibull parameters",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gwa/PRT/PRT_weibull_k_150m.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 15532664,
+   "sha256": "af5492e56e90aee1d43557708518658fee78c58a92dcc396a76802fbc330feb6",
+   "source": "gwa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "wind Weibull parameters",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gwa/PRT/PRT_weibull_k_200m.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 15413821,
+   "sha256": "131a31292a3797eb5be328e78a89fedf6343ce2fb75b2c1b4691695d80d4ec14",
+   "source": "gwa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "wind Weibull parameters",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gwa/PRT/PRT_wind_speed_100m.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 16762568,
+   "sha256": "07d2815e486b21d840cc2a830c909f767719720dbaf6d20f9ded9f6c37b34191",
+   "source": "gwa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "wind resource",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gwa/PRT/PRT_wind_speed_150m.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 16604376,
+   "sha256": "542f0821c5462ed0bfb1d8c30208122fd6f9a3f6402231206d089eb2b95210c3",
+   "source": "gwa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "wind resource",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/gwa/PRT/PRT_wind_speed_200m.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 16509670,
+   "sha256": "6e0975260668ae87774eecc7d9b8da9106e8832e24508f5ac53076e5527a32d1",
+   "source": "gwa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "wind resource",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/hydrosheds/PRT/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu.dbf",
+   "root": "data",
+   "class": "computational",
+   "bytes": 96670514,
+   "sha256": "87b80b198b8fc512591f234e92b7fa5067fa87271246ff3a0334a7df1d0a972c",
+   "source": "hydrosheds",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "fleet_risk",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "river corridor exclusion",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/hydrosheds/PRT/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu.prj",
+   "root": "data",
+   "class": "computational",
+   "bytes": 145,
+   "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+   "source": "hydrosheds",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "fleet_risk",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "river corridor exclusion",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/hydrosheds/PRT/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu.sbn",
+   "root": "data",
+   "class": "computational",
+   "bytes": 8086380,
+   "sha256": "98b1737b186e9168056b3a809c0a5079f4b430be9dbf27d639f84fd10527ae81",
+   "source": "hydrosheds",
+   "phases": [
+    "fleet_risk"
+   ],
+   "purpose": "read or checked beside the listed input",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/hydrosheds/PRT/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu.sbx",
+   "root": "data",
+   "class": "computational",
+   "bytes": 135684,
+   "sha256": "9828db846ac670d762ab0e118a719a2ac417394c87bc8e3a552ef407e9711b5a",
+   "source": "hydrosheds",
+   "phases": [
+    "fleet_risk"
+   ],
+   "purpose": "read or checked beside the listed input",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/hydrosheds/PRT/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu.shp",
+   "root": "data",
+   "class": "computational",
+   "bytes": 151566516,
+   "sha256": "24a0fa331ecc714f1199ad8f6400e2267ad4b7a89f7c1b8af57a232a9c7badaf",
+   "source": "hydrosheds",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "fleet_risk",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "river corridor exclusion",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/hydrosheds/PRT/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu.shx",
+   "root": "data",
+   "class": "computational",
+   "bytes": 7508452,
+   "sha256": "f642c970b6378a763a48a1af2a8c11ffa48cf2c8d11ed307aa1d6c8dba9a7a60",
+   "source": "hydrosheds",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "fleet_risk",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "river corridor exclusion",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/hydrosheds/_global/HydroBASINS_v1_standard/hybas_eu_lev01-12_v1c.zip",
+   "root": "data",
+   "class": "computational",
+   "bytes": 360873795,
+   "sha256": "26e11e89c5b2dc5088bffff0bfaa5d8ff51e94143b1b576c9eba8b5ccbff7be8",
+   "source": "hydrosheds",
+   "phases": [
+    "fleet_risk"
+   ],
+   "purpose": "level-12 basins",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/infrastructure_grid/PRT/PRT_grid_osm.geojson",
+   "root": "data",
+   "class": "computational",
+   "bytes": 4495817,
+   "sha256": "7ccadae3633f348d13033538062df7b8cb3345181efcc17a7f22023f4cf14c07",
+   "source": "osm_grid",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "grid distance",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/infrastructure_roads/_global/Region_4_Europe/GRIP4_region4.cpg",
+   "root": "data",
+   "class": "computational",
+   "bytes": 5,
+   "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+   "source": "grip4",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "road distance",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/infrastructure_roads/_global/Region_4_Europe/GRIP4_region4.dbf",
+   "root": "data",
+   "class": "computational",
+   "bytes": 922631784,
+   "sha256": "641ff795af2cef6eae38a391765074ee92feb07868ec2f5cc42e035eb948f122",
+   "source": "grip4",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "road distance",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/infrastructure_roads/_global/Region_4_Europe/GRIP4_region4.prj",
+   "root": "data",
+   "class": "computational",
+   "bytes": 145,
+   "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+   "source": "grip4",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "road distance",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/infrastructure_roads/_global/Region_4_Europe/GRIP4_region4.shp",
+   "root": "data",
+   "class": "computational",
+   "bytes": 1841255812,
+   "sha256": "acadd9fe19321dd1a5c112cec79f65ebe49eb2cef17e7eb68e8a72be886bf681",
+   "source": "grip4",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "road distance",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/infrastructure_roads/_global/Region_4_Europe/GRIP4_region4.shx",
+   "root": "data",
+   "class": "computational",
+   "bytes": 70295828,
+   "sha256": "a04f6e63f28b5a25aeb70854fce69b2d6bce0d414a379c938b5f8f081a88fb1d",
+   "source": "grip4",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "road distance",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/land_cover/PRT/ESA_WorldCover_10m_2020_v100_N36W009_Map.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 86345633,
+   "sha256": "42243089903c709567403b6987041a901f04b74dce9a92040ba46ea185bb30c5",
+   "source": "worldcover",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "land cover classes",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/land_cover/PRT/ESA_WorldCover_10m_2020_v100_N36W012_Map.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 7161896,
+   "sha256": "7dc8fc68276d0d830a2215273b5982e235694bb684e8baa8188ac42745e3e52e",
+   "source": "worldcover",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "land cover classes",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/land_cover/PRT/ESA_WorldCover_10m_2020_v100_N39W009_Map.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 129618778,
+   "sha256": "d53d84887947356b7977dd92fdfd30cf8431d665cfec492baff5d2ad85f9c6f5",
+   "source": "worldcover",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "land cover classes",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/land_cover/PRT/ESA_WorldCover_10m_2020_v100_N39W012_Map.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 7138445,
+   "sha256": "5c8e6b85f06e9f46bd5162ffc684c7c026a67f64aa3b4c791a3fe2656c2a354b",
+   "source": "worldcover",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "land cover classes",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/land_cover/PRT/ESA_WorldCover_10m_2020_v100_N42W009_Map.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 58849500,
+   "sha256": "400e926daaee39cc7fa713e541277e940e15b7ed2eeb8e6cd36ffe25e7faf97c",
+   "source": "worldcover",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "land cover classes",
+   "coverage": "complete",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/population/PRT/prt_pop_2020.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 71091956,
+   "sha256": "7400343f13b9974f1882758a20fc6015c728565ab44beae3d9fb300605bdcb49",
+   "source": "worldpop",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "population",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  },
+  {
+   "path": "raw/wdpa/PRT/PRT_protected_areas_wdpa.geojson",
+   "root": "data",
+   "class": "computational",
+   "bytes": 409086,
+   "sha256": "0ec36767ec11ef04162f8ce1d64df093ff6f980fbbab0305249669013080d865",
+   "source": "wdpa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "protected areas",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14"
+  }
+ ]
+}

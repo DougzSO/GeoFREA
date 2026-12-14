@@ -1,0 +1,2358 @@
+{
+ "schema_version": "1.0",
+ "scope": "common",
+ "sources": {
+  "cmip6": {
+   "institution": "WCRP / ESGF",
+   "identification": "CMIP6 (CDS route), legacy chain",
+   "version": "[NV]",
+   "version_date": "[NV]",
+   "url": "https://pcmdi.llnl.gov/CMIP6/TermsOfUse/",
+   "license": "CC BY 4.0 (CMIP6 terms 6.2; per-model licence not read)",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "era5": {
+   "institution": "ECMWF / Copernicus C3S",
+   "identification": "ERA5 single levels, 10 m gust",
+   "version": "[NV]",
+   "version_date": "[NV]",
+   "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
+   "license": "CC-BY (CDS page)",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "fabdem": {
+   "institution": "University of Bristol",
+   "identification": "FABDEM",
+   "version": "V1-2",
+   "version_date": "[NV]",
+   "url": "https://data.bris.ac.uk/data/dataset/s5hqmjcdj8yo2ibzi9b4ew3sn",
+   "license": "CC BY-NC-SA 4.0",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "gdw": {
+   "institution": "Global Dam Watch",
+   "identification": "GDW barriers",
+   "version": "v1 delta",
+   "version_date": "[NV]",
+   "url": "https://www.globaldamwatch.org",
+   "license": "CC BY 4.0",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "gem": {
+   "institution": "Global Energy Monitor",
+   "identification": "Global Integrated Power Tracker; GIPT crosswalk September 2026",
+   "version": "2026-08-09",
+   "version_date": "2026-08-09",
+   "url": "https://globalenergymonitor.org",
+   "license": "CC BY 4.0, part CC BY-NC 4.0",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "ghsl": {
+   "institution": "European Commission JRC",
+   "identification": "GHS-SMOD E2020",
+   "version": "R2023A V2-0",
+   "version_date": "[NV]",
+   "url": "https://human-settlement.emergency.copernicus.eu/",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  },
+  "gsa": {
+   "institution": "World Bank / Solargis",
+   "identification": "Global Solar Atlas PVOUT",
+   "version": "v2",
+   "version_date": "[NV]",
+   "url": "https://globalsolaratlas.info/support/terms-of-use",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  },
+  "gwa_cf": {
+   "institution": "DTU / World Bank",
+   "identification": "Global Wind Atlas capacity factor",
+   "version": "3",
+   "version_date": "2026-11-17",
+   "url": "https://globalwindatlas.info",
+   "license": "CC BY 4.0",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "hydrolakes": {
+   "institution": "HydroSHEDS",
+   "identification": "HydroLAKES polygons",
+   "version": "1.0",
+   "version_date": "[NV]",
+   "url": "https://www.hydrosheds.org/products/hydrolakes",
+   "license": "CC BY 4.0",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  },
+  "pvcz": {
+   "institution": "[NV] (Karin et al. 2019)",
+   "identification": "photovoltaic climate zones",
+   "version": "2019 v0.2",
+   "version_date": "[NV]",
+   "url": "https://pvtools.lbl.gov/pv-climate-stressors",
+   "license": "not_located",
+   "use_basis": "author_academic_noncommercial_2026-12-14",
+   "license_verification": "not_located"
+  },
+  "repo": {
+   "institution": "GeoFREA repository",
+   "identification": "versioned data file",
+   "version": "git",
+   "version_date": "[NV]",
+   "url": "[NV]",
+   "license": "see the file header",
+   "use_basis": "repository_file",
+   "license_verification": "file_header"
+  },
+  "worldbank": {
+   "institution": "World Bank",
+   "identification": "NY.GDP.DEFL.ZS and PA.NUS.FCRF, API v2",
+   "version": "accessed 2026-11-02",
+   "version_date": "2026-11-02",
+   "url": "https://datacatalog.worldbank.org/public-licenses",
+   "license": "CC BY 4.0 (default terms)",
+   "use_basis": "source_license",
+   "license_verification": "page_or_repository_record_2026-12-14"
+  }
+ },
+ "not_consumed": [
+  {
+   "id": "w5e5_tasmax",
+   "path": "raw/w5e5/",
+   "reason": "no reader in src/ or main.py; only scripts/data/place_w5e5_tasmax.py writes it. ISIMIP3b was bias-adjusted against W5E5 v2.0 upstream: a provenance dependency, not a file read."
+  }
+ ],
+ "entries": [
+  {
+   "path": "config/published_potential.yaml",
+   "root": "repo",
+   "class": "validation",
+   "bytes": 7316,
+   "sha256": "03b589a31f12f2e61672b450debb1b25e3ff9befc04b53e2d8b895d24cff435a",
+   "source": "repo",
+   "phases": [
+    "external_validation"
+   ],
+   "purpose": "published estimates",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "config/turbines/iea_3.4_130.csv",
+   "root": "repo",
+   "class": "computational",
+   "bytes": 3232,
+   "sha256": "c88d95ecd279a25b4b96c1f88274758d61e7fdcb4eafb92983b290f8e1a80c31",
+   "source": "repo",
+   "phases": [
+    "adaptive_expansion",
+    "fleet_risk",
+    "supply_gap",
+    "technical_potential"
+   ],
+   "purpose": "reference power curve",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "external/fabdem/fabdem_manifest.json",
+   "root": "data",
+   "class": "computational",
+   "bytes": 596518,
+   "sha256": "338669238526a360645e610c11635b187d0ac80f373cc97fdfb6594c928e3bed",
+   "source": "fabdem",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "tile list",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "external/ghsl/GHS_SMOD_E2020_GLOBE_R2023A_54009_1000_V2_0/GHS_SMOD_E2020_GLOBE_R2023A_54009_1000_V2_0.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 17958428,
+   "sha256": "1e2d7d7a6994b0458fc5d6ff985fb872f27841162b1808a3d52e32ae1a4953a0",
+   "source": "ghsl",
+   "phases": [
+    "grid_alignment"
+   ],
+   "purpose": "settlements",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "external/gwa_capacity_factor/BRA/BRA_capacity_factor_IEC1.tif",
+   "root": "data",
+   "class": "validation",
+   "bytes": 556010116,
+   "sha256": "e780a6dfb2c8c9f17280df9091c7004fe588e319b683b58d8d9ddef23a0d1e26",
+   "source": "gwa_cf",
+   "phases": [],
+   "purpose": "validation of the wind capacity factor (oq114_170)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA"
+   ]
+  },
+  {
+   "path": "external/gwa_capacity_factor/BRA/BRA_capacity_factor_IEC2.tif",
+   "root": "data",
+   "class": "validation",
+   "bytes": 554907213,
+   "sha256": "319097fc5208c0a74dafb6bcc11fa2c553b6c7dce3e43853f76ea9900306d086",
+   "source": "gwa_cf",
+   "phases": [],
+   "purpose": "validation of the wind capacity factor (oq114_170)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA"
+   ]
+  },
+  {
+   "path": "external/gwa_capacity_factor/BRA/BRA_capacity_factor_IEC3.tif",
+   "root": "data",
+   "class": "validation",
+   "bytes": 553893994,
+   "sha256": "1785fc02a1e9999d36840fb56e0ffa68dfe3d01401870f6b6dac9ac86fe491bc",
+   "source": "gwa_cf",
+   "phases": [],
+   "purpose": "validation of the wind capacity factor (oq114_170)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA"
+   ]
+  },
+  {
+   "path": "external/gwa_capacity_factor/IND/IND_capacity_factor_IEC1.tif",
+   "root": "data",
+   "class": "validation",
+   "bytes": 221465925,
+   "sha256": "75dafbf16a3160205a95bc4eb182cd0f89a363cd6f42ef8c86f469a3063597be",
+   "source": "gwa_cf",
+   "phases": [],
+   "purpose": "validation of the wind capacity factor (oq114_170)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "IND"
+   ]
+  },
+  {
+   "path": "external/gwa_capacity_factor/IND/IND_capacity_factor_IEC2.tif",
+   "root": "data",
+   "class": "validation",
+   "bytes": 221023651,
+   "sha256": "72a2abc05554b5874eca4d54ddc9cc9ff98a33c03bbd4b2d5ed70e28ae62c737",
+   "source": "gwa_cf",
+   "phases": [],
+   "purpose": "validation of the wind capacity factor (oq114_170)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "IND"
+   ]
+  },
+  {
+   "path": "external/gwa_capacity_factor/IND/IND_capacity_factor_IEC3.tif",
+   "root": "data",
+   "class": "validation",
+   "bytes": 220765938,
+   "sha256": "94b9228c94b6434f422e9ea0d1914903c65e958e66d4d7ecc7f44ed0027d8778",
+   "source": "gwa_cf",
+   "phases": [],
+   "purpose": "validation of the wind capacity factor (oq114_170)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "IND"
+   ]
+  },
+  {
+   "path": "external/gwa_capacity_factor/PRT/PRT_capacity_factor_IEC1.tif",
+   "root": "data",
+   "class": "validation",
+   "bytes": 18081539,
+   "sha256": "c384f1b4ed068558419d5ad5c19f6a7aa3bb5932e57c253c8d5eb216e9242c84",
+   "source": "gwa_cf",
+   "phases": [],
+   "purpose": "validation of the wind capacity factor (oq114_170)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "PRT"
+   ]
+  },
+  {
+   "path": "external/gwa_capacity_factor/PRT/PRT_capacity_factor_IEC2.tif",
+   "root": "data",
+   "class": "validation",
+   "bytes": 17872665,
+   "sha256": "ace004de7c760556fee525e0242c7950180f7f87ec8f7a667c3a4ed6a5d5a329",
+   "source": "gwa_cf",
+   "phases": [],
+   "purpose": "validation of the wind capacity factor (oq114_170)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "PRT"
+   ]
+  },
+  {
+   "path": "external/gwa_capacity_factor/PRT/PRT_capacity_factor_IEC3.tif",
+   "root": "data",
+   "class": "validation",
+   "bytes": 17621869,
+   "sha256": "71a3ce54510f43a04a0f878af066b6ce0eb63a5d76b1a7e7eefae1a52fc08d2a",
+   "source": "gwa_cf",
+   "phases": [],
+   "purpose": "validation of the wind capacity factor (oq114_170)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "PRT"
+   ]
+  },
+  {
+   "path": "external/gwa_capacity_factor/manifest.json",
+   "root": "data",
+   "class": "validation",
+   "bytes": 4219,
+   "sha256": "517f6453a71b698ac4f1fd86894d1c84754024073fd156a2da7a75c680c3b6b9",
+   "source": "gwa_cf",
+   "phases": [],
+   "purpose": "validation of the wind capacity factor (oq114_170)",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "PRT",
+    "IND",
+    "BRA"
+   ]
+  },
+  {
+   "path": "external/pvcz/pvcz_2019_ver0p2_t_equiv_rack_1p1eV_zone.csv",
+   "root": "data",
+   "class": "computational",
+   "bytes": 9384501,
+   "sha256": "eefaacac876f4f8528914dc816a55ef5f127142dd46929344cce875a2dafef1f",
+   "source": "pvcz",
+   "phases": [
+    "land_eligibility",
+    "lcoe_modeling"
+   ],
+   "purpose": "PV thermal zone",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "external/world_bank/conversion_indices.json",
+   "root": "data",
+   "class": "computational",
+   "bytes": 3287,
+   "sha256": "6eaf128f46d61b35ce39ab6dc190206350d95fb519da60868e24a7580c1b1fb4",
+   "source": "worldbank",
+   "phases": [
+    "lcoe_modeling"
+   ],
+   "purpose": "cost deflation and exchange rate",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/access_cm2_historical_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 22179054,
+   "sha256": "74ae79d289c5e68baeec7692662bbc6cb3a4a992b4aee168fc2aa619186958fc",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/access_cm2_historical_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 21570763,
+   "sha256": "05f580614be4d82ca76bc77636441f64db187ac9b92855f203155abc17c10a32",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/access_cm2_historical_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 18262572,
+   "sha256": "481febe0ab2b1c6d18f9e7c256c1efcde1247037f49b4a8aa16229156729f195",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/access_cm2_ssp126_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 66579321,
+   "sha256": "f72522f31f169a0ebd9d5a8d255125286708ec3d261801c62d79eec02511d470",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/access_cm2_ssp126_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 64572914,
+   "sha256": "82bf7f1447aa9541bdb5702bcede28519409bf2b5a8a075e8e576ff635924e73",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/access_cm2_ssp126_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 54509456,
+   "sha256": "7171278634278d010e04913b628d5f89a7b5a7361bc0a112f830e2436a964d80",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/access_cm2_ssp370_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 66621207,
+   "sha256": "dece87abb2f7b166685b3d381db917b17837ce9cfde6c78688aefd17aafa6e66",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/access_cm2_ssp370_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 64543220,
+   "sha256": "19c1929fc82b763cfd37412e6c45dcd6f8af5f139922e63e1f3de757f9e00694",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/access_cm2_ssp370_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 54506003,
+   "sha256": "a7c904b406fd28e0b80696fe6e94a38bb13e02a35b543b45381e71b60fd702dc",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/access_cm2_ssp585_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 66644025,
+   "sha256": "04ad13640d2c83fab12f00294caf8dab307e29a700de72d9792f810c9be9a1d3",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/access_cm2_ssp585_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 64458504,
+   "sha256": "ac6384b53f263bc84124185c7c2ffdbbf937ffa06113b7fccd4bf58d2c2155d8",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/access_cm2_ssp585_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 54463083,
+   "sha256": "a510caa0d28a32f96f96c5007964a09e6726a22ad06a278221f38f2aa28a3d1a",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cmip6_registry.json",
+   "root": "data",
+   "class": "computational",
+   "bytes": 99526,
+   "sha256": "72c51574f6152bf73b7d6ba97b9017febb068872314980da0c5d0f7d55b20fa8",
+   "source": "cmip6",
+   "phases": [
+    "data_quality_audit",
+    "external_inputs"
+   ],
+   "purpose": "CMIP6 record",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cnrm_cm6_1_historical_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 21525121,
+   "sha256": "c4a6d7e69e54d85bc1f7fe2beb5f315d7b1c254d5d1d07cf3731f81085181c4a",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cnrm_cm6_1_historical_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 23020737,
+   "sha256": "467e514fdf710de9f86ffb62de1f91415bba0ba81ab7ccca8637895f96b040c8",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cnrm_cm6_1_historical_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 17939433,
+   "sha256": "f092240ae63ced71066a9ccb667585f2d0dc29a78f543b1ba315316541e3f84e",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cnrm_cm6_1_ssp126_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 64334809,
+   "sha256": "b0b390b06a24229922218cd53d0b9b47f298677b41ac45ab79c8104ab7a33cbb",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cnrm_cm6_1_ssp126_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 68767019,
+   "sha256": "3831af70ad8610e4d8c1c5907a9a369195134f21a83cb9930b08d07141a95ad2",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cnrm_cm6_1_ssp126_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 53512239,
+   "sha256": "ff00048e4d56ebd28892414977ea506017ba9b3e009b8c58a5a9a8d471377630",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cnrm_cm6_1_ssp370_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 64446356,
+   "sha256": "425b662409a99117faa669102391e09b085ccbe7785748339891eaf5c23c45e9",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cnrm_cm6_1_ssp370_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 68740275,
+   "sha256": "ad42896eb159929a85e4de46d597f5a11111085f7467dd3f56b9ca99383e11f5",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cnrm_cm6_1_ssp370_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 53426674,
+   "sha256": "bb1dcb8ecaa34aded3c5b4a3cb815bcfc5ee011e034f14cf95be96d6478ff05a",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cnrm_cm6_1_ssp585_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 64439429,
+   "sha256": "fba656ef6fd10d8af04324b66c461fdd409b1cafc62fae6e835febb2170c62a6",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cnrm_cm6_1_ssp585_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 68731890,
+   "sha256": "7937c292fad1b5ebdc8f6b4a071b57840633f0bd1b07b80cd880ce83be263d8f",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/cnrm_cm6_1_ssp585_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 53375678,
+   "sha256": "5cedc30c9177684f080f9589e93d48a1643500698d20eaa8f9776af47d241816",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/gfdl_esm4_historical_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 34634236,
+   "sha256": "63efd458f5aded39e5087b045b551c6bc694d1a9d69daaf0bb6b5b3e762c0250",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/gfdl_esm4_historical_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 37257600,
+   "sha256": "71721696f5f06cc9d2cafceec600d3d38e3ea597d769bcbca71c39c51fd350b1",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/gfdl_esm4_historical_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 28882984,
+   "sha256": "c40ae23d5c9e91774414c0fdac9706a224b3403428a53ea57fb9bdd8bb726942",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/gfdl_esm4_ssp126_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 102828742,
+   "sha256": "e2b4968e3f65a3d8f41ff1283aa46c8ba8d56f4eb6d52a81ca2f44e3abaa2b67",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/gfdl_esm4_ssp126_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 110730664,
+   "sha256": "8114febf78a5ef6351bb37a0a2d50ece7077a1d06eb69d7580d336a2c74a8f12",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/gfdl_esm4_ssp126_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 85453752,
+   "sha256": "107a80b3996af8c6addbafb00b7af59d4371f2d70760352754efdb0f2e1eccdb",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/gfdl_esm4_ssp370_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 102962494,
+   "sha256": "3242bfe3ad500b980c5641a4bf0ef008da854df974b183da1e963e33efafb1b0",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/gfdl_esm4_ssp370_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 110662950,
+   "sha256": "cb58b90c96b2dd09bc8be657b4334c23a8a378c58f6b899fc524a8e69c32754e",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/gfdl_esm4_ssp370_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 85328268,
+   "sha256": "3d65004f806771d424f7a3bc7b7d6c4742543962cbf8efd05e0382287f039b60",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/gfdl_esm4_ssp585_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 102991620,
+   "sha256": "513f79f6227ea38008a70cdfb17e18e5ef110a83e81ac23e0eff50480568f576",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/gfdl_esm4_ssp585_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 110691579,
+   "sha256": "43a378e510a9ae94736175d4c89c819a13b1f0368ef094885359fae9149b374b",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/gfdl_esm4_ssp585_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 85366303,
+   "sha256": "36c5bf350329be6da78044472c855c61794d5e8bc9b13e24cf72cce84d2f6cce",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/ipsl_cm6a_lr_historical_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 14054773,
+   "sha256": "888f66a6a6423273cb6cf225783f0fa5adecc6146f9408c8f65de4b2075bdde3",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/ipsl_cm6a_lr_historical_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 15260091,
+   "sha256": "9c4a5a47c2135f515019ee861e7626fce63472392a82675f44ab60c3523d6151",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/ipsl_cm6a_lr_historical_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 11771056,
+   "sha256": "914f04237e6e5869683597d2380e2c6c94a660f979d213d17a92916a9f41a1af",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/ipsl_cm6a_lr_ssp126_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 42144643,
+   "sha256": "50477fb849c4040fafcd8c6caa6b1c46a8f7608c6bcb09899075558f16d652fc",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/ipsl_cm6a_lr_ssp126_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 45704922,
+   "sha256": "08a883d913c616230daa9a00ed18e4e333f1196d51942e028358cac98687f3c0",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/ipsl_cm6a_lr_ssp126_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 35646789,
+   "sha256": "135b02b18b7b3b0c55f28a6bf955198b3681a9203d37d3708c8b7b20ccb0ec6e",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/ipsl_cm6a_lr_ssp370_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 42175207,
+   "sha256": "dc28fc50cf2dcec2fbc49775ec88cefc4db30e9558e7b12e925a7d81be1f552d",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/ipsl_cm6a_lr_ssp370_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 45693387,
+   "sha256": "4edd1e0a7ba5777f8fc9452bba1d0fff7c05c9d69310e3de4067365814c893bb",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/ipsl_cm6a_lr_ssp370_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 35540723,
+   "sha256": "5631d324040677f251ba67189da0c8c8fcdb57c1d93b7b3d5e8000f5fa83e5cf",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/ipsl_cm6a_lr_ssp585_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 42175931,
+   "sha256": "1e60dbb96ab9c1b7945ed4798f9e09ae13aea0ad38dadef8033a6988a13497a3",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/ipsl_cm6a_lr_ssp585_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 45678402,
+   "sha256": "bff5466a355109a303c9bd20c251e84f04449a2d883b7d2899d82024d2831ace",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/ipsl_cm6a_lr_ssp585_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 35534905,
+   "sha256": "2da085d7608e0c28b9be1b41b2f9b8b8b990ed00bb9ad2bfbd8c9ebcaccdf4c6",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/miroc6_historical_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 21938624,
+   "sha256": "df08a5e798f06650cfb974ac57dfe7308f586cd2741773feab793cb2dbae088c",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/miroc6_historical_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 23915469,
+   "sha256": "0c918634ed58e5144d5747d8153eb238a042348b747f115f1b5c9a075d4c6c3d",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/miroc6_historical_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 18281055,
+   "sha256": "4268eca10e7605c4f74408c5cca525fae3e7c0ba05f33f17b042691dcb242dc8",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/miroc6_ssp126_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 65413394,
+   "sha256": "b4aca6ec38f2648aa5ff829df4faf54477fb201388e43a5f59b880829a6c13d7",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/miroc6_ssp126_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 71371129,
+   "sha256": "4f08f0ce437098bdf40fe5d28627b6a8533c975bb4f4d51f13cfa30fe6a4de5f",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/miroc6_ssp126_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 54561274,
+   "sha256": "70d08c37f73295ea3250ca14c1e7fe153404f7ba8445b9c8d48de7672f9242db",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/miroc6_ssp370_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 65529912,
+   "sha256": "c4bf2458dddbe0ee2deb887185828e5a9d6595a3d52ed4bfbbb3f875e7bd8b82",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/miroc6_ssp370_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 71359240,
+   "sha256": "390e8db6173757720d46262e8a3d1e974ff69f212f13f03ab9092eeb6e180140",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/miroc6_ssp370_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 54556306,
+   "sha256": "c2a0d449b65612778fa18c1b0730413a24e3d9dc98caa9a018a02333fb3e1dc9",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/miroc6_ssp585_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 65531217,
+   "sha256": "b3e261d92ac3dca604b4c3ec07bfce77883a9a7186991756843dec2ef398c241",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/miroc6_ssp585_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 71328858,
+   "sha256": "aed21b5ab5da8337335d985edcc5399ba9f5e14b9637d02ea3bd9cafe6044b5a",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/miroc6_ssp585_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 54493711,
+   "sha256": "d3115c643a9ae9fdc165d811c7596a909ae29b4ccf2cf4260fc06c2e75f5f918",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/mri_esm2_0_historical_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 33698010,
+   "sha256": "81210cd75fc25593b67b25526bcc724982b13aa9a6567c1e1d58d5312eeebb9f",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/mri_esm2_0_historical_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 36659837,
+   "sha256": "b9aa9bda2f435b4080e9ae190eb57518509dc67dd9f370e07f7f2698e0c8e47d",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/mri_esm2_0_historical_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 28190692,
+   "sha256": "dade9d666e1a6f710dd9454aa58ecfe65054d9d3caa306ed26ac68d9fef2461f",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/mri_esm2_0_ssp126_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 100070341,
+   "sha256": "21f1b75ad4c6fdbdc64b63cbccb85027bbd24da79292a104cf622d84c4f14856",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/mri_esm2_0_ssp126_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 108543926,
+   "sha256": "04013d42ef40ae91a1418de5f4dc77a2be14bd69a7a78153d03a7605b3aec071",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/mri_esm2_0_ssp126_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 83124419,
+   "sha256": "6560c4da321a4f14cd939421ef5a1ee253d30b1484b3558a4639248608760330",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/mri_esm2_0_ssp370_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 100269821,
+   "sha256": "d7c3c8a444c4dadd7b834060968e6380170b7f8d872137a4370f8dc5a4e9ab8d",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/mri_esm2_0_ssp370_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 108606695,
+   "sha256": "3634544856cf30d9eb34bba06ad47df71137ff2dad65d3c2096878a080744e22",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/mri_esm2_0_ssp370_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 82862178,
+   "sha256": "7cc2df11e53a7b6a8d4358f48acdf9aff9b15b8e00170a7962510e16509fa754",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/mri_esm2_0_ssp585_rsds.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 100211592,
+   "sha256": "12f386e420f94214f88d731f3221dabf25444ceb356655175c47175d6474086e",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/mri_esm2_0_ssp585_sfcWind.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 108551310,
+   "sha256": "a7f9a4fba64eaee278784de53ea2c930dcd61e1e32498ec4c3438b989c8a765e",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/cmip6/_global/mri_esm2_0_ssp585_tas.nc",
+   "root": "data",
+   "class": "computational",
+   "bytes": 82878187,
+   "sha256": "fea72d4ece3a8149da018db757190b3a2b5e732d600e54c5c71ddbe06cad8418",
+   "source": "cmip6",
+   "phases": [
+    "external_inputs"
+   ],
+   "purpose": "must exist; content is not read",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "presence_only_content_not_verified",
+   "check": "presence",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/era5/_global/era5_registry.json",
+   "root": "data",
+   "class": "computational",
+   "bytes": 8215,
+   "sha256": "529a67d8e0bffc3d7be417c25576fc5af10ca30164f58d7a1d4562ddf8e9bff6",
+   "source": "era5",
+   "phases": [
+    "data_quality_audit",
+    "external_inputs",
+    "hazard_context"
+   ],
+   "purpose": "ERA5 record",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/gem/_global/gem_snapshot.json",
+   "root": "data",
+   "class": "computational",
+   "bytes": 5363,
+   "sha256": "575e3b1617c492ce3c149772efef50a12c0e1769894f787bc4ab0d31a584acd3",
+   "source": "gem",
+   "phases": [
+    "external_validation"
+   ],
+   "purpose": "GEM release record",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/gem_canonical_v2/gem_canonical_units.parquet",
+   "root": "data",
+   "class": "computational",
+   "bytes": 1034479,
+   "sha256": "00cfcb0a7d9f0edae73bcdd60d7ccea2beebcb60ad6ab46a16fc6748a65789eb",
+   "source": "gem",
+   "phases": [
+    "adaptive_expansion",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "fleet table",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/gem_canonical_v2/gem_canonical_units_cc_by.parquet",
+   "root": "data",
+   "class": "computational",
+   "bytes": 758657,
+   "sha256": "646dbbaab71cb09907343a22a20af119362a577c0ddeedb390d6bd5170ef9f41",
+   "source": "gem",
+   "phases": [
+    "adaptive_expansion",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "fleet table",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/gem_canonical_v2/gem_canonical_units_cc_by_nc.parquet",
+   "root": "data",
+   "class": "computational",
+   "bytes": 267456,
+   "sha256": "8a04cc648c69d2ce1bd57649d81b66fe52fa3b4a1dbba492026fe77c91b5a146",
+   "source": "gem",
+   "phases": [
+    "adaptive_expansion",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "fleet table",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/gem_canonical_v2/gem_canonical_units_unassigned.parquet",
+   "root": "data",
+   "class": "computational",
+   "bytes": 13796,
+   "sha256": "72e07e6f8ebbe04aca2ef0ccda6b5adbf746793e29a867b787cb88b9aca0cc05",
+   "source": "gem",
+   "phases": [
+    "adaptive_expansion",
+    "fleet_risk",
+    "supply_gap"
+   ],
+   "purpose": "fleet table",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/hydrosheds/_global/GDW_v1_delta/GDW_TechDoc_v1_delta.pdf",
+   "root": "data",
+   "class": "validation",
+   "bytes": 708513,
+   "sha256": "25fc857fd88dc60b2b91008684f3803f266b220c363bbe7aeabbf65c6b9b9a4c",
+   "source": "gdw",
+   "phases": [],
+   "purpose": "check of the plant-river association limit (L-272)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "PRT",
+    "IND",
+    "BRA"
+   ]
+  },
+  {
+   "path": "raw/hydrosheds/_global/GDW_v1_delta/GDW_barriers_v1_delta.dbf",
+   "root": "data",
+   "class": "validation",
+   "bytes": 69948774,
+   "sha256": "937341c0524321e27db50f5e8f4732f27770dc52618395da0d4155ce5c184e58",
+   "source": "gdw",
+   "phases": [],
+   "purpose": "check of the plant-river association limit (L-272)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "PRT",
+    "IND",
+    "BRA"
+   ]
+  },
+  {
+   "path": "raw/hydrosheds/_global/GDW_v1_delta/GDW_barriers_v1_delta.prj",
+   "root": "data",
+   "class": "validation",
+   "bytes": 145,
+   "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+   "source": "gdw",
+   "phases": [],
+   "purpose": "check of the plant-river association limit (L-272)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "PRT",
+    "IND",
+    "BRA"
+   ]
+  },
+  {
+   "path": "raw/hydrosheds/_global/GDW_v1_delta/GDW_barriers_v1_delta.shp",
+   "root": "data",
+   "class": "validation",
+   "bytes": 1152160,
+   "sha256": "a2d220560372784bf883025842719705f169894be9be263c83bc9b6aa5294b7d",
+   "source": "gdw",
+   "phases": [],
+   "purpose": "check of the plant-river association limit (L-272)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "PRT",
+    "IND",
+    "BRA"
+   ]
+  },
+  {
+   "path": "raw/hydrosheds/_global/GDW_v1_delta/GDW_barriers_v1_delta.shx",
+   "root": "data",
+   "class": "validation",
+   "bytes": 329260,
+   "sha256": "4a22b6d555bee804d8ad4ab169e87f587363d0183a802fcb6b50d773bffbb785",
+   "source": "gdw",
+   "phases": [],
+   "purpose": "check of the plant-river association limit (L-272)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "PRT",
+    "IND",
+    "BRA"
+   ]
+  },
+  {
+   "path": "raw/hydrosheds/_global/GDW_v1_delta/copyright.txt",
+   "root": "data",
+   "class": "validation",
+   "bytes": 540,
+   "sha256": "f20723519a580fb35b3499870f0b1baea54f483195105416e547f0014f1610d2",
+   "source": "gdw",
+   "phases": [],
+   "purpose": "check of the plant-river association limit (L-272)",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "PRT",
+    "IND",
+    "BRA"
+   ]
+  },
+  {
+   "path": "raw/hydrosheds/_global/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.dbf",
+   "root": "data",
+   "class": "computational",
+   "bytes": 376910338,
+   "sha256": "7155f56b9336c963c68f0bee690c0268076e2155ac0fdc0e272d2bc368687887",
+   "source": "hydrolakes",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "water exclusion",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/hydrosheds/_global/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.prj",
+   "root": "data",
+   "class": "computational",
+   "bytes": 219,
+   "sha256": "514d90b133d45328d2d8a70e74c01e5cddc18196b90fff7cf818f0f381a11673",
+   "source": "hydrolakes",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "water exclusion",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/hydrosheds/_global/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.sbn",
+   "root": "data",
+   "class": "computational",
+   "bytes": 12028484,
+   "sha256": "a0f507133d2ed584e3e9def3ae60bb4000603ff2a3edbd66895939f33a1e36f8",
+   "source": "hydrolakes",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "read or checked beside the listed input",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/hydrosheds/_global/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.sbx",
+   "root": "data",
+   "class": "computational",
+   "bytes": 165964,
+   "sha256": "5c628adabf28781b9190d22ca7d22d291bb44d89aedadac978847f8c358899d2",
+   "source": "hydrolakes",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "read or checked beside the listed input",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/hydrosheds/_global/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.shp",
+   "root": "data",
+   "class": "computational",
+   "bytes": 1112048460,
+   "sha256": "bbb5a60b8e3016908991aa0abd76f5553a3d019ae7d2da0866c823f1ddf4dded",
+   "source": "hydrolakes",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "water exclusion",
+   "coverage": "not_verified",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/hydrosheds/_global/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.shx",
+   "root": "data",
+   "class": "computational",
+   "bytes": 11421604,
+   "sha256": "fd0e65487bf53345e037e366deaa28cbdc5ac34773d83f2f440ba1031552fb72",
+   "source": "hydrolakes",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "external_validation",
+    "grid_alignment",
+    "land_eligibility"
+   ],
+   "purpose": "water exclusion",
+   "coverage": "not_verified",
+   "baseline": "prospective",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  },
+  {
+   "path": "raw/solar_potential/_global/World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT.tif",
+   "root": "data",
+   "class": "computational",
+   "bytes": 368779723,
+   "sha256": "8b1419c0fd908cac047ee46ee874aec03bddee6bdb1b6d8c0d172fa8cbe2eaa5",
+   "source": "gsa",
+   "phases": [
+    "data_acquisition",
+    "data_quality_audit",
+    "grid_alignment"
+   ],
+   "purpose": "PV output potential",
+   "coverage": "extent covers the polygon; valid data not implied",
+   "baseline": "historical",
+   "validation_status": "hashed_2026-12-14",
+   "countries": [
+    "BRA",
+    "IND",
+    "PRT"
+   ]
+  }
+ ]
+}

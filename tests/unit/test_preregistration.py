@@ -4,6 +4,7 @@ The tag `prereg-v1` is created once by the author (COMMAND 162T). These tests ne
 repository with an annotated tag whose message is the one `scripts/maintenance/preregistration_digest.py` prints, and a copy of `config/` that they alter.
 """
 
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -14,6 +15,7 @@ import pytest
 import yaml
 from pydantic import BaseModel, ConfigDict
 
+from geofrea.core import input_integrity
 from geofrea.core import preregistration as prereg
 from geofrea.core.config_fingerprint import CONFIG_FILES, TURBINES, DiskConfigSource
 from geofrea.core.config_loader import load_parameters
@@ -399,16 +401,47 @@ def test_if_the_tag_prereg_v2_exists_in_this_repository_its_digest_is_the_live_o
 
 
 @pytest.mark.unit
-def test_the_digest_script_prints_the_message_and_creates_nothing(tmp_path):
+def test_the_digest_script_prints_the_message_and_creates_nothing(tmp_path, monkeypatch, capsys):
     before = subprocess.run(["git", "-C", str(REPO_ROOT), "tag", "-l", prereg.TAG_NAME], capture_output=True, text=True, check=True).stdout
     config_dir = Path(shutil.copytree(CONFIG, tmp_path / "config"))
     manifest = _pin_test_manifest(tmp_path, config_dir)
-    command = [sys.executable, str(REPO_ROOT / "scripts" / "maintenance" / "preregistration_digest.py"), "--countries", "PRT"]
+    script = _load_digest_script()
+    monkeypatch.setattr(script, "verify_data", lambda countries: None)  # the content of the inputs is tested in test_input_integrity
+    command = ["--countries", "PRT"]
     command += ["--config-dir", str(config_dir), "--records-dir", str(tmp_path)]
-    done = subprocess.run(command, capture_output=True, text=True, check=False)
+    done = _run_script(script, command, capsys)
     after = subprocess.run(["git", "-C", str(REPO_ROOT), "tag", "-l", prereg.TAG_NAME], capture_output=True, text=True, check=True).stdout
     assert done.returncode == 0 and f"prereg-v2\nsubset_version: {prereg.SUBSET_VERSION}\naggregate: " in done.stdout
     assert before == after
     manifest.write_text(json.dumps({"schema_version": 1, "entries": {}}), encoding="utf-8")
-    refused = subprocess.run(command, capture_output=True, text=True, check=False)
+    refused = _run_script(script, command, capsys)
     assert refused.returncode == 1 and "not the pinned one" in refused.stdout and "aggregate:" not in refused.stdout
+
+
+
+@pytest.mark.unit
+def test_the_digest_script_prints_no_digest_when_an_input_differs(tmp_path, monkeypatch, capsys):
+    config_dir = Path(shutil.copytree(CONFIG, tmp_path / "config"))
+    _pin_test_manifest(tmp_path, config_dir)
+    script = _load_digest_script()
+
+    def differs(countries):
+        raise input_integrity.InputGateError("PRT", ["raw/x.tif: expected a, found b (consumer: grid_alignment)"])
+
+    monkeypatch.setattr(script, "verify_data", differs)
+    done = _run_script(script, ["--countries", "PRT", "--config-dir", str(config_dir), "--records-dir", str(tmp_path)], capsys)
+    assert done.returncode == 1 and "no digest" in done.stdout and "aggregate" not in done.stdout
+
+
+def _load_digest_script():
+    path = REPO_ROOT / "scripts" / "maintenance" / "preregistration_digest.py"
+    spec = importlib.util.spec_from_file_location("preregistration_digest_under_test", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _run_script(script, argv, capsys):
+    capsys.readouterr()
+    code = script.main(argv)
+    return subprocess.CompletedProcess(argv, code, capsys.readouterr().out, "")

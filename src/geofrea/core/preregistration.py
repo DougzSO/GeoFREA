@@ -17,6 +17,8 @@ ranges and the windows already fix:
   hydrological models, the scenarios, the variables, the windows, the box of the country and the identity of the records of the consumed files: the two
   acquisition manifests (base and 2015soc), the hazard registry of `tasmax` and `pr`, and the SHA-256 of the ERA5 gust file of the country. No local
   path, cache, plan file, server address or download setting.
+- the SHA-256 of each manifest of the other raw inputs (`config/raw_inputs/`: `common`, the country and `documents`; `core.input_integrity`), as
+  `raw_inputs:<name>`. The files they list are verified by the input gate (M-F4-09), not by this module.
 
 The records are outside the repository, so on a real country the guard also computes their identity on disk (`check_input_records`) and refuses when
 one is not the pinned one. The data files are not re-hashed here: F4 does it (METHODOLOGY M-F4-08).
@@ -41,12 +43,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from geofrea.core import input_integrity
 from geofrea.core import paths as core_paths
 from geofrea.core.config_fingerprint import ABSENT, ConfigSource, _parse, _select
 from geofrea.core.orchestrator import Preregistration
 
 TAG_NAME = "prereg-v2"
-SUBSET_VERSION = 5
+SUBSET_VERSION = 6
 
 _ISO = "{iso}"
 
@@ -222,6 +225,9 @@ def subset_values(iso: str, source: ConfigSource) -> dict[str, Any]:
         for selector in selectors:
             path = selector.replace(_ISO, iso)
             values[f"{file_key}:{path}"] = _select(doc, path) if doc is not None else ABSENT
+    manifest_dir = getattr(source, "raw_inputs_dir", None)
+    for name, sha in input_integrity.manifest_identities(iso, manifest_dir).items():
+        values[f"raw_inputs:{name}"] = sha if sha is not None else ABSENT
     return values
 
 

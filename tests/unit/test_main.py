@@ -524,6 +524,12 @@ def test_orchestrator_runs_grid_alignment_with_data_quality_audit_not_targeted(t
 # _build_phase_specs() rather than re-deriving the whole real pipeline.
 
 
+@pytest.fixture(autouse=True)
+def _no_input_preflight(monkeypatch):
+    """These tests run a real country code on a temporary data directory: the input gate (M-F4-09) is tested in test_input_integrity."""
+    monkeypatch.setattr(main, "_preflight_inputs", lambda *args: None)
+
+
 @pytest.mark.unit
 def test_run_geofrea_returns_false_when_a_target_phase_fails(tmp_path, monkeypatch):
     def _failing_specs(resolutions, distance_cap_km, audit_config, *_extra):

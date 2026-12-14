@@ -117,6 +117,11 @@ from geofrea.core.deferred_check import PublicationRefused, publish_with_gate
 from geofrea.core.deferred_check import for_country as deferred_check_for
 from geofrea.core.deferred_check import load_store as reference_store_for
 from geofrea.core.geo_utils import load_mainland_boundary
+from geofrea.core.input_integrity import (
+    InputGateError,
+    gated_phases,
+    shared_verifier,
+)
 from geofrea.core.memory_guard import EXIT_NOT_STARTED, cold_start_shortfall
 from geofrea.core.orchestrator import (
     Orchestrator,
@@ -1597,6 +1602,115 @@ def _resolved_config_json(
     )
 
 
+# How the raw inputs are verified (`core.input_integrity`): `cached` (development) unless the invocation is official, then `full`
+INPUT_GATE_MODE = "cached"
+# the result of each climate gate already run in this process: (country, phase, mode) -> what it returned
+_CLIMATE_GATE_RESULTS: dict[tuple[str, str, str], object] = {}
+
+
+def _is_synthetic_country(country_code: str) -> bool:
+    return bool(load_countries(COUNTRIES_YAML).get(country_code, {}).get("synthetic_fixture_root"))
+
+
+def _configured_inputs(country_code: str) -> list[tuple[str, Path]]:
+    """The data files the configuration points a phase to: each must be listed in the input manifest."""
+    geospatial = load_settings(SETTINGS_YAML).geospatial
+    out = [(phase, data_root() / geospatial.pvcz_csv) for phase in ("land_eligibility", "lcoe_modeling")]
+    out.append(("grid_alignment", data_root() / geospatial.poi_substations_geojson.format(iso=country_code)))
+    params = load_parameters(PARAMETERS_JSON).countries.get(country_code)
+    if params is not None and params.connection is not None:
+        out.append(("lcoe_modeling", data_root() / params.connection.conversion_indices_path))
+    return out
+
+
+def _verify_raw_inputs(country_code: str, phases: list[str]):
+    """The gate of the pinned non-climate inputs that `phases` consume (M-F4-09)."""
+    return shared_verifier(data_root(), INPUT_GATE_MODE).verify(
+        country_code,
+        phases,
+        registry=summary_path(country_code, "data_acquisition"),
+        configured=_configured_inputs(country_code),
+    )
+
+
+def _input_gate(country_code: str, phase: str, climate_gate, pinned: bool):
+    """The input gate of `phase`: its pinned non-climate inputs and, for a climate phase, its climate gate (once per process)."""
+
+    def gate() -> str:
+        checked = []
+        if pinned:
+            checked.append(str(_verify_raw_inputs(country_code, [phase])))
+        if climate_gate is not None:
+            key = (country_code, phase, INPUT_GATE_MODE)
+            if key not in _CLIMATE_GATE_RESULTS:
+                _CLIMATE_GATE_RESULTS[key] = climate_gate()
+            checked.append(f"{_CLIMATE_GATE_RESULTS[key]} climate files")
+        return "; ".join(checked)
+
+    return gate
+
+
+def _with_input_gates(country_code: str, specs: list[PhaseSpec]) -> list[PhaseSpec]:
+    """`specs` with the input gate on every phase that consumes a pinned input; a synthetic country is left as it is."""
+    if not country_code or _is_synthetic_country(country_code):
+        return specs
+    pinned = gated_phases(country_code)
+    return [
+        replace(spec, input_gate=_input_gate(country_code, spec.name, spec.input_gate, spec.name in pinned))
+        if spec.name in pinned or spec.input_gate is not None
+        else spec
+        for spec in specs
+    ]
+
+
+def _needed_phases(specs: list[PhaseSpec], target_phases: list[str]) -> list[str]:
+    graph = phase_graph(specs)
+    needed: set[str] = set()
+    stack = [t for t in target_phases if t in graph]
+    while stack:
+        name = stack.pop()
+        if name not in needed:
+            needed.add(name)
+            stack += graph[name]
+    return sorted(needed)
+
+
+def _preflight_inputs(country_code: str, specs: list[PhaseSpec], target_phases: list[str], official: bool) -> None:
+    """Verify every input of the needed phases before any of them runs or resumes; an official run reads every file.
+
+    Raises:
+        InputGateError: an input is not the pinned one. Nothing has run.
+    """
+    global INPUT_GATE_MODE
+    if _is_synthetic_country(country_code):
+        return
+    needed = _needed_phases(specs, target_phases)
+    decided = set(REAL_RUN_PHASES) | {spec.name for spec in specs if spec.preregistered}
+    official = official or bool(decided & set(needed))
+    INPUT_GATE_MODE = "full" if official else "cached"
+    logger.info(
+        "%s: verifying the raw inputs of %d phases, mode %s%s",
+        country_code,
+        len(needed),
+        INPUT_GATE_MODE,
+        "" if official else " (metadata cache: not a proof of content)",
+    )
+    report = _verify_raw_inputs(country_code, needed)
+    logger.info("%s: raw inputs verified: %s in %.1f s", country_code, report, report.seconds)
+    if official:  # the climate files too, before the first calculation; the resume gates reuse the result
+        for spec in specs:
+            if spec.name in needed and spec.input_gate is not None and spec.name in CLIMATE_GATED_PHASES:
+                try:
+                    spec.input_gate()
+                except InputGateError:
+                    raise
+                except Exception as exc:
+                    raise InputGateError(country_code, [f"{spec.name}: {exc}"]) from exc
+
+
+CLIMATE_GATED_PHASES: tuple[str, ...] = ("climate_forcing", "hazard_context", "hydrology_forcing")
+
+
 def _country_phase_specs(
     country_code: str,
     country_params,
@@ -1610,7 +1724,7 @@ def _country_phase_specs(
     wind_cf_integral: str,
 ) -> list[PhaseSpec]:
     """The phase specifications of a run of `country_code` (what the run and the plan of the run both start from)."""
-    return _build_phase_specs(
+    specs = _build_phase_specs(
         resolutions,
         distance_cap_km,
         audit_config,
@@ -1626,6 +1740,7 @@ def _country_phase_specs(
         and country_params.connection.poi_sensitivity_threshold_kv is not None
         else (),
     )
+    return _with_input_gates(country_code, specs)
 
 
 # The phases of F6 onwards: they run on a real country only when the invocation asks for it with `--real-run` (the accident of COMMAND 162B).
@@ -1708,6 +1823,7 @@ def run_geofrea(
     max_batch_gb: float | None = None,
     scale: str = DEFAULT_SCALE.scale_id,
     wind_cf_integral: str = "exact",
+    official: bool = False,
 ):
     """`_run_geofrea` at the cell scale `scale` (`core.scale`: `0p05deg`, the default, or `0p1deg`; M-F3-06, V-07).
 
@@ -1730,6 +1846,7 @@ def run_geofrea(
             figures,
             max_batch_gb,
             wind_cf_integral,
+            official,
         )
 
 
@@ -1748,6 +1865,7 @@ def _run_geofrea(
     figures: str = "all",
     max_batch_gb: float | None = None,
     wind_cf_integral: str = "exact",
+    official: bool = False,
 ) -> tuple[bool, Orchestrator]:
     """Run the phases needed to satisfy target_phases for a single country.
 
@@ -1819,20 +1937,26 @@ def _run_geofrea(
         ),
     )
 
-    results = orchestrator.run(
-        _country_phase_specs(
-            country_code,
-            country_params,
-            resolutions,
-            distance_cap_km,
-            audit_config,
-            technologies,
-            production,
-            figures,
-            max_batch_gb,
-            wind_cf_integral,
-        )
+    specs = _country_phase_specs(
+        country_code,
+        country_params,
+        resolutions,
+        distance_cap_km,
+        audit_config,
+        technologies,
+        production,
+        figures,
+        max_batch_gb,
+        wind_cf_integral,
     )
+    try:
+        _preflight_inputs(country_code, specs, target_phases, official)
+        results = orchestrator.run(specs)
+    except InputGateError as exc:
+        logger.error("%s", exc)
+        logging.getLogger("geofrea").removeHandler(file_handler)
+        file_handler.close()
+        raise
     ok = all(results[name].status == "success" for name in target_phases)
     if not ok:
         logger.error(
@@ -1850,6 +1974,14 @@ def _run_geofrea(
     logging.getLogger("geofrea").removeHandler(file_handler)
     file_handler.close()
     return ok, orchestrator, results
+
+
+def _run_or_refuse(country_code: str, *args):
+    """`run_geofrea`, or None when the input gate refused the country."""
+    try:
+        return run_geofrea(country_code, *args)
+    except InputGateError:
+        return False, None, {}
 
 
 def _parse_args(argv: list[str]):
@@ -1902,6 +2034,12 @@ def _parse_args(argv: list[str]):
         help="required to run the phases of F6 onwards (lcoe_modeling, external_validation, "
         "lcoe_maps, results_synthesis) on a real country; without it the invocation is refused and nothing runs. The pre-registration "
         "guard still applies with the option. A synthetic country does not need it",
+    )
+    parser.add_argument(
+        "--official",
+        action="store_true",
+        help="official run: read every pinned raw input and compare its SHA-256 before any phase (no metadata cache). Implied by --real-run and "
+        "by the phases of F6 onwards and the decision phases",
     )
     parser.add_argument(
         "--f4-version",
@@ -2105,10 +2243,11 @@ def _main(argv: list[str] | None = None) -> int:
             return EXIT_NOT_STARTED
 
     all_ok = True
+    refused: set[str] = set()  # countries the input gate refused: nothing of theirs is published
     table_rows: list[dict] = []
     potential_maps_done = False
     for country_code in countries:
-        ok, orchestrator, results = run_geofrea(
+        ok, orchestrator, results = _run_or_refuse(
             country_code,
             target_phases,
             rerun_phases,
@@ -2124,8 +2263,11 @@ def _main(argv: list[str] | None = None) -> int:
             settings.memory.max_batch_gb,
             args.scale,
             settings.wind_cf_integral,
+            args.official or args.real_run,
         )
         all_ok = all_ok and ok
+        if orchestrator is None:
+            refused.add(country_code)
         potential_maps_done = potential_maps_done or (
             "potential_maps" in results and results["potential_maps"].status == "success"
         )
@@ -2150,7 +2292,7 @@ def _main(argv: list[str] | None = None) -> int:
 
     if args.publish_reference:
         store = reference_store_for(DEFERRED_CHECKS_YAML, data_root())
-        for country_code in countries:
+        for country_code in (c for c in countries if c not in refused):
             published = manifest_path(country_code, scale=DEFAULT_SCALE, outputs=outputs_dir())
             try:
                 manifest = RunManifest.model_validate_json(published.read_text(encoding="utf-8"))

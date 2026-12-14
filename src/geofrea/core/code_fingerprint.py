@@ -155,6 +155,7 @@ INFRASTRUCTURE_MODULES = frozenset(
         "core.layer_process",
         "core.power",
         "core.preregistration",
+        "core.input_integrity",
     }
 )
 

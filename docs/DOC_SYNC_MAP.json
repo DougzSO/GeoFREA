@@ -64,6 +64,30 @@
       ]
     },
     {
+      "id": "raw-input-manifests",
+      "patterns": [
+        "config/raw_inputs/**"
+      ],
+      "impact": "data-contract",
+      "docs": [
+        {
+          "path": "docs/METHODOLOGY.md",
+          "when": "only if what is pinned or verified changed (never edited without authorization)"
+        },
+        {
+          "path": "docs/LIMITATIONS.md",
+          "when": "an entry, hash origin or licence status changed"
+        },
+        {
+          "path": "docs/phases/core.md",
+          "when": "the manifest format or the gate contract changed"
+        }
+      ],
+      "validation": [
+        "tests/unit/test_input_integrity.py"
+      ]
+    },
+    {
       "id": "main-entry",
       "patterns": [
         "main.py"
