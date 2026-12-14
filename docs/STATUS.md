@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-14. Methodology version: 11.3.0. Current milestone: V2-2.
+Last updated: 2026-12-14. Methodology version: 11.4.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -141,7 +141,7 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Session 6D (2026-12-13): F4 verifies the SHA-256 of the files it consumes (DEC-148, M-F4-08, L-300, OQ-139); CI and fingerprint tests made faster with no test removed. No phase run.
 - Pre-7A audit (2026-12-14): pre-registered subset version 5 and input gate of the three climate phases (DEC-149); OQ-139 closed, OQ-140 opened (raw inputs that are not climate files; blocks the digest). No phase run.
 - OQ-140, step 6 (2026-12-14, DEC-150): input manifests, integrity gate, `--official` and subset version 6; OQ-140 closed with limitations L-302 to L-307. No phase run, no digest. Full read of the three countries: 2,050 s, peak 219 MB, no file refused.
-- Session 7A: consolidation and approval of the final rules of H1 to H5 in `prereg-v2`.
+- Session 7A (in progress): H3 to H5 descriptive (DEC-151); then L-307, F7, the text of `prereg-v2` and the candidate digest. Session 7B: owner review, annotated tag, push and check. M1, M2 and M3 are implemented and tested with synthetic data, with no empirical run and empirical conformance pending.
 
 Gates before the definitive digest and `prereg-v2`:
 
@@ -151,8 +151,9 @@ Gates before the definitive digest and `prereg-v2`:
 | Future `dis` values (OQ-133) | resolved | none (135 of 135 equal, DEC-145) |
 | `C_m` of H3 (OQ-136) | resolved with limitation | gross potential; net potential not proven (L-292, L-298) |
 | Raw inputs that are not climate files (OQ-140) | resolved with limitation | L-302 to L-307; owner review of the implementation |
-| Rules of H3 to H5 (M-F7-14, A-14) | awaiting owner | Session 7A |
-| F7 implementation | not started | Session 7B |
+| Rules of H3 to H5 (M-F7-16, A-14) | resolved | descriptive, no verdict (DEC-151) |
+| F7 implementation | not started | Session 7A |
+| Input gate during acquisition (L-307) | approved, not implemented | Session 7A, before the definitive digest |
 | Fleet coverage by candidate cells (OQ-132) | depends on the official run | Session 8B |
 | National totals under the cost scenarios (OQ-131) | awaiting owner | F6 and F8 totals; F7 uses nominal parameters (M-F7-01) |
 | OQ-097, OQ-099 to OQ-103, OQ-106 | awaiting owner | code and baseline choices; no rule of H1 to H5 depends on them |
@@ -202,7 +203,7 @@ Open questions: `docs/OPEN_QUESTIONS.md` (OQ-132 is measured by the official run
 | OQ-121 | CLOSED | Design of M2 decided (DEC-125 to DEC-129): reference energy, supply-only counterfactual demand, nested planned scenarios F0 to F3, reference year R1, H3 rule; M2 built with synthetic tests only. |
 | OQ-122 | CLOSED WITH SCOPE LIMITATION | Extremes enter neither the M3 selection nor H5 in v2 (DEC-143, L-296). |
 | OQ-123 | CLOSED | MPI and UKESM tasmax and pr 2041-2070 copied and verified; hazard_context covers five models; 2071-2100 hazard excluded on purpose (L-265). |
-| OQ-124 | CLOSED | Protocol approved (DEC-111). Thresholds of H1 and H2 approved 2026-12-09 and registered in `config/fleet_risk.yaml` (DEC-114); frozen by `prereg-v2` with the digest; H3 to H5 still to be drafted. |
+| OQ-124 | CLOSED | Protocol approved (DEC-111). Thresholds of H1 and H2 approved 2026-12-09 and registered in `config/fleet_risk.yaml` (DEC-114); frozen by `prereg-v2` with the digest; H3 to H5 are descriptive (M-F7-16, DEC-151). |
 | OQ-125 | CLOSED | Decided: acquire the historical `2015soc` of watergap2-2e, h08 and miroc-integ-land (download running, not yet verified); cwatm excluded from the water metrics of M1 (DEC-111, L-270). |
 | OQ-126 | CLOSED | ISIMIP3b (F4 v2) is the chain of record of the thesis; CMIP6 is legacy (DEC-111, DEC-112). |
 | OQ-127 | CLOSED | V-07 criterion adopted (limit n x 2^-53 and attribution to parent cells); L-268 closed (DEC-111; METHODOLOGY 3.4.0). |

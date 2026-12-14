@@ -1,7 +1,7 @@
 %% requires: \usepackage{booktabs}, natbib. No custom macros.
 % ============================================================
 % H4 (Cost of Adaptation): methodology. Built from docs/thesis/hypotheses/hypothesis_template.tex.
-% Status in v2: not implemented; rule not approved (depends on M2 and M3).
+% Status in v2: descriptive, no verdict (M-F7-16, DEC-151); implemented and tested with synthetic data; empirical results pending.
 % Nothing below is a result; nothing is invented: where a rule, a threshold or a result is not approved or not produced it is a placeholder.
 % ============================================================
 
@@ -21,15 +21,15 @@ The statement is copied from the hypotheses of v2 in \texttt{docs/METHODOLOGY.md
 
 \subsection{Operational definition}
 \label{sec:h4-operational}
-\textbf{[Operational rule not yet approved.]} The rule of H4 is not written in METHODOLOGY. Per M-M3-02 the cost is a range over members (U-09); the comparison against the reference, the role of the demand projection (M-M2-03 awaits the author's verdict on the demand scenario) and the thresholds are not defined. The rule will be recorded in \texttt{prereg-v2} before any real run (A-14).
+H4 is descriptive in v2 (M-F7-16): no verdict and no threshold of confirmation or rejection, and the 2/3 agreement of the ensemble is not used as one. The primary comparison (H4-B, M-M3-04) takes, for each climate member, the gap of that member and compares the cost of covering it with the potential and the LCOE of the future member against those of the reference member $m_0$. The levels of cost, coverage and deficit (H4-A) are context. Positive differences, negative differences and members without a comparison are reported apart. There is no demand projection: the gap is the supply lost in the \texttt{supply\_only\_counterfactual} scenario (DEC-127, L-288).
 
 \subsection{Inputs and data}
 \label{sec:h4-inputs}
-Planned inputs: the gap of M2 and the portfolio and cost range of M3 per member, against the reference period 1995--2014; the LCOE of phase F6. M2 is implemented on synthetic fixtures with the supply-only counterfactual demand (DEC-127; the official demand context is not ingested, L-288) and M3 is implemented on synthetic fixtures; the official demand is only an additional scenario, never the base (M-M2-04).
+Planned inputs: the gap of M2 and the portfolio and cost range of M3 per member, against the reference period 1995--2014; the LCOE of phase F6. M2 and M3 are implemented and tested with synthetic data; the official demand is national context only (M-M2-04).
 
 \subsection{Mathematical formulation}
 \label{sec:h4-math}
-\textbf{[Pending: equations are written when M2 and M3 are specified and approved.]}
+Let $C(e,c)$ be the cost of covering the gap of member $m$ with the potential of $e$ and the LCOE of $c$, each either $m$ or $m_0$. The potential effect is $C(m,m_0)-C(m_0,m_0)$, the cost effect $C(m_0,m)-C(m_0,m_0)$, the total difference $C(m,m)-C(m_0,m_0)$ and the interaction residual the total minus the two effects. A value exists only when the four combinations cover the gap; otherwise the state is \texttt{not\_comparable} or \texttt{uncoverable}, and a zero gap gives \texttt{zero\_gap}. A larger gap is not read as a higher unit cost, and no future-to-reference ratio is formed with a zero reference gap.
 
 \subsection{Parameters and thresholds}
 \label{sec:h4-parameters}
@@ -40,20 +40,20 @@ Planned inputs: the gap of M2 and the portfolio and cost range of M3 per member,
 \toprule
 Parameter & Value & Source \\
 \midrule
-\texttt{[none approved]} & \texttt{[pending]} & \texttt{[to be set before prereg-v2]} \\
+Verdict threshold & none & M-F7-16 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Tests and validation}
 \label{sec:h4-tests}
-\textbf{[Pending: no implementation, no test.]}
+The decomposition and its states are tested on synthetic cases (\texttt{tests/unit/test\_adaptive\_expansion\_core.py}, \texttt{test\_adaptive\_expansion\_pipeline.py}). No empirical run exists.
 
 \subsection{Limitations}
 \label{sec:h4-limitations}
 \begin{itemize}
-  \item Not implemented: no statement about cost can be made.
-  \item The demand projection and the reference year of the fleet are open (M-M2-03).
+  \item No empirical result exists: no statement about cost can be made from real data.
+  \item There is no demand projection (L-288) and the fleet is a static counterfactual (M-M2-03); the potential is gross technical potential (L-292, L-298).
 \end{itemize}
 
 \subsection{Reproducibility}

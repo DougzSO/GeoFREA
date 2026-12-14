@@ -1,7 +1,7 @@
 %% requires: \usepackage{booktabs}, natbib. No custom macros.
 % ============================================================
 % H5 (Context): methodology. Built from docs/thesis/hypotheses/hypothesis_template.tex.
-% Status in v2: not implemented; rule not approved.
+% Status in v2: descriptive, no verdict (M-F7-16, DEC-151); implemented and tested with synthetic data; empirical results pending.
 % Nothing below is a result; nothing is invented: where a rule, a threshold or a result is not approved or not produced it is a placeholder.
 % ============================================================
 
@@ -21,15 +21,15 @@ The statement is copied from the hypotheses of v2 in \texttt{docs/METHODOLOGY.md
 
 \subsection{Operational definition}
 \label{sec:h5-operational}
-\textbf{[Operational rule not yet approved.]} The rule of H5 is not written in METHODOLOGY. What exists is the set of descriptors of M1 and M2 per country: sign and size of $S_i$, losses and gains by technology and region (M-M2-02), and the association class. The meaning of ``dominant channel'' and the criterion for a difference between countries are not defined. H5 will be recorded in \texttt{prereg-v2} before any real run (A-14). A comparison between countries must respect that the association of Portugal and India is exploratory (L-272, L-273, L-276) and that H1 is not evaluable for Portugal (L-275).
+H5 is descriptive in v2 (M-F7-16): no inferential statistic, no ranking of causal dominance and no confirmation or rejection. Two channels are kept apart and reported before and after the selection and for rule B0 against rule I (M-M3-05). The technological channel holds, for solar and wind, the gross energy loss of the selected cells against $m_0$ and, for hydro, the prevalence of robustly negative capacity of M1, which is never summed or compared with an energy. The climatic channel holds the exact log shares of radiation and temperature for solar, the factor-level effects $\delta_{\mathrm{wind}}$ and $\Delta T$ for wind without an energy decomposition (L-293) and the discharge channel for hydro. A comparison between countries states that the association of Portugal and India is exploratory (L-272, L-273, L-276) and that H1 is not evaluable for Portugal (L-275).
 
 \subsection{Inputs and data}
 \label{sec:h5-inputs}
-Planned inputs: outputs of M1 (fleet risk), M2 (supply gap) and F7 (climate evaluation) for BRA, PRT and IND, with the coverage and reliability of each country stated next to every comparison.
+Inputs: outputs of M1 (fleet risk), M3 (adaptive expansion) and F7 (climate evaluation, to be built) for BRA, PRT and IND, with the coverage and reliability of each country stated next to every comparison.
 
 \subsection{Mathematical formulation}
 \label{sec:h5-math}
-\textbf{[Pending: equations are written when the rule is approved.]}
+For solar, with $a=\ln\delta_{\mathrm{rsds}}$ and $b=\ln(1+\gamma\,\Delta T)$, the shares are $a/(a+b)$ and $b/(a+b)$, evaluated only where both factors are positive. Each reported value carries the unit and the basis of its component.
 
 \subsection{Parameters and thresholds}
 \label{sec:h5-parameters}
@@ -40,19 +40,19 @@ Planned inputs: outputs of M1 (fleet risk), M2 (supply gap) and F7 (climate eval
 \toprule
 Parameter & Value & Source \\
 \midrule
-\texttt{[none approved]} & \texttt{[pending]} & \texttt{[to be set before prereg-v2]} \\
+Verdict threshold & none & M-F7-16 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Tests and validation}
 \label{sec:h5-tests}
-\textbf{[Pending: no implementation, no test.]}
+The channels are tested on synthetic fixtures (\texttt{tests/unit/test\_adaptive\_expansion\_core.py}, \texttt{test\_adaptive\_expansion\_pipeline.py}). No empirical run exists.
 
 \subsection{Limitations}
 \label{sec:h5-limitations}
 \begin{itemize}
-  \item Not implemented: no statement about differences between countries can be made.
+  \item No empirical result exists: no statement about differences between countries can be made from real data.
   \item Three countries are a small sample for a contrast between contexts, and the reliable coverage differs strongly among them (Brazil 77% of the capacity; Portugal and India exploratory).
 \end{itemize}
 

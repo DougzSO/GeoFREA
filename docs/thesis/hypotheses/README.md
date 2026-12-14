@@ -14,7 +14,7 @@ State of the files:
 
 - H1: `H1_methodology.tex` and `H1_results_discussion.tex` written. H1 is exploratory and descriptive in v2: there is no confirmatory significance test and no p-value (M-F7-14, DEC-115, DEC-116, OQ-128 closed with scope limitation). The empirical section is a set of placeholders.
 - H2: both files written from the code (rule of M-F7-14: top `ceil(0.20 N)` plants by `L_i`, exposure share at least 0.60, excess over capacity share at least 0.20, in 2/3 of the combinations); empirical section is a placeholder. Parameters are pre-registered only with `prereg-v2`.
-- H3 to H5: files written from the template with the statements unchanged and explicit placeholders; not approved for pre-registration. The M2 and M3 rules are decided (DEC-125 to DEC-143): no `low_risk` definition and no cost-premium threshold (L-295, L-297), extremes stay context (L-296), and `C_m` of H3 is written by M3 (DEC-144). The rules must be closed before Session 7A (pre-registration).
+- H3 to H5: descriptive in v2, with no verdict (M-F7-16, DEC-151). The methodology files are written from the M2 and M3 code (tested only with synthetic data); the empirical sections are placeholders.
 
 Rules:
 

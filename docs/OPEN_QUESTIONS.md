@@ -56,6 +56,6 @@ OQ-097–OQ-103 and OQ-106 remain open (OQ-122 was closed with scope limitation 
 | OQ-120 | CLOSED | GIPT September 2026 (sha256 `34749042...`) supplies `Other IDs (unit/phase)`: 13,573 records CC BY 4.0, 2,586 CC BY-NC 4.0 (TZ ID), 0 `unassigned`; all hydro is CC BY 4.0 (DEC-114, L-271). |
 | OQ-121 | CLOSED | Design of M2 decided (DEC-125 to DEC-129): reference energy, supply-only counterfactual demand, nested planned scenarios F0 to F3, reference year R1, H3 rule; M2 built with synthetic tests only. |
 | OQ-123 | CLOSED | MPI and UKESM tasmax and pr 2041-2070 copied and verified; hazard_context covers five models; 2071-2100 hazard excluded on purpose (L-265). |
-| OQ-124 | CLOSED | Protocol approved (DEC-111). Thresholds of H1 and H2 approved 2026-12-09 and registered in `config/fleet_risk.yaml` (DEC-114); frozen by `prereg-v2` with the digest; H3 to H5 still to be drafted. |
+| OQ-124 | CLOSED | Protocol approved (DEC-111). Thresholds of H1 and H2 approved 2026-12-09 and registered in `config/fleet_risk.yaml` (DEC-114); frozen by `prereg-v2` with the digest; H3 to H5 are descriptive (M-F7-16, DEC-151). |
 | OQ-125 | CLOSED | Decided: acquire the historical `2015soc` of watergap2-2e, h08 and miroc-integ-land (download running, not yet verified); cwatm excluded from the water metrics of M1 (DEC-111, L-270). |
 <!-- status-projections:end -->

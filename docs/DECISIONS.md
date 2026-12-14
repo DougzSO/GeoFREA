@@ -717,3 +717,13 @@ Decisão: (a) `config/raw_inputs/{common,BRA,IND,PRT,documents}.json` lists the 
 Justificativa: owner approval of the OQ-140 proposal (2026-12-14); the audit found no divergence from the recorded hashes and inputs that were neither pinned nor verified on resume (L-300).
 
 Referência: M-F4-09, M-F7-13; D-core-062, L-300 to L-307. METHODOLOGY 11.3.0.
+
+## [2026-12-14] DEC-151 - H3, H4 and H5 are descriptive; order of Sessions 7A and 7B (METHODOLOGY 11.4.0, M-F7-16)
+
+Tipo: METHODOLOGY_REVISION
+
+Decisão: (a) H3 reports `C_m` and `rho` continuously, P0 as the main result and P1 as the conditional scenario, with no new sufficiency threshold and no binary verdict. (b) H4 is descriptive: H4-B primary, H4-A context, positive, negative and `not_comparable` members apart; the 2/3 agreement of U-09 is not applied as a confirmation rule (the alternative was considered and not adopted in v2). (c) H5 is descriptive, without inferential statistics or ranking of causal dominance. (d) Session 7A builds F7, the text of `prereg-v2` and the candidate digest; Session 7B is the owner's review, the annotated tag, the push and its check. (e) M1, M2 and M3 enter the pre-registration as `built_pending_conformance`: implemented and tested with synthetic data, no empirical run, empirical conformance pending. (f) The review of the OQ-140 implementation is complete; L-307 is to be resolved before the definitive digest.
+
+Justificativa: owner decisions of 2026-12-14 (D1, D4, D5).
+
+Referência: M-F7-16, M-F7-14, M-M3-03, M-M3-04, M-M3-05, M-M3-07, A-14; L-291 to L-298, L-307; DEC-128, DEC-138, DEC-139, DEC-143, DEC-144.

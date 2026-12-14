@@ -1,7 +1,7 @@
 %% requires: \usepackage{booktabs}, natbib. No custom macros.
 % ============================================================
 % H3 (Adaptive Compensation): methodology. Built from docs/thesis/hypotheses/hypothesis_template.tex.
-% Status in v2: M2 quantities implemented on synthetic fixtures (DEC-125 to DEC-129); the rule is not approved (low risk, cost premium and M3 are open).
+% Status in v2: descriptive, no verdict (M-F7-16, DEC-151); M2 and M3 implemented and tested with synthetic data; empirical results pending.
 % Nothing below is a result; nothing is invented: where a rule, a threshold or a result is not approved or not produced it is a placeholder.
 % ============================================================
 
@@ -21,7 +21,7 @@ The statement is copied from the hypotheses of v2 in \texttt{docs/METHODOLOGY.md
 
 \subsection{Operational definition}
 \label{sec:h3-operational}
-\textbf{[Operational rule not yet approved; the quantities below are reported descriptively.]} The rule of H3 is not written as a verdict: v2 defines neither \texttt{low\_risk} (L-295) nor a threshold for ``slightly above'' (L-297), so the low-risk clause is not evaluable. M2 defines the quantities (M-M2-02, M-M2-06). A region is \texttt{favourable} when at least 2/3 of the members give a positive capacity-weighted index $S_{\mathrm{region}}$, \texttt{adverse} when at least 2/3 give a negative one, and \texttt{indeterminate} otherwise; \texttt{indeterminate} is not low risk. The coverage is computed by M3 (M-M3-07) from the gross technical potential $P_{r}$ of the favourable regions and the combined solar and wind regional deficit $G_{r}$. Without compensation between regions (main result) $C_{r,m,f} = P_{r,m,f} / G_{r,m,f}$, with uncovered energy $\max(G-P,0)$ and surplus $\max(P-G,0)$ summed separately; under the copper-plate hypothesis $C_{m,f} = \sum_r P_{r,m,f} / \sum_r G_{r,m,f}$. Sufficiency is $C \geq 1$; with a zero gap the status is \texttt{not\_applicable\_zero\_gap}. The cost ratio $\rho = \mathrm{Cost}_{\mathrm{restricted}} / \mathrm{Cost}_{\mathrm{least\text{-}cost}}$ is reported as a continuous value with no threshold; a value below 1 triggers an audit of comparability and implementation. The gap is the supply lost in the \texttt{supply\_only\_counterfactual} scenario (reference demand equal to the reference energy), not a demand forecast. Per M-M3-02 the reference is the choice of the cheapest cells first. The final rule will be recorded in \texttt{prereg-v2} before any real run (A-14).
+H3 is descriptive in v2 (M-F7-16): no verdict and no threshold of confirmation or rejection. v2 defines neither \texttt{low\_risk} (L-295) nor a threshold for ``slightly above'' (L-297), so the low-risk clause is not evaluable. M2 defines the quantities (M-M2-02, M-M2-06). A region is \texttt{favourable} when at least 2/3 of the members give a positive capacity-weighted index $S_{\mathrm{region}}$, \texttt{adverse} when at least 2/3 give a negative one, and \texttt{indeterminate} otherwise; \texttt{indeterminate} is not low risk. The coverage is computed by M3 (M-M3-07) from the gross technical potential $P_{r}$ of the favourable regions and the combined solar and wind regional deficit $G_{r}$. Without compensation between regions (main result) $C_{r,m,f} = P_{r,m,f} / G_{r,m,f}$, with uncovered energy $\max(G-P,0)$ and surplus $\max(P-G,0)$ summed separately; under the copper-plate hypothesis $C_{m,f} = \sum_r P_{r,m,f} / \sum_r G_{r,m,f}$. Sufficiency is $C \geq 1$; with a zero gap the status is \texttt{not\_applicable\_zero\_gap}. The cost ratio $\rho = \mathrm{Cost}_{\mathrm{restricted}} / \mathrm{Cost}_{\mathrm{least\text{-}cost}}$ is reported as a continuous value with no threshold; a value below 1 triggers an audit of comparability and implementation. The gap is the supply lost in the \texttt{supply\_only\_counterfactual} scenario (reference demand equal to the reference energy), not a demand forecast. Per M-M3-02 the reference is the choice of the cheapest cells first. The result without compensation between regions (P0) is the main one; the copper-plate case (P1) is the conditional scenario.
 
 \subsection{Inputs and data}
 \label{sec:h3-inputs}
@@ -29,7 +29,7 @@ Planned inputs (M-M3-01): phases F1 to F6 (territory, potential, LCOE), the clim
 
 \subsection{Mathematical formulation}
 \label{sec:h3-math}
-Reference energy of a unit $E_{\mathrm{ref},i} = P_i\, CF_{m0,i}\, 8760$ (MWh/yr) and equivalent variation $\Delta E_{i,m} = E_{\mathrm{ref},i}\, S_{i,m}$ (M-M2-01). Gross loss $\sum_i \max(0,-\Delta E_i)$, gross gain $\sum_i \max(0,\Delta E_i)$, net their difference, national deficit $\max(0,-\mathrm{net})$ and regional deficit $\max(0,-\mathrm{net}_r)$, with no netting between regions. \textbf{[Pending: the portfolio of cells that covers the gap and its cost range (M3, U-09).]}
+Reference energy of a unit $E_{\mathrm{ref},i} = P_i\, CF_{m0,i}\, 8760$ (MWh/yr) and equivalent variation $\Delta E_{i,m} = E_{\mathrm{ref},i}\, S_{i,m}$ (M-M2-01). Gross loss $\sum_i \max(0,-\Delta E_i)$, gross gain $\sum_i \max(0,\Delta E_i)$, net their difference, national deficit $\max(0,-\mathrm{net})$ and regional deficit $\max(0,-\mathrm{net}_r)$, with no netting between regions. The candidates are 0.05 degree cells with positive energy and finite LCOE. Rule B0 fills them by ascending LCOE (ties by cell identifier), the last one fractionally, up to the smaller of the gap and the reachable potential; rule I applies the same fill to the candidates of \texttt{favourable} regions (M-M3-01, M-M3-02). The cost is the LCOE times the first-year energy, a comparative metric and not an annualised financial cost, and $\rho$ compares I and B0 at the energy that I covers (M-M3-03).
 
 \subsection{Parameters and thresholds}
 \label{sec:h3-parameters}
@@ -40,14 +40,14 @@ Reference energy of a unit $E_{\mathrm{ref},i} = P_i\, CF_{m0,i}\, 8760$ (MWh/yr
 \toprule
 Parameter & Value & Source \\
 \midrule
-\texttt{[none approved]} & \texttt{[pending]} & \texttt{[to be set before prereg-v2]} \\
+Verdict threshold & none & M-F7-16 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Tests and validation}
 \label{sec:h3-tests}
-The M2 quantities are tested on synthetic fixtures with hand-computed expectations (\texttt{tests/unit/test\_supply\_gap\_core.py}, \texttt{test\_supply\_gap\_adapters.py}). \textbf{[Pending: M3 has no implementation and no test.]}
+M2 and M3 are tested on synthetic fixtures with hand-computed expectations (\texttt{tests/unit/test\_supply\_gap\_core.py}, \texttt{test\_supply\_gap\_adapters.py}, \texttt{test\_adaptive\_expansion\_core.py}, \texttt{test\_adaptive\_expansion\_pipeline.py}, \texttt{test\_adaptive\_expansion\_h3.py}). No empirical run exists.
 
 \subsection{Limitations}
 \label{sec:h3-limitations}
