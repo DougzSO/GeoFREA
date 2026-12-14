@@ -11,7 +11,13 @@ ranges and the windows already fix:
 
 - per country and technology, in `parameters.json`: the `range` of `discount_rate` and the sensitivities that lcoe_modeling or a later phase reads:
   `hot_zone_sensitivity`, `transmission_loss_per_km_sensitivity`, `poi_sensitivity_threshold_kv`;
-- in `experiments.yaml`: `windows.sensitivity`.
+- in `experiments.yaml`: `windows.sensitivity`;
+- in the climate acquisition configuration, what defines the official climate products (`ACQUISITION_SELECTORS`): the simulation round, the climate and
+  hydrological models, the scenarios, the variables, the windows, the box of the country and the identity of the acquisition manifest (file name,
+  schema version, number of entries and content hash, `manifest_pin`). No local path, cache, plan file, server address or download setting.
+
+The manifest is outside the repository, so on a real country the guard also computes the identity of the manifest on disk (`manifest_identity`) and
+refuses when it is not the pinned one. The data files are not re-hashed here: the manifest holds their SHA-256 and `Manifest.verify` checks them.
 
 The decision rules and thresholds of the new phases enter the subset when they are designed (METHODOLOGY M-F7-13); the tag is created only after that.
 
@@ -33,11 +39,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from geofrea.core import paths as core_paths
 from geofrea.core.config_fingerprint import ABSENT, ConfigSource, _parse, _select
 from geofrea.core.orchestrator import Preregistration
 
 TAG_NAME = "prereg-v2"
-SUBSET_VERSION = 3
+SUBSET_VERSION = 4
 
 _ISO = "{iso}"
 
@@ -49,9 +56,31 @@ PARAMETER_SELECTORS: tuple[str, ...] = (
     "countries.{iso}.connection.poi_sensitivity_threshold_kv",
 )
 EXPERIMENT_SELECTORS: tuple[str, ...] = ("windows.sensitivity",)
+ACQUISITION_SELECTORS: tuple[str, ...] = (
+    "simulation_round",
+    "gcms",
+    "scenarios",
+    "historical_scenario",
+    "reference_window",
+    "future_window",
+    "extra_future_windows",
+    "bboxes.{iso}",
+    "atmosphere.variables",
+    "water.ghms",
+    "water.variables",
+    "water.historical_soc",
+    "water.future_soc_prefix",
+    "manifest_file",
+    "manifest_pin",
+)
+# the fields of a manifest entry that identify a product; access time, local source path and download URL are not among them
+MANIFEST_FIELDS: tuple[str, ...] = (
+    "country", "gcm", "ghm", "scenario", "variable", "period", "soc", "bbox", "time_step", "spatial_resolution_deg", "isimip_file", "size_bytes", "sha256",
+)
 SUBSET: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("parameters", PARAMETER_SELECTORS),
     ("experiments", EXPERIMENT_SELECTORS),
+    ("climate_acquisition", ACQUISITION_SELECTORS),
     ("fleet_risk", ("*",)),  # M1: association limits and the H1 / H2 rules
     ("supply_gap", ("*",)),  # M2: the nested fleet scenarios, the hours per year and the member contract
     ("adaptive_expansion", ("*",)),  # M3: the rules, the pooling modes, the cost, land and fleet axes and the arithmetic constants
@@ -74,6 +103,33 @@ def _canonical(value: Any) -> str:
 
 def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def manifest_identity(path: Path) -> dict[str, Any]:
+    """Schema version, number of entries and SHA-256 of the canonical content (`MANIFEST_FIELDS`) of the acquisition manifest at `path`."""
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    entries = {rel: {field: entry.get(field) for field in MANIFEST_FIELDS} for rel, entry in doc.get("entries", {}).items()}
+    version = doc.get("schema_version")
+    return {"schema_version": version, "entries": len(entries), "content_sha256": _sha(_canonical({"schema_version": version, "entries": entries}))}
+
+
+def check_acquisition_manifest(source: ConfigSource, manifest_path: Path | None = None) -> None:
+    """Refuse when the acquisition manifest on disk is not the one pinned in the configuration (`manifest_pin`).
+
+    Raises:
+        PreregistrationError: the configuration pins no manifest, the manifest is absent, or its identity differs from the pin.
+    """
+    cfg = _parse("climate_acquisition", source.text("climate_acquisition")) or {}
+    pin, name = cfg.get("manifest_pin"), cfg.get("manifest_file")
+    if not pin or not name:
+        raise PreregistrationError("the climate acquisition configuration pins no manifest (`manifest_file` and `manifest_pin`)")
+    path = manifest_path or core_paths.fetched_raw("isimip3b", "") / name
+    if not path.is_file():
+        raise PreregistrationError(f"the acquisition manifest {path.name} is not on disk")
+    live = manifest_identity(path)
+    differing = sorted(k for k in live if live[k] != pin.get(k))
+    if differing:
+        raise PreregistrationError(f"the acquisition manifest {path.name} is not the pinned one: {', '.join(differing)} differ from `manifest_pin`")
 
 
 def subset_values(iso: str, source: ConfigSource) -> dict[str, Any]:
@@ -213,14 +269,16 @@ def changed_keys(iso: str, live: SubsetDigests, tag: ParsedTag) -> list[str]:
     return sorted(key for key in names if current.get(key) != registered.get(key))
 
 
-def verify(iso: str, source: ConfigSource, repo: Path, name: str = TAG_NAME) -> Preregistration | None:
+def verify(
+    iso: str, source: ConfigSource, repo: Path, name: str = TAG_NAME, *, manifest_path: Path | None = None
+) -> Preregistration | None:
     """The check of a decision phase on the data of `iso`.
 
     Returns None for a country whose parameters are `synthetic: true` (ignored: no tag is read), and otherwise the two digests that were compared.
 
     Raises:
         PreregistrationError: the tag is absent, is not annotated, does not list the country, or its digest differs from the live one; the message
-            names the keys that changed.
+            names the keys that changed; or the acquisition manifest on disk is not the pinned one (`check_acquisition_manifest`).
     """
     if is_synthetic(iso, source):
         return None
@@ -242,6 +300,7 @@ def verify(iso: str, source: ConfigSource, repo: Path, name: str = TAG_NAME) -> 
             f"the pre-registered subset of {iso} differs from the tag {name}: {', '.join(changed) if changed else 'no key differs, the digest does'}. "
             "A change after the tag is a deviation; it is not run and it is not rebaselined."
         )
+    check_acquisition_manifest(source, manifest_path)
     return Preregistration(digest_live=live.countries[iso], digest_tag=digest_tag)
 
 

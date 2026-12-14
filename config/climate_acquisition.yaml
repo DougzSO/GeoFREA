@@ -1,5 +1,13 @@
 # ISIMIP3b acquisition for the v2 climate channel (M-F1-04, S-04, S-05, A-11).
-# Read only by `geofrea.climate_acquisition`; no phase reads this file, so it is outside every phase fingerprint.
+# Read by `geofrea.climate_acquisition` and, through `load_config`, by the v2 climate chain: the keys that chain reads are in the configuration
+# fingerprint of its phases (`core.config_fingerprint`), and the keys that define the official products are pre-registered (`core.preregistration`).
+
+# Identity of the acquisition manifest of the official products (`raw/isimip3b/<manifest_file>`): its schema version, number of entries and the
+# SHA-256 of the canonical content of the entries (no local path, access time or download URL). `core.preregistration.manifest_identity` computes it.
+manifest_pin:
+  schema_version: 1
+  entries: 1425
+  content_sha256: 93465de221b1045d46c4831fb0f346ac37b58530ab425464f6c6b35f007b85c2
 
 simulation_round: ISIMIP3b
 data_api: https://data.isimip.org/api/v1

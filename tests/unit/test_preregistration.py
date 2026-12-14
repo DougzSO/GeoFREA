@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 from pydantic import BaseModel, ConfigDict
 
 from geofrea.core import preregistration as prereg
@@ -33,7 +34,23 @@ def _source(config_dir: Path) -> DiskConfigSource:
 def config_copy(tmp_path):
     target = tmp_path / "config"
     shutil.copytree(CONFIG, target)
+    _pin_test_manifest(tmp_path, target)
     return target
+
+
+def _entry(sha: str, **extra) -> dict:
+    return {"country": "PRT", "gcm": "gfdl-esm4", "scenario": "ssp126", "variable": "tas", "period": [2041, 2050], "size_bytes": 1, "sha256": sha, **extra}
+
+
+def _pin_test_manifest(tmp_path: Path, config_dir: Path) -> Path:
+    """A one-entry acquisition manifest and, in the config copy, the pin of its identity."""
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"schema_version": 1, "entries": {"a.nc": _entry("0" * 64)}}), encoding="utf-8")
+    path = config_dir / "climate_acquisition.yaml"
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    doc["manifest_pin"] = prereg.manifest_identity(manifest)
+    path.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+    return manifest
 
 
 def _git(repo: Path, *args: str, stdin: str | None = None) -> None:
@@ -98,7 +115,7 @@ def _orchestrator(tmp_path: Path, iso: str, phase: str, config_dir: Path, repo: 
         run_id="run-1",
         methodology_version="test-1.0.0",
         dirty=False,
-        preregistration_guard=lambda _name: prereg.verify(iso, source, repo),
+        preregistration_guard=lambda _name: prereg.verify(iso, source, repo, manifest_path=tmp_path / "manifest.json"),
     )
 
 
@@ -285,6 +302,63 @@ def test_a_test_fixture_country_is_synthetic_and_a_real_one_is_not():
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    "key, value",
+    [
+        ("gcms", ["gfdl-esm4"]),
+        ("scenarios", ["ssp126"]),
+        ("reference_window", {"start": 1996, "end": 2014}),
+        ("future_window", {"start": 2031, "end": 2060}),
+        ("extra_future_windows", []),
+        ("manifest_file", "other.json"),
+        ("manifest_pin", {"schema_version": 1, "entries": 1, "content_sha256": "f" * 64}),
+    ],
+)
+def test_what_defines_the_climate_products_is_in_the_subset(config_copy, key, value):
+    before = prereg.live_digests(["PRT"], _source(config_copy)).aggregate
+    path = config_copy / "climate_acquisition.yaml"
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    doc[key] = value
+    path.write_text(yaml.safe_dump(doc), encoding="utf-8")
+    assert prereg.live_digests(["PRT"], _source(config_copy)).aggregate != before
+
+
+@pytest.mark.unit
+def test_operational_settings_and_paths_are_outside_the_subset(config_copy):
+    before = prereg.live_digests(["PRT"], _source(config_copy)).aggregate
+    path = config_copy / "climate_acquisition.yaml"
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    doc.update(data_api="x", files_api="x", files_base="x", plan_file="x.json", layout={}, local_source_country="PRT", download={"retries": 1})
+    path.write_text(yaml.safe_dump(doc), encoding="utf-8")
+    assert prereg.live_digests(["PRT"], _source(config_copy)).aggregate == before
+
+
+@pytest.mark.unit
+def test_the_manifest_identity_ignores_local_paths_access_times_and_urls_and_follows_the_content(tmp_path):
+    def identity(entry: dict) -> dict:
+        path = tmp_path / "m.json"
+        path.write_text(json.dumps({"schema_version": 1, "entries": {"a.nc": entry}}), encoding="utf-8")
+        return prereg.manifest_identity(path)
+
+    base = identity(_entry("0" * 64, effective_source="D:/a", accessed_utc="2026-01-01", url="u1"))
+    assert identity(_entry("0" * 64, effective_source="E:/b", accessed_utc="2027-01-01", url="u2")) == base
+    assert identity(_entry("1" * 64))["content_sha256"] != base["content_sha256"]
+
+
+@pytest.mark.unit
+def test_a_decision_phase_refuses_a_manifest_that_is_not_the_pinned_one(tmp_path, config_copy):
+    repo = _repo(tmp_path, config_copy)
+    source, manifest = _source(config_copy), tmp_path / "manifest.json"
+    assert prereg.verify("PRT", source, repo, manifest_path=manifest) is not None
+    manifest.write_text(json.dumps({"schema_version": 1, "entries": {"a.nc": _entry("1" * 64)}}), encoding="utf-8")
+    with pytest.raises(prereg.PreregistrationError, match="content_sha256"):
+        prereg.verify("PRT", source, repo, manifest_path=manifest)
+    manifest.unlink()
+    with pytest.raises(prereg.PreregistrationError, match="not on disk"):
+        prereg.verify("PRT", source, repo, manifest_path=manifest)
+
+
+@pytest.mark.unit
 def test_if_the_tag_prereg_v2_exists_in_this_repository_its_digest_is_the_live_one():
     """The tag is created after the design of M1 to M3; until then this test is skipped. After it, a change of the subset fails here (the CI fetches tags)."""
     source = _source(CONFIG)
@@ -297,9 +371,14 @@ def test_if_the_tag_prereg_v2_exists_in_this_repository_its_digest_is_the_live_o
 @pytest.mark.unit
 def test_the_digest_script_prints_the_message_and_creates_nothing(tmp_path):
     before = subprocess.run(["git", "-C", str(REPO_ROOT), "tag", "-l", prereg.TAG_NAME], capture_output=True, text=True, check=True).stdout
-    done = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "scripts" / "maintenance" / "preregistration_digest.py"), "--countries", "PRT"], capture_output=True, text=True, check=False
-    )
+    config_dir = Path(shutil.copytree(CONFIG, tmp_path / "config"))
+    manifest = _pin_test_manifest(tmp_path, config_dir)
+    command = [sys.executable, str(REPO_ROOT / "scripts" / "maintenance" / "preregistration_digest.py"), "--countries", "PRT"]
+    command += ["--config-dir", str(config_dir), "--manifest", str(manifest)]
+    done = subprocess.run(command, capture_output=True, text=True, check=False)
     after = subprocess.run(["git", "-C", str(REPO_ROOT), "tag", "-l", prereg.TAG_NAME], capture_output=True, text=True, check=True).stdout
     assert done.returncode == 0 and f"prereg-v2\nsubset_version: {prereg.SUBSET_VERSION}\naggregate: " in done.stdout
     assert before == after
+    manifest.write_text(json.dumps({"schema_version": 1, "entries": {}}), encoding="utf-8")
+    refused = subprocess.run(command, capture_output=True, text=True, check=False)
+    assert refused.returncode == 1 and "not the pinned one" in refused.stdout and "aggregate:" not in refused.stdout

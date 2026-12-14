@@ -50,7 +50,7 @@ CONFIG_FILES = {
 TURBINES = "turbines"  # directory of the reference power curves; every file in it is part of the fingerprint
 
 _ISO = "{iso}"
-_V2_ACQUISITION = ["gcms", "scenarios", "future_window", "extra_future_windows", "manifest_file"]
+_V2_ACQUISITION = ["gcms", "scenarios", "future_window", "extra_future_windows", "manifest_file", "manifest_pin"]
 
 
 def _scope(**files: list[str]) -> dict[str, list[str]]:
