@@ -759,3 +759,13 @@ Decisão: (a) `official_round.complete: true` is written only by the finalizer (
 Justificativa: owner decisions of 2026-12-14 (closing of Session 7A).
 
 Referência: M-F7-13, M-F7-01; D-core-065, D-F7-002; L-309, L-310; `docs/evidence/infrastructure/prereg_subset_v7.md`.
+
+## [2026-12-14] DEC-155 - Approval of the prereg-v2 text and candidate digest; full re-execution in the official round
+
+Tipo: OWNER_DECISION
+
+Decisão: (a) the owner approved the text of `docs/prereg/prereg-v2.md` and the candidate digest of subset version 7 (aggregate `2af14543d6d7456b80d113946a2b53179cb7e34576d09cb390145724ef64cf9b`). (b) The phases that would be resumed are re-executed in the official round with `--rerun` (L-311); the command names all 16 phases of the official scope. The tag is not created by this entry.
+
+Justificativa: owner decision of 2026-12-14.
+
+Referência: M-F7-13, A-14; L-311; `docs/prereg/prereg-v2.md` section 12.

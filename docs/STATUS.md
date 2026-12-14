@@ -141,7 +141,7 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Session 6D (2026-12-13): F4 verifies the SHA-256 of the files it consumes (DEC-148, M-F4-08, L-300, OQ-139); CI and fingerprint tests made faster with no test removed. No phase run.
 - Pre-7A audit (2026-12-14): pre-registered subset version 5 and input gate of the three climate phases (DEC-149); OQ-139 closed, OQ-140 opened (raw inputs that are not climate files; blocks the digest). No phase run.
 - OQ-140, step 6 (2026-12-14, DEC-150): input manifests, integrity gate, `--official` and subset version 6; OQ-140 closed with limitations L-302 to L-307. No phase run, no digest. Full read of the three countries: 2,050 s, peak 219 MB, no file refused.
-- Session 7A (closing): H3 to H5 descriptive (DEC-151), L-307, F7, digest v7, hashed lock and draft of `prereg-v2`. Review of the draft (2026-12-14): resume verification tested, official command corrected (`--real-run`), L-311 added. Session 7B: owner review, annotated tag, push and check. M1, M2 and M3 are implemented and tested with synthetic data, with no empirical validation and no real run.
+- Session 7A (closing): H3 to H5 descriptive (DEC-151), L-307, F7, digest v7, hashed lock and draft of `prereg-v2`. Review of the draft (2026-12-14): resume verification tested, official command corrected (`--real-run`), L-311 added. Text and digest approved; the official round re-executes the 16 phases (DEC-155). Session 7B: owner review, annotated tag, push and check. M1, M2 and M3 are implemented and tested with synthetic data, with no empirical validation and no real run.
 
 Gates before the definitive digest and `prereg-v2`:
 
@@ -154,7 +154,7 @@ Gates before the definitive digest and `prereg-v2`:
 | Rules of H3 to H5 (M-F7-16, A-14) | resolved | descriptive, no verdict (DEC-151) |
 | F7 implementation | implemented | DEC-152; synthetic tests only, owner review of the code |
 | Input gate during acquisition (L-307) | implemented (M-F4-09, METHODOLOGY 11.5.0) | DEC-151 session; synthetic tests only |
-| Digest of code, configuration and environment (M-F7-13) | implemented (subset version 7, DEC-153, DEC-154); rebuild from the lock demonstrated | owner review of the candidate digest and of `docs/prereg/prereg-v2.md` |
+| Digest of code, configuration and environment (M-F7-13) | implemented (subset version 7, DEC-153, DEC-154); rebuild from the lock demonstrated | approved (DEC-155); annotated tag |
 | Fleet coverage by candidate cells (OQ-132) | depends on the official run | Session 8B |
 | National totals under the cost scenarios (OQ-131) | awaiting owner | F6 and F8 totals; F7 uses nominal parameters (M-F7-01) |
 | OQ-097, OQ-099 to OQ-103, OQ-106 | awaiting owner | code and baseline choices; no rule of H1 to H5 depends on them |

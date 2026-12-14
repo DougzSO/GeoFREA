@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Draft for owner review. The annotated tag `prereg-v2` does not exist. |
+| Status | Text and candidate digest approved by the owner on 2026-12-14 (DEC-155). The annotated tag `prereg-v2` does not exist yet. |
 | Methodology | `docs/METHODOLOGY.md` 12.1.0, which prevails over this text |
 | Pre-registered subset | version 7 (M-F7-13) |
 | Date | 2026-12-14 |
@@ -140,9 +140,10 @@ Open questions that no rule of H1 to H5 depends on: OQ-097, OQ-098, OQ-099 to OQ
 
 ## 12. Official execution and closing
 
-- One official invocation: `python main.py BRA IND PRT --official --real-run --phases climate_evaluation,external_validation,hazard_context`, covering the three countries and, through the dependencies of the three targets, the 16 phases of `config/official_scope.yaml`. Without `--real-run` the invocation is refused, because it asks for `external_validation` on real countries. `external_validation` feeds no phase of the scope (D-F7b-005). F4 is the v2 chain; scale 0.05 degree.
+- One official invocation: `python main.py BRA IND PRT --official --real-run --phases climate_evaluation,external_validation,hazard_context --rerun data_acquisition,data_quality_audit,external_inputs,grid_alignment,siting_layers,land_eligibility,climate_forcing,hazard_context,hydrology_forcing,technical_potential,lcoe_modeling,external_validation,fleet_risk,supply_gap,adaptive_expansion,climate_evaluation`, covering the three countries and, through the dependencies of the three targets, the 16 phases of `config/official_scope.yaml`. Without `--real-run` the invocation is refused, because it asks for `external_validation` on real countries. `external_validation` feeds no phase of the scope (D-F7b-005). F4 is the v2 chain; scale 0.05 degree.
+- The official invocation **re-executes all 16 phases** (`--rerun`, DEC-155), so no official product is a resumed output of an earlier run. An interrupted round is started again with the same command. This is a rule of the procedure: the finalizer itself also accepts resumed phases.
 - A partial run is allowed for development and recovery. Its F7 products are `provisional` with `official_eligible: false` and are never the official result.
 - `official_round.complete: true` is written only by the finalizer, after: all countries and phases successful or resumed with verified manifests, fingerprints and artifact hashes; the whole matrix of members and scenarios; the live digest of each country equal to the tag; no error or refusal. Official F7 copies are written under `official/<invocation_id>/` and are not overwritten by later runs.
 - F8 refuses official publication while the declaration is incomplete (to be implemented and validated with F8).
-- Resumed phases are not re-executed and keep their original provenance; memory settings are recorded per country and phase.
+- Outside the official invocation, resumed phases are not re-executed and keep their original provenance; memory settings are recorded per country and phase.
 - A change that a result would motivate is made after the official round, as a declared deviation from this pre-registration.
