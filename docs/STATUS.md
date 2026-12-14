@@ -141,7 +141,7 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Session 6D (2026-12-13): F4 verifies the SHA-256 of the files it consumes (DEC-148, M-F4-08, L-300, OQ-139); CI and fingerprint tests made faster with no test removed. No phase run.
 - Pre-7A audit (2026-12-14): pre-registered subset version 5 and input gate of the three climate phases (DEC-149); OQ-139 closed, OQ-140 opened (raw inputs that are not climate files; blocks the digest). No phase run.
 - OQ-140, step 6 (2026-12-14, DEC-150): input manifests, integrity gate, `--official` and subset version 6; OQ-140 closed with limitations L-302 to L-307. No phase run, no digest. Full read of the three countries: 2,050 s, peak 219 MB, no file refused.
-- Session 7A (closing): H3 to H5 descriptive (DEC-151), L-307, F7, digest v7, hashed lock and draft of `prereg-v2`. Session 7B: owner review, annotated tag, push and check. M1, M2 and M3 are implemented and tested with synthetic data, with no empirical validation and no real run.
+- Session 7A (closing): H3 to H5 descriptive (DEC-151), L-307, F7, digest v7, hashed lock and draft of `prereg-v2`. Review of the draft (2026-12-14): resume verification tested, official command corrected (`--real-run`), L-311 added. Session 7B: owner review, annotated tag, push and check. M1, M2 and M3 are implemented and tested with synthetic data, with no empirical validation and no real run.
 
 Gates before the definitive digest and `prereg-v2`:
 

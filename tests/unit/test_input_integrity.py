@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 
 import pytest
+from pydantic import BaseModel
 
 import main
 from geofrea.core import input_integrity as gate
@@ -17,6 +18,10 @@ from geofrea.core.config_fingerprint import CONFIG_FILES
 from geofrea.core.orchestrator import Orchestrator, PhaseSpec
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class _Aligned(BaseModel):
+    pass
 
 
 def _sha(data: bytes) -> str:
@@ -310,3 +315,43 @@ def test_real_run_implies_official():
     args = main._parse_args(["PRT", "--real-run"])
     assert (args.official or args.real_run) is True
     assert main._parse_args(["PRT", "--official"]).official and not main._parse_args(["PRT"]).official
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("barrier", ["preflight", "resume_gate"])
+def test_an_official_run_refuses_a_resumed_phase_whose_input_changed_with_the_same_size_and_date(tree, tmp_path, monkeypatch, barrier):
+    data, manifests = tree
+    (manifests / "PRT.json").write_bytes((manifests / "XXX.json").read_bytes())
+    monkeypatch.setattr(gate, "MANIFEST_DIR", manifests)
+    monkeypatch.setattr(gate, "_VERIFIERS", {})
+    monkeypatch.setenv("GEOFREA_DATA_DIR", str(data))
+    ran = []
+
+    def align(context):
+        ran.append(context.country_code)
+        path = context.outputs_dir / "aligned.txt"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("computed from raw/a", encoding="utf-8")
+        context.register_artifact("aligned", path, "1.0")
+        return _Aligned()
+
+    spec = PhaseSpec(name="grid_alignment", output_model=_Aligned, run=align, requires=frozenset(), produces=frozenset({"aligned"}), summarize=str)
+    monkeypatch.setattr(main, "_build_phase_specs", lambda *_args: [spec])
+
+    def official_run():
+        return main.run_geofrea(
+            "PRT", ["grid_alignment"], [], main.load_settings(main.SETTINGS_YAML).geospatial.resolutions, 100.0,
+            main.load_audit_config(main.AUDIT_YAML), "run-id", False, official=True,
+        )
+
+    assert official_run()[0] and official_run()[0] and ran == ["PRT"]  # executed once, then resumed
+    path = data / "raw/a/XXX.tif"
+    stat = path.stat()
+    path.write_bytes(b"c" * 100)
+    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    gate._VERIFIERS.clear()  # the next invocation is a new process
+    if barrier == "resume_gate":
+        monkeypatch.setattr(main, "_preflight_inputs", lambda *_args: None)
+    with pytest.raises(gate.InputGateError, match="raw/a/XXX.tif"):
+        official_run()
+    assert ran == ["PRT"]

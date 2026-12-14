@@ -74,10 +74,19 @@ No hypothesis has a p-value or a confirmatory test.
 | Id | Nature | What is reported or decided |
 |---|---|---|
 | H1 heterogeneous effect | exploratory, descriptive | Criteria met when one eligible region has a robust negative and another a robust positive `S_region` and the cancellation index is at least 0.20 in 2/3 of the combinations. Eligible region: at least 5 plants and 5% of the reliable capacity; at least two eligible regions, else `not_evaluable`. |
-| H2 loss hotspots | approved descriptive rule | Among eligible plants with a robust negative sign, the top 20% by exposed capacity carry at least 60% of the exposure and their capacity share is at least 20 points lower, in 2/3 of the combinations; fewer than 20 plants: `not_evaluable`. |
+| H2 loss hotspots | approved descriptive rule | `ts >= 0.60` and `ts - tc >= 0.20` in at least 2/3 of the combinations (definition below). |
 | H3 adaptive compensation | descriptive | `C_m` and `rho`, continuously; `C_m >= 1` describes one row and is not a verdict. |
 | H4 cost of adaptation | descriptive | H4-B (cost of covering the same future gap with future against reference potential and LCOE) is primary, decomposed into potential, cost and interaction terms; H4-A is context. |
 | H5 context | descriptive | Technological and climatic channels of M-M3-05, with no ranking of dominance. |
+
+**H2, definition** (M-F7-14, D-M1-005, D-M1-014), per technology and country, never across technologies:
+
+1. Population: the eligible plants of the component (M-M1-09) with a robust negative sign, that is `S_i < 0` in at least 2/3 of the combinations in which `S_i` is defined. `N` is their number. With `N < 20` the result is `not_evaluable`.
+2. In each combination: `L_i = P_i max(0, -S_i)`; the `ceil(0.20 N)` plants with the largest `L_i` are the top set (`N` counts the plants of the population with a defined `L_i` in that combination; ties keep the table order).
+3. `ts` is the `L_i` of the top set over the `L_i` of the population; `tc` is the capacity `P_i` of the same top set over the capacity of the population.
+4. A combination holds when `ts >= 0.60` and `ts - tc >= 0.20`. H2 is `supported` when it holds in at least 2/3 of the combinations that have positive exposure, else `not_supported`; with no such combination it is `not_evaluable`.
+
+Combinations are (GCM, SSP) for solar and wind (15) and (GCM, hydrological model, SSP) for hydro (45); `m0` is not one of them.
 
 H1 sensitivity: `min_region_plants` {3, 5}, capacity share {0.05, 0.10}, cancellation {0.10, 0.20}. H2: top fraction {0.10, 0.20}, `min_plants` {10, 20}, top share {0.50, 0.60}, excess {0.10, 0.20}. A result that changes among the alternatives is `threshold_sensitive`. The H1 criteria are met under noise with no regional organisation in most synthetic replicates (L-274), which is why H1 is descriptive.
 
@@ -105,7 +114,13 @@ The official environment is the project `.venv`: Windows amd64, Python 3.11.9, r
 
 ## 10. Code and fingerprints
 
-The subset pins, per country: the configuration and code fingerprints of every scientific phase; the orchestration and generator sources; the configuration files that no phase reads; the environment; the input manifests and climate records. The digest is produced only by `scripts/maintenance/preregistration_digest.py`, after every listed input has been read and matches. The aggregate and the per-key values are recorded in the annotated tag message, not in this document; this document is outside the digest. From the creation of the tag, a change to a selector is a deviation that needs the owner's verdict. The guard runs before a decision phase executes; it does not cover a phase resumed from the manifest or a direct call of a build function (L-244), and it compares what is on disk, not what a process has loaded (L-309).
+The subset pins, per country: the configuration and code fingerprints of every scientific phase; the orchestration and generator sources; the configuration files that no phase reads; the environment; the input manifests and climate records. The digest is produced only by `scripts/maintenance/preregistration_digest.py`, after every listed input has been read and matches. The aggregate and the per-key values are recorded in the annotated tag message, not in this document; this document is outside the digest. From the creation of the tag, a change to a selector is a deviation that needs the owner's verdict. The guard compares what is on disk, not what a process has loaded (L-309). It runs before a decision phase executes, not when one is resumed (L-244); in an official run resumed phases are covered by other checks:
+
+- before any phase runs or resumes, every pinned raw input of the needed phases and, in an official run, every climate file of the F4 phases is read and compared by SHA-256, with no hash kept from another process (M-F4-08, M-F4-09);
+- before a phase is resumed, its input gate runs again and its registered artifacts are compared with their recorded SHA-256;
+- the finalizer re-reads the artifacts of every phase of the scope and compares the live digest of each country with the tag.
+
+What this does not prove: a resumed output is not shown to have been computed from the inputs verified now (L-311). A direct call of a build function has none of these checks and is **not supported** for an official round.
 
 ## 11. Limitations and exclusions
 
@@ -117,14 +132,15 @@ The subset pins, per country: the configuration and code fingerprints of every s
 - Exposure to extremes enters neither selection nor H5 (L-296); there is no cost-premium threshold (L-297).
 - Hydro has no energy conversion in the main result (L-289); no transmission, storage or regional demand is modelled (L-290).
 - GEM coordinates are approximate for much of the Indian fleet (L-261, L-273).
-- The coverage of the fleet by candidate cells is measured only by the official run (OQ-132; L-282).
+- **OQ-132 (open).** Solar and wind plants outside the F3 candidate cells have no F4 forcing row and no sensitivity (L-282). The share of the fleet in that case is not known today; it will be measured in Session 8B, on the official run. It does not block this pre-registration, because the measurement depends on that run.
 - F5, M1 and M2 tables record no content digest of their own; F7 records their file hashes (L-308).
+- Resumed outputs: the current inputs are verified, not those of the original execution (L-311).
 
 Open questions that no rule of H1 to H5 depends on: OQ-097, OQ-098, OQ-099 to OQ-103, OQ-106, OQ-131.
 
 ## 12. Official execution and closing
 
-- One official invocation: `python main.py BRA IND PRT --official --phases climate_evaluation,external_validation,hazard_context`, covering the three countries and the 16 phases of `config/official_scope.yaml`. F4 is the v2 chain; scale 0.05 degree.
+- One official invocation: `python main.py BRA IND PRT --official --real-run --phases climate_evaluation,external_validation,hazard_context`, covering the three countries and, through the dependencies of the three targets, the 16 phases of `config/official_scope.yaml`. Without `--real-run` the invocation is refused, because it asks for `external_validation` on real countries. `external_validation` feeds no phase of the scope (D-F7b-005). F4 is the v2 chain; scale 0.05 degree.
 - A partial run is allowed for development and recovery. Its F7 products are `provisional` with `official_eligible: false` and are never the official result.
 - `official_round.complete: true` is written only by the finalizer, after: all countries and phases successful or resumed with verified manifests, fingerprints and artifact hashes; the whole matrix of members and scenarios; the live digest of each country equal to the tag; no error or refusal. Official F7 copies are written under `official/<invocation_id>/` and are not overwritten by later runs.
 - F8 refuses official publication while the declaration is incomplete (to be implemented and validated with F8).
