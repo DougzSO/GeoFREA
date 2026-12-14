@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-13. Methodology version: 11.1.0. Current milestone: V2-2.
+Last updated: 2026-12-14. Methodology version: 11.2.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -139,7 +139,23 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Session 8B, visual products to regenerate: `climate_maps` and `lcoe_maps` of BRA, IND and PRT (the latter after `lcoe_modeling`, with `envlow` and `envhigh` maps). `overview` and `potential_maps` only if the content of an input changes.
 - Session 6C closure (2026-12-13): the official climate products and the acquisition manifest are in the pre-registered selectors (DEC-147, L-299). The 0.1 degree manifests stay without rebaseline: no F1 to F7 product at 0.05 degree reads them, so their `land_eligibility` shows a changed code fingerprint.
 - Session 6D (2026-12-13): F4 verifies the SHA-256 of the files it consumes (DEC-148, M-F4-08, L-300, OQ-139); CI and fingerprint tests made faster with no test removed. No phase run.
+- Pre-7A audit (2026-12-14): pre-registered subset version 5 and input gate of the three climate phases (DEC-149); OQ-139 closed, OQ-140 opened (raw inputs that are not climate files; blocks the digest). No phase run.
 - Session 7A: consolidation and approval of the final rules of H1 to H5 in `prereg-v2`.
+
+Gates before the definitive digest and `prereg-v2`:
+
+| Item | State | What is left |
+|---|---|---|
+| Climate inputs pinned and verified (OQ-139, L-300) | resolved with limitation | L-300, L-301 |
+| Future `dis` values (OQ-133) | resolved | none (135 of 135 equal, DEC-145) |
+| `C_m` of H3 (OQ-136) | resolved with limitation | gross potential; net potential not proven (L-292, L-298) |
+| Raw inputs that are not climate files (OQ-140) | awaiting owner and audit | blocks the digest |
+| Rules of H3 to H5 (M-F7-14, A-14) | awaiting owner | Session 7A |
+| F7 implementation | not started | Session 7B |
+| Fleet coverage by candidate cells (OQ-132) | depends on the official run | Session 8B |
+| National totals under the cost scenarios (OQ-131) | awaiting owner | F6 and F8 totals; F7 uses nominal parameters (M-F7-01) |
+| OQ-097, OQ-099 to OQ-103, OQ-106 | awaiting owner | code and baseline choices; no rule of H1 to H5 depends on them |
+| OQ-098 (TeX compilation of F8) | awaiting evidence | no effect on the pre-registration |
 
 ## References
 
@@ -198,4 +214,6 @@ Open questions: `docs/OPEN_QUESTIONS.md` (OQ-132 is measured by the official run
 | OQ-136 | CLOSED WITH SCOPE LIMITATION | `C_m` written by M3 (DEC-144); gross potential, overlap unresolved (L-292, L-298). |
 | OQ-137 | CLOSED WITH SCOPE LIMITATION | No hydro energy conversion in v2 (DEC-143, L-289). |
 | OQ-138 | CLOSED WITH SCOPE LIMITATION | D3 is the demand of v2; official plans not ingested (DEC-143, L-288). |
+| OQ-139 | CLOSED WITH SCOPE LIMITATION | Subset version 5 pins the 2015soc manifest, the hazard registry and ERA5 gust; resume verifies the files (DEC-149, L-300). |
+| OQ-140 | OPEN | Audit and pin the raw inputs that are not climate files; blocks the digest and `prereg-v2`. |
 <!-- status-ledger:end -->

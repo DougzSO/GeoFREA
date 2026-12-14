@@ -697,3 +697,13 @@ Decisão: (a) `climate_forcing`, `hazard_context` and `hydrology_forcing` comput
 Justificativa: the guard of M-F7-13 compares what the manifest records and F4 compared file sizes, so a file altered at the same size passed with the pinned manifest (L-299); owner instruction of Session 6D.
 
 Referência: M-F4-08, M-F7-13, A-02; D-F4-019, D-core-060, L-299, L-300, OQ-139. METHODOLOGY 11.1.0.
+
+## [2026-12-14] DEC-149 - pre-registered subset version 5 and input gate of a resume (OQ-139 closed)
+
+Tipo: DATA_CONTRACT
+
+Decisão: (a) `SUBSET_VERSION` 5 adds to the subset the identity of the 2015soc manifest (90 entries) and of the hazard registry (120 entries), the SHA-256 of the ERA5 gust file of BRA, IND and PRT, and `gcm_ensemble.wind_ratio_neighbourhood_cells`, `gcm_ensemble.hazard_windows_available` and `hazard_indicators`; the guard checks each record. (b) `PhaseSpec.input_gate`: `climate_forcing`, `hazard_context` (ISIMIP3b chain) and `hydrology_forcing` verify the SHA-256 of their consumed files before a resume or a revalidation; `--plan` reports `resume_pending_input_check`. (c) The new pins enter the configuration fingerprint of `hazard_context` and `hydrology_forcing`, so a new pin executes the phase again. (d) Version 4 (commit d235e4c) is kept as evidence in `docs/evidence/infrastructure/prereg_subset_v5.md`. No data, manifest or output changes; no digest is registered.
+
+Justificativa: owner approval of 2026-12-14 (version 5 with ERA5; gate on the three climate phases); the two records and the gust file were outside the pin and a resumed phase did not read its raw files (L-300).
+
+Referência: M-F4-08, M-F7-13; D-F4-020, D-core-061, L-300, OQ-139, OQ-140. METHODOLOGY 11.2.0.
