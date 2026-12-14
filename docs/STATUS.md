@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-15. Methodology version: 12.0.0. Current milestone: V2-2.
+Last updated: 2026-12-14. Methodology version: 12.1.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -34,7 +34,7 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 | F4 | climate_forcing | rework_required | `docs/phases/F4_climate_forcing.md` | ISIMIP3b chain is the chain of record and runs in the orchestrator; sibling phase `hydrology_forcing` (`delta_dis`) built with synthetic tests, no real run before `prereg-v2`; regeneration in the decided run. |
 | F5 | technical_potential | conformant | `docs/phases/F5_technical_potential.md` | Kept; reads the members of the rebuilt F4. |
 | F6 | lcoe_modeling | built_pending_conformance | `docs/phases/F6_lcoe_modeling.md` | Deterministic cost scenarios (S00 to S16), envelope with monotonicity check, swings (M-F6-13, DEC-120); no draws; real run only in the decided run; OQ-131 open. |
-| F7 | climate_evaluation | built_pending_conformance | `docs/phases/F7_climate_evaluation.md` | Synthesis by member of F5, M1, M2 and M3 (M-F7-01, DEC-152); synthetic tests only; blocked until `prereg-v2`. |
+| F7 | climate_evaluation | built_pending_conformance | `docs/phases/F7_climate_evaluation.md` | Synthesis by member (DEC-152); provisional until the round finalizer (DEC-154); synthetic tests only; blocked until `prereg-v2`. |
 | F7b | external_validation | conformant | `docs/phases/F7b_external_validation.md` | Kept; GEM validation, separate from the use of GEM as input of M1. |
 | F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Synthesis kept; v1 tables and figures removed; the outputs of M1 to M3 and F7 still to enter. |
 | M1 | fleet_risk | built_pending_conformance | `docs/phases/M1_fleet_risk.md` | Three components (hydro, solar, wind), H1/H2 per technology (METHODOLOGY 7.0.0); synthetic tests only (accepted as implemented, not empirically validated, DEC-130); blocked until `prereg-v2`; H1 exploratory; region = GADM level 1. |
@@ -141,7 +141,7 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Session 6D (2026-12-13): F4 verifies the SHA-256 of the files it consumes (DEC-148, M-F4-08, L-300, OQ-139); CI and fingerprint tests made faster with no test removed. No phase run.
 - Pre-7A audit (2026-12-14): pre-registered subset version 5 and input gate of the three climate phases (DEC-149); OQ-139 closed, OQ-140 opened (raw inputs that are not climate files; blocks the digest). No phase run.
 - OQ-140, step 6 (2026-12-14, DEC-150): input manifests, integrity gate, `--official` and subset version 6; OQ-140 closed with limitations L-302 to L-307. No phase run, no digest. Full read of the three countries: 2,050 s, peak 219 MB, no file refused.
-- Session 7A (in progress): H3 to H5 descriptive (DEC-151); then L-307, F7, the text of `prereg-v2` and the candidate digest. Session 7B: owner review, annotated tag, push and check. M1, M2 and M3 are implemented and tested with synthetic data, with no empirical run and empirical conformance pending.
+- Session 7A (closing): H3 to H5 descriptive (DEC-151), L-307, F7, digest v7, hashed lock and draft of `prereg-v2`. Session 7B: owner review, annotated tag, push and check. M1, M2 and M3 are implemented and tested with synthetic data, with no empirical validation and no real run.
 
 Gates before the definitive digest and `prereg-v2`:
 
@@ -154,6 +154,7 @@ Gates before the definitive digest and `prereg-v2`:
 | Rules of H3 to H5 (M-F7-16, A-14) | resolved | descriptive, no verdict (DEC-151) |
 | F7 implementation | implemented | DEC-152; synthetic tests only, owner review of the code |
 | Input gate during acquisition (L-307) | implemented (M-F4-09, METHODOLOGY 11.5.0) | DEC-151 session; synthetic tests only |
+| Digest of code, configuration and environment (M-F7-13) | implemented (subset version 7, DEC-153, DEC-154); rebuild from the lock demonstrated | owner review of the candidate digest and of `docs/prereg/prereg-v2.md` |
 | Fleet coverage by candidate cells (OQ-132) | depends on the official run | Session 8B |
 | National totals under the cost scenarios (OQ-131) | awaiting owner | F6 and F8 totals; F7 uses nominal parameters (M-F7-01) |
 | OQ-097, OQ-099 to OQ-103, OQ-106 | awaiting owner | code and baseline choices; no rule of H1 to H5 depends on them |

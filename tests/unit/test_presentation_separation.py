@@ -39,7 +39,7 @@ SPLITS = {
 # modules no phase runs: acquisition scripts (their files enter the phases through hashes), infrastructure of the run, and the example gallery
 NOT_IN_ANY_PHASE = {
     *(f"climate_acquisition.{m}" for m in ("__main__", "download", "global_source", "local_copy", "plan", "progress", "validate")),
-    *(f"core.{m}" for m in ("artifact_json", "code_rebaseline", "config_rebaseline", "country_guard", "downloads")),
+    *(f"core.{m}" for m in ("artifact_json", "code_rebaseline", "config_rebaseline", "country_guard", "downloads", "official_scope")),
     *(f"core.{m}" for m in ("function_fingerprint", "memory_cap", "production")),
     "viz.examples",
 }

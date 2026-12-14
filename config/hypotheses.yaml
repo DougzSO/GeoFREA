@@ -1,0 +1,39 @@
+# Nature of the hypotheses H1 to H5, as METHODOLOGY states them (M-F7-14, M-F7-16). A record frozen by the pre-registered subset (M-F7-13): no phase
+# reads it. The statements are in METHODOLOGY section 2; the parameters of H1 and H2 are in config/fleet_risk.yaml and are not repeated here.
+schema_version: "1.0"
+hypotheses:
+  H1:
+    name: heterogeneous effect
+    nature: exploratory_descriptive
+    confirmatory_inference: false
+    p_value: false
+    decision_rule: "approved criteria of M-F7-14, reported as a description of the observed pattern"
+    parameters: "config/fleet_risk.yaml"
+  H2:
+    name: loss hotspots
+    nature: approved_decision_rule
+    confirmatory_inference: false
+    p_value: false
+    decision_rule: "M-F7-14: top fraction, minimum share and excess over capacity in at least 2/3 of the combinations; not_evaluable below the minima"
+    parameters: "config/fleet_risk.yaml"
+  H3:
+    name: adaptive compensation
+    nature: descriptive
+    confirmatory_inference: false
+    p_value: false
+    decision_rule: null
+    reported: "C_m (M-M3-07) and rho (M-M3-03), continuously"
+  H4:
+    name: cost of adaptation
+    nature: descriptive
+    confirmatory_inference: false
+    p_value: false
+    decision_rule: null
+    reported: "H4-B primary and H4-A context (M-M3-04), per climate member, every state apart"
+  H5:
+    name: context
+    nature: descriptive
+    confirmatory_inference: false
+    p_value: false
+    decision_rule: null
+    reported: "technological and climatic channels of M-M3-05, with no ranking of causal dominance"

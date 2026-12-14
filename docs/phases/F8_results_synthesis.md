@@ -6,6 +6,8 @@ Methodology items: M-F8-01, M-F8-02, Section 10
 
 Requires: persisted artifacts of F4 (`members`), F5 (`potential_aggregates_<tech>`, `potential_<tech>__central`, `potential_density_<tech>`), F6 (`supply_curve_<tech>`, `lcoe_nominal_<tech>`) and F7b (the four validation tables), all read through the manifest of the country (`inputs.py:ArtifactReader`), and the configuration files for T-M2 and T-M3. Produces, per country, under `outputs/thesis/` (`outputs/thesis__<scale id>/` at another scale): tables as `.csv` and `.tex`, figures as `.png` and `.pdf`, a `<stem>.provenance.json` beside each output, and `thesis_manifest.json` (what was built and what was not, per country). The phase registers `results_synthesis.json` (the summary).
 
+**Official publication (M-F7-13, DEC-154).** F8 refuses to publish an official result while `official_round.complete` is false, and reads the official F7 copies under `official/<invocation_id>/`. Not implemented yet: built and validated in Session 9.
+
 ## Conformance
 
 | Item | Requirement | Implementation (module:function) | Test | Status |

@@ -124,6 +124,14 @@ from geofrea.core.input_integrity import (
     shared_verifier,
 )
 from geofrea.core.memory_guard import EXIT_NOT_STARTED, cold_start_shortfall
+from geofrea.core.official_scope import (
+    MEMORY_KEYS,
+    finalize_round,
+    load_scope,
+    memory_record,
+    new_invocation_id,
+    write_round,
+)
 from geofrea.core.orchestrator import (
     Orchestrator,
     PhaseContext,
@@ -146,6 +154,7 @@ from geofrea.core.paths import (
 )
 from geofrea.core.phase_registry import phase_label, validate_against
 from geofrea.core.power import keep_awake
+from geofrea.core.preregistration import PreregistrationError
 from geofrea.core.preregistration import verify as verify_preregistration
 from geofrea.core.production import (
     ConfigConsistencyError,
@@ -234,6 +243,8 @@ COUNTRY_NAMES_YAML = REPO_ROOT / "config" / "country_names.yaml"
 DEFERRED_CHECKS_YAML = (
     REPO_ROOT / "config" / "deferred_checks.yaml"
 )  # D-core-050: content check against a reference manifest, per country
+MEMORY_BUDGET_JSON = REPO_ROOT / "config" / "memory_budget.json"
+EXECUTION_SETTINGS: dict[str, str] = {}  # set by `_main`, read when the orchestrator of a country is built
 PARAMETERS_JSON = REPO_ROOT / "config" / "parameters.json"
 SETTINGS_YAML = REPO_ROOT / "config" / "settings.yaml"
 AUDIT_YAML = REPO_ROOT / "config" / "audit.yaml"
@@ -1964,6 +1975,7 @@ def _run_geofrea(
     country_params = parameters.countries.get(country_code)
 
     orchestrator = Orchestrator(
+        execution_settings=dict(EXECUTION_SETTINGS),
         outputs_dir=outputs_dir(),
         country_code=country_code,
         country_params=country_params,
@@ -2104,6 +2116,62 @@ def _parse_args(argv: list[str]):
         "with the reason; it executes nothing, writes no manifest and ends with exit code 0",
     )
     return parser.parse_args(argv)
+
+
+def _draw_country_comparisons(potential_maps_done, settings, scale, countries, countries_config, default_countries) -> bool:
+    """The comparison figures of the countries (spec v2 T-15 item 2, COMMAND 69): they read the tables of F3, F4 and F5 of every country that has them,
+    so they are redrawn after the countries of this run, whichever of them ran now (a country without the tables is left out and the log says so).
+    Returns False when the comparison failed."""
+    if not (potential_maps_done and settings.figures == "all" and scale == DEFAULT_SCALE.scale_id):
+        return True
+    compared = countries if any(countries_config.get(c, {}).get("synthetic_fixture_root") for c in countries) else default_countries
+    try:
+        build_comparison(compared, tuple(settings.run.technologies))
+    except Exception:
+        logger.exception("the comparison of the countries failed for %s", compared)
+        return False
+    return True
+
+
+def _round_provenance(settings, invocation_id: str, countries, run_id: str, git_commit: str, methodology_version: str, dirty: bool) -> dict:
+    return {
+        "invocation_id": invocation_id,
+        "countries": sorted(countries),
+        "run_id": run_id,
+        "git_commit": git_commit,
+        "dirty": dirty,
+        "methodology_version": methodology_version,
+        "memory": memory_record(settings.memory.max_batch_gb, os.environ.get("GEOFREA_MEMORY_CAPS", "1") != "0", MEMORY_BUDGET_JSON),
+    }
+
+
+def _declare_official_round(args, settings, statuses, manifests, run_failed: bool, provenance: dict) -> None:
+    """The finalizer of the invocation (`core.official_scope`): only here is a round declared complete."""
+
+    def preregistration_error(iso: str) -> str | None:
+        try:
+            verify_preregistration(iso, _config_source(), REPO_ROOT)
+        except PreregistrationError as exc:
+            return str(exc)
+        return None
+
+    problems, path = finalize_round(
+        load_scope(),
+        outputs_dir(),
+        statuses,
+        manifests,
+        provenance,
+        official=bool(args.official or args.real_run),
+        scale=args.scale,
+        f4_chain=args.f4_version,
+        technologies=tuple(settings.run.technologies),
+        preregistration_error=preregistration_error,
+        run_failed=run_failed,
+    )
+    if problems:
+        logger.warning("NOT a complete official round (%s): %s", path, "; ".join(problems))
+    else:
+        logger.info("official round complete: %s", path)
 
 
 def elevation_sensitivities(technologies: tuple[str, ...]) -> dict[str, float | None]:
@@ -2291,7 +2359,18 @@ def _main(argv: list[str] | None = None) -> int:
             logger.error("%s", shortfall)
             return EXIT_NOT_STARTED
 
+    invocation_id = new_invocation_id()
+    provenance = _round_provenance(settings, invocation_id, countries, run_id, git_commit, methodology_version, dirty)
+    # recorded in the manifest entry of every phase this invocation executes; a resumed phase keeps its own
+    EXECUTION_SETTINGS.clear()
+    EXECUTION_SETTINGS.update({key: str(value) for key, value in {"invocation_id": invocation_id, **provenance["memory"]}.items() if key in MEMORY_KEYS})
+    if any(c not in synthetic_countries for c in countries):
+        # an earlier declaration must not outlive this invocation, also if it is interrupted
+        write_round(outputs_dir(), ["an invocation started and has not declared its result"], provenance)
+
     all_ok = True
+    statuses: dict[str, dict[str, str]] = {}
+    manifests: dict[str, RunManifest] = {}
     refused: set[str] = set()  # countries the input gate refused: nothing of theirs is published
     table_rows: list[dict] = []
     potential_maps_done = False
@@ -2317,6 +2396,10 @@ def _main(argv: list[str] | None = None) -> int:
         all_ok = all_ok and ok
         if orchestrator is None:
             refused.add(country_code)
+        else:
+            statuses[country_code] = {name: result.status for name, result in results.items()}
+            if getattr(orchestrator, "manifest", None) is not None:
+                manifests[country_code] = orchestrator.manifest
         potential_maps_done = potential_maps_done or (
             "potential_maps" in results and results["potential_maps"].status == "success"
         )
@@ -2368,19 +2451,10 @@ def _main(argv: list[str] | None = None) -> int:
     # print()ed) so it lands in both the console and the run's log file.
     logger.info("Run summary:\n%s", render_run_table(table_rows, run_id))
 
-    # the comparison figures of the countries (spec v2 T-15 item 2, COMMAND 69): they read the tables of F3, F4 and F5 of every country that has them,
-    # so they are redrawn after the countries of this run, whichever of them ran now (a country without the tables is left out and the log says so)
-    if potential_maps_done and settings.figures == "all" and args.scale == DEFAULT_SCALE.scale_id:
-        compared = (
-            countries
-            if any(countries_config.get(c, {}).get("synthetic_fixture_root") for c in countries)
-            else default_countries
-        )
-        try:
-            build_comparison(compared, tuple(settings.run.technologies))
-        except Exception:
-            logger.exception("the comparison of the countries failed for %s", compared)
-            all_ok = False
+    all_ok = _draw_country_comparisons(potential_maps_done, settings, args.scale, countries, countries_config, default_countries) and all_ok
+
+    if any(c not in synthetic_countries for c in countries):
+        _declare_official_round(args, settings, statuses, manifests, not all_ok or bool(refused), provenance)
 
     return 0 if all_ok else 1
 

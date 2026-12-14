@@ -3,7 +3,8 @@
 Read-only: it creates no tag, writes no file and changes nothing. The tag is created once by the author, on the commit that fills the subset, with the text
 this script prints. Before any digest it reads every pinned input of the countries and compares its SHA-256, with no metadata cache and no option to skip it
 (M-F4-09): the computational and validation entries of `config/raw_inputs/` and the climate files F4 consumes. It needs `GEOFREA_DATA_DIR` and takes several
-minutes per country; exit 1 on any difference, and nothing is printed:
+minutes per country; exit 1 on any difference, and nothing is printed. It prints nothing either without the environment lock file
+(`geofrea.core.preregistration.LOCK_FILE`):
 
     python scripts/maintenance/preregistration_digest.py                    # the registered countries (those that are not synthetic)
     python scripts/maintenance/preregistration_digest.py --countries PRT IND BRA
@@ -17,6 +18,8 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
@@ -49,6 +52,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--records-dir", type=Path, help="a directory with all the records (default: each at its place under GEOFREA_DATA_DIR/raw)")
     args = parser.parse_args(argv)
 
+    if not (prereg.REPO_ROOT / prereg.LOCK_FILE).is_file():
+        print(f"no environment lock file ({prereg.LOCK_FILE}): the environment is not frozen, no digest")
+        return 1
+    mismatch = prereg.lock_differences(prereg.REPO_ROOT)
+    if mismatch:
+        print(f"the installed environment is not the one of {prereg.LOCK_FILE}, no digest:")
+        print("\n".join(f"  {line}" for line in mismatch))
+        return 1
     source = DiskConfigSource({key: args.config_dir / name for key, name in CONFIG_FILES.items()}, args.config_dir / "turbines")
     countries = args.countries or prereg.registered_countries(source)
     try:
@@ -84,4 +95,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    load_dotenv(REPO / ".env")  # GEOFREA_DATA_DIR and the shared raw directory, as `main.py` reads them; nothing of it is printed
     raise SystemExit(main())

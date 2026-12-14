@@ -728,12 +728,34 @@ Justificativa: owner decisions of 2026-12-14 (D1, D4, D5).
 
 Referência: M-F7-16, M-F7-14, M-M3-03, M-M3-04, M-M3-05, M-M3-07, A-14; L-291 to L-298, L-307; DEC-128, DEC-138, DEC-139, DEC-143, DEC-144.
 
-## [2026-12-15] DEC-152 - F7 is a synthesis of persisted tables (METHODOLOGY 12.0.0, M-F7-01)
+## [2026-12-14] DEC-152 - F7 is a synthesis of persisted tables (METHODOLOGY 12.0.0, M-F7-01)
 
 Tipo: METHODOLOGY_REVISION
 
 Decisão: (a) F7 reads the tables of F5, M1, M2 and M3 and recomputes nothing; F6 enters only through the costs of M3 and their provenance, with no national cost total while OQ-131 is open. (b) Closed metric catalogue with a justified direction of adversity or none; per-member table and ensemble summary; states preserved; no probability. (c) Costs summarised only for the same coverage target; `rho` of H3 reported as the largest observed restriction premium. (d) M3 writes the `after_selection` rows of a fleet scenario with no selection as null with state `no_selection` (m3 schema 1.2) instead of omitting them.
 
-Justificativa: owner decisions of 2026-12-14 (D2) and 2026-12-15 (the omitted H5 rows).
+Justificativa: owner decisions of 2026-12-14 (D2 and the omitted H5 rows).
 
 Referência: M-F7-01, M-F7-16, M-M3-05; D-F7-001; L-308.
+
+## [2026-12-14] DEC-153 - Pre-registered subset version 7: code, configuration and environment (METHODOLOGY 12.1.0, M-F7-13)
+
+Tipo: METHODOLOGY_REVISION
+
+Decisão: (a) the digest covers the configuration and code fingerprints of every scientific phase, the orchestration (`main.py`, the unreached modules, the maintenance scripts), the generator, the extra configuration files, `config/hypotheses.yaml` and the environment; coverage is fail-closed (a test requires every module, config file and maintenance script to be covered or declared outside). (b) The project algorithms are used; no new fingerprint. (c) Version 6 stays computable for technical comparison only; it was never registered and `prereg-v1` is untouched. (d) No digest without `requirements.lock`. (e) The date 2026-12-15 written with DEC-152 and METHODOLOGY 12.0.0 was wrong and is corrected to 2026-12-14.
+
+Justificativa: owner decisions of 2026-12-14 (D3: the digest shall report any divergence in frozen data, code or configuration; orchestration coverage not limited to `main.py`; authorization of the date correction).
+
+Referência: M-F7-13, A-14; D-core-064; L-309; `docs/evidence/infrastructure/prereg_subset_v7.md`.
+
+Complemento (owner review of the version 7 digest, 2026-12-14): (f) the official scope is frozen in `config/official_scope.yaml`; countries, target phases and rerun phases of an invocation stay operational; a partial execution is never a complete official round (`official_round.json`). (g) `memory.max_batch_gb` and `config/memory_budget.json` stay outside the digest, on the evidence of the invariance tests, and are recorded in the round declaration. (h) `code:entry_point` leaves out what only draws. (i) The project `.venv` is the official environment of v2; `requirements.lock` records it and a difference from it refuses the digest. F7 gains no `requires` on `external_validation`, which stays a sink (D-F7b-005).
+
+## [2026-12-14] DEC-154 - Closing of the official round, official F7 copies and execution provenance (METHODOLOGY 12.1.0)
+
+Tipo: METHODOLOGY_REVISION
+
+Decisão: (a) `official_round.complete: true` is written only by the finalizer (`core/official_scope.py`), after it checks countries, phases, manifests, fingerprints, artifact hashes, the matrix of members and scenarios, the digest of each country and the absence of errors and refusals. (b) F7 products are `provisional` and `official_eligible: false`; the finalizer copies them to `official/<invocation_id>/`, never overwritten by a later run. (c) F8 shall refuse official publication while the declaration is incomplete; implemented and validated in Session 9. (d) The memory settings in use are recorded per country and phase. (e) `requirements.lock` carries SHA-256 hashes and the reconstruction of the official environment from it is demonstrated; downloads were authorized for Python software dependencies only.
+
+Justificativa: owner decisions of 2026-12-14 (closing of Session 7A).
+
+Referência: M-F7-13, M-F7-01; D-core-065, D-F7-002; L-309, L-310; `docs/evidence/infrastructure/prereg_subset_v7.md`.

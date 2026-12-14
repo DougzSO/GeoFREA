@@ -874,6 +874,7 @@ class Orchestrator:
     revalidate_phases: Sequence[str] = ()
     deferred_check: Any = None
     memory_caps: bool = False
+    execution_settings: Mapping[str, str] = field(default_factory=dict)  # recorded in the entry of a phase that executes
     preregistration_guard: Any = None
 
     def __post_init__(self) -> None:
@@ -1371,7 +1372,7 @@ class Orchestrator:
                 )
                 results[spec.name] = result
                 self.manifest.phases[spec.name] = PhaseManifestEntry(
-                    environment=runtime_environment(),
+                    environment={**runtime_environment(), **self.execution_settings},
                     **result.model_dump(),
                     methodology_version=self.methodology_version,
                     **carry_cold(self.manifest.phases.get(spec.name)),
@@ -1603,7 +1604,7 @@ class Orchestrator:
                 )
                 results[spec.name] = result
                 self.manifest.phases[spec.name] = PhaseManifestEntry(
-                    environment=runtime_environment(),
+                    environment={**runtime_environment(), **self.execution_settings},
                     **result.model_dump(),
                     methodology_version=self.methodology_version,
                     **carry_cold(self.manifest.phases.get(spec.name)),
@@ -1664,7 +1665,7 @@ class Orchestrator:
             }
             cold = cold_figures(self.manifest.phases.get(spec.name), result, spec.code_fingerprint)
             self.manifest.phases[spec.name] = PhaseManifestEntry(
-                environment=runtime_environment(),
+                environment={**runtime_environment(), **self.execution_settings},
                 phase=spec.name,
                 status="success",
                 output=output.model_dump(mode="json"),

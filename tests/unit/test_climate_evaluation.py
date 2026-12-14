@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +13,7 @@ import pytest
 import main
 from geofrea.adaptive_expansion import pipeline as m3
 from geofrea.adaptive_expansion.config import AdaptiveExpansionConfig
+from geofrea.adaptive_expansion.contracts import RHO_AUDIT
 from geofrea.climate_evaluation import pipeline as f7
 from geofrea.climate_evaluation.config import load_config
 from geofrea.core import paths as core_paths
@@ -50,7 +53,8 @@ def _m1(root: Path) -> None:
         for ghm in ghms:
             for g, s in GCM_SSP:
                 base = {"country": ISO, "technology": tech, "ghm": ghm, "gcm": g if tech == "hydro" else _run_id(g), "ssp": s, "capacity_mw": 100.0}
-                country.append({**base, "s_country": _value(g, s) / 100, "capacity_negative_mw": 5.0, "exposure_capacity_mw": 1.0, "cancellation_index": None})
+                k = 100 * (tech == "hydro") + 10 * ghms.index(ghm) + GCM_SSP.index((g, s))
+                country.append({**base, "s_country": _value(g, s) / 100, "capacity_negative_mw": 5000.0 + k, "exposure_capacity_mw": 7000.0 + k, "cancellation_index": None})
                 regions.append({**base, "region": "A", "hydro_typology": "all", "s_region": _value(g, s) / 100})
     _write(root, "fleet_risk", f"fleet_risk_country_{ISO}.parquet", country)
     _write(root, "fleet_risk", f"fleet_risk_regions_{ISO}.parquet", regions)
@@ -69,11 +73,11 @@ def _m2(root: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
         members.append(
             {
                 **base,
-                "delta_e_net_mwh_yr": -160.0,
-                "delta_e_relative": -0.16,
-                "gross_loss_mwh_yr": 160.0,
-                "gross_gain_mwh_yr": 0.0,
-                "national_deficit_mwh_yr": 160.0,
+                "delta_e_net_mwh_yr": -160.0 - GCM_SSP.index((g, s)),
+                "delta_e_relative": -0.16 - GCM_SSP.index((g, s)) / 1000,
+                "gross_loss_mwh_yr": 460.0 + 3 * GCM_SSP.index((g, s)),
+                "gross_gain_mwh_yr": 300.0 + 2 * GCM_SSP.index((g, s)),
+                "national_deficit_mwh_yr": 160.0,  # constant: it is the coverage target of the costs of M3
                 "sum_regional_deficits_mwh_yr": 200.0,
             }
         )
@@ -242,3 +246,119 @@ def test_every_column_of_the_catalogue_exists_in_the_schema_of_its_producer():
         assert {c for c in (m.value, m.denominator, m.target) if c} <= fields, m.id
     assert {"technology", "status", "reason", "h1_decision", "h2_decision"} <= set(schemas["fleet_risk_components"].model_fields)
     assert {"technology", "scenario", "status", "reason"} <= set(schemas["supply_gap_country"].model_fields)
+
+
+# --- content of every source (F5, M1, M2, M3) against an independent reading of the source tables ------------------------------------
+
+# unit, direction of the worst value and members per combination (45 where the source has a hydrological model), written out here
+EXPECTED = {
+    "F5.P": ("GW", "none"), "F5.E": ("TWh/yr", "low"), "F5.CF": ("ratio", "low"), "F5.DE": ("%", "low"),
+    "M1.S": ("ratio", "low"), "M1.SR": ("ratio", "low"), "M1.NEG": ("MW", "high"), "M1.EXP": ("MW-equivalent", "high"), "M1.CAN": ("ratio", "none"),
+    "M2.EREF": ("MWh/yr", "none"), "M2.NET": ("MWh/yr", "low"), "M2.REL": ("ratio", "low"), "M2.LOSS": ("MWh/yr", "high"),
+    "M2.GAIN": ("MWh/yr", "low"), "M2.DEF": ("MWh/yr", "high"), "M2.SRD": ("MWh/yr", "high"), "M2.RDEF": ("MWh/yr", "high"),
+    "M3.COV": ("MWh/yr", "low"), "M3.UNC": ("MWh/yr", "high"), "M3.COST": ("USD2024/yr (LCOE-weighted)", "high"), "M3.UCOST": ("USD2024/MWh", "high"),
+    "H3.C": ("ratio", "low"), "H3.UNC": ("MWh/yr", "high"), "H3.SUR": ("MWh/yr", "none"), "H3.TR": ("MWh/yr", "none"), "H3.RHO": ("ratio", "high"),
+    "H4.D": ("USD2024/yr", "high"), "H4.POT": ("USD2024/yr", "high"), "H4.CST": ("USD2024/yr", "high"), "H4.INT": ("USD2024/yr", "none"),
+    "H5.CH": (None, "none"),
+}  # fmt: skip
+
+
+def _source_tables(root: Path, metric) -> list[pd.DataFrame]:
+    folder = core_paths.output_dir(ISO, metric.source, "data", outputs=root)
+    if metric.source != "technical_potential":
+        return [pd.read_parquet(folder / f"{metric.table}_{ISO}.parquet")]
+    return [pd.read_parquet(folder / scaled_name(metric.source, f"{metric.table}_{t}.parquet")).assign(technology=t) for t in ("solar", "wind")]
+
+
+def _source_values(root: Path, metric) -> list[tuple[float, float]]:
+    """(value, denominator) of every member row of the source, -inf standing for a value that is not available."""
+    out = []
+    for df in _source_tables(root, metric):
+        if "row_kind" in df:
+            df = df[df.row_kind == "member"]
+        if "hydro_typology" in df:
+            df = df[df.hydro_typology == "all"]
+        if metric.table == "m3_h5":
+            df = df[df.member != "ensemble"]
+        value = pd.to_numeric(df[metric.value], errors="coerce")
+        den = pd.to_numeric(df[metric.denominator], errors="coerce") if metric.denominator else value * np.nan
+        out += [(v if np.isfinite(v) else -np.inf, d if np.isfinite(d) else -np.inf) for v, d in zip(value.astype(float), den.astype(float), strict=True)]
+    return sorted(out)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("metric", CFG.metrics, ids=lambda m: m.id)
+def test_every_value_unit_and_statistic_of_a_metric_is_the_one_of_its_source(world, metric):
+    root, _, t = world
+    rows = _pick(t["f7_members"], metric_id=metric.id)
+    unit, adverse = EXPECTED[metric.id]
+    assert sorted((v if pd.notna(v) else -np.inf, d if pd.notna(d) else -np.inf) for v, d in zip(rows.value, rows.denominator, strict=True)) == _source_values(root, metric)
+    assert set(rows.source_field) == {metric.value}
+    if unit:
+        assert set(rows.unit) == {unit}
+    else:  # the unit of a channel of H5 is written by M3 in each row
+        source = _source_tables(root, metric)[0]
+        assert set(rows.unit) == set(source[source.member != "ensemble"].unit)
+    assert rows[rows.value.isna()].state.ne("").all()
+    summaries = _pick(t["f7_ensemble"], metric_id=metric.id)
+    assert set(summaries.adverse_direction) == {adverse}
+    keys = list(f7.AXES)
+    future = rows[rows.gcm != "m0"]
+    assert len(summaries) == len(future.drop_duplicates(keys))
+    for row in summaries.to_dict("records"):
+        group = future[np.logical_and.reduce([future[k].eq(row[k]) for k in keys])]
+        assert len(group) == row["n_expected"] == (45 if group.ghm.ne("not_applicable").any() else 15)
+        valid = group[group.state.isin(metric.valid) & group.value.notna()]
+        assert (row["n_valid"], row["n_excluded"]) == (len(valid), len(group) - len(valid))
+        if row["summary_status"] != "summarised":
+            assert pd.isna(row["median"]) and pd.isna(row["min"]) and pd.isna(row["worst_value"])
+            continue
+        v = valid.value.to_numpy()
+        assert (row["median"], row["min"], row["max"], row["range"]) == (np.median(v), v.min(), v.max(), np.ptp(v))
+        assert (row["n_positive"], row["n_negative"], row["n_zero"]) == ((v > 0).sum(), (v < 0).sum(), (v == 0).sum())
+        if adverse != "none":
+            assert row["worst_value"] == (v.min() if adverse == "low" else v.max())
+
+
+@pytest.mark.unit
+def test_every_source_file_is_recorded_with_its_hash_and_the_tables_are_provisional(world):
+    root, _, _ = world
+    record = json.loads((f7.data_dir(ISO, root) / f"f7_provenance_{ISO}.json").read_text(encoding="utf-8"))
+    names = {(m.source, m.table) for m in CFG.metrics}
+    assert {s for s, _ in names} == {"technical_potential", "fleet_risk", "supply_gap", "adaptive_expansion"}
+    for name, digest in record["sources"].items():
+        found = list(root.rglob(name))
+        assert len(found) == 1 and hashlib.sha256(found[0].read_bytes()).hexdigest() == digest
+    assert len(record["sources"]) >= len(names)
+    assert record["official_eligible"] is False and record["status"] == "provisional"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("metric_id", ["M3.COST", "M3.UCOST", "H4.D", "H4.POT", "H4.CST", "H4.INT"])
+def test_no_aggregate_mixes_coverage_targets(world, metric_id):
+    root, _, _ = world
+    metric = next(m for m in CFG.metrics if m.id == metric_id)
+    assert metric.target
+    source = f7._read(core_paths.output_dir(ISO, "adaptive_expansion", "data", outputs=root) / f"{metric.table}_{ISO}.parquet")
+    rows = f7._metric_rows(ISO, metric, [source], CFG)
+    rows.loc[rows.gcm == CFG.gcms[0], "target"] = rows.target.abs().max() + 1.0e6
+    mixed = [r for r in f7._summarise(ISO, metric, rows, CFG) if r["n_valid"] > 3]  # with members of both targets
+    assert mixed
+    for row in mixed:
+        assert row["summary_status"] == "not_comparable"
+        assert all(row[k] is None for k in ("median", "min", "max", "range", "n_positive", "n_negative", "n_zero", "worst_value", "worst_member"))
+
+
+@pytest.mark.unit
+def test_the_restriction_premium_leaves_out_the_members_marked_for_audit(world):
+    root, _, _ = world
+    metric = next(m for m in CFG.metrics if m.id == "H3.RHO")
+    source = f7._read(core_paths.output_dir(ISO, "adaptive_expansion", "data", outputs=root) / f"m3_rho_{ISO}.parquet")
+    rows = f7._metric_rows(ISO, metric, [source], CFG)
+    first = rows[(rows.gcm != "m0") & (rows.state == "ok")].iloc[0]
+    same = np.logical_and.reduce([rows[k].eq(first[k]) for k in f7.AXES]) & rows.gcm.ne("m0")
+    audited = same & rows.gcm.eq(first.gcm) & rows.ssp.eq(first.ssp)
+    rows.loc[audited, ["value", "state"]] = [999.0, RHO_AUDIT]
+    row = next(r for r in f7._summarise(ISO, metric, rows, CFG) if all(r[k] == first[k] for k in f7.AXES))
+    assert row["worst_value"] < 999.0 and row["max"] < 999.0 and row["n_excluded"] >= 1 and row["worst_excludes_unavailable"]
+    assert f"{RHO_AUDIT}=1" in row["state_counts"]

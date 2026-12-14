@@ -248,6 +248,8 @@ def _summarise(iso: str, metric: Metric, rows: pd.DataFrame, cfg: ClimateEvaluat
             same = np.isfinite(target).all() and np.ptp(target) <= cfg.numeric_tolerance * max(1.0, float(np.abs(target).max()))
             if not same:
                 row["summary_status"] = SUMMARY_NOT_COMPARABLE
+        if row["summary_status"] == SUMMARY_NOT_COMPARABLE:
+            row.update(n_positive=None, n_negative=None, n_zero=None)
         if row["summary_status"] == SUMMARY_OK:
             row.update(median=float(np.median(values)), min=float(values.min()), max=float(values.max()), range=float(np.ptp(values)))
             if metric.adverse != "none":
@@ -305,6 +307,7 @@ def build_climate_evaluation(iso: str, *, cfg: ClimateEvaluationConfig, root: Pa
     members_df = members_df.sort_values(["metric_id", *AXES, *MEMBER_AXES], kind="mergesort").reset_index(drop=True)
     members_df = members_df[list(MemberValueRow.model_fields)]
     ensemble_df = pd.DataFrame(summaries, columns=list(EnsembleRow.model_fields))
+    ensemble_df = ensemble_df.astype({c: "Int64" for c in ("n_positive", "n_negative", "n_zero")})
     catalog_df = pd.DataFrame(
         [
             {
@@ -335,6 +338,8 @@ def build_climate_evaluation(iso: str, *, cfg: ClimateEvaluationConfig, root: Pa
     record = {
         "schema_version": SCHEMA_VERSION,
         "phase": PHASE,
+        "official_eligible": False,  # only the copy the finalizer of a round writes is official (M-F7-13)
+        "status": "provisional",
         "country": iso,
         "member_matrix": {"gcms": cfg.gcms, "ssps": cfg.ssps, "ghms": cfg.ghms},
         "ensemble": "ensemble of opportunity: counts, median and extremes; no probability and no interval",

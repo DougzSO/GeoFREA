@@ -23,33 +23,70 @@ ranges and the windows already fix:
 The records are outside the repository, so on a real country the guard also computes their identity on disk (`check_input_records`) and refuses when
 one is not the pinned one. The data files are not re-hashed here: F4 does it (METHODOLOGY M-F4-08).
 
-The decision rules and thresholds of the new phases enter the subset when they are designed (METHODOLOGY M-F7-13); the tag is created only after that.
+Subset version 7 (`SUBSET_VERSION`) is version 6, above, plus what freezes the code, the configuration of every phase and the environment (the keys of
+`frozen_values`); version 6 stays computable (`version=6`) for technical comparison only, it was never registered:
+
+- `config_fingerprint:<phase>` and `code:<phase>` for every scientific phase (`SCIENTIFIC_PHASES`), by the algorithms of `config_fingerprint` and
+  `code_fingerprint` (no other algorithm; the values equal the manifest fingerprints);
+- `code:entry_point` (`main.py` without what only draws: `scientific_entry_source`), `code:wiring` (every module of `src/geofrea` that no scientific
+  phase reaches and that is not declared outside),
+  `code:maintenance` (the scripts that rewrite run manifests, caches or references) and `code:generator` (the modules that compute and check this digest);
+- `file:<path>`: the parsed content of the configuration files that no phase fingerprint reads (`EXTRA_CONFIG_FILES`), among them the official scope;
+  of `phases.yaml` the entries of the drawing phases are left out;
+- `environment:*`: Python, platform, the scientific packages, the native libraries, the SHA-256 of the lock file (`LOCK_FILE`) and every difference
+  between the lock file and the installed distributions;
+- `generator:algorithm`: the identification of the digest algorithm.
+
+Outside, by declaration: the modules only the figures and the thesis tables reach (and `viz.examples`), the write mechanics of
+`code_fingerprint.FINGERPRINT_EXEMPT_MODULES`, the logging, power and memory modules (`OUTSIDE_MODULES`), `config/memory_budget.json`,
+`config/country_names.yaml` (figure titles), the invocation selection (`run.countries`, `run.target_phases`, `run.rerun_phases`, the command line) and
+the documents.
 
 The subset digest moves no phase fingerprint: this module is read by `main.py` and the orchestrator hook, not by a phase.
 
 The digest of a country is the SHA-256 of the canonical JSON (`sort_keys`, separators `(",", ":")`, `default=str`) of `{"subset_version", "keys"}`, where `keys` maps
 each key of the subset, as `<file>:<selector with the country>`, to its validated value (the values the phases receive, `config_fingerprint._validated`). The
-digest of one key is the SHA-256 of the canonical JSON of its value. The aggregate digest is that of `{iso: country digest}`.
+digest of one key is the SHA-256 of the canonical JSON of its value. The aggregate digest is that of `{iso: country digest}`. Keys that do not depend on
+the country (code, files, environment, generator) are the same in every country.
 """
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
+import platform
 import re
 import subprocess
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
+from importlib import metadata
 from pathlib import Path
 from typing import Any
 
+import yaml
+
+from geofrea.core import code_fingerprint as codefp
 from geofrea.core import input_integrity
 from geofrea.core import paths as core_paths
-from geofrea.core.config_fingerprint import ABSENT, ConfigSource, _parse, _select
+from geofrea.core.config_fingerprint import (
+    ABSENT,
+    ConfigSource,
+    _parse,
+    _select,
+    config_fingerprint,
+)
 from geofrea.core.orchestrator import Preregistration
 
 TAG_NAME = "prereg-v2"
-SUBSET_VERSION = 6
+SUBSET_VERSION = 7
+SUPPORTED_VERSIONS: tuple[int, ...] = (6, 7)
+ALGORITHM_ID = "sha256-canonical-json"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+LOCK_FILE = "requirements.lock"
+ENVIRONMENT_PREFIX = "environment:"
 
 _ISO = "{iso}"
 
@@ -105,6 +142,52 @@ SUBSET: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("supply_gap", ("*",)),  # M2: the nested fleet scenarios, the hours per year and the member contract
     ("adaptive_expansion", ("*",)),  # M3: the rules, the pooling modes, the cost, land and fleet axes and the arithmetic constants
 )
+
+# --- what version 7 adds -------------------------------------------------------------------------------------------------------------------------------
+
+# every phase with a code fingerprint that does not only draw or format
+SCIENTIFIC_PHASES: tuple[str, ...] = tuple(
+    p for p in codefp.PHASE_CODE_ROOTS if p not in codefp.PRESENTATION_PHASES and p != "results_synthesis"
+)
+# observability, power and memory: they stop or report a run, they compute no result
+OUTSIDE_MODULES = frozenset({"core.run_logging", "core.peak_memory", "core.power", "core.memory_guard", "core.memory_cap"})
+OUTSIDE_PRESENTATION_EXTRA = frozenset({"viz.examples"})  # no phase reaches it
+GENERATOR_MODULES: tuple[str, ...] = ("core.code_fingerprint", "core.config_fingerprint", "core.input_integrity", "core.preregistration")
+GENERATOR_SCRIPTS: tuple[str, ...] = ("scripts/maintenance/preregistration_digest.py",)
+MAINTENANCE_SCRIPTS: tuple[str, ...] = tuple(
+    f"scripts/maintenance/{name}"
+    for name in (
+        "adopt_aligned_cache_keys.py",
+        "prune_references.py",
+        "publish_reference.py",
+        "rebaseline_code_fingerprint.py",
+        "rebaseline_config_fingerprint.py",
+        "restamp_parquet2.py",
+        "run_unattended.ps1",
+        "seed_references.py",
+        "stamp_manifest_hashes.py",
+        "unattended_check.py",
+        "unattended_resume.py",
+    )
+)
+EXTRA_CONFIG_FILES: tuple[str, ...] = (
+    "config/climate_acquisition_2015soc.yaml",
+    "config/deferred_checks.yaml",
+    "config/hypotheses.yaml",
+    "config/official_scope.yaml",
+    "config/phases.yaml",
+)
+ENVIRONMENT_PACKAGES: tuple[str, ...] = (
+    "dask", "geopandas", "h5netcdf", "netCDF4", "numpy", "pandas", "pyarrow", "pydantic", "pyogrio", "pyproj", "PyYAML", "rasterio", "rioxarray",
+    "scipy", "shapely", "xarray",
+)
+
+# `main.py`: the functions that only draw or format, and the one hook through which the scientific flow calls them
+ENTRY_PRESENTATION_FUNCTIONS = frozenset(
+    {"climate_maps_run", "lcoe_maps_run", "potential_maps_run", "results_synthesis_run", "overview_run", "thesis_phase_graph", "_draw_country_comparisons"}
+)
+ENTRY_PRESENTATION_HOOKS = frozenset({"_draw_country_comparisons"})
+DRAWING_PHASES = codefp.PRESENTATION_PHASES | {"results_synthesis"}
 
 # values that mark a country as a test fixture (`VerifiedValue.synthetic`): the guard ignores such a country
 _SYNTHETIC_PROBES: tuple[str, ...] = (
@@ -217,8 +300,248 @@ def check_input_records(iso: str, source: ConfigSource, records_dir: Path | None
         raise PreregistrationError(f"the ERA5 gust record of {iso} is not the pinned one (`era5_gust_sha256`)")
 
 
-def subset_values(iso: str, source: ConfigSource) -> dict[str, Any]:
-    """The key of the subset (`<file>:<selector>` with the country) -> its validated value, for `iso`; a key the config lacks is `ABSENT`."""
+@lru_cache(maxsize=1024)
+def _normalised_digest(text: str, schema: bool) -> str:
+    """The digest of one source file as `code_fingerprint` takes it; cached by the content itself, so no digest of an older file is reused."""
+    return hashlib.sha256(codefp.normalised_source(text, schema=schema).encode("utf-8")).hexdigest()
+
+
+def _module_digests(names: Sequence[str], src: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for name in names:
+        path = codefp._module_file(src, name)
+        if path is None:
+            out[name] = ABSENT
+            continue
+        out[name] = _normalised_digest(path.read_text(encoding="utf-8"), name in codefp.CONFIG_SCHEMA_MODULES)
+    return out
+
+
+def _closure_digest(phase: str, src: Path) -> str:
+    """The value of `code_fingerprint.code_fingerprint(phase)` for a scientific phase, computed from the bytes on disk (no digest store)."""
+    digest = hashlib.sha256()
+    for name, sha in _module_digests(codefp.phase_modules(phase, src), src).items():
+        digest.update(f"{name}:{sha}\n".encode())
+    return digest.hexdigest()
+
+
+def _is_drawing_spec(node: ast.expr) -> bool:
+    if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "PhaseSpec"):
+        return False
+    return any(k.arg == "name" and isinstance(k.value, ast.Constant) and k.value.value in DRAWING_PHASES for k in node.keywords)
+
+
+def scientific_entry_source(text: str, presentation: set[str]) -> tuple[str, set[str]]:
+    """`main.py` without what only draws, and the names that left with it.
+
+    What leaves: the functions of `ENTRY_PRESENTATION_FUNCTIONS`, the `PhaseSpec` of a drawing phase in a list and the imports of a presentation
+    module. Everything else stays, so the phase order, the `requires` and `produces` of every other phase, the gates and the guards are in the digest.
+    """
+    removed: set[str] = set()
+
+    class Strip(ast.NodeTransformer):
+        def visit_FunctionDef(self, node: ast.FunctionDef) -> Any:
+            if node.name in ENTRY_PRESENTATION_FUNCTIONS:
+                removed.add(node.name)
+                return None
+            return self.generic_visit(node)
+
+        def visit_List(self, node: ast.List) -> Any:
+            node.elts = [e for e in node.elts if not _is_drawing_spec(e)]
+            return self.generic_visit(node)
+
+        def visit_ImportFrom(self, node: ast.ImportFrom) -> Any:
+            if not (node.module or "").startswith("geofrea"):
+                return node
+            module = node.module.removeprefix("geofrea").lstrip(".")
+            kept = []
+            for alias in node.names:
+                if module in presentation or f"{module}.{alias.name}".lstrip(".") in presentation:
+                    removed.add(alias.asname or alias.name)
+                else:
+                    kept.append(alias)
+            if not kept:
+                return ast.Pass()
+            node.names = kept
+            return node
+
+    tree = Strip().visit(ast.parse(text))
+    return ast.unparse(ast.fix_missing_locations(tree)), removed
+
+
+def _imports_of(name: str, src: Path) -> set[str]:
+    path = codefp._module_file(src, name)
+    if path is None:
+        return set()
+    found = codefp._imported_modules(src, name, ast.parse(path.read_text(encoding="utf-8")))
+    parts = name.split(".") if name else []
+    return found | {".".join(parts[:i]) for i in range(len(parts))}
+
+
+def module_partition(tree: Path = REPO_ROOT) -> dict[str, list[str]]:
+    """Every module of `src/geofrea` under `tree`, in exactly one of `phases`, `wiring`, `generator`, `presentation`, `write_mechanics`, `outside`.
+
+    `presentation` holds only modules that the drawing phases reach and that nothing else imports: not a scientific phase, not a wiring or generator
+    module (infrastructure included) and not the scientific part of `main.py`.
+    """
+    src = tree / "src" / "geofrea"
+    every = set(codefp._package_files(src, ""))
+    scientific = {name for p in SCIENTIFIC_PHASES for name in codefp.phase_modules(p, src)}
+    drawn = {name for p in codefp.PHASE_CODE_ROOTS if p not in SCIENTIFIC_PHASES for name in codefp.phase_modules(p, src)}
+    generator = set(GENERATOR_MODULES) & every
+    exempt = set(codefp.FINGERPRINT_EXEMPT_MODULES) & every
+    outside = set(OUTSIDE_MODULES) & every
+    presentation = ((drawn - scientific) | OUTSIDE_PRESENTATION_EXTRA) & every
+    main = tree / "main.py"
+    text = main.read_text(encoding="utf-8") if main.is_file() else ""
+    while True:  # a module that anything computational imports is not presentation; repeated until nothing moves
+        needed = set(codefp._imported_modules(src, "", ast.parse(scientific_entry_source(text, presentation)[0])))
+        for name in every - presentation:
+            needed |= _imports_of(name, src)
+        taken = presentation & needed
+        if not taken:
+            break
+        presentation -= taken
+    phases = scientific - generator - exempt - outside
+    wiring = every - phases - generator - presentation - exempt - outside
+    groups = {
+        "phases": phases,
+        "wiring": wiring,
+        "generator": generator,
+        "presentation": presentation,
+        "write_mechanics": exempt,
+        "outside": outside - phases,
+    }
+    return {key: sorted(value) for key, value in groups.items()}
+
+
+def _script_digests(paths: Sequence[str], tree: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for rel in paths:
+        path = tree / rel
+        if not path.is_file():
+            out[rel] = ABSENT
+            continue
+        text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+        out[rel] = _normalised_digest(text, False) if rel.endswith(".py") else _sha(text)
+    return out
+
+
+def _file_value(path: Path) -> Any:
+    if not path.is_file():
+        return ABSENT
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if path.name == "phases.yaml":
+        return [entry for entry in doc["phases"] if entry["id"] not in DRAWING_PHASES]
+    return doc
+
+
+def _canonical_name(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def installed_distributions() -> dict[str, str]:
+    """Name -> version of every distribution this process can import, but geofrea itself."""
+    found = {_canonical_name(d.metadata["Name"]): d.version for d in metadata.distributions()}
+    found.pop("geofrea", None)
+    return found
+
+
+def lock_differences(tree: Path = REPO_ROOT) -> list[str]:
+    """Where the installed distributions are not the ones of the lock file of `tree` (empty when consistent; `[ABSENT]` without a lock file)."""
+    lock = tree / LOCK_FILE
+    if not lock.is_file():
+        return [ABSENT]
+    locked: dict[str, str] = {}
+    for line in lock.read_text(encoding="utf-8").splitlines():
+        line = line.split("#")[0].strip()
+        if "==" in line:
+            name, version = line.split("==", 1)
+            locked[_canonical_name(name)] = version.split()[0]  # a hashed pin ends in a line continuation
+    installed = installed_distributions()
+    return [
+        f"{name}: lock {locked.get(name, ABSENT)}, installed {installed.get(name, ABSENT)}"
+        for name in sorted(set(locked) | set(installed))
+        if locked.get(name) != installed.get(name)
+    ]
+
+
+def _package_version(name: str) -> str:
+    try:
+        return metadata.version(name)
+    except metadata.PackageNotFoundError:
+        return ABSENT
+
+
+def environment_values(tree: Path = REPO_ROOT) -> dict[str, Any]:
+    """The scientific environment of this process and the SHA-256 of the lock file of `tree` (`ABSENT` when there is none)."""
+    import netCDF4
+    import pyogrio
+    import pyproj
+    import rasterio
+    import shapely
+
+    lock = tree / LOCK_FILE
+    native = {
+        "gdal_rasterio": rasterio.__gdal_version__,
+        "gdal_pyogrio": pyogrio.__gdal_version_string__,
+        "geos": shapely.geos_version_string,
+        "proj": pyproj.proj_version_str,
+        "netcdf": str(netCDF4.__netcdf4libversion__),
+        "hdf5": str(netCDF4.__hdf5libversion__),
+    }
+    return {
+        "environment:python": platform.python_version(),
+        "environment:platform": f"{sys.platform}-{platform.machine().lower()}",
+        "environment:packages": {name: _package_version(name) for name in ENVIRONMENT_PACKAGES},
+        "environment:native": native,
+        "environment:lock_file": _sha(lock.read_text(encoding="utf-8").replace("\r\n", "\n")) if lock.is_file() else ABSENT,
+        "environment:lock_mismatch": lock_differences(tree),
+    }
+
+
+def frozen_values(tree: Path = REPO_ROOT) -> dict[str, Any]:
+    """The keys of version 7 that do not depend on the country: code, files, environment and generator of the repository at `tree`."""
+    src = tree / "src" / "geofrea"
+    values: dict[str, Any] = {f"code:{phase}": _closure_digest(phase, src) for phase in SCIENTIFIC_PHASES}
+    partition = module_partition(tree)
+    main = tree / "main.py"
+    if main.is_file():
+        entry, _ = scientific_entry_source(main.read_text(encoding="utf-8"), set(partition["presentation"]))
+        values["code:entry_point"] = {"main.py": _normalised_digest(entry, False)}
+    else:
+        values["code:entry_point"] = {"main.py": ABSENT}
+    values["code:wiring"] = _module_digests(partition["wiring"], src)
+    values["code:maintenance"] = _script_digests(MAINTENANCE_SCRIPTS, tree)
+    values["code:generator"] = {**_module_digests(partition["generator"], src), **_script_digests(GENERATOR_SCRIPTS, tree)}
+    for rel in EXTRA_CONFIG_FILES:
+        values[f"file:{rel}"] = _file_value(tree / rel)
+    values.update(environment_values(tree))
+    values["generator:algorithm"] = {
+        "id": ALGORITHM_ID,
+        "subset_version": SUBSET_VERSION,
+        "code_fingerprint_algo_version": codefp.FINGERPRINT_ALGO_VERSION,
+    }
+    return values
+
+
+def subset_values(
+    iso: str,
+    source: ConfigSource,
+    tree: Path = REPO_ROOT,
+    *,
+    version: int = SUBSET_VERSION,
+    frozen: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """The key of the subset -> its value, for `iso`; a key the config lacks is `ABSENT`.
+
+    `tree` is the repository whose code, files and lock file are frozen; `frozen` passes `frozen_values(tree)` already computed.
+
+    Raises:
+        ValueError: `version` is not in `SUPPORTED_VERSIONS`.
+    """
+    if version not in SUPPORTED_VERSIONS:
+        raise ValueError(f"subset version {version} is not one of {SUPPORTED_VERSIONS}")
     values: dict[str, Any] = {}
     for file_key, selectors in SUBSET:
         doc = _parse(file_key, source.text(file_key))
@@ -228,6 +551,10 @@ def subset_values(iso: str, source: ConfigSource) -> dict[str, Any]:
     manifest_dir = getattr(source, "raw_inputs_dir", None)
     for name, sha in input_integrity.manifest_identities(iso, manifest_dir).items():
         values[f"raw_inputs:{name}"] = sha if sha is not None else ABSENT
+    if version >= 7:
+        for phase in SCIENTIFIC_PHASES:
+            values[f"config_fingerprint:{phase}"] = config_fingerprint(phase, iso, source)
+        values.update(frozen if frozen is not None else frozen_values(tree))
     return values
 
 
@@ -236,9 +563,9 @@ def key_digests(values: Mapping[str, Any]) -> dict[str, str]:
     return {key: _sha(_canonical(value)) for key, value in values.items()}
 
 
-def country_digest(values: Mapping[str, Any]) -> str:
+def country_digest(values: Mapping[str, Any], version: int = SUBSET_VERSION) -> str:
     """The digest of the subset of one country."""
-    return _sha(_canonical({"subset_version": SUBSET_VERSION, "keys": dict(values)}))
+    return _sha(_canonical({"subset_version": version, "keys": dict(values)}))
 
 
 def aggregate_digest(per_country: Mapping[str, str]) -> str:
@@ -274,14 +601,17 @@ class SubsetDigests:
     aggregate: str
 
 
-def live_digests(countries: Sequence[str], source: ConfigSource) -> SubsetDigests:
-    """The digests of the subset of the configuration `source` holds, for `countries`."""
+def live_digests(
+    countries: Sequence[str], source: ConfigSource, tree: Path = REPO_ROOT, *, version: int = SUBSET_VERSION
+) -> SubsetDigests:
+    """The digests of the subset of the configuration `source` holds and of the repository at `tree`, for `countries`."""
     keys: dict[str, dict[str, str]] = {}
     per_country: dict[str, str] = {}
+    frozen = frozen_values(tree) if version >= 7 else None
     for iso in countries:
-        values = subset_values(iso, source)
+        values = subset_values(iso, source, tree, version=version, frozen=frozen)
         keys[iso] = key_digests(values)
-        per_country[iso] = country_digest(values)
+        per_country[iso] = country_digest(values, version)
     return SubsetDigests(keys=keys, countries=per_country, aggregate=aggregate_digest(per_country))
 
 
@@ -358,7 +688,7 @@ def changed_keys(iso: str, live: SubsetDigests, tag: ParsedTag) -> list[str]:
 
 
 def verify(
-    iso: str, source: ConfigSource, repo: Path, name: str = TAG_NAME, *, records_dir: Path | None = None
+    iso: str, source: ConfigSource, repo: Path, name: str = TAG_NAME, *, records_dir: Path | None = None, tree: Path = REPO_ROOT
 ) -> Preregistration | None:
     """The check of a decision phase on the data of `iso`.
 
@@ -376,7 +706,7 @@ def verify(
             f"the decision phases on real data need the annotated tag {name}: it does not exist in {repo}. Until it exists the decision parameters are a draft."
         )
     tag = parse_tag_message(message)
-    live = live_digests([iso], source)
+    live = live_digests([iso], source, tree)
     digest_tag = tag.countries.get(iso)
     if digest_tag is None:
         raise PreregistrationError(f"the tag {name} does not register {iso}: its message lists {sorted(tag.countries)}")
@@ -392,17 +722,28 @@ def verify(
     return Preregistration(digest_live=live.countries[iso], digest_tag=digest_tag)
 
 
-def tag_conflict(countries: Sequence[str], source: ConfigSource, repo: Path, name: str = TAG_NAME) -> list[str] | None:
-    """For `countries`, the keys that differ from the tag `name`; None when the tag does not exist, an empty list when the subset is the registered one."""
+def tag_conflict(
+    countries: Sequence[str], source: ConfigSource, repo: Path, name: str = TAG_NAME, *, ignore_environment: bool = False, tree: Path = REPO_ROOT
+) -> list[str] | None:
+    """For `countries`, the keys that differ from the tag `name`; None when the tag does not exist, an empty list when the subset is the registered one.
+
+    `ignore_environment` leaves the `environment:` values of this machine out (the lock file stays in): for a check on a machine that is not the
+    registered run environment, such as the CI.
+    """
     message = read_tag_message(repo, name)
     if message is None:
         return None
     tag = parse_tag_message(message)
-    live = live_digests(countries, source)
+    live = live_digests(countries, source, tree)
     out: list[str] = []
     for iso in countries:
         if iso not in tag.countries:
             out.append(f"{iso}: not registered in the tag")
         elif live.countries[iso] != tag.countries[iso]:
-            out += [f"{iso} {key}" for key in changed_keys(iso, live, tag)] or [f"{iso}: digest differs"]
+            changed = changed_keys(iso, live, tag)
+            if ignore_environment and changed:
+                changed = [k for k in changed if not k.startswith(ENVIRONMENT_PREFIX) or k == f"{ENVIRONMENT_PREFIX}lock_file"]
+                out += [f"{iso} {key}" for key in changed]
+            else:
+                out += [f"{iso} {key}" for key in changed] or [f"{iso}: digest differs"]
     return out

@@ -265,7 +265,7 @@ def test_the_message_of_the_tag_round_trips():
     ("name", "old", "new", "moves"),
     [
         ("experiments.yaml", "    start_year: 2071", "    start_year: 2072", True),
-        ("experiments.yaml", "  enrichment_lowest_deciles: [1, 2, 3]", "  enrichment_lowest_deciles: [1, 2]", False),  # not in the subset
+        ("experiments.yaml", "  enrichment_lowest_deciles: [1, 2, 3]", "  enrichment_lowest_deciles: [1, 2]", True),  # read by external_validation
     ],
 )
 def test_the_subset_moves_with_a_registered_key_and_not_with_another(config_copy, name, old, new, moves):
@@ -285,7 +285,8 @@ def test_the_parameter_sensitivities_and_the_discount_rate_range_are_in_the_subs
     names = " ".join(keys)
     for needed in ("hot_zone_sensitivity", "transmission_loss_per_km_sensitivity", "poi_sensitivity_threshold_kv", "discount_rate.range", "windows.sensitivity"):
         assert needed in names, needed
-    assert "land_availability" not in names and "external_validation" not in names  # the excluded ones
+    selected = prereg.subset_values("PRT", _source(config_copy), version=6)
+    assert "land_availability" not in " ".join(selected)  # not a selector: it is frozen through the fingerprints of the phases that read it
     base = prereg.live_digests(["PRT"], _source(config_copy)).aggregate
     data = json.loads((config_copy / "parameters.json").read_text(encoding="utf-8"))
     data["countries"]["PRT"]["connection"]["transmission_loss_per_km_sensitivity"]["value"] = 0.00045
@@ -294,12 +295,9 @@ def test_the_parameter_sensitivities_and_the_discount_rate_range_are_in_the_subs
 
 
 @pytest.mark.unit
-def test_a_value_outside_the_subset_does_not_move_the_digest(config_copy):
+def test_a_value_no_phase_and_no_selector_reads_does_not_move_the_digest(config_copy):
     before = prereg.live_digests(COUNTRIES, _source(config_copy)).aggregate
-    text = (config_copy / "parameters.json").read_text(encoding="utf-8")
-    i = text.index('"capex_usd_per_kw"')
-    j = text.index('"note": "', i) + len('"note": "')
-    (config_copy / "parameters.json").write_text(text[:j] + "changed note. " + text[j:], encoding="utf-8")
+    _edit(config_copy, "settings.yaml", "keep_awake: true", "keep_awake: false")
     assert prereg.live_digests(COUNTRIES, _source(config_copy)).aggregate == before
 
 
@@ -394,7 +392,7 @@ def test_a_decision_phase_refuses_any_other_record_that_is_not_the_pinned_one(tm
 def test_if_the_tag_prereg_v2_exists_in_this_repository_its_digest_is_the_live_one():
     """The tag is created after the design of M1 to M3; until then this test is skipped. After it, a change of the subset fails here (the CI fetches tags)."""
     source = _source(CONFIG)
-    conflict = prereg.tag_conflict(prereg.registered_countries(source), source, REPO_ROOT)
+    conflict = prereg.tag_conflict(prereg.registered_countries(source), source, REPO_ROOT, ignore_environment=True)
     if conflict is None:
         pytest.skip("the tag prereg-v2 does not exist yet")
     assert conflict == [], "the pre-registered subset differs from the tag prereg-v2: " + "; ".join(conflict)
@@ -407,6 +405,16 @@ def test_the_digest_script_prints_the_message_and_creates_nothing(tmp_path, monk
     manifest = _pin_test_manifest(tmp_path, config_dir)
     script = _load_digest_script()
     monkeypatch.setattr(script, "verify_data", lambda countries: None)  # the content of the inputs is tested in test_input_integrity
+    command_without_lock = ["--countries", "PRT", "--config-dir", str(config_dir), "--records-dir", str(tmp_path)]
+    monkeypatch.setattr(prereg, "LOCK_FILE", "no-such.lock")
+    unlocked = _run_script(script, command_without_lock, capsys)
+    assert unlocked.returncode == 1 and "no environment lock file" in unlocked.stdout and "aggregate" not in unlocked.stdout
+    monkeypatch.undo()
+    monkeypatch.setattr(script, "verify_data", lambda countries: None)
+    monkeypatch.setattr(prereg, "lock_differences", lambda tree: ["numpy: lock 1, installed 2"])
+    other = _run_script(script, command_without_lock, capsys)
+    assert other.returncode == 1 and "is not the one of" in other.stdout and "aggregate" not in other.stdout
+    monkeypatch.setattr(prereg, "lock_differences", lambda tree: [])  # this test does not depend on the environment that runs it
     command = ["--countries", "PRT"]
     command += ["--config-dir", str(config_dir), "--records-dir", str(tmp_path)]
     done = _run_script(script, command, capsys)
@@ -424,6 +432,7 @@ def test_the_digest_script_prints_no_digest_when_an_input_differs(tmp_path, monk
     config_dir = Path(shutil.copytree(CONFIG, tmp_path / "config"))
     _pin_test_manifest(tmp_path, config_dir)
     script = _load_digest_script()
+    monkeypatch.setattr(prereg, "lock_differences", lambda tree: [])
 
     def differs(countries):
         raise input_integrity.InputGateError("PRT", ["raw/x.tif: expected a, found b (consumer: grid_alignment)"])

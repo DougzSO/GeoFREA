@@ -1,0 +1,32 @@
+# The scientific scope of the official round (METHODOLOGY M-F7-13), frozen by the pre-registered subset. What an invocation selects (countries, target and
+# rerun phases) is operational and is not here; a round is declared complete only when it covers everything below (`core.official_scope`).
+schema_version: "1.0"
+countries: [BRA, IND, PRT]
+scale: 0p05deg
+f4_chain: v2
+technologies: [solar, wind] # expansion technologies; hydro is a component of M1
+# every scientific phase (F1 to F7, the integrations M1 to M3 and their support phases)
+phases:
+  - data_acquisition
+  - data_quality_audit
+  - external_inputs
+  - grid_alignment
+  - siting_layers
+  - land_eligibility
+  - climate_forcing
+  - hazard_context
+  - hydrology_forcing
+  - technical_potential
+  - lcoe_modeling
+  - external_validation
+  - fleet_risk
+  - supply_gap
+  - adaptive_expansion
+  - climate_evaluation
+matrix:
+  gcms: [gfdl-esm4, ipsl-cm6a-lr, mpi-esm1-2-hr, mri-esm2-0, ukesm1-0-ll]
+  ssps: [ssp126, ssp370, ssp585]
+  ghms: [h08, miroc-integ-land, watergap2-2e] # hydrological members only
+  reference_member: m0
+  land_scenarios: [central, restrictive, permissive]
+  fleet_scenarios: [F0, F1, F2, F3]

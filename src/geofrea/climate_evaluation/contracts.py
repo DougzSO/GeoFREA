@@ -1,10 +1,10 @@
-"""Table stems and row models of F7 (schema 1.0). A value that is not available is null with its state, never zero."""
+"""Table stems and row models of F7 (schema 1.1). A value that is not available is null with its state, never zero."""
 
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 PHASE = "climate_evaluation"
 
 # the axes of a metric; `not_applicable` where the source table does not have the axis
@@ -81,9 +81,9 @@ class EnsembleRow(_Row):
     min: float | None
     max: float | None
     range: float | None
-    n_positive: int
-    n_negative: int
-    n_zero: int
+    n_positive: int | None  # the sign counts are statistics too: null when the members are not comparable
+    n_negative: int | None
+    n_zero: int | None
     adverse_direction: str
     worst_value: float | None
     worst_member: str | None

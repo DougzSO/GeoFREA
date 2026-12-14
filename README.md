@@ -39,7 +39,7 @@ The names of the phases (the id is what the code, the manifests and the output f
 ## Run
 
 1. Copy `.env.example` to `.env` and set the data directories (`GEOFREA_DATA_DIR` at least).
-2. `pip install -c ci/constraints.txt -e ".[dev]"`. The constraints file pins the libraries the tests and the manifests were made with (pandas, pyarrow, numpy, geopandas, rasterio, pyproj, ruff); a plain `pip install -e ".[dev]"` takes the newest ones, and geopandas 1.2.0 breaks 52 figure tests (OQ-074).
+2. `pip install -c ci/constraints.txt -e ".[dev]"`. The constraints file pins the libraries the tests and the manifests were made with (pandas, pyarrow, numpy, geopandas, rasterio, pyproj, ruff); a plain `pip install -e ".[dev]"` takes the newest ones, and geopandas 1.2.0 breaks 52 figure tests (OQ-074). The official environment of the pre-registered runs (Windows, Python 3.11.9) is instead rebuilt from `requirements.lock`: `pip install --require-hashes -r requirements.lock`, then `pip install --no-deps -e .` (METHODOLOGY M-F7-13).
 3. `python main.py PRT` (one country, every phase in `config/settings.yaml`), or `python main.py BRA --phases technical_potential`; upstream phases that are stale are added automatically. `python main.py --help` lists the options.
 4. `python -m pytest` runs the suite; see "Tests" below.
 
