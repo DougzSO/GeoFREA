@@ -88,9 +88,13 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
     ),
     # the ISIMIP3b chain also reads the members and windows of its acquisition file
     "climate_forcing": _scope(experiments=["gcm_ensemble"], climate_acquisition=_V2_ACQUISITION),
-    "hazard_context": _scope(experiments=["gcm_ensemble", "hazard_indicators"], climate_acquisition=_V2_ACQUISITION),
-    # the ensemble, the windows and the soc of the phase are constants of `hydrology_forcing.contracts` (code fingerprint); no file key is read
-    "hydrology_forcing": _scope(),
+    "hazard_context": _scope(
+        experiments=["gcm_ensemble", "hazard_indicators"],
+        climate_acquisition=[*_V2_ACQUISITION, "hazard_registry_pin", f"era5_gust_sha256.{_ISO}"],
+    ),
+    # the ensemble, the windows and the soc of the phase are constants of `hydrology_forcing.contracts` (code fingerprint); the only file keys are
+    # the pins of the two manifests it reads
+    "hydrology_forcing": _scope(climate_acquisition=["manifest_pin", "manifest_2015soc_pin"]),
     # M1: the association limits, the radius and the H1 / H2 rules (`config/fleet_risk.yaml`), the GEM country name, and for the solar and wind
     # components the parameters F5 reads (`gamma`, `eta_loss`, `hub_height_m`) with the registry entry and the reference curve of the two technologies
     "fleet_risk": _scope(

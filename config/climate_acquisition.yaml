@@ -9,6 +9,22 @@ manifest_pin:
   entries: 1425
   content_sha256: 93465de221b1045d46c4831fb0f346ac37b58530ab425464f6c6b35f007b85c2
 
+# The other records of the consumed climate inputs, pinned in the same way (SUBSET_VERSION 5): the 2015soc manifest of the reference `dis`, the
+# registry of the hazard crops `tasmax` and `pr` (its entries without local paths) and the ERA5 annual-maximum gust file of each country.
+manifest_2015soc_file: isimip3b_v2_2015soc_manifest.json
+manifest_2015soc_pin:
+  schema_version: 1
+  entries: 90
+  content_sha256: 440f59a85d795537e4142ce658d870c2bb2f2be185e72036f29da037d7e9fda2
+hazard_registry_file: isimip3b_registry.json
+hazard_registry_pin:
+  entries: 120
+  content_sha256: b922365e1617ac09b170261fa2599b863be78651971a9776964dbedbf1e5b5e7
+era5_gust_sha256:
+  BRA: 8312f15d08cb08bc8d5471777b49032003d007ba687b21674db261a5d1700f7d
+  IND: 0a0050550606966a30e4df7e18ad4985c353cc914000800259e6ad5c9568de1d
+  PRT: b7fdfb012e6bcbc35647cfd3852a76c5922dfdf7ebfd1ca1a9219b39dd1294af
+
 simulation_round: ISIMIP3b
 data_api: https://data.isimip.org/api/v1
 files_api: https://files.isimip.org/api/v2

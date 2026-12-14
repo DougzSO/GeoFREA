@@ -49,8 +49,17 @@ def _pin_test_manifest(tmp_path: Path, config_dir: Path) -> Path:
     path = config_dir / "climate_acquisition.yaml"
     doc = yaml.safe_load(path.read_text(encoding="utf-8"))
     doc["manifest_pin"] = prereg.manifest_identity(manifest)
+    soc = tmp_path / doc["manifest_2015soc_file"]
+    soc.write_text(json.dumps({"schema_version": 1, "entries": {"d.nc": _entry("2" * 64)}}), encoding="utf-8")
+    doc["manifest_2015soc_pin"] = prereg.manifest_identity(soc)
+    registry = tmp_path / doc["hazard_registry_file"]
+    registry.write_text(json.dumps({"entries": {"k": {"source_sha256": "3" * 64}}}), encoding="utf-8")
+    doc["hazard_registry_pin"] = prereg.registry_identity(registry)
+    gust = {f"era5/{iso}/fg10": {"reduced_sha256": sha} for iso, sha in doc["era5_gust_sha256"].items()}
+    (tmp_path / prereg.ERA5_REGISTRY).write_text(json.dumps({"entries": gust}), encoding="utf-8")
+    (tmp_path / doc["manifest_file"]).write_text(manifest.read_text(encoding="utf-8"), encoding="utf-8")
     path.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
-    return manifest
+    return tmp_path / doc["manifest_file"]
 
 
 def _git(repo: Path, *args: str, stdin: str | None = None) -> None:
@@ -115,7 +124,7 @@ def _orchestrator(tmp_path: Path, iso: str, phase: str, config_dir: Path, repo: 
         run_id="run-1",
         methodology_version="test-1.0.0",
         dirty=False,
-        preregistration_guard=lambda _name: prereg.verify(iso, source, repo, manifest_path=tmp_path / "manifest.json"),
+        preregistration_guard=lambda _name: prereg.verify(iso, source, repo, records_dir=tmp_path),
     )
 
 
@@ -311,6 +320,11 @@ def test_a_test_fixture_country_is_synthetic_and_a_real_one_is_not():
         ("future_window", {"start": 2031, "end": 2060}),
         ("extra_future_windows", []),
         ("manifest_file", "other.json"),
+        ("manifest_2015soc_file", "other.json"),
+        ("manifest_2015soc_pin", {"schema_version": 1, "entries": 1, "content_sha256": "f" * 64}),
+        ("hazard_registry_file", "other.json"),
+        ("hazard_registry_pin", {"entries": 1, "content_sha256": "f" * 64}),
+        ("era5_gust_sha256", {"PRT": "f" * 64}),
         ("manifest_pin", {"schema_version": 1, "entries": 1, "content_sha256": "f" * 64}),
     ],
 )
@@ -348,14 +362,30 @@ def test_the_manifest_identity_ignores_local_paths_access_times_and_urls_and_fol
 @pytest.mark.unit
 def test_a_decision_phase_refuses_a_manifest_that_is_not_the_pinned_one(tmp_path, config_copy):
     repo = _repo(tmp_path, config_copy)
-    source, manifest = _source(config_copy), tmp_path / "manifest.json"
-    assert prereg.verify("PRT", source, repo, manifest_path=manifest) is not None
+    source, manifest = _source(config_copy), tmp_path / "isimip3b_v2_manifest.json"
+    assert prereg.verify("PRT", source, repo, records_dir=tmp_path) is not None
     manifest.write_text(json.dumps({"schema_version": 1, "entries": {"a.nc": _entry("1" * 64)}}), encoding="utf-8")
     with pytest.raises(prereg.PreregistrationError, match="content_sha256"):
-        prereg.verify("PRT", source, repo, manifest_path=manifest)
+        prereg.verify("PRT", source, repo, records_dir=tmp_path)
     manifest.unlink()
     with pytest.raises(prereg.PreregistrationError, match="not on disk"):
-        prereg.verify("PRT", source, repo, manifest_path=manifest)
+        prereg.verify("PRT", source, repo, records_dir=tmp_path)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "record, old, new, pin",
+    [
+        ("isimip3b_v2_2015soc_manifest.json", "2" * 64, "4" * 64, "manifest_2015soc_pin"),
+        ("isimip3b_registry.json", "3" * 64, "4" * 64, "hazard_registry_pin"),
+        ("era5_registry.json", "b7fdfb012e6bcbc35647cfd3852a76c5922dfdf7ebfd1ca1a9219b39dd1294af", "4" * 64, "era5_gust_sha256"),
+    ],
+)
+def test_a_decision_phase_refuses_any_other_record_that_is_not_the_pinned_one(tmp_path, config_copy, record, old, new, pin):
+    repo = _repo(tmp_path, config_copy)
+    _edit(tmp_path, record, old, new)
+    with pytest.raises(prereg.PreregistrationError, match=pin):
+        prereg.verify("PRT", _source(config_copy), repo, records_dir=tmp_path)
 
 
 @pytest.mark.unit
@@ -374,7 +404,7 @@ def test_the_digest_script_prints_the_message_and_creates_nothing(tmp_path):
     config_dir = Path(shutil.copytree(CONFIG, tmp_path / "config"))
     manifest = _pin_test_manifest(tmp_path, config_dir)
     command = [sys.executable, str(REPO_ROOT / "scripts" / "maintenance" / "preregistration_digest.py"), "--countries", "PRT"]
-    command += ["--config-dir", str(config_dir), "--manifest", str(manifest)]
+    command += ["--config-dir", str(config_dir), "--records-dir", str(tmp_path)]
     done = subprocess.run(command, capture_output=True, text=True, check=False)
     after = subprocess.run(["git", "-C", str(REPO_ROOT), "tag", "-l", prereg.TAG_NAME], capture_output=True, text=True, check=True).stdout
     assert done.returncode == 0 and f"prereg-v2\nsubset_version: {prereg.SUBSET_VERSION}\naggregate: " in done.stdout

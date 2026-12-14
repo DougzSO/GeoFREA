@@ -759,6 +759,22 @@ def _build_phase_specs(
 
     use_v2 = f4_chain(country_code) == "v2"
 
+    def climate_forcing_gate() -> int:
+        from geofrea.climate_forcing_v2 import pipeline as v2
+
+        manifest, root, cfg = v2.acquisition_manifest()
+        return v2.verify_forcing_inputs(country_code, cfg, manifest, root)
+
+    def hazard_context_gate() -> int:
+        from geofrea.climate_forcing_v2 import pipeline as v2
+
+        return v2.verify_hazard_context_inputs(country_code)
+
+    def hydrology_forcing_gate() -> int:
+        from geofrea.hydrology_forcing.pipeline import verify_hydrology_inputs
+
+        return len(verify_hydrology_inputs(country_code))
+
     def climate_forcing_run(context: PhaseContext):
         """F4 (J-3): per-cell change factors for every member, the masked cell-members and members.yaml (ISIMIP3b chain, or CMIP6 with `--f4-version v1`)."""
         if use_v2:
@@ -1268,6 +1284,7 @@ def _build_phase_specs(
         ),
         PhaseSpec(
             name="climate_forcing",
+            input_gate=climate_forcing_gate if use_v2 and country_code else None,
             output_model=ForcingSummaryV2 if use_v2 else ForcingSummary,
             run=climate_forcing_run,
             requires=frozenset({"reference_grid", "audit_report", "external_inputs"}),
@@ -1438,6 +1455,7 @@ def _build_phase_specs(
         ),
         PhaseSpec(
             name="hazard_context",
+            input_gate=hazard_context_gate if use_v2 and country_code else None,
             output_model=HazardSummaryV2 if use_v2 else HazardSummary,
             run=hazard_context_run,
             requires=frozenset({"members", "reference_grid"}),
@@ -1446,6 +1464,7 @@ def _build_phase_specs(
         ),
         PhaseSpec(
             name="hydrology_forcing",
+            input_gate=hydrology_forcing_gate if country_code else None,
             output_model=HydrologySummary,
             run=hydrology_forcing_run,
             requires=frozenset(),

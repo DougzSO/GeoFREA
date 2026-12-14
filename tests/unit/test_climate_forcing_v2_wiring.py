@@ -72,7 +72,8 @@ def world(tmp_path, monkeypatch):
     cells = pd.DataFrame({"cell_id": np.arange(6, dtype="int64"), "lat_c": [37.6, 37.9, 38.2, 38.4, 38.1, 37.8],
                           "lon_c": [-8.9, -8.6, -8.4, -8.1, -8.8, -8.3]})
     monkeypatch.setattr(v2, "acquisition_manifest", lambda: (man, tmp_path, CFG))
-    monkeypatch.setattr(v2, "check_pinned_manifest", lambda _iso, _path: None)  # the pin is of the real manifest (test_climate_input_integrity.py)
+    monkeypatch.setattr(v2, "check_pinned_manifest", lambda _iso, _path: None)  # the pins are of the real records (test_climate_input_integrity.py)
+    monkeypatch.setattr(v2, "check_pinned_hazard_registry", lambda _iso, _path: None)
     monkeypatch.setattr(v2, "country_cells", lambda _p: cells)
     monkeypatch.setattr(v2, "_aligned_mask", lambda iso: tmp_path / "unused.tif")
     monkeypatch.setenv("GEOFREA_DATA_DIR", str(tmp_path / "data"))

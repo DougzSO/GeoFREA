@@ -133,6 +133,32 @@ def table_path(iso: str, root: Path | None = None) -> Path:
     )
 
 
+def verify_hydrology_inputs(
+    iso: str,
+    raw_root: Path | None = None,
+    ghms: Sequence[str] = GHMS,
+    gcms: Sequence[str] = GCMS,
+    ssps: Sequence[str] = SSPS,
+) -> dict[tuple[str, str, str], Path]:
+    """Check the two pinned manifests and the SHA-256 of every `dis` file the build reads (M-F4-08); returns the files by (GHM, GCM, scenario).
+
+    It is also the input gate of the phase when it is about to be resumed.
+    """
+    raw = raw_root or core_paths.fetched_raw("isimip3b", "")
+    manifests = [Manifest(raw / HIST_MANIFEST, raw), Manifest(raw / FUT_MANIFEST, raw)]
+    check_pinned_manifest(iso, raw / FUT_MANIFEST)
+    check_pinned_manifest(iso, raw / HIST_MANIFEST, "manifest_2015soc_pin")
+    chosen = {
+        (ghm, gcm, scenario): select_file(manifests, raw, country=iso, ghm=ghm, gcm=gcm, scenario=scenario)
+        for ghm in ghms
+        for gcm in gcms
+        for scenario in (HISTORICAL, *ssps)
+    }
+    records = {raw / rel: e.get("sha256") for m in manifests for rel, e in m.entries.items()}
+    verify_files({path: records[path] for path in chosen.values()})
+    return chosen
+
+
 def build_hydrology_forcing(
     iso: str,
     *,
@@ -143,17 +169,7 @@ def build_hydrology_forcing(
     ssps: Sequence[str] = SSPS,
 ) -> HydrologySummary:
     """Write `<outputs>/<ISO>/hydrology_forcing/data/hydrology_forcing_<ISO>.parquet`, members in (GHM, GCM, SSP) order. One member in memory at a time."""
-    raw = raw_root or core_paths.fetched_raw("isimip3b", "")
-    manifests = [Manifest(raw / HIST_MANIFEST, raw), Manifest(raw / FUT_MANIFEST, raw)]
-    check_pinned_manifest(iso, raw / FUT_MANIFEST)
-    chosen = {
-        (ghm, gcm, scenario): select_file(manifests, raw, country=iso, ghm=ghm, gcm=gcm, scenario=scenario)
-        for ghm in ghms
-        for gcm in gcms
-        for scenario in (HISTORICAL, *ssps)
-    }
-    records = {raw / rel: e.get("sha256") for m in manifests for rel, e in m.entries.items()}
-    verify_files({path: records[path] for path in chosen.values()})
+    chosen = verify_hydrology_inputs(iso, raw_root, ghms, gcms, ssps)
     frames = []
     for ghm in ghms:
         for gcm in gcms:

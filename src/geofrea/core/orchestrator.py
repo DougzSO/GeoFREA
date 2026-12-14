@@ -679,6 +679,9 @@ class PhaseSpec:
         preregistered: A decision phase (the new F7, M1, M2, M3). On a real country it is refused until the annotated tag `prereg-v2` exists
             and the pre-registered subset equals the one in it (`core.preregistration`); the orchestrator calls its `preregistration_guard`
             before the phase runs. A synthetic country is ignored. The phases F1 to F6 are never preregistered.
+        input_gate: Verifies the content of the raw files the phase consumed; it raises when one is absent or altered. Called when the phase
+            is about to be resumed or revalidated: a resume holds only after it passes. An executed phase verifies in its own build, so each
+            file is read once per run. None: the phase reads no raw file with a recorded hash.
     """
 
     name: str
@@ -692,6 +695,7 @@ class PhaseSpec:
     config_fingerprint: str | None = None
     code_fingerprint: str | None = None
     preregistered: bool = False
+    input_gate: Callable[[], object] | None = None
 
 
 def _validate_and_order(phase_specs: Sequence[PhaseSpec]) -> list[PhaseSpec]:
@@ -941,6 +945,7 @@ class Orchestrator:
                     f"cannot revalidate {spec.name!r}: required artifact {key!r} is not in the manifest (rerun its producer)"
                 )
             self._verify_artifact_integrity(key)
+        self._check_inputs(spec)
         consumed = {key: self.manifest.artifacts[key].run_id for key in spec.requires}
         self.manifest.phases[spec.name] = entry.model_copy(
             update={
@@ -1148,6 +1153,15 @@ class Orchestrator:
                 "Not recomputing."
             )
 
+    def _check_inputs(self, spec: PhaseSpec) -> None:
+        """Run the input gate of a phase that would not execute (`PhaseSpec.input_gate`)."""
+        if spec.input_gate is None:
+            return
+        logger.info("Phase '%s' [%s]: verifying the content of its input files before resuming it", spec.name, self.country_code)
+        start = time.perf_counter()
+        checked = spec.input_gate()
+        logger.info("Phase '%s' [%s]: input files verified (%s) in %.1f s", spec.name, self.country_code, checked, time.perf_counter() - start)
+
     def plan(self, phase_specs: Sequence[PhaseSpec]) -> list[PlanEntry]:
         """What `run` would do with `phase_specs`, in execution order: each needed phase executes or resumes, and why.
 
@@ -1155,15 +1169,16 @@ class Orchestrator:
         (forced by `rerun_phases`, no entry, a status other than `success`, a changed configuration or a changed code). It executes nothing,
         writes no manifest (the run id and the dirty flag are set in memory only, as in `__post_init__`), drops no entry and declares nothing valid
         again. It does not hash the artifacts that `run` verifies before it resumes a phase, so a recorded file that was changed or deleted is
-        only found by the run. A phase that executes in the plan may leave its downstream phases `stale_upstream` when its content changes:
+        only found by the run. It does not run the input gates either: a phase that has one, and the phases downstream of it, are not reported as
+        `resume` but as `resume_pending_input_check`. A phase that executes in the plan may leave its downstream phases `stale_upstream` when its content changes:
         those phases are listed last as `may_become_stale` (from the lineage in the manifest).
 
         Args:
             phase_specs: Every registered phase (order does not matter).
 
         Returns:
-            One `PlanEntry` per needed phase, in execution order, then the `may_become_stale` ones; the action of an entry is `execute`, `resume`
-            or `refused` (the recorded entry no longer fits the spec; `run` raises `StaleManifestEntryError`).
+            One `PlanEntry` per needed phase, in execution order, then the `may_become_stale` ones; the action of an entry is `execute`, `resume`,
+            `resume_pending_input_check` or `refused` (the recorded entry no longer fits the spec; `run` raises `StaleManifestEntryError`).
 
         Raises:
             MissingProducerError: a target or a rerun phase is not registered or not needed, as in `run`.
@@ -1190,6 +1205,7 @@ class Orchestrator:
 
         entries: list[PlanEntry] = []
         executing: set[str] = set()
+        pending: set[str] = set()  # resumes that depend on an input check `plan` does not make
         for spec in (s for s in ordered if s.name in needed):
             existing = self.manifest.phases.get(spec.name)
             success = existing is not None and existing.status == "success"
@@ -1225,9 +1241,16 @@ class Orchestrator:
                 except StaleManifestEntryError as exc:
                     entries.append(PlanEntry(spec.name, "refused", str(exc)))
                     continue
-                entries.append(
-                    PlanEntry(spec.name, "resume", f"manifest status 'success' (finished {existing.finished_at}); fingerprints unchanged")
-                )
+                reason = f"manifest status 'success' (finished {existing.finished_at}); fingerprints unchanged"
+                gated = sorted(deps[spec.name] & pending)
+                if spec.input_gate is not None:
+                    pending.add(spec.name)
+                    entries.append(PlanEntry(spec.name, "resume_pending_input_check", reason + "; holds only if its input files verify at run"))
+                elif gated:
+                    pending.add(spec.name)
+                    entries.append(PlanEntry(spec.name, "resume_pending_input_check", reason + f"; holds only if the inputs of {', '.join(gated)} verify at run"))
+                else:
+                    entries.append(PlanEntry(spec.name, "resume", reason))
                 continue
             executing.add(spec.name)
             entries.append(PlanEntry(spec.name, "execute", reason))
@@ -1376,6 +1399,7 @@ class Orchestrator:
                 and existing.status == "success"
             ):
                 self._check_resume_is_not_stale(spec)
+                self._check_inputs(spec)
                 for key in spec.produces:
                     self._verify_artifact_integrity(key)
                 for key in sorted(spec.optional_produces):

@@ -26,11 +26,10 @@ def _edit(path: Path, old: str, new: str) -> None:
     path.write_text(text.replace(old, new), encoding="utf-8")
 
 
-def test_the_phase_is_registered_in_both_scopes_and_reads_no_config_file():
+def test_the_phase_is_registered_in_both_scopes_and_reads_only_the_manifest_pins():
     assert PHASE in PHASE_CONFIG_SCOPE and PHASE in PHASE_CODE_ROOTS
-    assert not any(
-        PHASE_CONFIG_SCOPE[PHASE].values()
-    )  # constants live in the module: a change is a code change
+    # constants live in the module (a change is a code change); a re-pinned manifest must execute the phase again
+    assert PHASE_CONFIG_SCOPE[PHASE] == {"climate_acquisition": ["manifest_pin", "manifest_2015soc_pin"]}
 
 
 def test_the_closure_holds_its_package_and_shares_no_module_with_the_solar_and_wind_chain():

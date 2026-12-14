@@ -1,7 +1,7 @@
 """Print the digests of the pre-registered subset of the configuration and the text of the message of the tag `prereg-v2` (METHODOLOGY M-F7-13).
 
 Read-only: it creates no tag, writes no file and changes nothing. The tag is created once by the author, on the commit that fills the subset, with the text
-this script prints. It also checks that the acquisition manifest on disk is the pinned one (needs `GEOFREA_DATA_DIR` or `--manifest`; exit 1 otherwise):
+this script prints. It also checks that the records of the climate inputs on disk are the pinned ones (needs `GEOFREA_DATA_DIR` or `--records-dir`; exit 1 otherwise):
 
     python scripts/maintenance/preregistration_digest.py                    # the registered countries (those that are not synthetic)
     python scripts/maintenance/preregistration_digest.py --countries PRT IND BRA
@@ -29,15 +29,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config-dir", type=Path, default=REPO / "config")
     parser.add_argument("--repo", type=Path, default=REPO, help="the git repository whose tag is read (default: this one)")
     parser.add_argument("--check", action="store_true", help="compare the live subset with the tag instead of printing the message")
-    parser.add_argument("--manifest", type=Path, help="the acquisition manifest (default: raw/isimip3b/<manifest_file> of GEOFREA_DATA_DIR)")
+    parser.add_argument("--records-dir", type=Path, help="a directory with all the records (default: each at its place under GEOFREA_DATA_DIR/raw)")
     args = parser.parse_args(argv)
 
     source = DiskConfigSource({key: args.config_dir / name for key, name in CONFIG_FILES.items()}, args.config_dir / "turbines")
     countries = args.countries or prereg.registered_countries(source)
     try:
-        prereg.check_acquisition_manifest(source, args.manifest)
+        for iso in countries:
+            prereg.check_input_records(iso, source, args.records_dir)
     except (prereg.PreregistrationError, KeyError, OSError) as exc:
-        print(f"acquisition manifest: {exc}")
+        print(f"climate input records: {exc}")
         return 1
     if args.check:
         conflict = prereg.tag_conflict(countries, source, args.repo)

@@ -12,12 +12,14 @@ ranges and the windows already fix:
 - per country and technology, in `parameters.json`: the `range` of `discount_rate` and the sensitivities that lcoe_modeling or a later phase reads:
   `hot_zone_sensitivity`, `transmission_loss_per_km_sensitivity`, `poi_sensitivity_threshold_kv`;
 - in `experiments.yaml`: `windows.sensitivity`;
+- in `experiments.yaml` also the F4 parameters that change a value of a climate product (`EXPERIMENT_SELECTORS`);
 - in the climate acquisition configuration, what defines the official climate products (`ACQUISITION_SELECTORS`): the simulation round, the climate and
-  hydrological models, the scenarios, the variables, the windows, the box of the country and the identity of the acquisition manifest (file name,
-  schema version, number of entries and content hash, `manifest_pin`). No local path, cache, plan file, server address or download setting.
+  hydrological models, the scenarios, the variables, the windows, the box of the country and the identity of the records of the consumed files: the two
+  acquisition manifests (base and 2015soc), the hazard registry of `tasmax` and `pr`, and the SHA-256 of the ERA5 gust file of the country. No local
+  path, cache, plan file, server address or download setting.
 
-The manifest is outside the repository, so on a real country the guard also computes the identity of the manifest on disk (`manifest_identity`) and
-refuses when it is not the pinned one. The data files are not re-hashed here: the manifest holds their SHA-256 and `Manifest.verify` checks them.
+The records are outside the repository, so on a real country the guard also computes their identity on disk (`check_input_records`) and refuses when
+one is not the pinned one. The data files are not re-hashed here: F4 does it (METHODOLOGY M-F4-08).
 
 The decision rules and thresholds of the new phases enter the subset when they are designed (METHODOLOGY M-F7-13); the tag is created only after that.
 
@@ -44,7 +46,7 @@ from geofrea.core.config_fingerprint import ABSENT, ConfigSource, _parse, _selec
 from geofrea.core.orchestrator import Preregistration
 
 TAG_NAME = "prereg-v2"
-SUBSET_VERSION = 4
+SUBSET_VERSION = 5
 
 _ISO = "{iso}"
 
@@ -55,7 +57,12 @@ PARAMETER_SELECTORS: tuple[str, ...] = (
     "countries.{iso}.connection.transmission_loss_per_km_sensitivity",
     "countries.{iso}.connection.poi_sensitivity_threshold_kv",
 )
-EXPERIMENT_SELECTORS: tuple[str, ...] = ("windows.sensitivity",)
+EXPERIMENT_SELECTORS: tuple[str, ...] = (
+    "windows.sensitivity",
+    "gcm_ensemble.wind_ratio_neighbourhood_cells",
+    "gcm_ensemble.hazard_windows_available",
+    "hazard_indicators",
+)
 ACQUISITION_SELECTORS: tuple[str, ...] = (
     "simulation_round",
     "gcms",
@@ -72,7 +79,17 @@ ACQUISITION_SELECTORS: tuple[str, ...] = (
     "water.future_soc_prefix",
     "manifest_file",
     "manifest_pin",
+    "manifest_2015soc_file",
+    "manifest_2015soc_pin",
+    "hazard_registry_file",
+    "hazard_registry_pin",
+    "era5_gust_sha256.{iso}",
 )
+# the records of the consumed climate inputs: (key of the file name, key of the pin); the ERA5 gust registry has a fixed name
+MANIFEST_RECORDS: tuple[tuple[str, str], ...] = (("manifest_file", "manifest_pin"), ("manifest_2015soc_file", "manifest_2015soc_pin"))
+ERA5_REGISTRY = "era5_registry.json"
+# the fields of a hazard registry entry that identify a crop; its local path and the path it was copied from are not among them
+REGISTRY_FIELDS: tuple[str, ...] = ("gcm", "scenario", "variable", "country_code", "size_bytes", "source_sha256", "bias_adjustment")
 # the fields of a manifest entry that identify a product; access time, local source path and download URL are not among them
 MANIFEST_FIELDS: tuple[str, ...] = (
     "country", "gcm", "ghm", "scenario", "variable", "period", "soc", "bbox", "time_step", "spatial_resolution_deg", "isimip_file", "size_bytes", "sha256",
@@ -113,23 +130,88 @@ def manifest_identity(path: Path) -> dict[str, Any]:
     return {"schema_version": version, "entries": len(entries), "content_sha256": _sha(_canonical({"schema_version": version, "entries": entries}))}
 
 
-def check_acquisition_manifest(source: ConfigSource, manifest_path: Path | None = None) -> None:
-    """Refuse when the acquisition manifest on disk is not the one pinned in the configuration (`manifest_pin`).
+def registry_identity(path: Path) -> dict[str, Any]:
+    """Number of entries and SHA-256 of the canonical content (`REGISTRY_FIELDS`) of the hazard registry at `path`."""
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    entries = {key: {field: entry.get(field) for field in REGISTRY_FIELDS} for key, entry in doc.get("entries", {}).items()}
+    return {"entries": len(entries), "content_sha256": _sha(_canonical(entries))}
+
+
+def _acquisition(source: ConfigSource) -> dict[str, Any]:
+    return _parse("climate_acquisition", source.text("climate_acquisition")) or {}
+
+
+def _isimip_record(name: str, records_dir: Path | None) -> Path:
+    return (records_dir or core_paths.fetched_raw("isimip3b", "")) / name
+
+
+def _check_identity(path: Path, identity: Any, pin: Mapping[str, Any], label: str, pin_key: str) -> None:
+    if not path.is_file():
+        raise PreregistrationError(f"the {label} {path.name} is not on disk")
+    live = identity(path)
+    differing = sorted(k for k in live if live[k] != pin.get(k))
+    if differing:
+        raise PreregistrationError(f"the {label} {path.name} is not the pinned one: {', '.join(differing)} differ from `{pin_key}`")
+
+
+def check_manifest_pin(source: ConfigSource, file_key: str, pin_key: str, path: Path | None = None) -> None:
+    """Refuse when an acquisition manifest on disk is not the one pinned in the configuration under `pin_key`.
 
     Raises:
         PreregistrationError: the configuration pins no manifest, the manifest is absent, or its identity differs from the pin.
     """
-    cfg = _parse("climate_acquisition", source.text("climate_acquisition")) or {}
-    pin, name = cfg.get("manifest_pin"), cfg.get("manifest_file")
+    cfg = _acquisition(source)
+    pin, name = cfg.get(pin_key), cfg.get(file_key)
     if not pin or not name:
-        raise PreregistrationError("the climate acquisition configuration pins no manifest (`manifest_file` and `manifest_pin`)")
-    path = manifest_path or core_paths.fetched_raw("isimip3b", "") / name
+        raise PreregistrationError(f"the climate acquisition configuration pins no manifest (`{file_key}` and `{pin_key}`)")
+    _check_identity(path or _isimip_record(name, None), manifest_identity, pin, "acquisition manifest", pin_key)
+
+
+def check_hazard_registry_pin(source: ConfigSource, path: Path | None = None) -> None:
+    """Refuse when the hazard registry on disk is not the one of `hazard_registry_pin`.
+
+    Raises:
+        PreregistrationError: no pin, no registry on disk, or a different identity.
+    """
+    cfg = _acquisition(source)
+    pin, name = cfg.get("hazard_registry_pin"), cfg.get("hazard_registry_file")
+    if not pin or not name:
+        raise PreregistrationError("the climate acquisition configuration pins no hazard registry (`hazard_registry_pin`)")
+    _check_identity(path or _isimip_record(name, None), registry_identity, pin, "hazard registry", "hazard_registry_pin")
+
+
+def pinned_gust_sha256(source: ConfigSource, iso: str) -> str:
+    """The pinned SHA-256 of the ERA5 annual-maximum gust file of `iso`.
+
+    Raises:
+        PreregistrationError: the configuration pins none for `iso`.
+    """
+    sha = (_acquisition(source).get("era5_gust_sha256") or {}).get(iso)
+    if not sha:
+        raise PreregistrationError(f"the climate acquisition configuration pins no ERA5 gust file for {iso} (`era5_gust_sha256`)")
+    return sha
+
+
+def check_input_records(iso: str, source: ConfigSource, records_dir: Path | None = None) -> None:
+    """Refuse when a record of the climate inputs of `iso` is not the pinned one: the two manifests, the hazard registry and the ERA5 gust entry.
+
+    The data files are not read. `records_dir` holds all the records (tests); by default each is at its place under the raw data.
+
+    Raises:
+        PreregistrationError: a record is not pinned, is absent or differs from its pin.
+    """
+    cfg = _acquisition(source)
+    for file_key, pin_key in MANIFEST_RECORDS:
+        name = cfg.get(file_key)
+        check_manifest_pin(source, file_key, pin_key, _isimip_record(name, records_dir) if name else None)
+    name = cfg.get("hazard_registry_file")
+    check_hazard_registry_pin(source, _isimip_record(name, records_dir) if name else None)
+    path = (records_dir or core_paths.fetched_raw("era5", "_global")) / ERA5_REGISTRY
     if not path.is_file():
-        raise PreregistrationError(f"the acquisition manifest {path.name} is not on disk")
-    live = manifest_identity(path)
-    differing = sorted(k for k in live if live[k] != pin.get(k))
-    if differing:
-        raise PreregistrationError(f"the acquisition manifest {path.name} is not the pinned one: {', '.join(differing)} differ from `manifest_pin`")
+        raise PreregistrationError(f"the ERA5 registry {path.name} is not on disk")
+    entry = json.loads(path.read_text(encoding="utf-8")).get("entries", {}).get(f"era5/{iso}/fg10") or {}
+    if entry.get("reduced_sha256") != pinned_gust_sha256(source, iso):
+        raise PreregistrationError(f"the ERA5 gust record of {iso} is not the pinned one (`era5_gust_sha256`)")
 
 
 def subset_values(iso: str, source: ConfigSource) -> dict[str, Any]:
@@ -270,7 +352,7 @@ def changed_keys(iso: str, live: SubsetDigests, tag: ParsedTag) -> list[str]:
 
 
 def verify(
-    iso: str, source: ConfigSource, repo: Path, name: str = TAG_NAME, *, manifest_path: Path | None = None
+    iso: str, source: ConfigSource, repo: Path, name: str = TAG_NAME, *, records_dir: Path | None = None
 ) -> Preregistration | None:
     """The check of a decision phase on the data of `iso`.
 
@@ -278,7 +360,7 @@ def verify(
 
     Raises:
         PreregistrationError: the tag is absent, is not annotated, does not list the country, or its digest differs from the live one; the message
-            names the keys that changed; or the acquisition manifest on disk is not the pinned one (`check_acquisition_manifest`).
+            names the keys that changed; or a record of the climate inputs on disk is not the pinned one (`check_input_records`).
     """
     if is_synthetic(iso, source):
         return None
@@ -300,7 +382,7 @@ def verify(
             f"the pre-registered subset of {iso} differs from the tag {name}: {', '.join(changed) if changed else 'no key differs, the digest does'}. "
             "A change after the tag is a deviation; it is not run and it is not rebaselined."
         )
-    check_acquisition_manifest(source, manifest_path)
+    check_input_records(iso, source, records_dir)
     return Preregistration(digest_live=live.countries[iso], digest_tag=digest_tag)
 
 
