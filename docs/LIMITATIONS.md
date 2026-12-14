@@ -175,7 +175,7 @@ Copied literally by script from the sections "Limitations specific to Group N" o
 | L-296 | The exposure to extremes (M-F4-05) enters neither the selection of M3 nor the H5 channels: the portfolios say nothing about hazard exposure. | M-M3-01, M-M3-05 | C2 and C3 stay context (DEC-143). | |
 | L-297 | H3 has no threshold of cost premium: `rho` is reported continuously and no verdict of "slightly above" is given. | M-M2-06, M-M3-03 | Values, median, worst case and range are reported (DEC-137, DEC-143). | |
 | L-298 | Solar and wind potentials of F5 are computed independently on the eligible cells; `C_m` and the combined fill of M3 add them, so the same land can count for both technologies. | M-M3-07, M-M3-01, M-F5-02, M-F5-03 | The solar and wind split of `P_fav` is reported; no land-exclusive potential is claimed. | |
-| L-299 | The manifest pin covers the content the acquisition manifest records, not the files: the guard does not re-hash the data, runs only before a decision phase (L-244), and a manifest changed without a new pin does not by itself stale `climate_forcing`. | M-F7-13, A-02 | `Manifest.verify` re-hashes the files; the pin is checked before every decision phase and before the tag message is printed; updating the pin reexecutes F4. | |
+| L-299 | The pre-registration guard compares what the acquisition manifest records, not the data files, and runs only before a decision phase (L-244). The files are verified where they are consumed: F4 re-hashes them and checks the pinned manifest before computing (M-F4-08). | M-F7-13, M-F4-08, A-02 | A file altered at the same size stops the F4 build; updating the pin reexecutes F4. | |
 
 ## 2026-12-05 OWNER LIMITATION AMENDMENT
 
@@ -191,3 +191,4 @@ The wind-factor interval [0.5, 1.5] is a diagnostic flag, not a physical validit
 | OQ-072 | CLOSED - ACADEMIC/NON-COMMERCIAL ONLY | FABDEM, REN and OSM source-specific attribution, share-alike, non-commercialisation and ODbL obligations remain applicable. |
 | OQ-078 | CLOSED WITH SCOPE LIMITATION | Linux/fork issue was not reproduced; spawn migration remains deferred. |
 <!-- status-projections:end -->
+| L-300 | Outside the pre-registered pin: the hazard registry of `tasmax` and `pr` and the 2015soc manifest of the reference `dis`. A file changed together with its record in either of them passes M-F4-08. A phase resumed from the run manifest does not read its raw files again, and a file replaced between its verification and its reading in the same build is not detected. | M-F4-08 | The consumed files are verified against their records; pinning both is OQ-139. | |

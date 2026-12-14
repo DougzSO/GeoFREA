@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-13. Methodology version: 11.0.0. Current milestone: V2-2.
+Last updated: 2026-12-13. Methodology version: 11.1.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -138,6 +138,7 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Session 6C (2026-12-13): computational and presentation fingerprints separated (DEC-146, METHODOLOGY 11.0.0); three 0.05 degree manifests rebaselined; no phase run.
 - Session 8B, visual products to regenerate: `climate_maps` and `lcoe_maps` of BRA, IND and PRT (the latter after `lcoe_modeling`, with `envlow` and `envhigh` maps). `overview` and `potential_maps` only if the content of an input changes.
 - Session 6C closure (2026-12-13): the official climate products and the acquisition manifest are in the pre-registered selectors (DEC-147, L-299). The 0.1 degree manifests stay without rebaseline: no F1 to F7 product at 0.05 degree reads them, so their `land_eligibility` shows a changed code fingerprint.
+- Session 6D (2026-12-13): F4 verifies the SHA-256 of the files it consumes (DEC-148, M-F4-08, L-300, OQ-139); CI and fingerprint tests made faster with no test removed. No phase run.
 - Session 7A: consolidation and approval of the final rules of H1 to H5 in `prereg-v2`.
 
 ## References

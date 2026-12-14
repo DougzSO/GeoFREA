@@ -687,3 +687,13 @@ Referência: M-F7-13, A-14, S-04, S-05, V-07; D-core-059, L-299. No methodology 
 Fase: core
 Implementa: M-F7-13
 Substitui: none
+
+## [2026-12-13] DEC-148 - F4 verifies the content of the files it consumes (M-F4-08)
+
+Tipo: DATA_CONTRACT
+
+Decisão: (a) `climate_forcing`, `hazard_context` and `hydrology_forcing` compute the SHA-256 of every ISIMIP3b file they consume before computing anything and compare it with the acquisition manifests or the hazard registry; absent, different or unrecorded stops the build. (b) On a real country `climate_forcing` and `hydrology_forcing` also refuse an `isimip3b_v2_manifest.json` that is not the pinned one. (c) The pre-registered subset, `SUBSET_VERSION` 4, `manifest_pin` and the manifests are unchanged. (d) `core.preregistration` is infrastructure of the run and enters no code fingerprint. (e) Pinning the hazard registry and the 2015soc manifest would change the pre-registration and is not done (OQ-139).
+
+Justificativa: the guard of M-F7-13 compares what the manifest records and F4 compared file sizes, so a file altered at the same size passed with the pinned manifest (L-299); owner instruction of Session 6D.
+
+Referência: M-F4-08, M-F7-13, A-02; D-F4-019, D-core-060, L-299, L-300, OQ-139. METHODOLOGY 11.1.0.

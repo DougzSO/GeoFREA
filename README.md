@@ -40,7 +40,7 @@ The names of the phases (the id is what the code, the manifests and the output f
 1. Copy `.env.example` to `.env` and set the data directories (`GEOFREA_DATA_DIR` at least).
 2. `pip install -c ci/constraints.txt -e ".[dev]"`. The constraints file pins the libraries the tests and the manifests were made with (pandas, pyarrow, numpy, geopandas, rasterio, pyproj, ruff); a plain `pip install -e ".[dev]"` takes the newest ones, and geopandas 1.2.0 breaks 52 figure tests (OQ-074).
 3. `python main.py PRT` (one country, every phase in `config/settings.yaml`), or `python main.py BRA --phases technical_potential`; upstream phases that are stale are added automatically. `python main.py --help` lists the options.
-4. `pytest -n 3` runs the suite; see "Tests" below.
+4. `python -m pytest` runs the suite; see "Tests" below.
 
 `python main.py <ISO3>` runs only the phases listed in `run.target_phases` of `config/settings.yaml` and what they require; later phases are named with `--phases`. `--plan` prints, per country, the phases the invocation would execute, resume or find stale, with the reason, and writes nothing. `--real-run` is required to run the phases from F6 onwards on a real country, and the decision phases (F7, M1, M2, M3) refuse real data until the tag `prereg-v2` exists (METHODOLOGY M-F7-13). `--f4-version v2` runs F4 on ISIMIP3b (`climate_forcing`, `hazard_context`, `climate_maps`) into `outputs_f4v2/`; the CMIP6 chain stays the default. Where the outputs are, what each phase costs and the rest of the options are in [`docs/PIPELINE_GUIDE.md`](docs/PIPELINE_GUIDE.md).
 
@@ -56,8 +56,9 @@ ZZZ is a 30 x 20 pixel country built by hand so every result can be computed by 
 
 ## Tests
 
-- `pytest -n 3` runs the whole suite in three processes: about 24 minutes against 46 in one (2,541 tests; the second of two runs on the development machine passed all of them). Three workers hold up to 2.7 GB, so on a machine with 6 GB close the browser and the editor first, or use `-n 2`.
-- `pytest tests/unit -m "not slow" -n 3` is what the CI unit job runs on every push (Python 3.11 and 3.12, with the constraints above). The synthetic worlds and the frozen V-01 regression have their own workflows.
+- `python scripts/maintenance/affected_tests.py --run` runs the test files that the changed files can reach, for small changes; `python -m pytest` runs the whole suite in one process, for structural changes and before `prereg-v2` and the official run (`docs/CONVENTIONS.md`, Tests).
+- `pytest -n 3` runs the whole suite in three processes. Three workers hold up to 2.7 GB, so on a machine with 6 GB one process is the default.
+- `pytest tests/unit -m "not slow" -n 4 --dist worksteal` is what the CI unit job runs on every push (Python 3.11 and 3.12, with the constraints above). The synthetic worlds and the frozen V-01 regression have their own workflows.
 - The memory caps of the pipeline (`config/memory_budget.json`, `phase_caps`) bind `python main.py`, not the tests; `GEOFREA_MEMORY_CAPS=0` switches them off for a run.
 
 ## The ERA5 hourly files
