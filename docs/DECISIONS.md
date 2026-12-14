@@ -707,3 +707,13 @@ Decisão: (a) `SUBSET_VERSION` 5 adds to the subset the identity of the 2015soc 
 Justificativa: owner approval of 2026-12-14 (version 5 with ERA5; gate on the three climate phases); the two records and the gust file were outside the pin and a resumed phase did not read its raw files (L-300).
 
 Referência: M-F4-08, M-F7-13; D-F4-020, D-core-061, L-300, OQ-139, OQ-140. METHODOLOGY 11.2.0.
+
+## [2026-12-14] DEC-150 - input manifests, integrity gate and subset version 6 (OQ-140 closed)
+
+Tipo: DATA_CONTRACT
+
+Decisão: (a) `config/raw_inputs/{common,BRA,IND,PRT,documents}.json` lists the non-climate inputs with SHA-256, class, consumers and hash origin (`historical` or `prospective`; prospective is never reclassified). (b) `core.input_integrity` verifies them before any phase; `--official` (implied by `--real-run`, F6 onwards and the decision phases) reads every file, climate files included; other runs may reuse a hash by metadata; `--plan` reports `resume_pending_input_check`. (c) `SUBSET_VERSION` 6 adds `raw_inputs:{common,<ISO>,documents}`; `preregistration_digest.py` verifies every input before it computes. (d) CMIP6: the registry and six historical/tas crops are hashed, the 72 global files checked for presence; a future reader of their content must list and hash them. (e) W5E5 `tasmax` is not consumed; the 176 provenance documents are recorded, not gated. (f) Synthetic countries are exempt. (g) The gate and the manifests enter no code or configuration fingerprint. No data, output or earlier manifest changes; no digest is registered.
+
+Justificativa: owner approval of the OQ-140 proposal (2026-12-14); the audit found no divergence from the recorded hashes and inputs that were neither pinned nor verified on resume (L-300).
+
+Referência: M-F4-09, M-F7-13; D-core-062, L-300 to L-307. METHODOLOGY 11.3.0.
