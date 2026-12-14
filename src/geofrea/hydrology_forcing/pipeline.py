@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict
 
+from geofrea.climate_acquisition.integrity import check_pinned_manifest, verify_files
 from geofrea.climate_acquisition.manifest import Manifest
 from geofrea.core import paths as core_paths
 from geofrea.core.tables import write_table
@@ -144,13 +145,20 @@ def build_hydrology_forcing(
     """Write `<outputs>/<ISO>/hydrology_forcing/data/hydrology_forcing_<ISO>.parquet`, members in (GHM, GCM, SSP) order. One member in memory at a time."""
     raw = raw_root or core_paths.fetched_raw("isimip3b", "")
     manifests = [Manifest(raw / HIST_MANIFEST, raw), Manifest(raw / FUT_MANIFEST, raw)]
+    check_pinned_manifest(iso, raw / FUT_MANIFEST)
+    chosen = {
+        (ghm, gcm, scenario): select_file(manifests, raw, country=iso, ghm=ghm, gcm=gcm, scenario=scenario)
+        for ghm in ghms
+        for gcm in gcms
+        for scenario in (HISTORICAL, *ssps)
+    }
+    records = {raw / rel: e.get("sha256") for m in manifests for rel, e in m.entries.items()}
+    verify_files({path: records[path] for path in chosen.values()})
     frames = []
     for ghm in ghms:
         for gcm in gcms:
-            hist = select_file(manifests, raw, country=iso, ghm=ghm, gcm=gcm, scenario=HISTORICAL)
             for ssp in ssps:
-                fut = select_file(manifests, raw, country=iso, ghm=ghm, gcm=gcm, scenario=ssp)
-                frames.append(member_frame(iso, ghm, gcm, ssp, hist, fut))
+                frames.append(member_frame(iso, ghm, gcm, ssp, chosen[ghm, gcm, HISTORICAL], chosen[ghm, gcm, ssp]))
     table = pd.concat(frames, ignore_index=True)
     out = table_path(iso, root)
     write_table(table, out, schema_version=SCHEMA_VERSION, row_model=HydrologyForcingRow)

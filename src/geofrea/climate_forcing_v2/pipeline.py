@@ -22,6 +22,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict
 
 from geofrea.climate_acquisition.config import load_config
+from geofrea.climate_acquisition.integrity import check_pinned_manifest, verify_files
 from geofrea.climate_acquisition.manifest import Manifest
 from geofrea.climate_forcing.change_factors import bilinear_to_points
 from geofrea.climate_forcing.forcing import (
@@ -192,6 +193,24 @@ def forcing_frames_v2(
             yield frame
 
 
+def verify_forcing_inputs(iso: str, cfg: dict, manifest: Manifest, root: Path) -> int:
+    """Check the pinned manifest and the SHA-256 of every file `build_forcing_v2` reads for `iso` (M-F4-08). Returns the number of files.
+
+    Raises:
+        IntegrityError: the manifest is not the pinned one, or a file is absent, altered or without a recorded SHA-256.
+    """
+    check_pinned_manifest(iso, manifest.path)
+    series = [("historical", Window(*REFERENCE_PERIOD))]
+    series += [(ssp, window) for window in (core_window(cfg), *sensitivity_windows(cfg)) for ssp in cfg["scenarios"]]
+    expected: dict[Path, str | None] = {}
+    for model in cfg["gcms"]:
+        for scenario, window in series:
+            for variable in ("rsds", "tas", "sfcwind"):
+                for path in select_files(manifest, root, country=iso, model=model, scenario=scenario, variable=variable, window=window):
+                    expected[path] = manifest.entries[path.relative_to(root).as_posix()].get("sha256")
+    return verify_files(expected)
+
+
 def _members_manifest(
     iso: str,
     keys: list[MemberKey],
@@ -282,6 +301,7 @@ def build_forcing_v2(iso: str, experiments_yaml: Path, root: Path | None = None)
     ensemble = load_ensemble(experiments_yaml)
     if ensemble.wind_ratio_neighbourhood_cells is None:
         raise F4V2Error("experiments.yaml gcm_ensemble.wind_ratio_neighbourhood_cells is required")
+    verify_forcing_inputs(iso, cfg, manifest, raw_root)
     cells = country_cells(_aligned_mask(iso))
     out = data_dir(iso, "climate_forcing", root)
     out.mkdir(parents=True, exist_ok=True)
@@ -338,6 +358,13 @@ def build_hazard_context_v2(iso: str, experiments_yaml: Path, root: Path | None 
     keys = [k for k in member_keys(cfg, window) if available[k.model]]
     if not keys:
         raise HazardDataError("no model carries the whole hazard channel")
+    expected: dict[Path, str | None] = {}
+    for model in dict.fromkeys(k.model for k in keys):
+        for experiment in ("historical", *cfg["scenarios"]):
+            for variable in HAZARD_VARIABLES:
+                path = _isimip_hazard_file(registry, iso, model, experiment, variable)
+                expected[path] = registry.entries[f"isimip3b/{model}/{experiment}/{variable}/{iso}"].source_sha256
+    verify_files(expected)
     indicators = load_experiments(experiments_yaml).hazard_indicators
     cells = country_cells(_aligned_mask(iso))
     gust = era5_gust_mean_annual_max(

@@ -7,7 +7,8 @@ import pandas as pd
 import pytest
 import xarray as xr
 
-from geofrea.climate_acquisition.manifest import ENTRY_FIELDS, Manifest
+from geofrea.climate_acquisition.integrity import IntegrityError
+from geofrea.climate_acquisition.manifest import ENTRY_FIELDS, Manifest, sha256_file
 from geofrea.hydrology_forcing import contracts as C
 from geofrea.hydrology_forcing.pipeline import (
     HydrologyForcingError,
@@ -53,7 +54,7 @@ def register(raw, m, rel, **e):
     base = {k: None for k in ENTRY_FIELDS}
     base.update({"variable": "dis", "soc": C.SOC})
     base.update(e)
-    m.add(rel, base | {"size_bytes": (raw / rel).stat().st_size})
+    m.add(rel, base | {"size_bytes": (raw / rel).stat().st_size, "sha256": sha256_file(raw / rel)})
 
 
 @pytest.fixture
@@ -275,6 +276,17 @@ def test_build_writes_the_table_with_all_members_and_the_contract(raw, tmp_path)
     assert list(t.columns) == list(C.HydrologyForcingRow.model_fields)
     assert set(t.groupby("ghm")["delta_dis"].mean().round(6)) == {0.5, 2.0}
     assert s.hydrology_forcing.parent == out / "ZZZ" / "hydrology_forcing" / "data"
+
+
+def test_a_dis_file_altered_at_the_same_size_stops_the_build(raw, tmp_path):
+    hm, fm = Manifest(raw / C.HIST_MANIFEST, raw), Manifest(raw / C.FUT_MANIFEST, raw)
+    h, _ = make_member(raw, hm, fm, "h08", "gfdl-esm4", "ssp126", const(10.0), const(5.0))
+    data = bytearray(h.read_bytes())
+    data[-1] ^= 0xFF
+    h.write_bytes(bytes(data))
+    with pytest.raises(IntegrityError, match="sha256 differs"):
+        build_hydrology_forcing("ZZZ", root=tmp_path / "outputs", raw_root=raw, ghms=("h08",), gcms=("gfdl-esm4",), ssps=("ssp126",))
+    assert not (tmp_path / "outputs").exists()
 
 
 def test_ensemble_constants_follow_the_methodology():

@@ -154,6 +154,7 @@ INFRASTRUCTURE_MODULES = frozenset(
         "core.memory_guard",
         "core.layer_process",
         "core.power",
+        "core.preregistration",
     }
 )
 
