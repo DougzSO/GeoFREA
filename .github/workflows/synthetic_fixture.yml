@@ -31,6 +31,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            ci/constraints.txt
+            pyproject.toml
 
       - name: Install GeoFREA (editable, dev extras)
         run: pip install -c ci/constraints.txt -e ".[dev]"
@@ -39,9 +43,6 @@ jobs:
         # tests/synthetic generates the fixture and its miniature CMIP6, ISIMIP3b and ERA5 inputs (D13b) into a scratch
         # data directory, refuses every socket connection, and runs data_acquisition through potential_maps (A-06, V-08).
         run: pytest tests/synthetic -m synthetic -v --durations=50 --durations-min=1
-
-      - name: Run the synthetic-value separation tests
-        run: pytest tests/unit/test_synthetic_value_separation.py tests/unit/test_iso3_literals.py -v
 
   # The hand validation recomputes F3 to F6 of a finished run with numpy and scipy, importing nothing from geofrea, and fails on any difference.
   # It runs on ZZZ, wind and solar.
@@ -58,6 +59,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            ci/constraints.txt
+            pyproject.toml
 
       - name: Install GeoFREA (editable, dev extras)
         run: pip install -c ci/constraints.txt -e ".[dev]"

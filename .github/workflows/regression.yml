@@ -24,6 +24,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            ci/constraints.txt
+            pyproject.toml
 
       - name: Install GeoFREA (editable, dev extras)
         run: pip install -c ci/constraints.txt -e ".[dev]"
