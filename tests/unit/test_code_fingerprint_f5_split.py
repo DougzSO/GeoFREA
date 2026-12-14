@@ -3,7 +3,6 @@ R71-06): an edit of a figure does not invalidate F5, an edit of a module that wr
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 import pytest
@@ -21,13 +20,6 @@ pytestmark = pytest.mark.unit
 
 SRC = Path(geofrea.__file__).resolve().parent
 PACKAGE = SRC / "technical_potential"
-
-
-@pytest.fixture
-def source_copy(tmp_path) -> Path:
-    target = tmp_path / "geofrea"
-    shutil.copytree(SRC, target, ignore=shutil.ignore_patterns("__pycache__"))
-    return target
 
 
 def _edit(path: Path, old: str, new: str) -> None:

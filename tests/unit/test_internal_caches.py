@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import ast
 import json
-import shutil
 from pathlib import Path
 
 import geopandas as gpd
@@ -48,13 +47,6 @@ TARGET = {
     "gadm_mainland": "data_acquisition/fetchers/gadm.py",
     "cf_table": "technical_potential/cf_table.py",
 }
-
-
-@pytest.fixture
-def source_copy(tmp_path) -> Path:
-    target = tmp_path / "geofrea"
-    shutil.copytree(SRC, target, ignore=shutil.ignore_patterns("__pycache__"))
-    return target
 
 
 def _read_from(monkeypatch, root: Path) -> None:

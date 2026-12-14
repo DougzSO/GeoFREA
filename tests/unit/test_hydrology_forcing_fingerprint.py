@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 import pytest
@@ -15,13 +14,6 @@ pytestmark = pytest.mark.unit
 
 SRC = Path(geofrea.__file__).resolve().parent
 PHASE = "hydrology_forcing"
-
-
-@pytest.fixture
-def source_copy(tmp_path) -> Path:
-    target = tmp_path / "geofrea"
-    shutil.copytree(SRC, target, ignore=shutil.ignore_patterns("__pycache__"))
-    return target
 
 
 def _all(root: Path) -> dict[str, str]:

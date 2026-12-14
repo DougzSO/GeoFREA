@@ -3,7 +3,6 @@ comment or a docstring does not, and the manifest runs the phase again when the 
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 import pytest
@@ -31,13 +30,6 @@ CHAIN = [
     "results_synthesis",
 ]
 FRACTIONS_LINE = "    top = transform.f + row0 * transform.e\n"
-
-
-@pytest.fixture
-def source_copy(tmp_path) -> Path:
-    target = tmp_path / "geofrea"
-    shutil.copytree(SRC, target, ignore=shutil.ignore_patterns("__pycache__"))
-    return target
 
 
 def _all(root: Path) -> dict[str, str]:

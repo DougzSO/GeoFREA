@@ -59,12 +59,12 @@ def test_rounding_to_two_significant_figures_and_the_last_limit_upwards():
 @pytest.mark.parametrize("method", ["quantile", "fisher_jenks"])
 def test_limits_are_positive_strictly_increasing_and_hold_the_largest_value(method):
     rng = np.random.default_rng(3)
-    values = np.concatenate([rng.lognormal(1.0, 1.5, 4000), np.zeros(500), [np.nan, -3.0]])
+    values = np.concatenate([rng.lognormal(1.0, 1.5, 600), np.zeros(80), [np.nan, -3.0]])  # fisher_jenks is quadratic in the size
     breaks = class_breaks(values, method, 7, 2)
     limits = np.asarray(breaks.limits)
     assert breaks.n_classes == 7 and (limits > 0).all() and (np.diff(limits) > 0).all()
     assert limits[-1] >= np.nanmax(values)  # the largest value is inside the last class
-    assert breaks.n_values == 4000  # zeros, NaN and negatives are not classified
+    assert breaks.n_values == 600  # zeros, NaN and negatives are not classified
     classes = breaks.assign(values)
     assert classes[values > 0].min() == 0 and classes[values > 0].max() == 6
     assert (classes[~(values > 0) | ~np.isfinite(values)] == -1).all()

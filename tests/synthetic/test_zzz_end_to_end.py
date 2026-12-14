@@ -1460,6 +1460,7 @@ def test_the_manifest_2_7_registers_every_file_of_f2b_and_f3_and_records_the_pea
         assert entry["peak_rss_mb"] is not None and entry["peak_rss_mb"] > 0, name
 
 
+@pytest.mark.synthetic
 def test_every_key_a_phase_reads_is_in_its_scope(zzz):
     """Defect 1 (generality audit), COMMAND 127 item 5b: a phase that reads a config key its `PHASE_CONFIG_SCOPE` does not name would not run again when the
     key changes. The reads were recorded while the pipeline ran on ZZZ (`tests/synthetic/config_trace.py`); each leaf must be under a selector of the phase."""

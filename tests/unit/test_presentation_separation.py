@@ -45,13 +45,6 @@ NOT_IN_ANY_PHASE = {
 }
 
 
-@pytest.fixture
-def source_copy(tmp_path) -> Path:
-    target = tmp_path / "geofrea"
-    shutil.copytree(SRC, target, ignore=shutil.ignore_patterns("__pycache__"))
-    return target
-
-
 def _prints(root: Path) -> dict[str, str]:
     return {p: cf.code_fingerprint(p, root) for p in cf.PHASE_CODE_ROOTS}
 

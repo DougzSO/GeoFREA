@@ -51,13 +51,6 @@ def _fresh_parse_cache():
     cf._parse_text.cache_clear()
 
 
-@pytest.fixture
-def source_copy(tmp_path) -> Path:
-    target = tmp_path / "geofrea"
-    shutil.copytree(SRC, target, ignore=shutil.ignore_patterns("__pycache__"))
-    return target
-
-
 def _config_fingerprints(config_dir: Path = CONFIG, iso: str = "PRT") -> dict[str, str]:
     source = DiskConfigSource(
         {k: config_dir / name for k, name in CONFIG_FILES.items()}, config_dir / TURBINES

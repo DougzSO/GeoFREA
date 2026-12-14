@@ -1,6 +1,7 @@
 """Pytest configuration and fixtures for GeoFREA tests."""
 
 import os
+import shutil
 import tempfile
 from pathlib import Path
 from unittest import mock
@@ -60,3 +61,35 @@ def synthetic_country_names():
     for names in mapstyle.COUNTRY_NAMES.values():
         for code in added:
             names.pop(code, None)
+
+
+def _sync_source_tree(source: Path, target: Path) -> None:
+    """Make `target` equal to `source` by content; a file that is rewritten gets the modification time of its source back."""
+    if not target.exists():
+        shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__"))
+        return
+    wanted = {p.relative_to(source) for p in source.rglob("*") if "__pycache__" not in p.parts}
+    for path in sorted(target.rglob("*"), reverse=True):
+        if path.relative_to(target) not in wanted:
+            path.rmdir() if path.is_dir() else path.unlink()
+    for rel in sorted(wanted):
+        here, there = source / rel, target / rel
+        if here.is_dir():
+            there.mkdir(exist_ok=True)
+        elif not there.is_file() or there.read_bytes() != here.read_bytes():
+            shutil.copy2(here, there)
+
+
+@pytest.fixture(scope="session")
+def _source_tree(tmp_path_factory) -> Path:
+    return tmp_path_factory.mktemp("source_tree") / "geofrea"
+
+
+@pytest.fixture
+def source_copy(_source_tree) -> Path:
+    """A copy of the `geofrea` package that a test may edit, pristine at the start of each test. It is one directory per test process: the code
+    fingerprint caches by path, modification time and size, so the files a test did not touch are not parsed again."""
+    import geofrea
+
+    _sync_source_tree(Path(geofrea.__file__).resolve().parent, _source_tree)
+    return _source_tree
