@@ -176,7 +176,9 @@ def _imports(path: Path) -> set[str]:
     return set(re.findall(r"^\s*(?:from|import)\s+([\w.]+)", path.read_text(encoding="utf-8"), flags=re.MULTILINE))
 
 
-INTEGRATION_LAYER = {"pipeline.py", "maps.py", "__init__.py"}  # the only files that may import the shared chain (wiring of the orchestrator, DEC-109, DEC-111, DEC-146)
+INTEGRATION_LAYER = {"pipeline.py", "__init__.py"}  # the only files that may import the shared chain (wiring of the orchestrator, DEC-109, DEC-111)
+# the presentation module (DEC-146) is not part of that layer: it imports exactly these modules of the shared code, and no v2 module imports it
+MAPS_SHARED_IMPORTS = {"geofrea.climate_forcing.figures", "geofrea.core", "geofrea.core.scale", "geofrea.viz.context"}
 
 
 def test_v2_core_modules_import_nothing_from_the_cmip6_chain_f5_f6_or_the_orchestrator():
@@ -184,8 +186,17 @@ def test_v2_core_modules_import_nothing_from_the_cmip6_chain_f5_f6_or_the_orches
     for p in (SRC / "climate_forcing_v2").glob("*.py"):
         if p.name in INTEGRATION_LAYER:
             continue
+        if p.name == "maps.py":
+            assert {mod for mod in _imports(p) if mod.startswith(("geofrea", "main"))} == MAPS_SHARED_IMPORTS
+            continue
         for mod in _imports(p):
             assert not any(mod == b or mod.startswith(b + ".") for b in banned), f"{p.name} imports {mod}"
+
+
+def test_no_v2_module_imports_the_maps_module():
+    pattern = r"^\s*(?:from\s+(?:\.|geofrea\.climate_forcing_v2\.)maps\b|from\s+(?:\.|geofrea\.climate_forcing_v2)\s+import[^\n]*\bmaps\b)"
+    for p in (SRC / "climate_forcing_v2").glob("*.py"):
+        assert not re.search(pattern, p.read_text(encoding="utf-8"), flags=re.MULTILINE), p.name
 
 
 def test_only_main_reads_the_v2_package_and_only_through_its_pipeline_and_its_maps():
@@ -199,6 +210,7 @@ def test_only_main_reads_the_v2_package_and_only_through_its_pipeline_and_its_ma
     main = (SRC.parents[1] / "main.py").read_text(encoding="utf-8")
     assert set(re.findall(r"geofrea\.climate_forcing_v2(?:\.\w+)?", main)) <= {"geofrea.climate_forcing_v2", "geofrea.climate_forcing_v2.pipeline"}  # `maps` is imported as `from ... import maps`
     assert not re.search(r"climate_forcing_v2 import (?!pipeline|maps)", main)
+    assert set(re.findall(r"\bv2_maps\.(\w+)", main)) == {"build_maps_v2"}  # main takes nothing else from the maps module
 
 
 def test_the_cmip6_member_ids_are_unchanged():

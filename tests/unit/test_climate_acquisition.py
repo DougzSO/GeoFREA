@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import dataclasses
 import hashlib
 import io
@@ -34,8 +35,9 @@ from geofrea.climate_acquisition.plan import (
     estimate_bytes,
     manifest_ratios,
 )
+from geofrea.core.config_fingerprint import PHASE_CONFIG_SCOPE
 
-SRC = Path(__file__).resolve().parents[2] / "src" / "geofrea" / "climate_acquisition"
+SRC =Path(__file__).resolve().parents[2] / "src" / "geofrea" / "climate_acquisition"
 
 
 class Resp:
@@ -468,6 +470,26 @@ def test_the_acquisition_config_is_read_by_no_phase():
     users = [p for p in phases.rglob("*.py") if "climate_acquisition" not in p.parts and "climate_acquisition.yaml" in p.read_text(encoding="utf-8")]
     # the fingerprint registry names the file to sign the keys the v2 chain reads through `load_config` (DEC-146); it reads no value for a result
     assert users == [phases / "core" / "config_fingerprint.py"]
+    named = [line.strip() for line in users[0].read_text(encoding="utf-8").splitlines() if "climate_acquisition.yaml" in line]
+    assert named == ['"climate_acquisition": "climate_acquisition.yaml",']
+
+
+def test_every_acquisition_key_a_phase_reads_is_in_its_configuration_fingerprint():
+    """The only reader outside the acquisition package is the v2 pipeline, and each key it takes from `cfg` is signed for both phases that run it."""
+    src = SRC.parent
+    importer = re.compile(r"climate_acquisition(?:\.config\b| import[^\n]*\bconfig\b)")
+    readers = [p for p in src.rglob("*.py") if "climate_acquisition" not in p.parts and importer.search(p.read_text(encoding="utf-8"))]
+    assert readers == [src / "climate_forcing_v2" / "pipeline.py"]
+    keys = set()
+    for node in ast.walk(ast.parse(readers[0].read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Subscript) and getattr(node.value, "id", None) == "cfg":
+            keys.add(node.slice.value)
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and getattr(node.func.value, "id", None) == "cfg":
+            assert node.func.attr == "get", node.func.attr
+            keys.add(node.args[0].value)
+    assert keys >= {"gcms", "scenarios", "future_window", "manifest_file"}
+    for phase in ("climate_forcing", "hazard_context"):
+        assert keys <= set(PHASE_CONFIG_SCOPE[phase]["climate_acquisition"]), phase
 
 
 # ---------------------------------------------------------------- integrity: quarantine, checksum, publication, idempotence, selection
