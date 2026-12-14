@@ -114,6 +114,7 @@ PHASE_CODE_ROOTS: dict[str, tuple[str, ...]] = {
     "fleet_risk": ("fleet_risk",),
     "supply_gap": ("supply_gap",),
     "adaptive_expansion": ("adaptive_expansion",),
+    "climate_evaluation": ("climate_evaluation",),
     "climate_maps": ("climate_forcing.maps", "climate_forcing_v2.maps"),
     # the numeric modules only: the tables of the potential. The figure modules (`maps`, `absolute_maps`, `display_layers`, `state_figures`,
     # `question_figures`) belong to `potential_maps`, so an edit of a figure does not invalidate F5 (COMMAND 73, R71-06)

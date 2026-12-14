@@ -45,6 +45,9 @@ from .contracts import (
     H3_NO_GAP,
     H3_NO_POTENTIAL,
     H3_ZERO_GAP,
+    H5_CLIMATIC_COMPONENTS,
+    H5_NO_SELECTION,
+    H5_TECHNOLOGICAL_COMPONENTS,
     NATIVE_GRID_ASSUMPTION,
     OV_OVERLAP,
     PHASE,
@@ -664,7 +667,7 @@ def build_adaptive_expansion(
     members_df = _frame(out["members"], MemberRow)
     out_dir = data_dir(iso, root)
     out_dir.mkdir(parents=True, exist_ok=True)
-    out["h5"].extend(_h5_rows(iso, cfg, atoms, out["atoms"], climate_factors, hydro_h5, future))
+    out["h5"].extend(_h5_rows(iso, cfg, atoms, out["atoms"], climate_factors, hydro_h5, future, fleet_scenarios))
 
     for r in out["atoms"]:
         r["overlap_state"] = k.overlap_state(
@@ -1021,7 +1024,7 @@ def _weighted_mean(v: np.ndarray, w: np.ndarray) -> float | None:
     return float(np.sum(v[ok] * w[ok]) / np.sum(w[ok]))
 
 
-def _h5_rows(iso, cfg, atoms, atom_rows, climate_factors, hydro_h5, future) -> list[dict]:
+def _h5_rows(iso, cfg, atoms, atom_rows, climate_factors, hydro_h5, future, fleet_scenarios) -> list[dict]:
     """Technological and climatic channels, kept apart, before the selection (all eligible atoms) and after it (selected atoms, rule B0 and I, P1, S00, central)."""
     rows: list[dict] = []
     central = atoms[atoms["land_scenario"].eq("central")]
@@ -1163,6 +1166,9 @@ def _h5_rows(iso, cfg, atoms, atom_rows, climate_factors, hydro_h5, future) -> l
                                 "status": "evaluated" if v is not None else "not_evaluable",
                             }
                         )
+        for f in fleet_scenarios:
+            if f not in fleets:
+                rows.extend(_h5_no_selection(iso, cfg, m, f))
     hydro = hydro_h5 or {}
     rows.append(
         {
@@ -1183,6 +1189,32 @@ def _h5_rows(iso, cfg, atoms, atom_rows, climate_factors, hydro_h5, future) -> l
         }
     )
     return rows
+
+
+def _h5_no_selection(iso, cfg, member, fleet) -> list[dict]:
+    """The `after_selection` rows of a fleet scenario in which nothing is selected: every component, with a null value and its state."""
+    out = []
+    for rule in cfg.rules:
+        for tech in (TECH_SOLAR, TECH_WIND):
+            for channel, components in ((CH_TECHNOLOGICAL, H5_TECHNOLOGICAL_COMPONENTS), (CH_CLIMATIC_C1, H5_CLIMATIC_COMPONENTS[tech])):
+                for component, unit in components:
+                    out.append(
+                        {
+                            "country_code": iso,
+                            "technology": tech,
+                            "fleet_scenario": fleet,
+                            "member": member,
+                            "stage": "after_selection",
+                            "rule": rule,
+                            "channel": channel,
+                            "component": component,
+                            "value": None,
+                            "unit": unit,
+                            "basis": BASIS_NOT_EVALUABLE,
+                            "status": H5_NO_SELECTION,
+                        }
+                    )
+    return out
 
 
 def _native_count(support_ids: pd.Series) -> int:

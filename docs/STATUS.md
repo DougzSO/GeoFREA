@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-14. Methodology version: 11.5.0. Current milestone: V2-2.
+Last updated: 2026-12-15. Methodology version: 12.0.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -34,7 +34,7 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 | F4 | climate_forcing | rework_required | `docs/phases/F4_climate_forcing.md` | ISIMIP3b chain is the chain of record and runs in the orchestrator; sibling phase `hydrology_forcing` (`delta_dis`) built with synthetic tests, no real run before `prereg-v2`; regeneration in the decided run. |
 | F5 | technical_potential | conformant | `docs/phases/F5_technical_potential.md` | Kept; reads the members of the rebuilt F4. |
 | F6 | lcoe_modeling | built_pending_conformance | `docs/phases/F6_lcoe_modeling.md` | Deterministic cost scenarios (S00 to S16), envelope with monotonicity check, swings (M-F6-13, DEC-120); no draws; real run only in the decided run; OQ-131 open. |
-| F7 | climate_evaluation | not_started | `docs/phases/F7_climate_evaluation.md` | Rebuilt for v2: 15 members with nominal parameters. The v1 code (regret, satisficing, PRIM) is removed. |
+| F7 | climate_evaluation | built_pending_conformance | `docs/phases/F7_climate_evaluation.md` | Synthesis by member of F5, M1, M2 and M3 (M-F7-01, DEC-152); synthetic tests only; blocked until `prereg-v2`. |
 | F7b | external_validation | conformant | `docs/phases/F7b_external_validation.md` | Kept; GEM validation, separate from the use of GEM as input of M1. |
 | F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Synthesis kept; v1 tables and figures removed; the outputs of M1 to M3 and F7 still to enter. |
 | M1 | fleet_risk | built_pending_conformance | `docs/phases/M1_fleet_risk.md` | Three components (hydro, solar, wind), H1/H2 per technology (METHODOLOGY 7.0.0); synthetic tests only (accepted as implemented, not empirically validated, DEC-130); blocked until `prereg-v2`; H1 exploratory; region = GADM level 1. |
@@ -152,7 +152,7 @@ Gates before the definitive digest and `prereg-v2`:
 | `C_m` of H3 (OQ-136) | resolved with limitation | gross potential; net potential not proven (L-292, L-298) |
 | Raw inputs that are not climate files (OQ-140) | resolved with limitation | L-302 to L-307; owner review of the implementation |
 | Rules of H3 to H5 (M-F7-16, A-14) | resolved | descriptive, no verdict (DEC-151) |
-| F7 implementation | not started | Session 7A |
+| F7 implementation | implemented | DEC-152; synthetic tests only, owner review of the code |
 | Input gate during acquisition (L-307) | implemented (M-F4-09, METHODOLOGY 11.5.0) | DEC-151 session; synthetic tests only |
 | Fleet coverage by candidate cells (OQ-132) | depends on the official run | Session 8B |
 | National totals under the cost scenarios (OQ-131) | awaiting owner | F6 and F8 totals; F7 uses nominal parameters (M-F7-01) |

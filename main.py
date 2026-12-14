@@ -79,6 +79,7 @@ from dotenv import load_dotenv
 from pydantic import BaseModel
 
 from geofrea.adaptive_expansion.pipeline import AdaptiveExpansionSummary
+from geofrea.climate_evaluation.pipeline import ClimateEvaluationSummary
 from geofrea.climate_forcing.external_inputs import ExternalInputsReport, check_external_inputs
 from geofrea.climate_forcing.maps import MapsSummary, build_maps
 from geofrea.climate_forcing.members import load_ensemble
@@ -240,6 +241,7 @@ EXPERIMENTS_YAML = REPO_ROOT / "config" / "experiments.yaml"
 FLEET_RISK_YAML = REPO_ROOT / "config" / "fleet_risk.yaml"
 SUPPLY_GAP_YAML = REPO_ROOT / "config" / "supply_gap.yaml"
 ADAPTIVE_EXPANSION_YAML = REPO_ROOT / "config" / "adaptive_expansion.yaml"
+CLIMATE_EVALUATION_YAML = REPO_ROOT / "config" / "climate_evaluation.yaml"
 CLIMATE_ACQUISITION_YAML = REPO_ROOT / "config" / "climate_acquisition.yaml"
 TECHNOLOGIES_YAML = REPO_ROOT / "config" / "technologies.yaml"
 PUBLISHED_POTENTIAL_YAML = REPO_ROOT / "config" / "published_potential.yaml"
@@ -373,6 +375,7 @@ def _config_source() -> DiskConfigSource:
             "fleet_risk": FLEET_RISK_YAML,
             "supply_gap": SUPPLY_GAP_YAML,
             "adaptive_expansion": ADAPTIVE_EXPANSION_YAML,
+            "climate_evaluation": CLIMATE_EVALUATION_YAML,
             "climate_acquisition": CLIMATE_ACQUISITION_YAML,
         },
         POWER_CURVES_DIR,
@@ -993,6 +996,16 @@ def _build_phase_specs(
         )
         return result
 
+    def climate_evaluation_run(context: PhaseContext):
+        """F7 (M-F7-01): the tables of F5, M1, M2 and M3 by climate member and their summary; nothing is recomputed; refused on real data before `prereg-v2`."""
+        from geofrea.climate_evaluation.config import load_config as load_evaluation_config
+        from geofrea.climate_evaluation.contracts import SCHEMA_VERSION as EVALUATION_SCHEMA_VERSION
+        from geofrea.climate_evaluation.pipeline import build_climate_evaluation
+
+        result = build_climate_evaluation(context.country_code, cfg=load_evaluation_config(CLIMATE_EVALUATION_YAML), root=context.outputs_dir)
+        context.register_artifact("climate_evaluation", result.climate_evaluation, EVALUATION_SCHEMA_VERSION)
+        return result
+
     def climate_maps_run(context: PhaseContext) -> MapsSummary:
         """F4 (J-5): one diagnostic map per member."""
         smoothing = load_experiments(EXPERIMENTS_YAML).absolute_maps.display_smoothing
@@ -1520,6 +1533,17 @@ def _build_phase_specs(
             summarize=lambda out: (
                 f"rules {', '.join(out.rules)}; pooling {', '.join(out.pooling_modes)}; {out.n_members} future members; "
                 f"{out.n_atoms_input} candidate atoms read"
+            ),
+        ),
+        PhaseSpec(
+            name="climate_evaluation",
+            output_model=ClimateEvaluationSummary,
+            run=climate_evaluation_run,
+            requires=frozenset({"fleet_risk", "supply_gap", "adaptive_expansion"}) | {f"potential_aggregates_{tech}" for tech in technologies},
+            produces=frozenset({"climate_evaluation"}),
+            preregistered=True,
+            summarize=lambda out: (
+                f"{out.n_metrics} metrics, {out.n_member_rows} member rows, {out.n_summaries} summaries ({out.n_not_comparable} not comparable)"
             ),
         ),
         PhaseSpec(

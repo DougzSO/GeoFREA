@@ -1,16 +1,17 @@
 # F7 climate_evaluation
 
-Phase record of v2. The phase is rebuilt for v2 (see `docs/METHODOLOGY.md`, Section 5); this record starts without decisions.
+Phase record of v2. Phase record of the F7 of v2 (`docs/METHODOLOGY.md`, Section 5).
 
 ## Contract
 
-To be written when the phase is built (Session 7A): a synthesis of the persisted tables of F5, M1, M2 and M3, with F6 entering through the costs of M3 and its provenance (DEC-151 for H3 to H5).
+Reads: `potential_aggregates_{solar,wind}` (F5); `fleet_risk_{country,regions,components}` (M1); `supply_gap_{members,regions,country}` (M2); `m3_{members,h3_coverage,rho,h4,h5}` and `m3_provenance` (M3). Writes in `climate_evaluation/data`: `f7_members` (one row per metric, axes and member, with unit, state, denominator, source file and field), `f7_ensemble`, `f7_catalog`, `f7_hypothesis_states` (decisions and statuses copied as written) and `f7_provenance` (SHA-256 of every source file, inputs of M3). Configuration: `config/climate_evaluation.yaml`. Preregistered: refused on real data without `prereg-v2`.
 
 ## Conformance
 
 | Item | Requirement | Implementation (module:function) | Test | Status |
 |---|---|---|---|---|
+| M-F7-01 | Synthesis by member of the persisted tables, closed catalogue, whole member matrix, states preserved | `climate_evaluation/pipeline.py::build_climate_evaluation` | `tests/unit/test_climate_evaluation.py` | synthetic tests only |
 
 ## Active implementation decisions
 
-None yet.
+- **D-F7-001 (DEC-152; M-F7-01).** `m3_*` tables are compared with the content digests of `m3_provenance`; F5, M1 and M2 tables record no digest of their own, so their file SHA-256 is only recorded. The GCM of a member is its model name without the run id. Upstream run ids are in `consumed_run_ids` of the manifest.

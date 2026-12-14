@@ -31,6 +31,7 @@ LAYERS = (
     "supply_gap",  # M2 reads the tables and the functions of M1 and the F5 wind kernel, so it follows fleet_risk
     "adaptive_expansion",  # M3 reads the tables of M2 and the functions of M1 and M2, so it follows supply_gap
     "lcoe_modeling",
+    "climate_evaluation",  # F7 reads the tables of F5, M1, M2 and M3
     "external_validation",
     "overview",
     "results_synthesis",

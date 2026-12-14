@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"
 PHASE = "adaptive_expansion"
 
 TECH_SOLAR = "solar"
@@ -104,6 +104,13 @@ BASIS_FACTOR_LEVEL = "factor_level_not_energy_decomposed"
 BASIS_ISOLATED = "isolated_effects_with_interaction"
 BASIS_PREVALENCE = "prevalence_robust_negative"
 BASIS_NOT_EVALUABLE = "not_evaluable"
+H5_NO_SELECTION = "no_selection"  # a fleet scenario in which no member selects a cell: its `after_selection` rows are null, never zero or absent
+# the components a technology reports in m3_h5
+H5_TECHNOLOGICAL_COMPONENTS = (("gross_loss_mwh_yr", "MWh/yr"), ("gross_gain_mwh_yr", "MWh/yr"))
+H5_CLIMATIC_COMPONENTS = {
+    TECH_SOLAR: (("radiation_log_share", "share"), ("temperature_log_share", "share")),
+    TECH_WIND: (("mean_ln_delta_wind", "ln"), ("mean_dt_k", "K")),
+}
 
 TABLE_MEMBERS = "m3_members"
 TABLE_ATOMS = "m3_portfolio_atoms"

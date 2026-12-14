@@ -45,6 +45,7 @@ CONFIG_FILES = {
     "fleet_risk": "fleet_risk.yaml",
     "supply_gap": "supply_gap.yaml",
     "adaptive_expansion": "adaptive_expansion.yaml",
+    "climate_evaluation": "climate_evaluation.yaml",
     "climate_acquisition": "climate_acquisition.yaml",
 }
 TURBINES = "turbines"  # directory of the reference power curves; every file in it is part of the fingerprint
@@ -122,6 +123,8 @@ PHASE_CONFIG_SCOPE: dict[str, dict[str, list[str]]] = {
         supply_gap=[WHOLE],
         countries=[_ISO],
     ),
+    # F7: its own file (the member matrix and the metric catalogue); every number arrives through the manifests of F5, M1, M2 and M3
+    "climate_evaluation": _scope(climate_evaluation=[WHOLE]),
     "climate_maps": _scope(settings=["figures"]),
     "technical_potential": _scope(
         technologies=[WHOLE],

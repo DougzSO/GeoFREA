@@ -1,0 +1,43 @@
+# F7 climate_evaluation (M-F7-01): a synthesis of the persisted tables of F5, M1, M2 and M3. Nothing is recomputed and no figure is drawn.
+# The member matrix is closed: every combination of the axes of a metric has gcm x ssp members, or ghm x gcm x ssp where the metric has a hydrological model.
+gcms: [gfdl-esm4, ipsl-cm6a-lr, mpi-esm1-2-hr, mri-esm2-0, ukesm1-0-ll]
+ssps: [ssp126, ssp370, ssp585]
+ghms: [h08, miroc-integ-land, watergap2-2e]
+reference_member: m0 # listed in f7_members, never in the statistics of f7_ensemble
+numeric_tolerance: 1.0e-9 # relative; only to decide whether two members were solved for the same coverage target (the value of M3)
+
+# metric catalogue. `adverse` is the direction of the worst value (low | high | none) and `why` says why; `none` has no worst value.
+# `target`: the column of the coverage target; members are summarised only when their targets are equal.
+# `valid`: the states of a source row that enter the statistics (default: evaluated). A table without a status column is `evaluated` where it has a value.
+metrics:
+  - {id: F5.P, source: technical_potential, table: potential_aggregates, value: P_GW, unit: GW, adverse: none, why: capacity does not depend on the climate member}
+  - {id: F5.E, source: technical_potential, table: potential_aggregates, value: E_TWh, unit: TWh/yr, adverse: low, why: less energy available}
+  - {id: F5.CF, source: technical_potential, table: potential_aggregates, value: cf_energy_weighted, unit: ratio, adverse: low, why: less energy per unit of capacity}
+  - {id: F5.DE, source: technical_potential, table: potential_aggregates, value: delta_E_pct_vs_m0_like_for_like, unit: "%", adverse: low, why: larger loss against the reference member}
+  - {id: M1.S, source: fleet_risk, table: fleet_risk_country, value: s_country, unit: ratio, denominator: capacity_mw, adverse: low, why: negative S is a loss of the resource of the fleet}
+  - {id: M1.SR, source: fleet_risk, table: fleet_risk_regions, value: s_region, unit: ratio, denominator: capacity_mw, adverse: low, why: negative S is a loss of the resource of the region}
+  - {id: M1.NEG, source: fleet_risk, table: fleet_risk_country, value: capacity_negative_mw, unit: MW, denominator: capacity_mw, adverse: high, why: more capacity with a loss}
+  - {id: M1.EXP, source: fleet_risk, table: fleet_risk_country, value: exposure_capacity_mw, unit: MW-equivalent, denominator: capacity_mw, adverse: high, why: more exposed capacity}
+  - {id: M1.CAN, source: fleet_risk, table: fleet_risk_country, value: cancellation_index, unit: ratio, adverse: none, why: "a description of regional heterogeneity, not a damage"}
+  - {id: M2.EREF, source: supply_gap, table: supply_gap_members, value: e_ref_mwh_yr, unit: MWh/yr, adverse: none, why: the reference energy does not depend on the climate member}
+  - {id: M2.NET, source: supply_gap, table: supply_gap_members, value: delta_e_net_mwh_yr, unit: MWh/yr, denominator: e_ref_mwh_yr, adverse: low, why: negative is a net loss of supply}
+  - {id: M2.REL, source: supply_gap, table: supply_gap_members, value: delta_e_relative, unit: ratio, denominator: e_ref_mwh_yr, adverse: low, why: negative is a net loss of supply}
+  - {id: M2.LOSS, source: supply_gap, table: supply_gap_members, value: gross_loss_mwh_yr, unit: MWh/yr, denominator: e_ref_mwh_yr, adverse: high, why: a positive magnitude of lost energy}
+  - {id: M2.GAIN, source: supply_gap, table: supply_gap_members, value: gross_gain_mwh_yr, unit: MWh/yr, denominator: e_ref_mwh_yr, adverse: low, why: a positive magnitude of gained energy}
+  - {id: M2.DEF, source: supply_gap, table: supply_gap_members, value: national_deficit_mwh_yr, unit: MWh/yr, denominator: e_ref_mwh_yr, adverse: high, why: more supply to replace}
+  - {id: M2.SRD, source: supply_gap, table: supply_gap_members, value: sum_regional_deficits_mwh_yr, unit: MWh/yr, denominator: e_ref_mwh_yr, adverse: high, why: more supply to replace without compensation between regions}
+  - {id: M2.RDEF, source: supply_gap, table: supply_gap_regions, value: regional_deficit_mwh_yr, unit: MWh/yr, denominator: e_ref_mwh_yr, adverse: high, why: more supply to replace in the region}
+  - {id: M3.COV, source: adaptive_expansion, table: m3_members, value: covered_mwh_yr, unit: MWh/yr, denominator: target_mwh_yr, adverse: low, why: less of the gap covered, valid: [zero_gap, fully_covered, partially_covered, uncoverable]}
+  - {id: M3.UNC, source: adaptive_expansion, table: m3_members, value: uncovered_mwh_yr, unit: MWh/yr, denominator: gap_mwh_yr, adverse: high, why: more of the gap left uncovered, valid: [zero_gap, fully_covered, partially_covered, uncoverable]}
+  - {id: M3.COST, source: adaptive_expansion, table: m3_members, value: total_cost_usd_yr, unit: USD2024/yr (LCOE-weighted), denominator: covered_mwh_yr, adverse: high, why: a dearer portfolio for the same target, target: target_mwh_yr, valid: [fully_covered, partially_covered]}
+  - {id: M3.UCOST, source: adaptive_expansion, table: m3_members, value: cost_per_mwh, unit: USD2024/MWh, denominator: covered_mwh_yr, adverse: high, why: a dearer unit of energy for the same target, target: target_mwh_yr, valid: [fully_covered, partially_covered]}
+  - {id: H3.C, source: adaptive_expansion, table: m3_h3_coverage, value: coverage_c, unit: ratio, denominator: gap_mwh_yr, adverse: low, why: less favourable potential per unit of deficit}
+  - {id: H3.UNC, source: adaptive_expansion, table: m3_h3_coverage, value: uncovered_mwh_yr, unit: MWh/yr, denominator: gap_mwh_yr, adverse: high, why: more deficit without favourable potential}
+  - {id: H3.SUR, source: adaptive_expansion, table: m3_h3_coverage, value: surplus_mwh_yr, unit: MWh/yr, adverse: none, why: "surplus potential is not a damage"}
+  - {id: H3.TR, source: adaptive_expansion, table: m3_h3_coverage, value: implicit_transfer_mwh_yr, unit: MWh/yr, adverse: none, why: "a diagnostic of the pooling hypothesis, not a flow"}
+  - {id: H3.RHO, source: adaptive_expansion, table: m3_rho, value: rho, unit: ratio, denominator: cost_b0_same_energy_usd_yr, adverse: high, why: "the largest observed restriction premium, not a worst climate case", valid: [ok]}
+  - {id: H4.D, source: adaptive_expansion, table: m3_h4, value: total_difference, unit: USD2024/yr, denominator: gap_mwh_yr, adverse: high, why: the same gap costs more, target: gap_mwh_yr, valid: [comparable]}
+  - {id: H4.POT, source: adaptive_expansion, table: m3_h4, value: effect_potential, unit: USD2024/yr, denominator: gap_mwh_yr, adverse: high, why: the change of the potential raises the cost, target: gap_mwh_yr, valid: [comparable]}
+  - {id: H4.CST, source: adaptive_expansion, table: m3_h4, value: effect_cost, unit: USD2024/yr, denominator: gap_mwh_yr, adverse: high, why: the change of the unit cost raises the cost, target: gap_mwh_yr, valid: [comparable]}
+  - {id: H4.INT, source: adaptive_expansion, table: m3_h4, value: interaction_residual, unit: USD2024/yr, denominator: gap_mwh_yr, adverse: none, why: a residual of the decomposition with no direction, target: gap_mwh_yr, valid: [comparable]}
+  - {id: H5.CH, source: adaptive_expansion, table: m3_h5, value: value, unit: from_row, adverse: none, why: "no ranking of causal dominance (M-F7-16)"}

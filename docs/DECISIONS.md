@@ -727,3 +727,13 @@ Decisão: (a) H3 reports `C_m` and `rho` continuously, P0 as the main result and
 Justificativa: owner decisions of 2026-12-14 (D1, D4, D5).
 
 Referência: M-F7-16, M-F7-14, M-M3-03, M-M3-04, M-M3-05, M-M3-07, A-14; L-291 to L-298, L-307; DEC-128, DEC-138, DEC-139, DEC-143, DEC-144.
+
+## [2026-12-15] DEC-152 - F7 is a synthesis of persisted tables (METHODOLOGY 12.0.0, M-F7-01)
+
+Tipo: METHODOLOGY_REVISION
+
+Decisão: (a) F7 reads the tables of F5, M1, M2 and M3 and recomputes nothing; F6 enters only through the costs of M3 and their provenance, with no national cost total while OQ-131 is open. (b) Closed metric catalogue with a justified direction of adversity or none; per-member table and ensemble summary; states preserved; no probability. (c) Costs summarised only for the same coverage target; `rho` of H3 reported as the largest observed restriction premium. (d) M3 writes the `after_selection` rows of a fleet scenario with no selection as null with state `no_selection` (m3 schema 1.2) instead of omitting them.
+
+Justificativa: owner decisions of 2026-12-14 (D2) and 2026-12-15 (the omitted H5 rows).
+
+Referência: M-F7-01, M-F7-16, M-M3-05; D-F7-001; L-308.

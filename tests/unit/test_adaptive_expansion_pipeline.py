@@ -392,3 +392,14 @@ def test_empty_rules_refused(tmp_path):
             cfg=AdaptiveExpansionConfig(),
             root=tmp_path,
         )
+
+
+def test_a_fleet_scenario_without_any_selection_states_it_in_h5_instead_of_omitting_the_rows(tmp_path):
+    mem, reg = _m2()
+    mem["national_deficit_mwh_yr"] = 0.0
+    reg.loc[reg.technology.eq("solar_wind"), "regional_deficit_mwh_yr"] = 0.0
+    pl.build_adaptive_expansion("ZZZ", atoms=_atoms(), m2_members=mem, m2_regions=reg, cfg=_cfg(), root=tmp_path)
+    h5 = pd.read_parquet(pl.data_dir("ZZZ", tmp_path) / "m3_h5_ZZZ.parquet")
+    after = h5[h5.stage.eq("after_selection")]
+    assert len(after) == 2 * 2 * 2 * 4  # members x rules x technologies x components
+    assert set(after.status) == {"no_selection"} and after.value.isna().all()

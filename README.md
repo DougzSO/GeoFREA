@@ -6,7 +6,7 @@ The results of v1 (tags `v1.0`, `v1.1`) are summarised in [`docs/v1/record.md`](
 
 ## Phases
 
-The chain F1 to F6, F7b and F8 comes from v1; F4 and F7 are rebuilt and the modules M1 (fleet risk), M2 (supply gap) and M3 (adaptive expansion) are new, as specified in `docs/METHODOLOGY.md`. The decision machinery of v1 (F7 regret, satisficing and PRIM, the 4000-draw convergence) is out of the tree (DEC-102), so there is no F7 package yet, and F8 keeps only the synthesis outputs that DEC-102 lists. The v1 code of F4 stays until it is rebuilt; what each phase has reached is in `docs/STATUS.md`. Each phase is a package under `src/geofrea/` and writes its artifacts to the per-country manifest.
+The chain F1 to F6, F7b and F8 comes from v1; F4 and F7 are rebuilt and the modules M1 (fleet risk), M2 (supply gap) and M3 (adaptive expansion) are new, as specified in `docs/METHODOLOGY.md`. The decision machinery of v1 (F7 regret, satisficing and PRIM, the 4000-draw convergence) is out of the tree (DEC-102), F7 is now a synthesis of the tables of F5, M1, M2 and M3 (`climate_evaluation`), and F8 keeps only the synthesis outputs that DEC-102 lists. The v1 code of F4 stays until it is rebuilt; what each phase has reached is in `docs/STATUS.md`. Each phase is a package under `src/geofrea/` and writes its artifacts to the per-country manifest.
 
 The names of the phases (the id is what the code, the manifests and the output folders use; the English name is what the plan and the log print) are kept in `config/phases.yaml`; this table is generated from it by `scripts/maintenance/render_phase_tables.py`.
 
@@ -31,6 +31,7 @@ The names of the phases (the id is what the code, the manifests and the output f
 | F6 | `lcoe_modeling` | Levelized cost | Economics | yes |
 | - | `lcoe_maps` | Cost maps | Economics | yes |
 | M3 | `adaptive_expansion` | Adaptive expansion | Fleet | yes |
+| F7 | `climate_evaluation` | Climate evaluation | Synthesis | yes |
 | F7b | `external_validation` | External validation | Validation | yes |
 | F8 | `results_synthesis` | Results synthesis | Synthesis | yes |
 <!-- phases:end -->
