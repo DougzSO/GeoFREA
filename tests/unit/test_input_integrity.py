@@ -14,7 +14,7 @@ import main
 from geofrea.core import input_integrity as gate
 from geofrea.core.code_fingerprint import PHASE_CODE_ROOTS, closure_modules
 from geofrea.core.config_fingerprint import CONFIG_FILES
-from geofrea.core.orchestrator import PhaseSpec
+from geofrea.core.orchestrator import Orchestrator, PhaseSpec
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -68,16 +68,65 @@ def test_a_different_content_is_refused_with_both_hashes_and_the_consumer(tree, 
 
 
 @pytest.mark.unit
-def test_the_metadata_cache_misses_a_change_that_keeps_size_and_date_and_the_full_mode_does_not(tree):
+def test_no_hash_is_reused_between_processes_and_a_rewrite_with_the_same_size_and_date_is_found(tree):
     path = tree[0] / "raw/a/XXX.tif"
     stat = path.stat()
-    _verifier(tree, "cached").verify("XXX")
+    _verifier(tree).verify("XXX")
     path.write_bytes(b"c" * 100)
     os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
-    report = _verifier(tree, "cached").verify("XXX")
-    assert report.cached == 2 and "not a proof of content" in str(report)
     with pytest.raises(gate.InputGateError):
-        _verifier(tree, "full").verify("XXX")
+        _verifier(tree).verify("XXX")  # a new process
+    assert not (tree[0] / "interim").exists()
+
+
+def _acquired(tree) -> Path:
+    """Mark the first input of XXX as fetched by data_acquisition."""
+    path = tree[1] / "XXX.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["entries"][0].update(acquired_by="data_acquisition", phases=["data_acquisition", "grid_alignment"])
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    return tree[0] / "raw/a/XXX.tif"
+
+
+@pytest.mark.unit
+def test_an_absent_file_is_accepted_only_while_the_phase_that_fetches_it_is_pending(tree):
+    _acquired(tree).unlink()
+    report = _verifier(tree).verify("XXX", ["grid_alignment"], pending_acquisition=["data_acquisition"])
+    assert report.deferred == 1 and "not verified yet" in str(report)
+    with pytest.raises(gate.InputGateError, match="absent"):
+        _verifier(tree).verify("XXX", ["grid_alignment"])
+    (tree[0] / "raw/b/XXX.shp").unlink()  # not fetched by any phase
+    with pytest.raises(gate.InputGateError, match="raw/b/XXX.shp: absent"):
+        _verifier(tree).verify("XXX", pending_acquisition=["data_acquisition"])
+
+
+@pytest.mark.unit
+def test_a_pending_acquisition_never_accepts_a_present_file_that_differs(tree):
+    _acquired(tree).write_bytes(b"c" * 100)
+    with pytest.raises(gate.InputGateError, match="found"):
+        _verifier(tree).verify("XXX", pending_acquisition=["data_acquisition"])
+
+
+@pytest.mark.unit
+def test_a_fetched_file_is_read_again_after_its_phase_ran(tree):
+    path = _acquired(tree)
+    verifier = _verifier(tree)
+    verifier.verify("XXX")
+    stat = path.stat()
+    path.write_bytes(b"c" * 100)
+    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    verifier.forget("XXX", "data_acquisition")
+    with pytest.raises(gate.InputGateError):
+        verifier.verify("XXX", ["data_acquisition"])
+
+
+@pytest.mark.unit
+def test_the_acquisition_marks_are_on_the_files_the_phase_fetches():
+    fetched = ("raw/gadm/", "raw/gwa/", "raw/wdpa/", "raw/hydrosheds/")
+    for iso in ("BRA", "IND", "PRT"):
+        for e in gate.entries_of(iso):
+            expected = e["path"].startswith(fetched) and "data_acquisition" in e["phases"]
+            assert (e.get("acquired_by") == "data_acquisition") is expected, e["path"]
 
 
 @pytest.mark.unit
@@ -195,16 +244,51 @@ def _specs():
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize(
-    ("targets", "official", "mode"),
-    [(["grid_alignment"], False, "cached"), (["grid_alignment"], True, "full"), (["fleet_risk"], False, "full")],
-)
-def test_the_preflight_is_full_when_official_and_on_the_phases_that_decide(monkeypatch, targets, official, mode):
+@pytest.mark.parametrize(("executing", "pending"), [(frozenset(), frozenset()), (frozenset({"data_acquisition"}), frozenset({"data_acquisition"}))])
+def test_the_preflight_defers_only_what_an_executing_acquisition_phase_fetches(monkeypatch, executing, pending):
     seen = []
-    monkeypatch.setattr(main, "_verify_raw_inputs", lambda iso, phases: seen.append((main.INPUT_GATE_MODE, phases)) or gate.GateReport(mode=mode))
-    monkeypatch.setattr(main, "INPUT_GATE_MODE", "cached")
-    main._preflight_inputs("PRT", _specs(), targets, official)
-    assert seen[0][0] == mode and "grid_alignment" in seen[0][1]
+    monkeypatch.setattr(main, "_verify_raw_inputs", lambda iso, phases, waiting: seen.append((phases, waiting)) or gate.GateReport(mode="full"))
+    main._preflight_inputs("PRT", _specs(), ["fleet_risk"], False, executing | {"grid_alignment"})
+    assert seen == [(["fleet_risk", "grid_alignment"], pending)]
+
+
+@pytest.mark.unit
+def test_every_gated_phase_is_checked_before_it_executes_and_the_acquisition_also_after(monkeypatch):
+    seen = []
+    monkeypatch.setattr(main, "_verify_raw_inputs", lambda iso, phases, waiting=frozenset(): seen.append((phases, waiting)) or "ok")
+    monkeypatch.setattr(main, "shared_verifier", lambda _root: type("V", (), {"forget": lambda *a: seen.append("forget")})())
+    monkeypatch.setattr(main, "data_root", lambda: REPO_ROOT)
+    nothing = lambda context: None
+    acquisition = PhaseSpec(name="data_acquisition", output_model=None, run=nothing, requires=frozenset(), produces=frozenset({"r"}), summarize=str)
+    specs = {s.name: s for s in main._with_input_gates("PRT", [acquisition, *_specs()])}
+    assert specs["grid_alignment"].execute_gate is not None and specs["grid_alignment"].output_gate is None
+    specs["data_acquisition"].execute_gate()
+    specs["data_acquisition"].output_gate()
+    specs["grid_alignment"].execute_gate()
+    assert seen == [
+        (["data_acquisition"], frozenset({"data_acquisition"})),
+        "forget",
+        (["data_acquisition"], frozenset()),
+        (["grid_alignment"], frozenset()),
+    ]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("failing", ["execute_gate", "output_gate"])
+def test_a_refused_gate_fails_the_phase_and_no_consumer_runs(tmp_path, failing):
+    def refuse():
+        raise gate.InputGateError("XXX", ["raw/a: differs"])
+
+    ran = []
+    first = PhaseSpec(name="data_acquisition", output_model=None, requires=frozenset(), produces=frozenset({"a"}), summarize=str,
+                      run=lambda context: ran.append("data_acquisition"), **{failing: refuse})
+    second = PhaseSpec(name="grid_alignment", output_model=None, requires=frozenset({"a"}), produces=frozenset({"b"}), summarize=str,
+                       run=lambda context: ran.append("grid_alignment"))
+    orchestrator = Orchestrator(outputs_dir=tmp_path, country_code="XXX", country_params=None, target_phases=["grid_alignment"], rerun_phases=[],
+                                run_id="r", methodology_version="0", dirty=False)
+    results = orchestrator.run([first, second])
+    assert results["data_acquisition"].status == "failed" and results["grid_alignment"].status == "skipped_upstream_failed"
+    assert "grid_alignment" not in ran and (ran == []) is (failing == "execute_gate")
 
 
 @pytest.mark.unit

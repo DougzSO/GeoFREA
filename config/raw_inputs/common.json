@@ -2210,7 +2210,8 @@
     "BRA",
     "IND",
     "PRT"
-   ]
+   ],
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/hydrosheds/_global/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.prj",
@@ -2234,7 +2235,8 @@
     "BRA",
     "IND",
     "PRT"
-   ]
+   ],
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/hydrosheds/_global/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.sbn",
@@ -2258,7 +2260,8 @@
     "BRA",
     "IND",
     "PRT"
-   ]
+   ],
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/hydrosheds/_global/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.sbx",
@@ -2282,7 +2285,8 @@
     "BRA",
     "IND",
     "PRT"
-   ]
+   ],
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/hydrosheds/_global/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.shp",
@@ -2306,7 +2310,8 @@
     "BRA",
     "IND",
     "PRT"
-   ]
+   ],
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/hydrosheds/_global/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.shx",
@@ -2330,7 +2335,8 @@
     "BRA",
     "IND",
     "PRT"
-   ]
+   ],
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/solar_potential/_global/World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF/PVOUT.tif",

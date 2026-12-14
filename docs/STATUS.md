@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-14. Methodology version: 11.4.0. Current milestone: V2-2.
+Last updated: 2026-12-14. Methodology version: 11.5.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -153,7 +153,7 @@ Gates before the definitive digest and `prereg-v2`:
 | Raw inputs that are not climate files (OQ-140) | resolved with limitation | L-302 to L-307; owner review of the implementation |
 | Rules of H3 to H5 (M-F7-16, A-14) | resolved | descriptive, no verdict (DEC-151) |
 | F7 implementation | not started | Session 7A |
-| Input gate during acquisition (L-307) | approved, not implemented | Session 7A, before the definitive digest |
+| Input gate during acquisition (L-307) | implemented (M-F4-09, METHODOLOGY 11.5.0) | DEC-151 session; synthetic tests only |
 | Fleet coverage by candidate cells (OQ-132) | depends on the official run | Session 8B |
 | National totals under the cost scenarios (OQ-131) | awaiting owner | F6 and F8 totals; F7 uses nominal parameters (M-F7-01) |
 | OQ-097, OQ-099 to OQ-103, OQ-106 | awaiting owner | code and baseline choices; no rule of H1 to H5 depends on them |

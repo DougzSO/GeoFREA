@@ -682,6 +682,9 @@ class PhaseSpec:
         input_gate: Verifies the content of the raw files the phase consumed; it raises when one is absent or altered. Called when the phase
             is about to be resumed or revalidated: a resume holds only after it passes. An executed phase verifies in its own build, so each
             file is read once per run. None: the phase reads no raw file with a recorded hash.
+        execute_gate: The check before the phase executes. It is not `input_gate`: a phase that verifies what it reads while it runs (the F4
+            build) is not read twice, and the phase that fetches raw files accepts the absence of the files it is about to write.
+        output_gate: The check after the phase ran and before its consumers start: the raw files it fetched must be the pinned ones.
     """
 
     name: str
@@ -696,6 +699,8 @@ class PhaseSpec:
     code_fingerprint: str | None = None
     preregistered: bool = False
     input_gate: Callable[[], object] | None = None
+    execute_gate: Callable[[], object] | None = None
+    output_gate: Callable[[], object] | None = None
 
 
 def _validate_and_order(phase_specs: Sequence[PhaseSpec]) -> list[PhaseSpec]:
@@ -1493,7 +1498,11 @@ class Orchestrator:
                 if self.preregistration_guard is not None and spec.preregistered:
                     self.record_preregistration(self.preregistration_guard(spec.name))
                 with peak:
+                    if spec.execute_gate is not None:
+                        spec.execute_gate()
                     output = spec.run(context)
+                    if spec.output_gate is not None:
+                        spec.output_gate()
 
                 registered_keys = set(context._artifact_sink.keys())
                 missing = spec.produces - registered_keys

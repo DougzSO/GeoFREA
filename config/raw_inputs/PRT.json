@@ -940,7 +940,8 @@
    "purpose": "country polygon (mainland)",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_0_mainland.dbf",
@@ -959,7 +960,8 @@
    "purpose": "country polygon (mainland)",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_0_mainland.prj",
@@ -978,7 +980,8 @@
    "purpose": "country polygon (mainland)",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_0_mainland.rule",
@@ -993,7 +996,8 @@
    "purpose": "read or checked beside the listed input",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_0_mainland.shp",
@@ -1012,7 +1016,8 @@
    "purpose": "country polygon (mainland)",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_0_mainland.shx",
@@ -1031,7 +1036,8 @@
    "purpose": "country polygon (mainland)",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_1_mainland.cpg",
@@ -1048,7 +1054,8 @@
    "purpose": "admin-1 units (mainland)",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_1_mainland.dbf",
@@ -1065,7 +1072,8 @@
    "purpose": "admin-1 units (mainland)",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_1_mainland.prj",
@@ -1082,7 +1090,8 @@
    "purpose": "admin-1 units (mainland)",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_1_mainland.rule",
@@ -1097,7 +1106,8 @@
    "purpose": "read or checked beside the listed input",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_1_mainland.shp",
@@ -1114,7 +1124,8 @@
    "purpose": "admin-1 units (mainland)",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_1_mainland.shx",
@@ -1131,7 +1142,8 @@
    "purpose": "admin-1 units (mainland)",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_0.cpg",
@@ -1149,7 +1161,8 @@
    "purpose": "regions of the fleet units",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_0.dbf",
@@ -1167,7 +1180,8 @@
    "purpose": "regions of the fleet units",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_0.prj",
@@ -1185,7 +1199,8 @@
    "purpose": "regions of the fleet units",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_0.shp",
@@ -1203,7 +1218,8 @@
    "purpose": "regions of the fleet units",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_0.shx",
@@ -1221,7 +1237,8 @@
    "purpose": "regions of the fleet units",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_1.cpg",
@@ -1239,7 +1256,8 @@
    "purpose": "regions of the fleet units",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_1.dbf",
@@ -1257,7 +1275,8 @@
    "purpose": "regions of the fleet units",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_1.prj",
@@ -1275,7 +1294,8 @@
    "purpose": "regions of the fleet units",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_1.shp",
@@ -1293,7 +1313,8 @@
    "purpose": "regions of the fleet units",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gadm/PRT/gadm41_PRT_shp/gadm41_PRT_1.shx",
@@ -1311,7 +1332,8 @@
    "purpose": "regions of the fleet units",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gem/PRT/gem_solar_wind_PRT.parquet",
@@ -1343,7 +1365,8 @@
    "purpose": "air density",
    "coverage": "extent covers the polygon; valid data not implied",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gwa/PRT/PRT_air_density_150m.tif",
@@ -1360,7 +1383,8 @@
    "purpose": "air density",
    "coverage": "extent covers the polygon; valid data not implied",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gwa/PRT/PRT_air_density_200m.tif",
@@ -1377,7 +1401,8 @@
    "purpose": "air density",
    "coverage": "extent covers the polygon; valid data not implied",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gwa/PRT/PRT_weibull_a_100m.tif",
@@ -1394,7 +1419,8 @@
    "purpose": "wind Weibull parameters",
    "coverage": "extent covers the polygon; valid data not implied",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gwa/PRT/PRT_weibull_a_150m.tif",
@@ -1411,7 +1437,8 @@
    "purpose": "wind Weibull parameters",
    "coverage": "extent covers the polygon; valid data not implied",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gwa/PRT/PRT_weibull_a_200m.tif",
@@ -1428,7 +1455,8 @@
    "purpose": "wind Weibull parameters",
    "coverage": "extent covers the polygon; valid data not implied",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gwa/PRT/PRT_weibull_k_100m.tif",
@@ -1445,7 +1473,8 @@
    "purpose": "wind Weibull parameters",
    "coverage": "extent covers the polygon; valid data not implied",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gwa/PRT/PRT_weibull_k_150m.tif",
@@ -1462,7 +1491,8 @@
    "purpose": "wind Weibull parameters",
    "coverage": "extent covers the polygon; valid data not implied",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gwa/PRT/PRT_weibull_k_200m.tif",
@@ -1479,7 +1509,8 @@
    "purpose": "wind Weibull parameters",
    "coverage": "extent covers the polygon; valid data not implied",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gwa/PRT/PRT_wind_speed_100m.tif",
@@ -1496,7 +1527,8 @@
    "purpose": "wind resource",
    "coverage": "extent covers the polygon; valid data not implied",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gwa/PRT/PRT_wind_speed_150m.tif",
@@ -1513,7 +1545,8 @@
    "purpose": "wind resource",
    "coverage": "extent covers the polygon; valid data not implied",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/gwa/PRT/PRT_wind_speed_200m.tif",
@@ -1530,7 +1563,8 @@
    "purpose": "wind resource",
    "coverage": "extent covers the polygon; valid data not implied",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/hydrosheds/PRT/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu.dbf",
@@ -1550,7 +1584,8 @@
    "purpose": "river corridor exclusion",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/hydrosheds/PRT/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu.prj",
@@ -1570,7 +1605,8 @@
    "purpose": "river corridor exclusion",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/hydrosheds/PRT/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu.sbn",
@@ -1620,7 +1656,8 @@
    "purpose": "river corridor exclusion",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/hydrosheds/PRT/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu.shx",
@@ -1640,7 +1677,8 @@
    "purpose": "river corridor exclusion",
    "coverage": "not_verified",
    "baseline": "prospective",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   },
   {
    "path": "raw/hydrosheds/_global/HydroBASINS_v1_standard/hybas_eu_lev01-12_v1c.zip",
@@ -1878,7 +1916,8 @@
    "purpose": "protected areas",
    "coverage": "not_verified",
    "baseline": "historical",
-   "validation_status": "hashed_2026-12-14"
+   "validation_status": "hashed_2026-12-14",
+   "acquired_by": "data_acquisition"
   }
  ]
 }

@@ -134,6 +134,9 @@ def test_the_preregistration_guard_stays_wired_to_the_orchestrator_with_the_opti
         def record_seed(self, *_a):
             pass
 
+        def plan(self, _specs):
+            return []
+
         def run(self, _specs):
             class _Ok:
                 status = "success"

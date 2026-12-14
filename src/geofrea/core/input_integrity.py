@@ -10,11 +10,14 @@ list that a discovery pattern, the layer registry or the configuration points to
 
 Modes:
     plan    reads nothing; the caller reports the resume as pending.
-    cached  development and tests: a file whose path, size and `mtime_ns` are in the cache is not read again. Metadata, not a proof of content.
-    full    official runs and the pre-registration digest: every file is read (8 MB blocks); the cache is written and never trusted.
+    full    every run and the pre-registration digest: every file is read (8 MB blocks).
 
-A file is hashed at most once per process and mode, whatever the number of phases that consume it. A file replaced between this check and its
+No hash is kept between processes. A file is hashed once per process, whatever the number of phases that consume it, and again when its size or
+modification time changed in between or when the phase that fetches it has just run (`forget`). A file replaced between this check and its
 reading by a phase is not detected (L-300).
+
+An entry with `acquired_by` is fetched by that phase. It may be absent only while that phase is still to execute in the same run
+(`pending_acquisition`); a present file is always compared, and the phase and every consumer verify it after it ran.
 
 This module is wiring, like the orchestrator: no phase imports it, so it moves no code fingerprint, and `config/raw_inputs/` is not among the
 configuration files of a phase fingerprint.
@@ -24,23 +27,17 @@ from __future__ import annotations
 
 import hashlib
 import json
-import logging
 import time
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from geofrea.core.atomic_io import write_text_atomic
-
-logger = logging.getLogger(__name__)
-
 REPO_ROOT = Path(__file__).resolve().parents[3]
 MANIFEST_DIR = REPO_ROOT / "config" / "raw_inputs"
 MANIFEST_NAMES: tuple[str, ...] = ("common", "{iso}", "documents")
-CACHE_NAME = "input_gate_cache.json"
 BLOCK = 8 * 1024 * 1024
-MODES: tuple[str, ...] = ("plan", "cached", "full")
+MODES: tuple[str, ...] = ("plan", "full")
 GATED_CLASSES: tuple[str, ...] = ("computational", "validation")
 
 
@@ -55,19 +52,19 @@ class InputGateError(RuntimeError):
 
 @dataclass
 class GateReport:
-    """What one call checked: files, their bytes, how many were read, how many were taken from the metadata cache."""
+    """What one call checked: files, their bytes, how many were read and how many are still to be acquired."""
 
     mode: str
     files: int = 0
     bytes: int = 0
     read: int = 0
-    cached: int = 0
+    deferred: int = 0
     presence_only: int = 0
     seconds: float = 0.0
 
     def __str__(self) -> str:
-        how = f"{self.read} read" + (f", {self.cached} by metadata only (not a proof of content)" if self.cached else "")
-        return f"{self.files} files, {self.bytes / 1e9:.2f} GB, {how}, {self.presence_only} presence only"
+        later = f", {self.deferred} to be acquired and not verified yet" if self.deferred else ""
+        return f"{self.files} files, {self.bytes / 1e9:.2f} GB, {self.read} read, {self.presence_only} presence only{later}"
 
 
 def has_manifest(iso: str, manifest_dir: Path | None = None) -> bool:
@@ -124,45 +121,34 @@ class InputVerifier:
     mode: str
     repo_root: Path = REPO_ROOT
     manifest_dir: Path | None = None
-    cache_path: Path | None = None
-    _memo: dict[Path, str] = field(default_factory=dict)
-    _cache: dict[str, str] | None = None
+    _memo: dict[Path, tuple[int, int, str]] = field(default_factory=dict)  # path -> size, mtime_ns, sha256 (this process only)
 
     def __post_init__(self) -> None:
         if self.mode not in MODES:
             raise ValueError(f"unknown input gate mode {self.mode!r}: one of {MODES}")
-        if self.cache_path is None:
-            self.cache_path = self.data_root / "interim" / CACHE_NAME
-
-    def _cache_entries(self) -> dict[str, str]:
-        if self._cache is None:
-            try:
-                self._cache = json.loads(self.cache_path.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                self._cache = {}
-        return self._cache
 
     def _sha256(self, path: Path, root: str, report: GateReport) -> str:
-        if path in self._memo:
-            return self._memo[path]
         stat = path.stat()
-        key = f"{path}|{stat.st_size}|{stat.st_mtime_ns}"
-        sha = self._cache_entries().get(key) if self.mode == "cached" else None
-        if sha is None:
-            if root == "repo":  # a versioned text file: a checkout may change its line endings, not its content
-                sha = hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-            else:
-                digest = hashlib.sha256()
-                with path.open("rb") as handle:
-                    while block := handle.read(BLOCK):
-                        digest.update(block)
-                sha = digest.hexdigest()
-            report.read += 1
-            self._cache_entries()[key] = sha
+        known = self._memo.get(path)
+        if known is not None and known[:2] == (stat.st_size, stat.st_mtime_ns):
+            return known[2]
+        if root == "repo":  # a versioned text file: a checkout may change its line endings, not its content
+            sha = hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         else:
-            report.cached += 1
-        self._memo[path] = sha
+            digest = hashlib.sha256()
+            with path.open("rb") as handle:
+                while block := handle.read(BLOCK):
+                    digest.update(block)
+            sha = digest.hexdigest()
+        report.read += 1
+        self._memo[path] = (stat.st_size, stat.st_mtime_ns, sha)
         return sha
+
+    def forget(self, iso: str, acquired_by: str) -> None:
+        """Drop the hashes of the files `acquired_by` fetches for `iso`: the next check reads them again."""
+        for entry in entries_of(iso, self.manifest_dir):
+            if entry.get("acquired_by") == acquired_by:
+                self._memo.pop(self._path(entry), None)
 
     def _path(self, entry: Mapping[str, Any]) -> Path:
         return (self.repo_root if entry["root"] == "repo" else self.data_root) / entry["path"]
@@ -197,6 +183,7 @@ class InputVerifier:
         *,
         registry: Path | None = None,
         configured: Iterable[tuple[str, Path]] = (),
+        pending_acquisition: Iterable[str] = (),
     ) -> GateReport:
         """Check the pinned inputs of `iso` that `phases` consume (None: every computational and validation entry).
 
@@ -207,6 +194,7 @@ class InputVerifier:
         if self.mode == "plan":
             return report
         start = time.perf_counter()
+        pending = frozenset(pending_acquisition)
         wanted = None if phases is None else frozenset(phases)
         entries = entries_of(iso, self.manifest_dir)
         failures = self._unlisted(iso, wanted, {e["path"] for e in entries if e["root"] == "data"}, registry, configured)
@@ -217,6 +205,9 @@ class InputVerifier:
             who = ", ".join(consumers) or "no phase (validation)"
             path = self._path(entry)
             if not path.is_file():
+                if entry.get("acquired_by") in pending:
+                    report.deferred += 1
+                    continue
                 failures.append(f"{entry['path']}: absent (expected {entry['sha256']}; consumer: {who})")
                 continue
             if entry.get("check") == "presence":
@@ -228,8 +219,6 @@ class InputVerifier:
             if sha != entry["sha256"]:
                 failures.append(f"{entry['path']}: expected {entry['sha256']}, found {sha} (consumer: {who})")
         report.seconds = time.perf_counter() - start
-        if report.read:
-            write_text_atomic(self.cache_path, json.dumps(self._cache_entries(), sort_keys=True))
         if failures:
             raise InputGateError(iso, failures)
         return report
@@ -238,7 +227,7 @@ class InputVerifier:
 _VERIFIERS: dict[tuple[str, str], InputVerifier] = {}
 
 
-def shared_verifier(data_root: Path, mode: str) -> InputVerifier:
+def shared_verifier(data_root: Path, mode: str = "full") -> InputVerifier:
     """The verifier of the process for `data_root` and `mode`."""
     key = (str(data_root), mode)
     if key not in _VERIFIERS:

@@ -1602,10 +1602,10 @@ def _resolved_config_json(
     )
 
 
-# How the raw inputs are verified (`core.input_integrity`): `cached` (development) unless the invocation is official, then `full`
-INPUT_GATE_MODE = "cached"
-# the result of each climate gate already run in this process: (country, phase, mode) -> what it returned
-_CLIMATE_GATE_RESULTS: dict[tuple[str, str, str], object] = {}
+# the phases that fetch pinned raw inputs: a file they fetch may be absent while they are still to execute (`acquired_by` in config/raw_inputs/)
+ACQUISITION_PHASES: frozenset[str] = frozenset({"data_acquisition"})
+# the result of each climate gate already run in this process: (country, phase) -> what it returned
+_CLIMATE_GATE_RESULTS: dict[tuple[str, str], object] = {}
 
 
 def _is_synthetic_country(country_code: str) -> bool:
@@ -1623,13 +1623,14 @@ def _configured_inputs(country_code: str) -> list[tuple[str, Path]]:
     return out
 
 
-def _verify_raw_inputs(country_code: str, phases: list[str]):
-    """The gate of the pinned non-climate inputs that `phases` consume (M-F4-09)."""
-    return shared_verifier(data_root(), INPUT_GATE_MODE).verify(
+def _verify_raw_inputs(country_code: str, phases: list[str], pending: frozenset[str] = frozenset()):
+    """The gate of the pinned non-climate inputs that `phases` consume (M-F4-09); every file is read once per process."""
+    return shared_verifier(data_root()).verify(
         country_code,
         phases,
         registry=summary_path(country_code, "data_acquisition"),
         configured=_configured_inputs(country_code),
+        pending_acquisition=pending,
     )
 
 
@@ -1641,7 +1642,7 @@ def _input_gate(country_code: str, phase: str, climate_gate, pinned: bool):
         if pinned:
             checked.append(str(_verify_raw_inputs(country_code, [phase])))
         if climate_gate is not None:
-            key = (country_code, phase, INPUT_GATE_MODE)
+            key = (country_code, phase)
             if key not in _CLIMATE_GATE_RESULTS:
                 _CLIMATE_GATE_RESULTS[key] = climate_gate()
             checked.append(f"{_CLIMATE_GATE_RESULTS[key]} climate files")
@@ -1650,13 +1651,39 @@ def _input_gate(country_code: str, phase: str, climate_gate, pinned: bool):
     return gate
 
 
+def _execute_gate(country_code: str, phase: str, pinned: bool):
+    """The check before `phase` executes. The climate files are not read here: the F4 build verifies the ones it consumes (M-F4-08)."""
+
+    def gate() -> str:
+        if not pinned:
+            return ""
+        return str(_verify_raw_inputs(country_code, [phase], ACQUISITION_PHASES & {phase}))
+
+    return gate
+
+
+def _output_gate(country_code: str, phase: str):
+    """After an acquisition phase ran: read again what it fetches and require the pinned content before any consumer starts."""
+
+    def gate() -> str:
+        shared_verifier(data_root()).forget(country_code, phase)
+        return str(_verify_raw_inputs(country_code, [phase]))
+
+    return gate
+
+
 def _with_input_gates(country_code: str, specs: list[PhaseSpec]) -> list[PhaseSpec]:
-    """`specs` with the input gate on every phase that consumes a pinned input; a synthetic country is left as it is."""
+    """`specs` with the input gates on every phase that consumes a pinned input; a synthetic country is left as it is."""
     if not country_code or _is_synthetic_country(country_code):
         return specs
     pinned = gated_phases(country_code)
     return [
-        replace(spec, input_gate=_input_gate(country_code, spec.name, spec.input_gate, spec.name in pinned))
+        replace(
+            spec,
+            input_gate=_input_gate(country_code, spec.name, spec.input_gate, spec.name in pinned),
+            execute_gate=_execute_gate(country_code, spec.name, spec.name in pinned),
+            output_gate=_output_gate(country_code, spec.name) if spec.name in pinned & ACQUISITION_PHASES else None,
+        )
         if spec.name in pinned or spec.input_gate is not None
         else spec
         for spec in specs
@@ -1675,27 +1702,24 @@ def _needed_phases(specs: list[PhaseSpec], target_phases: list[str]) -> list[str
     return sorted(needed)
 
 
-def _preflight_inputs(country_code: str, specs: list[PhaseSpec], target_phases: list[str], official: bool) -> None:
-    """Verify every input of the needed phases before any of them runs or resumes; an official run reads every file.
+def _preflight_inputs(
+    country_code: str, specs: list[PhaseSpec], target_phases: list[str], official: bool, executing: frozenset[str] = frozenset()
+) -> None:
+    """Verify every input of the needed phases before any of them runs or resumes.
+
+    A file that an acquisition phase of `executing` will fetch may be absent here; that phase and its consumers verify it after it ran. An official
+    run verifies the climate files too, before the first calculation.
 
     Raises:
         InputGateError: an input is not the pinned one. Nothing has run.
     """
-    global INPUT_GATE_MODE
     if _is_synthetic_country(country_code):
         return
     needed = _needed_phases(specs, target_phases)
     decided = set(REAL_RUN_PHASES) | {spec.name for spec in specs if spec.preregistered}
     official = official or bool(decided & set(needed))
-    INPUT_GATE_MODE = "full" if official else "cached"
-    logger.info(
-        "%s: verifying the raw inputs of %d phases, mode %s%s",
-        country_code,
-        len(needed),
-        INPUT_GATE_MODE,
-        "" if official else " (metadata cache: not a proof of content)",
-    )
-    report = _verify_raw_inputs(country_code, needed)
+    logger.info("%s: verifying the raw inputs of %d phases", country_code, len(needed))
+    report = _verify_raw_inputs(country_code, needed, ACQUISITION_PHASES & executing)
     logger.info("%s: raw inputs verified: %s in %.1f s", country_code, report, report.seconds)
     if official:  # the climate files too, before the first calculation; the resume gates reuse the result
         for spec in specs:
@@ -1950,7 +1974,8 @@ def _run_geofrea(
         wind_cf_integral,
     )
     try:
-        _preflight_inputs(country_code, specs, target_phases, official)
+        executing = frozenset(entry.phase for entry in orchestrator.plan(specs) if entry.action == "execute")
+        _preflight_inputs(country_code, specs, target_phases, official, executing)
         results = orchestrator.run(specs)
     except InputGateError as exc:
         logger.error("%s", exc)

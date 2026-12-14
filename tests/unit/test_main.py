@@ -528,6 +528,7 @@ def test_orchestrator_runs_grid_alignment_with_data_quality_audit_not_targeted(t
 def _no_input_preflight(monkeypatch):
     """These tests run a real country code on a temporary data directory: the input gate (M-F4-09) is tested in test_input_integrity."""
     monkeypatch.setattr(main, "_preflight_inputs", lambda *args: None)
+    monkeypatch.setattr(main, "_verify_raw_inputs", lambda *args: "not verified here")  # the gates around each phase
 
 
 @pytest.mark.unit
