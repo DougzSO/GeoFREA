@@ -45,3 +45,13 @@ Code commit `e654791`. No phase was run.
 | potential_maps | resume | resume | resume | resume | resume | resume |
 
 `external_validation` was `execute` before (stale upstream) and `lcoe_modeling` `execute` (configuration, DEC-120). Before, `climate_forcing` was refused (artifact keys); it now executes. `technical_potential`, `potential_maps` and `overview` are listed by the plan as `may_become_stale` when an input they consume changes content.
+
+## Closure audit (DEC-147)
+
+- Pre-registration: `manifest_pin` of `isimip3b_v2_manifest.json` is schema 1, 1,425 entries, SHA-256 `93465de221b1045d46c4831fb0f346ac37b58530ab425464f6c6b35f007b85c2`, computed from the manifest on disk (read only). No tag and no definitive digest.
+- `--plan` after the pin entered the configuration fingerprint: the actions of the table above are unchanged; the reason of `climate_forcing` and `hazard_context` is now the changed configuration.
+- 0.1 degree: the `__0p1` manifests have entries up to `lcoe_modeling`; no phase of the 0.05 degree graph reads them. `results_synthesis` (F8) opens a reader of the other scale and no builder reads an artifact through it. Their SHA-256 are those of `SHA256SUMS.0p1.before`.
+- Manifests on disk equal the "after" hashes above and the backups equal the "before" hashes.
+- Rasters: the consumers of the rasters of `potential_maps` and `lcoe_maps` (`results_synthesis`) declare them as requirements; `tests/unit/test_raster_invalidation.py`.
+- F4 v2 invariants: the integration layer is again `pipeline.py` and `__init__.py`; `maps.py` has an exact list of shared imports; every acquisition key the v2 pipeline reads is asserted to be in the configuration fingerprint.
+- Verification: full suite in one process, 3,001 passed, 3 skipped, 0 failed (one of the skipped, a test of the pin against the data directory that the test environment can never run, was then removed; the check was run directly and the pin matches the manifest on disk). Synthetic end-to-end passed; hand validation of ZZZ: wind 25 of 25, solar 23 of 23. CI runs `ruff check src tests scripts main.py`, which passes; scripts under `docs/evidence/` are outside it.

@@ -673,3 +673,17 @@ Referência: A-02, M-F4-01, M-F6-13, D-F6-036, L-279; `docs/evidence/infrastruct
 Fase: core
 Implementa: A-02
 Substitui: item of D-F6-036 that deferred the rename of the envelope tokens
+
+## [2026-12-13] DEC-147 - the definition of the official climate products is pre-registered (M-F7-13)
+
+Tipo: ARCHITECTURE
+
+Decisão: (a) the pre-registered subset (`SUBSET_VERSION` 4) takes from the acquisition configuration the simulation round, the climate and hydrological models, the scenarios, the variables, the windows, the box of the country and the acquisition manifest: file name and `manifest_pin` (schema version, number of entries, SHA-256 of the canonical content of the entries). (b) Local paths, access times, URLs, server addresses, layout, plan file and download settings are in neither the selectors nor the hash. (c) On a real country the guard of the decision phases also refuses when the manifest on disk is absent or is not the pinned one; `preregistration_digest.py` refuses to print the tag message in the same cases. (d) `manifest_pin` is in the configuration fingerprint of `climate_forcing` and `hazard_context`. (e) The 0.1 degree manifests are not rebaselined: no phase or product of F1 to F7 at 0.05 degree reads them (V-07 reads the 0.1 degree tables through its own scripts, and its rerun reexecutes what changed).
+
+Justificativa: owner instruction of the closing of Session 6C: models, scenarios, windows and the identity, version and hash of the manifest cannot change in silence after the registration.
+
+Referência: M-F7-13, A-14, S-04, S-05, V-07; D-core-059, L-299. No methodology item changes; METHODOLOGY stays 11.0.0.
+
+Fase: core
+Implementa: M-F7-13
+Substitui: none

@@ -137,7 +137,7 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Session 6B.2 (2026-12-13): `C_m` of H3 written by M3 with synthetic tests only (DEC-144, METHODOLOGY 10.0.0); the 135 future `dis` equal the official cut-outs of their 45 sources (DEC-145), OQ-133 closed. No real M1, M2 or M3 analysis; next is Session 6C.
 - Session 6C (2026-12-13): computational and presentation fingerprints separated (DEC-146, METHODOLOGY 11.0.0); three 0.05 degree manifests rebaselined; no phase run.
 - Session 8B, visual products to regenerate: `climate_maps` and `lcoe_maps` of BRA, IND and PRT (the latter after `lcoe_modeling`, with `envlow` and `envhigh` maps). `overview` and `potential_maps` only if the content of an input changes.
-- Before the `prereg-v2` digest (owner): decide whether the acquisition keys of `climate_acquisition.yaml` enter the pre-registered selectors. The 0.1 degree manifests were not rebaselined, so their `land_eligibility` shows a changed code fingerprint.
+- Session 6C closure (2026-12-13): the official climate products and the acquisition manifest are in the pre-registered selectors (DEC-147, L-299). The 0.1 degree manifests stay without rebaseline: no F1 to F7 product at 0.05 degree reads them, so their `land_eligibility` shows a changed code fingerprint.
 - Session 7A: consolidation and approval of the final rules of H1 to H5 in `prereg-v2`.
 
 ## References
