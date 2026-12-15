@@ -789,3 +789,13 @@ Decisão: (a) the official invocation adds `climate_maps`, `lcoe_maps`, `overvie
 Justificativa: owner approval of the revised Session 8A plan of 2026-12-14. The maps changed code in Session 6C; the selection of targets and countries and `config/memory_budget.json` are outside the pre-registered digest (L-309).
 
 Referência: M-F7-13; DEC-146, DEC-155, L-309, L-311.
+
+## [2026-12-15] DEC-158 - M3 H5 components as a closed matrix; amendment `prereg-v2-a1` of the registration (OQ-141 closed)
+
+Tipo: OWNER_DECISION
+
+Decisão: (a) Option A of OQ-141, with the state `no_selection`: M3 writes the two climatic components of each technology for every member, fleet scenario, rule and stage; a technology with no selected atom has null values and status `no_selection`, unusable or absent factors have status `not_evaluable`; no state is a component name; the fallback component `radiation_temperature` is removed (D-M3-008). F7 is unchanged and keeps its strict matrix (no option B). (b) The change of `src` moves `code:adaptive_expansion` and the dependent keys of the digest of the three countries: a declared deviation from the tag `prereg-v2`, which is never moved or replaced. It is registered by a new annotated tag `prereg-v2-a1` (text: `docs/prereg/prereg-v2-a1.md`), which `core/preregistration.py:resolve_tag_name` makes the registration while it exists (the highest `prereg-v2-a<N>`); the guard, the finalizer and the digest script read it. (c) The official round of 2026-12-15 stopped at the F7 of PRT; its products are not official and the round is started again with the invocation of DEC-157, re-executing the 16 phases (DEC-155). (d) The owner authorized, in the same message, the implementation, the commit, the CI, the amendment tag with the new digest and the new official round without a further stop.
+
+Justificativa: the contract of F7 requires every combination to hold the whole member matrix; the PRT M3 (46 of 120 solar cells without a solar atom) did not. Nothing calculable changes: no value, formula or selection of M3 is different, and the H1 to H4 tables are the same; only the rows of H5 that were not evaluable change name and state. The technological components of an empty selection keep the arithmetic zero (L-312).
+
+Referência: M-F7-13, M-M3-05, A-14; DEC-139, DEC-155, DEC-156, DEC-157; OQ-141 (resolved); L-312. METHODOLOGY is not edited: the amendment procedure of M-F7-13 awaits the owner's wording.

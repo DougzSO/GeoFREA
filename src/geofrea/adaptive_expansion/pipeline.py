@@ -1099,39 +1099,23 @@ def _h5_rows(iso, cfg, atoms, atom_rows, climate_factors, hydro_h5, future, flee
                     )
                 # climatic C1
                 if factors is None:
-                    rows.append(
-                        {
-                            **base,
-                            "channel": CH_CLIMATIC_C1,
-                            "component": "not_evaluable",
-                            "value": None,
-                            "unit": "none",
-                            "basis": BASIS_NOT_EVALUABLE,
-                            "status": "not_evaluable",
-                        }
-                    )
+                    rows.extend(_h5_climatic_null_rows(base, tech, "not_evaluable"))
                     continue
                 fm = factors[factors["member"].eq(m) & factors["technology"].eq(tech)].set_index(
                     "atom_id"
                 )
                 ids = common[sel_t.to_numpy()]
+                if stage == "after_selection" and not bool((w[ids] > 0).any()):
+                    # the member selects no atom of this technology: its components are stated, null, never absent or renamed
+                    rows.extend(_h5_climatic_null_rows(base, tech, H5_NO_SELECTION))
+                    continue
                 ww = (mem.loc[ids, "e_mwh"] * w[ids]).to_numpy(dtype=float)
                 fm = fm.reindex(ids)
                 if tech == TECH_SOLAR:
                     lr = _weighted_mean(np.log(fm["rsds_factor"].to_numpy(dtype=float)), ww)
                     lt = _weighted_mean(np.log(fm["temp_factor"].to_numpy(dtype=float)), ww)
                     if lr is None or lt is None:
-                        rows.append(
-                            {
-                                **base,
-                                "channel": CH_CLIMATIC_C1,
-                                "component": "radiation_temperature",
-                                "value": None,
-                                "unit": "share",
-                                "basis": BASIS_NOT_EVALUABLE,
-                                "status": "not_evaluable",
-                            }
-                        )
+                        rows.extend(_h5_climatic_null_rows(base, tech, "not_evaluable"))
                     else:
                         sh, ok = k.log_shares(
                             {"radiation": math.exp(lr), "temperature": math.exp(lt)}
@@ -1189,6 +1173,14 @@ def _h5_rows(iso, cfg, atoms, atom_rows, climate_factors, hydro_h5, future, flee
         }
     )
     return rows
+
+
+def _h5_climatic_null_rows(base: dict, tech: str, status: str) -> list[dict]:
+    """The climatic C1 components of a technology with a null value and an explicit state (`no_selection` or `not_evaluable`): the rows of the contract, never a state used as a component name."""
+    return [
+        {**base, "channel": CH_CLIMATIC_C1, "component": component, "value": None, "unit": unit, "basis": BASIS_NOT_EVALUABLE, "status": status}
+        for component, unit in H5_CLIMATIC_COMPONENTS[tech]
+    ]
 
 
 def _h5_no_selection(iso, cfg, member, fleet) -> list[dict]:

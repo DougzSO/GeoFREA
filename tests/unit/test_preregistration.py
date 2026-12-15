@@ -454,3 +454,37 @@ def _run_script(script, argv, capsys):
     capsys.readouterr()
     code = script.main(argv)
     return subprocess.CompletedProcess(argv, code, capsys.readouterr().out, "")
+
+# --- amendment of the registration (OQ-141): a new annotated tag, the registered tag is never moved ----------------------------------------------------
+
+
+@pytest.mark.unit
+def test_an_amendment_tag_becomes_the_registration_and_the_original_tag_is_left_as_it_was(tmp_path, config_copy):
+    repo = _repo(tmp_path, config_copy)
+    assert prereg.resolve_tag_name(repo) == "prereg-v2"
+    original = subprocess.run(["git", "-C", str(repo), "rev-parse", "refs/tags/prereg-v2"], capture_output=True, text=True, check=True).stdout
+    _change_prt_subset_value(config_copy)
+    assert prereg.tag_conflict(COUNTRIES, _source(config_copy), repo)  # the change is a deviation from the original tag
+    with pytest.raises(prereg.PreregistrationError, match="differs from the tag prereg-v2"):
+        prereg.verify("PRT", _source(config_copy), repo)
+    _git(repo, "tag", "-a", "prereg-v2-a1", "-F", "-", stdin=prereg.tag_message(prereg.live_digests(COUNTRIES, _source(config_copy)), "prereg-v2-a1"))
+    assert prereg.resolve_tag_name(repo) == "prereg-v2-a1"
+    assert prereg.tag_conflict(COUNTRIES, _source(config_copy), repo) == []
+    assert subprocess.run(["git", "-C", str(repo), "rev-parse", "refs/tags/prereg-v2"], capture_output=True, text=True, check=True).stdout == original
+
+
+@pytest.mark.unit
+def test_the_highest_amendment_wins_and_a_name_that_is_not_an_amendment_is_ignored(tmp_path, config_copy):
+    repo = _repo(tmp_path, config_copy)
+    message = prereg.tag_message(prereg.live_digests(COUNTRIES, _source(config_copy)))
+    for name in ("prereg-v2-a2", "prereg-v2-a10", "prereg-v2-a1", "prereg-v2-ax", "prereg-v2-a0", "prereg-v2-a01"):
+        _git(repo, "tag", "-a", name, "-F", "-", stdin=message)
+    assert prereg.resolve_tag_name(repo) == "prereg-v2-a10"
+
+
+@pytest.mark.unit
+def test_a_lightweight_amendment_tag_is_refused_because_it_carries_no_digest(tmp_path, config_copy):
+    repo = _repo(tmp_path, config_copy)
+    _git(repo, "tag", "prereg-v2-a1")
+    with pytest.raises(prereg.PreregistrationError, match="lightweight"):
+        prereg.verify("PRT", _source(config_copy), repo)

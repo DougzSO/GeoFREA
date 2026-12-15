@@ -81,6 +81,7 @@ from geofrea.core.config_fingerprint import (
 from geofrea.core.orchestrator import Preregistration
 
 TAG_NAME = "prereg-v2"
+AMENDMENT_TAG = re.compile(r"^prereg-v2-a([1-9][0-9]*)$")  # an amendment of the registration: a new annotated tag, the tag `prereg-v2` is never moved or replaced
 SUBSET_VERSION = 7
 SUPPORTED_VERSIONS: tuple[int, ...] = (6, 7)
 ALGORITHM_ID = "sha256-canonical-json"
@@ -662,6 +663,16 @@ def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=False)
 
 
+def resolve_tag_name(repo: Path) -> str:
+    """The tag that registers the subset now: the highest amendment `prereg-v2-a<N>` of the local repository, else `prereg-v2`.
+
+    An amendment is a new annotated tag with its own digest, created by the owner's decision; the tag it amends stays as it is.
+    """
+    listed = _git(repo, "tag", "-l", "prereg-v2-a*")
+    found = [(int(m.group(1)), line.strip()) for line in listed.stdout.splitlines() if (m := AMENDMENT_TAG.match(line.strip()))] if listed.returncode == 0 else []
+    return max(found)[1] if found else TAG_NAME
+
+
 def read_tag_message(repo: Path, name: str = TAG_NAME) -> str | None:
     """The message of the annotated tag `name` of the local repository `repo`, or None when the tag does not exist.
 
@@ -688,7 +699,7 @@ def changed_keys(iso: str, live: SubsetDigests, tag: ParsedTag) -> list[str]:
 
 
 def verify(
-    iso: str, source: ConfigSource, repo: Path, name: str = TAG_NAME, *, records_dir: Path | None = None, tree: Path = REPO_ROOT
+    iso: str, source: ConfigSource, repo: Path, name: str | None = None, *, records_dir: Path | None = None, tree: Path = REPO_ROOT
 ) -> Preregistration | None:
     """The check of a decision phase on the data of `iso`.
 
@@ -700,6 +711,7 @@ def verify(
     """
     if is_synthetic(iso, source):
         return None
+    name = name or resolve_tag_name(repo)
     message = read_tag_message(repo, name)
     if message is None:
         raise PreregistrationError(
@@ -723,13 +735,14 @@ def verify(
 
 
 def tag_conflict(
-    countries: Sequence[str], source: ConfigSource, repo: Path, name: str = TAG_NAME, *, ignore_environment: bool = False, tree: Path = REPO_ROOT
+    countries: Sequence[str], source: ConfigSource, repo: Path, name: str | None = None, *, ignore_environment: bool = False, tree: Path = REPO_ROOT
 ) -> list[str] | None:
     """For `countries`, the keys that differ from the tag `name`; None when the tag does not exist, an empty list when the subset is the registered one.
 
     `ignore_environment` leaves the `environment:` values of this machine out (the lock file stays in): for a check on a machine that is not the
     registered run environment, such as the CI.
     """
+    name = name or resolve_tag_name(repo)
     message = read_tag_message(repo, name)
     if message is None:
         return None

@@ -49,6 +49,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config-dir", type=Path, default=REPO / "config")
     parser.add_argument("--repo", type=Path, default=REPO, help="the git repository whose tag is read (default: this one)")
     parser.add_argument("--check", action="store_true", help="compare the live subset with the tag instead of printing the message")
+    parser.add_argument("--tag-name", default=prereg.TAG_NAME, help="the name written in the message of the tag (an amendment is `prereg-v2-a<N>`)")
     parser.add_argument("--records-dir", type=Path, help="a directory with all the records (default: each at its place under GEOFREA_DATA_DIR/raw)")
     args = parser.parse_args(argv)
 
@@ -74,23 +75,24 @@ def main(argv: list[str] | None = None) -> int:
         print(f"input verification failed, no digest: {exc}")
         return 1
     if args.check:
-        conflict = prereg.tag_conflict(countries, source, args.repo)
+        tag_name = prereg.resolve_tag_name(args.repo)
+        conflict = prereg.tag_conflict(countries, source, args.repo, tag_name)
         if conflict is None:
-            print(f"no tag {prereg.TAG_NAME} in {args.repo}: the subset is a draft")
+            print(f"no tag {tag_name} in {args.repo}: the subset is a draft")
             return 1
         if conflict:
-            print(f"the subset differs from the tag {prereg.TAG_NAME}:")
+            print(f"the subset differs from the tag {tag_name}:")
             print("\n".join(f"  {line}" for line in conflict))
             return 1
-        print(f"the subset of {', '.join(countries)} is the one registered in the tag {prereg.TAG_NAME}")
+        print(f"the subset of {', '.join(countries)} is the one registered in the tag {tag_name}")
         return 0
 
     digests = prereg.live_digests(countries, source)
     print(f"aggregate  {digests.aggregate}")
     for iso, digest in digests.countries.items():
         print(f"{iso:<10} {digest}")
-    print("\n--- message of the tag (git tag -a prereg-v2 -F <file>); nothing was created ---")
-    print(prereg.tag_message(digests), end="")
+    print(f"\n--- message of the tag (git tag -a {args.tag_name} -F <file>); nothing was created ---")
+    print(prereg.tag_message(digests, args.tag_name), end="")
     return 0
 
 

@@ -403,3 +403,105 @@ def test_a_fleet_scenario_without_any_selection_states_it_in_h5_instead_of_omitt
     after = h5[h5.stage.eq("after_selection")]
     assert len(after) == 2 * 2 * 2 * 4  # members x rules x technologies x components
     assert set(after.status) == {"no_selection"} and after.value.isna().all()
+
+
+# --- H5 climatic components: a stable matrix of components per member (OQ-141) -------------------------------------------------------------------------
+
+SOLAR_COMPONENTS = {"radiation_log_share", "temperature_log_share"}
+WIND_COMPONENTS = {"mean_ln_delta_wind", "mean_dt_k"}
+RESERVED_AS_STATE = {"not_evaluable", "no_selection", "radiation_temperature"}
+
+
+def _factors(**override) -> pd.DataFrame:
+    rows = []
+    for m in (M1, M2):
+        for t, c, *_ in BASE:
+            row = {"technology": t, "member": m, "cell_id": c, "rsds_factor": 0.95, "temp_factor": 0.98, "wind_factor": 0.9, "dt_k": 2.0}
+            row.update(override)
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def _wind_only_atoms() -> pd.DataFrame:
+    """Solar is far more expensive than wind, so rule B0 covers the gap with wind alone and selects no solar atom."""
+    atoms = _atoms()
+    atoms.loc[atoms.technology.eq("solar"), "lcoe_S00"] = 1000.0
+    return atoms
+
+
+def _h5(tmp_path, atoms, factors, **cfg) -> pd.DataFrame:
+    mem, reg = _m2()
+    pl.build_adaptive_expansion("ZZZ", atoms=atoms, m2_members=mem, m2_regions=reg, cfg=_cfg(**cfg), climate_factors=factors, root=tmp_path)
+    return pd.read_parquet(pl.data_dir("ZZZ", tmp_path) / "m3_h5_ZZZ.parquet")
+
+
+def _climatic(h5: pd.DataFrame) -> pd.DataFrame:
+    return h5[h5.channel.eq("climatic_c1") & h5.member.ne("ensemble")]
+
+
+def _components_per_key(h5: pd.DataFrame) -> dict:
+    keys = ["technology", "fleet_scenario", "member", "stage", "rule"]
+    return {k: set(g.component) for k, g in _climatic(h5).groupby(keys)}
+
+
+def test_a_technology_without_selected_atoms_keeps_both_components_with_a_null_value_and_no_selection(tmp_path):
+    h5 = _h5(tmp_path, _wind_only_atoms(), _factors())
+    c1 = _climatic(h5)
+    empty = c1[c1.technology.eq("solar") & c1.stage.eq("after_selection") & c1.status.eq("no_selection")]
+    assert len(empty), "the case under test did not occur: some solar selection must be empty"
+    assert set(empty.component) == SOLAR_COMPONENTS and empty.value.isna().all() and set(empty.basis) == {"not_evaluable"}
+    assert set(c1.component) == SOLAR_COMPONENTS | WIND_COMPONENTS
+    assert not RESERVED_AS_STATE & set(h5.component)
+    for (tech, *_), comps in _components_per_key(h5).items():
+        assert comps == (SOLAR_COMPONENTS if tech == "solar" else WIND_COMPONENTS)
+
+
+def test_every_member_has_the_same_components_whether_or_not_it_selects_the_technology(tmp_path):
+    h5 = _h5(tmp_path, _wind_only_atoms(), _factors())
+    c1 = _climatic(h5)
+    for (tech, fleet, rule, stage), g in c1.groupby(["technology", "fleet_scenario", "rule", "stage"]):
+        expected = SOLAR_COMPONENTS if tech == "solar" else WIND_COMPONENTS
+        counts = g.groupby("component").member.nunique()
+        assert set(counts.index) == expected and set(counts) == {2}, (tech, fleet, rule, stage)
+
+
+def test_the_calculable_shares_keep_the_exact_log_formula_and_value(tmp_path):
+    import math
+
+    h5 = _h5(tmp_path, _atoms(), _factors())
+    sol = _climatic(h5)
+    sol = sol[sol.technology.eq("solar") & sol.status.eq("evaluated")]
+    assert len(sol)
+    lr, lt = math.log(0.95), math.log(0.98)
+    expected = {"radiation_log_share": lr / (lr + lt), "temperature_log_share": lt / (lr + lt)}
+    for comp, value in expected.items():
+        assert sol[sol.component.eq(comp)].value.to_numpy() == pytest.approx(value)
+    wind = _climatic(h5)
+    wind = wind[wind.technology.eq("wind") & wind.status.eq("evaluated")]
+    assert wind[wind.component.eq("mean_dt_k")].value.to_numpy() == pytest.approx(2.0)
+    assert wind[wind.component.eq("mean_ln_delta_wind")].value.to_numpy() == pytest.approx(math.log(0.9))
+
+
+def test_without_the_climate_factors_every_component_is_stated_not_evaluable_never_named_as_a_state(tmp_path):
+    h5 = _h5(tmp_path, _atoms(), None)
+    c1 = _climatic(h5)
+    assert set(c1.status) == {"not_evaluable"} and c1.value.isna().all()
+    assert set(c1.component) == SOLAR_COMPONENTS | WIND_COMPONENTS
+    assert not RESERVED_AS_STATE & set(h5.component)
+
+
+def test_factors_missing_for_selected_atoms_are_not_evaluable_and_not_no_selection(tmp_path):
+    h5 = _h5(tmp_path, _atoms(), _factors(rsds_factor=float("nan")))
+    sol = _climatic(h5)
+    sol = sol[sol.technology.eq("solar") & sol.stage.eq("after_selection")]
+    chosen = sol[sol.status.eq("not_evaluable")]
+    assert len(chosen) and set(chosen.component) == SOLAR_COMPONENTS and chosen.value.isna().all()
+    assert not RESERVED_AS_STATE & set(h5.component)
+
+
+def test_no_selection_is_never_a_zero_and_the_hydro_row_is_unchanged(tmp_path):
+    h5 = _h5(tmp_path, _wind_only_atoms(), _factors())
+    c1 = _climatic(h5)
+    assert not (c1.status.eq("no_selection") & c1.value.notna()).any()
+    hy = h5[h5.technology.eq("hydro")]
+    assert len(hy) == 1 and hy.component.iloc[0] == "prevalence_robust_negative"

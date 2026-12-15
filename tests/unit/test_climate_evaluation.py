@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -362,3 +363,53 @@ def test_the_restriction_premium_leaves_out_the_members_marked_for_audit(world):
     row = next(r for r in f7._summarise(ISO, metric, rows, CFG) if all(r[k] == first[k] for k in f7.AXES))
     assert row["worst_value"] < 999.0 and row["max"] < 999.0 and row["n_excluded"] >= 1 and row["worst_excludes_unavailable"]
     assert f"{RHO_AUDIT}=1" in row["state_counts"]
+
+
+# --- H5 with members that select no solar atom (OQ-141) --------------------------------------------------------------------------------------------
+
+
+def _world_with_empty_solar_selection(root: Path) -> Path:
+    """The M3 of the world above with solar far more expensive than wind (rule B0 selects no solar atom) and the climate factors present."""
+    _f5(root)
+    _m1(root)
+    m2_members, m2_regions = _m2(root)
+    cells = [("solar", 1, "A", 100.0, 3000.0), ("solar", 2, "B", 100.0, 5000.0), ("wind", 1, "A", 100.0, 40.0), ("wind", 2, "B", 100.0, 40.0)]
+    atoms, factors = [], []
+    for i, member in enumerate(["m0", *MEMBERS.values()]):
+        for tech, cell, gid, e, lc in cells:
+            atoms.append(
+                {"technology": tech, "land_scenario": "central", "member": member, "cell_id": cell, "lat": 0.0, "lon": 0.0, "p_mw": e / 8.0,
+                 "e_mwh": e * (1.0 - 0.005 * i), "lcoe_S00": lc * (1.0 + 0.01 * i), "lcoe_S15": float("nan"), "lcoe_S16": float("nan"),
+                 "region_gid": gid, "assignment": "assigned", "support_id": f"n{cell}"}
+            )  # fmt: skip
+            if member != "m0":
+                factors.append({"technology": tech, "member": member, "cell_id": cell, "rsds_factor": 0.95, "temp_factor": 0.98, "wind_factor": 0.9, "dt_k": 2.0})
+    cfg = AdaptiveExpansionConfig(
+        rules=["B0", "I"], pooling_modes=["P0", "P1"], fleet_scenarios=["F0"], cost_scenarios=["S00"], land_scenarios=["central"], expected_members=15
+    )
+    m3.build_adaptive_expansion(ISO, atoms=pd.DataFrame(atoms), m2_members=m2_members, m2_regions=m2_regions, cfg=cfg, climate_factors=pd.DataFrame(factors), root=root)
+    return root
+
+
+@pytest.mark.unit
+def test_members_without_a_solar_selection_pass_f7_with_their_state_and_a_dropped_row_is_still_refused(tmp_path):
+    root = _world_with_empty_solar_selection(tmp_path)
+    h5_path = core_paths.output_dir(ISO, "adaptive_expansion", "data", outputs=root) / f"m3_h5_{ISO}.parquet"
+    h5 = pd.read_parquet(h5_path)
+    empty = h5[h5.technology.eq("solar") & h5.status.eq("no_selection")]
+    assert len(empty) and set(empty.component) == {"radiation_log_share", "temperature_log_share"}, "the case under test did not occur"
+    f7.build_climate_evaluation(ISO, cfg=CFG, root=root)
+    members = pd.read_parquet(next(f7.data_dir(ISO, root).glob("f7_members_*.parquet")))
+    solar = members[members.metric_id.eq("H5.CH") & members.technology.eq("solar") & members.state.eq("no_selection")]
+    assert len(solar) and solar.value.isna().all()
+    victim = empty.iloc[0]
+    kept = h5[~((h5.technology == victim.technology) & (h5.member == victim.member) & (h5.fleet_scenario == victim.fleet_scenario) & (h5.rule == victim.rule) & (h5.stage == victim.stage) & (h5.component == victim.component))]
+    assert len(kept) == len(h5) - 1
+    kept.to_parquet(h5_path, index=False)
+    record = h5_path.with_name(f"m3_provenance_{ISO}.json")  # the table is re-recorded so that the matrix check, not the hash check, is the one under test
+    provenance = json.loads(record.read_text(encoding="utf-8"))
+    provenance["output_digests"]["m3_h5"] = f7._content_digest(pd.read_parquet(h5_path))
+    record.write_text(json.dumps(provenance), encoding="utf-8")
+    shutil.rmtree(f7.data_dir(ISO, root))
+    with pytest.raises(f7.ClimateEvaluationError, match="H5.CH: 14 members"):
+        f7.build_climate_evaluation(ISO, cfg=CFG, root=root)
