@@ -56,14 +56,14 @@ def test_every_cap_in_the_file_follows_the_formula_and_carries_its_date():
         assert row["country"] == "BRA" and len(row["measured_on"]) == 10, phase
 
 
-def test_the_peaks_of_command_129_are_the_ones_the_caps_come_from():
+def test_the_measured_peaks_are_the_ones_the_caps_come_from():
     assert phase_cap("technical_potential").measured_mb == 1579
-    assert phase_cap("potential_maps").measured_mb == 1676
+    assert phase_cap("potential_maps").measured_mb == 2778
     assert phase_cap("technical_potential").cap_mb == 1984
-    assert phase_cap("potential_maps").cap_mb == 2112
+    assert phase_cap("potential_maps").cap_mb == 3520
     rows = json.loads(memory_cap.BUDGET_FILE.read_text(encoding="utf-8"))["phase_caps"]["phases"]
     assert rows["technical_potential"]["other_countries_mb"] == {"IND": 1018, "PRT": 338}
-    assert rows["potential_maps"]["other_countries_mb"]["IND"] == 1207
+    assert rows["potential_maps"]["other_countries_mb"]["IND"] == 1742
 
 
 def test_a_phase_with_no_measurement_has_the_cap_of_the_file():

@@ -779,3 +779,13 @@ Decisão: with the owner's authorization, the annotated tag `prereg-v2` was crea
 Justificativa: owner authorization of 2026-12-14.
 
 Referência: M-F7-13, A-14; DEC-155; `docs/evidence/infrastructure/prereg_subset_v7.md`.
+
+## [2026-12-14] DEC-157 - Official invocation of the round: visual targets, country order, RAM gate and memory cap of potential_maps
+
+Tipo: OWNER_DECISION
+
+Decisão: (a) the official invocation adds `climate_maps`, `lcoe_maps`, `overview` and `potential_maps` to the targets of `docs/prereg/prereg-v2.md` section 12 and runs the countries in the order PRT, IND, BRA; the 16 phases of `--rerun` (DEC-155) and F8's exclusion stay. (b) The outputs that the round overwrites are copied and verified by SHA-256 before it. (c) The round starts with the free memory and disk the machine has; no minimum free RAM is required. (d) The memory caps stay on; the cap of `potential_maps` follows its rule from the BRA peak of 2,778 MB (3,520 MB).
+
+Justificativa: owner approval of the revised Session 8A plan of 2026-12-14. The maps changed code in Session 6C; the selection of targets and countries and `config/memory_budget.json` are outside the pre-registered digest (L-309).
+
+Referência: M-F7-13; DEC-146, DEC-155, L-309, L-311.
