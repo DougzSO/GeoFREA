@@ -47,3 +47,7 @@ A new virtual environment outside the repository, on the same machine: `pip inst
 ## Candidate digest and checks (2026-12-14)
 
 Every listed input was read and matched (BRA 1830 files, 75.37 GB; IND 968, 39.36 GB; PRT 128, 7.08 GB; 72 legacy CMIP6 files per country checked for presence only; 416 climate files per country). Candidate aggregate `2af14543d6d7456b80d113946a2b53179cb7e34576d09cb390145724ef64cf9b`; 82 keys per country, the 34 keys of version 6 unchanged. Nothing was registered. In the rebuilt environment the pertinent tests gave 243 passed and 1 skipped.
+
+## Registration (2026-12-14)
+
+Annotated tag `prereg-v2` (object `04af58b9b63eccb7e36a7d380365d86fe2cd5eee`) on commit `53e72fc38e33b26b23fc5fb05ba26454d0874cd5`, pushed. Its message is the candidate above, key by key (aggregate `2af14543d6d7456b80d113946a2b53179cb7e34576d09cb390145724ef64cf9b`). `preregistration_digest.py --check` after the push: every listed input read and matching, the subset of BRA, IND and PRT equal to the tag; the guard accepts the three countries. This section supersedes the statement above that nothing was registered. No phase was run.

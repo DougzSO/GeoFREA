@@ -16,7 +16,7 @@ Vocabulary: `docs/CONVENTIONS.md` (Status vocabulary). Updated by the sync cycle
 | V2-1 | ISIMIP3b acquisition integrated (305); v1-only code removed (306) | complete |
 | V2-2 | Design commands and code of M1, M2 and M3 | in_progress |
 | V2-3 | Publication layer and map standard (commands 216 to 223, adapted) | not_started |
-| V2-4 | prereg-v2 | not_started |
+| V2-4 | prereg-v2 | complete |
 | V2-5 | Single run in the three countries and comparison with v1.1 | not_started |
 
 Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 to 306 committed, CI green, documentation synchronized.
@@ -31,15 +31,15 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 | F2a | grid_alignment | conformant | `docs/phases/F2a_grid_alignment.md` | Kept as in v1.1. |
 | F2b | siting_layers | built_pending_conformance | `docs/phases/F2b_siting_layers.md` | Kept as in v1.1. |
 | F3 | land_eligibility | built_pending_conformance | `docs/phases/F3_land_eligibility.md` | Kept as in v1.1. |
-| F4 | climate_forcing | rework_required | `docs/phases/F4_climate_forcing.md` | ISIMIP3b chain is the chain of record and runs in the orchestrator; sibling phase `hydrology_forcing` (`delta_dis`) built with synthetic tests, no real run before `prereg-v2`; regeneration in the decided run. |
+| F4 | climate_forcing | rework_required | `docs/phases/F4_climate_forcing.md` | ISIMIP3b chain is the chain of record and runs in the orchestrator; sibling phase `hydrology_forcing` (`delta_dis`) built with synthetic tests, no real run yet; regeneration in the decided run. |
 | F5 | technical_potential | conformant | `docs/phases/F5_technical_potential.md` | Kept; reads the members of the rebuilt F4. |
 | F6 | lcoe_modeling | built_pending_conformance | `docs/phases/F6_lcoe_modeling.md` | Deterministic cost scenarios (S00 to S16), envelope with monotonicity check, swings (M-F6-13, DEC-120); no draws; real run only in the decided run; OQ-131 open. |
-| F7 | climate_evaluation | built_pending_conformance | `docs/phases/F7_climate_evaluation.md` | Synthesis by member (DEC-152); provisional until the round finalizer (DEC-154); synthetic tests only; blocked until `prereg-v2`. |
+| F7 | climate_evaluation | built_pending_conformance | `docs/phases/F7_climate_evaluation.md` | Synthesis by member (DEC-152); provisional until the round finalizer (DEC-154); synthetic tests only; `prereg-v2` tagged, no real run. |
 | F7b | external_validation | conformant | `docs/phases/F7b_external_validation.md` | Kept; GEM validation, separate from the use of GEM as input of M1. |
 | F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Synthesis kept; v1 tables and figures removed; the outputs of M1 to M3 and F7 still to enter. |
-| M1 | fleet_risk | built_pending_conformance | `docs/phases/M1_fleet_risk.md` | Three components (hydro, solar, wind), H1/H2 per technology (METHODOLOGY 7.0.0); synthetic tests only (accepted as implemented, not empirically validated, DEC-130); blocked until `prereg-v2`; H1 exploratory; region = GADM level 1. |
-| M2 | supply_gap | built_pending_conformance | `docs/phases/M2_supply_gap.md` | Reference energy and variation of solar and wind, nested scenarios F0 to F3, supply-only counterfactual demand; synthetic tests only; hydro separate; blocked until `prereg-v2`. |
-| M3 | adaptive_expansion | built_pending_conformance | `docs/phases/M3_adaptive_expansion.md` | B0 and I portfolios, P0 and P1, rho, H4-B, H5, fleet overlap and `C_m` of H3 (DEC-130 to DEC-144); synthetic tests only; blocked until `prereg-v2`. |
+| M1 | fleet_risk | built_pending_conformance | `docs/phases/M1_fleet_risk.md` | Three components (hydro, solar, wind), H1/H2 per technology (METHODOLOGY 7.0.0); synthetic tests only (accepted as implemented, not empirically validated, DEC-130); `prereg-v2` tagged, no real run; H1 exploratory; region = GADM level 1. |
+| M2 | supply_gap | built_pending_conformance | `docs/phases/M2_supply_gap.md` | Reference energy and variation of solar and wind, nested scenarios F0 to F3, supply-only counterfactual demand; synthetic tests only; hydro separate; `prereg-v2` tagged, no real run. |
+| M3 | adaptive_expansion | built_pending_conformance | `docs/phases/M3_adaptive_expansion.md` | B0 and I portfolios, P0 and P1, rho, H4-B, H5, fleet overlap and `C_m` of H3 (DEC-130 to DEC-144); synthetic tests only; `prereg-v2` tagged, no real run. |
 
 Hypothesis documentation (M-F7-15, DEC-115): each hypothesis H1 to H5 has its own scientific text in `docs/thesis/hypotheses/` (`H<n>_methodology.tex` and `H<n>_results_discussion.tex`, kept separate), written from the code and the evidence; results not yet produced stay as placeholders until the run after `prereg-v2`; statistical limitations are stated. All five are written from `hypothesis_template.tex`: H1 exploratory in v2 (no confirmatory inference); H2 to H5 carry explicit placeholders where a rule or a result does not exist yet.
 
@@ -141,7 +141,7 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Session 6D (2026-12-13): F4 verifies the SHA-256 of the files it consumes (DEC-148, M-F4-08, L-300, OQ-139); CI and fingerprint tests made faster with no test removed. No phase run.
 - Pre-7A audit (2026-12-14): pre-registered subset version 5 and input gate of the three climate phases (DEC-149); OQ-139 closed, OQ-140 opened (raw inputs that are not climate files; blocks the digest). No phase run.
 - OQ-140, step 6 (2026-12-14, DEC-150): input manifests, integrity gate, `--official` and subset version 6; OQ-140 closed with limitations L-302 to L-307. No phase run, no digest. Full read of the three countries: 2,050 s, peak 219 MB, no file refused.
-- Session 7A (closing): H3 to H5 descriptive (DEC-151), L-307, F7, digest v7, hashed lock and draft of `prereg-v2`. Review of the draft (2026-12-14): resume verification tested, official command corrected (`--real-run`), L-311 added. Text and digest approved; the official round re-executes the 16 phases (DEC-155). Session 7B: owner review, annotated tag, push and check. M1, M2 and M3 are implemented and tested with synthetic data, with no empirical validation and no real run.
+- Session 7A (closed): H3 to H5 descriptive (DEC-151), L-307, F7, digest v7, hashed lock and draft of `prereg-v2`. Review of the draft (2026-12-14): resume verification tested, official command corrected (`--real-run`), L-311 added. Text and digest approved; the official round re-executes the 16 phases (DEC-155). Session 7B (closed): annotated tag `prereg-v2` on `53e72fc`, pushed, `--check` passed (DEC-156). Next: the official round. M1, M2 and M3 are implemented and tested with synthetic data, with no empirical validation and no real run.
 
 Gates before the definitive digest and `prereg-v2`:
 
@@ -154,7 +154,7 @@ Gates before the definitive digest and `prereg-v2`:
 | Rules of H3 to H5 (M-F7-16, A-14) | resolved | descriptive, no verdict (DEC-151) |
 | F7 implementation | implemented | DEC-152; synthetic tests only, owner review of the code |
 | Input gate during acquisition (L-307) | implemented (M-F4-09, METHODOLOGY 11.5.0) | DEC-151 session; synthetic tests only |
-| Digest of code, configuration and environment (M-F7-13) | implemented (subset version 7, DEC-153, DEC-154); rebuild from the lock demonstrated | approved (DEC-155); annotated tag |
+| Digest of code, configuration and environment (M-F7-13) | implemented (subset version 7, DEC-153, DEC-154); rebuild from the lock demonstrated | none: tag `prereg-v2` created (DEC-156) |
 | Fleet coverage by candidate cells (OQ-132) | depends on the official run | Session 8B |
 | National totals under the cost scenarios (OQ-131) | awaiting owner | F6 and F8 totals; F7 uses nominal parameters (M-F7-01) |
 | OQ-097, OQ-099 to OQ-103, OQ-106 | awaiting owner | code and baseline choices; no rule of H1 to H5 depends on them |
@@ -162,7 +162,7 @@ Gates before the definitive digest and `prereg-v2`:
 
 ## References
 
-Open questions: `docs/OPEN_QUESTIONS.md` (OQ-132 is measured by the official run; M1, M2 and M3 wait for `prereg-v2`). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
+Open questions: `docs/OPEN_QUESTIONS.md` (OQ-132 is measured by the official run; M1, M2 and M3 wait for the official round). Limitations: `docs/LIMITATIONS.md`. Decisions: `docs/DECISIONS.md`. Index: `docs/README.md`.
 
 ## 2026-12-05 OPERATIONAL CLOSEOUT
 

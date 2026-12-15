@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Text and candidate digest approved by the owner on 2026-12-14 (DEC-155). The annotated tag `prereg-v2` does not exist yet. |
+| Status | Text and candidate digest approved by the owner on 2026-12-14 (DEC-155). Registered in the annotated tag `prereg-v2` on commit `53e72fc38e33b26b23fc5fb05ba26454d0874cd5` (DEC-156). |
 | Methodology | `docs/METHODOLOGY.md` 12.1.0, which prevails over this text |
 | Pre-registered subset | version 7 (M-F7-13) |
 | Date | 2026-12-14 |

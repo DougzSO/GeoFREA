@@ -769,3 +769,13 @@ Decisão: (a) the owner approved the text of `docs/prereg/prereg-v2.md` and the 
 Justificativa: owner decision of 2026-12-14.
 
 Referência: M-F7-13, A-14; L-311; `docs/prereg/prereg-v2.md` section 12.
+
+## [2026-12-14] DEC-156 - Tag prereg-v2 registered
+
+Tipo: OWNER_DECISION
+
+Decisão: with the owner's authorization, the annotated tag `prereg-v2` was created on commit `53e72fc38e33b26b23fc5fb05ba26454d0874cd5` and pushed, with the digest of subset version 7 (aggregate `2af14543d6d7456b80d113946a2b53179cb7e34576d09cb390145724ef64cf9b`). From now on a change to a selector of the digest is a deviation that needs the owner's verdict (M-F7-13). No real analysis, release or deposit was made.
+
+Justificativa: owner authorization of 2026-12-14.
+
+Referência: M-F7-13, A-14; DEC-155; `docs/evidence/infrastructure/prereg_subset_v7.md`.

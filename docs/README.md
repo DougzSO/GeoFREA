@@ -17,7 +17,7 @@ Index of the documents of GeoFREA v2. The documents describe the current state o
 | `phases/` | One record per phase (`F1` to `F8`, `core`): the contract, the conformance table and the active implementation decisions `D-`. The records of F4 and F7 start empty, M1, M2 and M3 have their own records (`M1_fleet_risk`, `M2_supply_gap`, `M3_adaptive_expansion`). |
 | `data/` | Provenance of data: grid and coverage. |
 | `figures/` | Style guide, the single specification of the figures and examples. |
-| `prereg/prereg-v2.md` | Text of the pre-registration `prereg-v2` (draft until the owner approves it and the tag exists). |
+| `prereg/prereg-v2.md` | Text of the pre-registration `prereg-v2` (approved; registered in the tag `prereg-v2`). |
 | `evidence/` | Measurement and audit reports that the documents cite, by subject: `costs/`, `land_and_potential/`, `climate/`, `infrastructure/`, `v1_diagnostics/`. |
 | `thesis/` | LaTeX text of the thesis (see its README). |
 | `v1/` | `record.md`: the results and the diagnosis of v1; `inheritance.md`: one row per item of the v1 registers that carries over. |
