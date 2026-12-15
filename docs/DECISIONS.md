@@ -799,3 +799,12 @@ Decisão: (a) Option A of OQ-141, with the state `no_selection`: M3 writes the t
 Justificativa: the contract of F7 requires every combination to hold the whole member matrix; the PRT M3 (46 of 120 solar cells without a solar atom) did not. Nothing calculable changes: no value, formula or selection of M3 is different, and the H1 to H4 tables are the same; only the rows of H5 that were not evaluable change name and state. The technological components of an empty selection keep the arithmetic zero (L-312).
 
 Referência: M-F7-13, M-M3-05, A-14; DEC-139, DEC-155, DEC-156, DEC-157; OQ-141 (resolved); L-312. METHODOLOGY is not edited: the amendment procedure of M-F7-13 awaits the owner's wording.
+
+
+## [2026-12-15] DEC-159 - M3 memory: atoms in blocks per member; amendment `prereg-v2-a2` of the registration
+
+Decisão: (a) The owner decided to correct the memory of M3 by processing in blocks per member (message of 2026-12-15), after the IND M3 peaked at 4,404 MB with the BRA tables about four times larger. (b) `adaptive_expansion/pipeline.py` builds the atom id and each (land scenario, member) block on demand and digests by chunks (D-M3-009); no value, formula, selection or row changes. (c) The code is digested by `code:adaptive_expansion` and `code:generator`, so the registration is amended: annotated tag `prereg-v2-a2` on commit `b382b097d71d91fda329cfbcb1ea50902bd8304c` (text: `docs/prereg/prereg-v2-a2.md`), which supersedes `prereg-v2-a1` in `resolve_tag_name`. (d) The round of 2026-12-15 had produced no official product and is started again (DEC-155, DEC-157).
+
+Justificativa: the BRA M3 would need more RAM than the machine holds; the change is a re-implementation with identical tables and digests (tested against the former formula and on a synthetic country).
+
+Referência: M-F7-13, M-M3-05; DEC-155, DEC-157, DEC-158; D-M3-009.
