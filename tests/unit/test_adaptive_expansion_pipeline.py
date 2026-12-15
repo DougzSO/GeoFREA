@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -505,3 +506,47 @@ def test_no_selection_is_never_a_zero_and_the_hydro_row_is_unchanged(tmp_path):
     assert not (c1.status.eq("no_selection") & c1.value.notna()).any()
     hy = h5[h5.technology.eq("hydro")]
     assert len(hy) == 1 and hy.component.iloc[0] == "prevalence_robust_negative"
+
+
+def _legacy_digest(df):
+    import hashlib
+
+    cols = sorted(df.columns)
+    d = df[cols].sort_values(cols, kind="mergesort", na_position="last").reset_index(drop=True)
+    return hashlib.sha256(d.to_csv(index=False).encode("utf-8")).hexdigest()
+
+
+@pytest.mark.parametrize("n", [0, 1, 5, 100, 1000])
+def test_the_digest_is_the_sorted_csv_hash_whatever_the_chunk_size(n, monkeypatch):
+    """The chunked digest equals the hash of the whole sorted CSV (ties, NaN and None last, booleans, floats), across chunk boundaries."""
+    monkeypatch.setattr(pl, "_DIGEST_CHUNK_ROWS", 7)
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame(
+        {
+            "z": rng.choice(["b", "a", None, "c"], n),
+            "a": rng.choice([1.0, np.nan, 2.5, -1.0], n),
+            "m": rng.integers(0, 3, n),
+            "t": rng.choice([True, False], n),
+            "u": rng.choice([None, "q"], n),
+            "x": rng.random(n).round(1),
+        }
+    )
+    assert pl._digest(df) == _legacy_digest(df)
+    assert pl._digest(df.iloc[::-1]) == _legacy_digest(df)
+
+
+def test_member_blocks_keep_input_order_and_add_the_atom_id():
+    atoms = pd.DataFrame(
+        {
+            "technology": ["wind", "solar", "wind", "solar"],
+            "land_scenario": ["central"] * 4,
+            "member": ["m1", "m0", "m1", "m0"],
+            "cell_id": [7, 3, 5, 9],
+        }
+    )
+    block, positions = pl._member_blocks(atoms)
+    b = block("central", "m1")
+    assert list(b["cell_id"]) == [7, 5]
+    assert list(b["atom_id"]) == pl._atom_ids(b)
+    assert block("central", "missing") is None
+    assert sorted(positions) == [("central", "m0"), ("central", "m1")]

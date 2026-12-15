@@ -137,8 +137,46 @@ def _digest(df: pd.DataFrame | None) -> str | None:
     if df is None:
         return None
     cols = sorted(df.columns)
-    d = df[cols].sort_values(cols, kind="mergesort", na_position="last").reset_index(drop=True)
-    return hashlib.sha256(d.to_csv(index=False).encode("utf-8")).hexdigest()
+    # the order of `sort_values(cols, kind="mergesort", na_position="last")` from integer codes, and the CSV in chunks: one chunk of text at a time
+    codes = []
+    for c in cols:
+        code, _ = pd.factorize(df[c], sort=True)
+        code = code.astype(np.int64)
+        code[code < 0] = code.max(initial=-1) + 1
+        codes.append(code)
+    order = np.lexsort(codes[::-1]) if codes else np.arange(len(df))
+    del codes
+    h = hashlib.sha256()
+    if df.empty:
+        h.update(df[cols].to_csv(index=False).encode("utf-8"))
+    for i in range(0, len(order), _DIGEST_CHUNK_ROWS):
+        chunk = df.iloc[order[i : i + _DIGEST_CHUNK_ROWS]][cols].reset_index(drop=True)
+        h.update(chunk.to_csv(index=False, header=i == 0).encode("utf-8"))
+    return h.hexdigest()
+
+
+_DIGEST_CHUNK_ROWS = 100_000
+
+_EMPTY_ATOMS = pd.DataFrame({c: pd.Series(dtype=object) for c in (*ATOM_COLUMNS, "atom_id")})
+
+
+def _atom_ids(df: pd.DataFrame) -> list[str]:
+    return [k.atom_id(t, c) for t, c in zip(df["technology"], df["cell_id"], strict=True)]
+
+
+def _member_blocks(atoms: pd.DataFrame):
+    """Return `block(land, member)`: the rows of one (land scenario, member) with `atom_id`, in input order; one block lives at a time."""
+    pos = atoms.groupby(["land_scenario", "member"], sort=True).indices
+
+    def block(land, member):
+        idx = pos.get((land, member))
+        if idx is None:
+            return None
+        b = atoms.iloc[idx].reset_index(drop=True)
+        b["atom_id"] = _atom_ids(b)
+        return b
+
+    return block, pos
 
 
 def _none(v):
@@ -542,11 +580,9 @@ def build_adaptive_expansion(
         "m2_regions",
     )
     tol = cfg.numeric_tolerance
-    atoms = atoms.copy()
-    atoms["cell_id"] = atoms["cell_id"].astype("int64")
-    atoms["atom_id"] = [
-        k.atom_id(t, c) for t, c in zip(atoms["technology"], atoms["cell_id"], strict=True)
-    ]
+    if atoms["cell_id"].dtype != np.int64:
+        atoms = atoms.assign(cell_id=atoms["cell_id"].astype("int64"))
+    block, positions = _member_blocks(atoms)
     member_ids = sorted(atoms["member"].unique())
     future = [m for m in member_ids if m != cfg.reference_member]
     if len(future) != cfg.expected_members:
@@ -579,13 +615,11 @@ def build_adaptive_expansion(
     out = {n: [] for n in ("members", "atoms", "regions", "rho", "transfers", "h4", "h5")}
 
     for land in cfg.land_scenarios:
-        a_land = atoms[atoms["land_scenario"].eq(land)]
-        if a_land.empty:
+        if not any(key[0] == land for key in positions):
             continue
-        by_member = {m: g.reset_index(drop=True) for m, g in a_land.groupby("member", sort=True)}
-        ref = by_member.get(cfg.reference_member)
+        ref = block(land, cfg.reference_member)
         for m in future:
-            sub = by_member.get(m)
+            sub = block(land, m)
             if sub is None:
                 continue
             gcm, ssp = gp[m]
@@ -667,7 +701,7 @@ def build_adaptive_expansion(
     members_df = _frame(out["members"], MemberRow)
     out_dir = data_dir(iso, root)
     out_dir.mkdir(parents=True, exist_ok=True)
-    out["h5"].extend(_h5_rows(iso, cfg, atoms, out["atoms"], climate_factors, hydro_h5, future, fleet_scenarios))
+    out["h5"].extend(_h5_rows(iso, cfg, block, positions, out["atoms"], climate_factors, hydro_h5, future, fleet_scenarios))
 
     for r in out["atoms"]:
         r["overlap_state"] = k.overlap_state(
@@ -724,7 +758,7 @@ def build_adaptive_expansion(
                 "climate_channels_available": climate_factors is not None,
                 "row_counts": {stem: len(df) for stem, (df, _) in tables.items()},
                 "input_digests": {
-                    "atoms": _digest(atoms.drop(columns=["atom_id"])),
+                    "atoms": _digest(atoms),
                     "m2_members": _digest(m2_members),
                     "m2_regions": _digest(m2_regions),
                     "overlap_cells": _digest(overlap_cells),
@@ -1024,13 +1058,13 @@ def _weighted_mean(v: np.ndarray, w: np.ndarray) -> float | None:
     return float(np.sum(v[ok] * w[ok]) / np.sum(w[ok]))
 
 
-def _h5_rows(iso, cfg, atoms, atom_rows, climate_factors, hydro_h5, future, fleet_scenarios) -> list[dict]:
+def _h5_rows(iso, cfg, block, positions, atom_rows, climate_factors, hydro_h5, future, fleet_scenarios) -> list[dict]:
     """Technological and climatic channels, kept apart, before the selection (all eligible atoms) and after it (selected atoms, rule B0 and I, P1, S00, central)."""
     rows: list[dict] = []
-    central = atoms[atoms["land_scenario"].eq("central")]
-    if central.empty:
+    if not any(key[0] == "central" for key in positions):
         return rows
-    ref = central[central["member"].eq(cfg.reference_member)].set_index("atom_id")
+    ref = block("central", cfg.reference_member)
+    ref = (ref if ref is not None else _EMPTY_ATOMS).set_index("atom_id")
     sel = pd.DataFrame(atom_rows)
     if len(sel):
         sel = sel[
@@ -1060,9 +1094,10 @@ def _h5_rows(iso, cfg, atoms, atom_rows, climate_factors, hydro_h5, future, flee
         ]
     fleets = sorted(set(sel["fleet_scenario"])) if len(sel) else []
     for m in future:
-        mem = central[central["member"].eq(m)].set_index("atom_id")
-        if mem.empty:
+        mem = block("central", m)
+        if mem is None:
             continue
+        mem = mem.set_index("atom_id")
         common = mem.index.intersection(ref.index)
         d_e = (mem.loc[common, "e_mwh"] - ref.loc[common, "e_mwh"]).astype(float)
         stages = [("before_selection", RULE_B0, "none", pd.Series(1.0, index=common))]
@@ -1250,6 +1285,7 @@ def _supply_curves(iso: str, atoms: pd.DataFrame, cfg: AdaptiveExpansionConfig) 
             if not ok.any():
                 continue
             h = g[ok]
+            h = h.assign(atom_id=_atom_ids(h))
             for gid, gg in [(None, h)] + [(r, x) for r, x in h.groupby("region_gid", sort=True)]:
                 order = k.sort_order(gg[col].to_numpy(), gg["atom_id"].to_numpy())
                 e = gg["e_mwh"].to_numpy()[order]
