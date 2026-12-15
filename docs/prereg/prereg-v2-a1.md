@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Authorized by the owner on 2026-12-15 (DEC-158). The annotated tag, its commit and the digest are recorded at the end of this file after they exist. |
+| Status | Authorized by the owner on 2026-12-15 (DEC-158). Registered in the annotated tag `prereg-v2-a1` on commit `0a61778b874fc2b921585dec282936067f504323` (section 5). |
 | Amends | `docs/prereg/prereg-v2.md` (tag `prereg-v2`, commit `53e72fc38e33b26b23fc5fb05ba26454d0874cd5`, never moved or replaced) |
 | Methodology | `docs/METHODOLOGY.md` 12.1.0, unchanged |
 | Pre-registered subset | version 7 (M-F7-13), recomputed |
@@ -29,4 +29,13 @@ The tag `prereg-v2-a1` is a new annotated tag. While it exists, `core/preregistr
 
 ## 5. Record
 
-To be filled after the tag exists: commit of the tag, aggregate digest and digest of each country (see the message of the tag).
+Annotated tag `prereg-v2-a1` on commit `0a61778b874fc2b921585dec282936067f504323` (CI of that SHA: Regression, Synthetic fixture (ZZZ) and Unit tests and lint, all success). Digest of subset version 7, computed after the full read of the pinned inputs of the three countries:
+
+| Item | Digest |
+|---|---|
+| aggregate | `df21306bb7a25d8b2b8442172e8e395cc7c489b78bf6075af848afc1f11d1a55` |
+| BRA | `2a9f33a8d21ba2e53f0a3705b4387aa087c08950eb09fa0bb80d387be5874766` |
+| IND | `86c63fe62a59f8f3040a904b0f2ce38b5de2918cb210fb41ec98eb51ad12e51a` |
+| PRT | `982c9b06ccbcaed65c0c64fbb8bb921331165b1cf830b676db07a9e5442c5a19` |
+
+Against `prereg-v2`, 6 of the 246 keys differ and no other: `code:adaptive_expansion` and `code:generator` in each of BRA, IND and PRT. The aggregate of `prereg-v2` was `2af14543d6d7456b80d113946a2b53179cb7e34576d09cb390145724ef64cf9b`.
