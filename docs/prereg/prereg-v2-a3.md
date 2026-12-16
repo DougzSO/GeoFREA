@@ -25,4 +25,13 @@ Hydro evaluation in PRT and IND: sources CEA (list of stations and Review), APA/
 
 ## 5. Record
 
-To be filled when the tag exists.
+Tag `prereg-v2-a3` on `2736172`; code of the scope and of the finalizer in `3df663b`. The Unit job of `c54e4f0` failed only on the lints of the changelog row order and of the OQ status vocabulary (fixed in `2736172`) and on the live-digest test, which needs this tag; Regression and Synthetic fixture (ZZZ) passed. Digest of subset version 7:
+
+| Item | Digest |
+|---|---|
+| aggregate | `e800ea503cbd9790aaa3664ec502d7843d0875a540b6d14246c81b2b87234412` |
+| BRA | `db1d20205410cd0f7a2867bdcfce317f972287590be9daff1b3ac9f8f2e12e02` |
+| IND | `b37f4f2200a67bd181a414329a2255c4f7da0577e0c57630fa98de5095b4c8b7` |
+| PRT | `adfb1cad422178bfa7e7a087124347cb8b4a6fb793f892f1bcee5356efc0ff8c` |
+
+The digest moves only through `config/official_scope.yaml` and the wiring of the finalizer. The calculations of the round were produced under `prereg-v2-a2`; their conformity is reassessed under this tag. Reuse evidence: 60 of 60 phase manifests `success`, 497 artifacts with SHA-256 recomputed and 0 mismatches, fingerprints unchanged in the `--plan`.
