@@ -808,3 +808,12 @@ Decisão: (a) The owner decided to correct the memory of M3 by processing in blo
 Justificativa: the BRA M3 would need more RAM than the machine holds; the change is a re-implementation with identical tables and digests (tested against the former formula and on a synthetic country).
 
 Referência: M-F7-13, M-M3-05; DEC-155, DEC-157, DEC-158; D-M3-009.
+
+
+## [2026-12-16] DEC-160 - Hydro applicability by country; OQ-142 closed with scope limitation; finalizer matrix per country (amendment `prereg-v2-a3`, post-round)
+
+Decisão: (a) In v2 the hydro component of the fleet is evaluated in BRA and stays `not_evaluable` (reason `no_registered_association_limit`) in PRT and IND: the limit of BRA (1,202 m) is not transferred, the pilot classes `RELIABLE` and `PROBABLE` of the audit of 2026-12-16 are not associations of v2, no spatial proximity is converted into an association, no discharge of a large river stands for a small plant, hydro is never converted into MWh or added to the solar and wind energy losses. The expansion of the hydro evaluation to PRT and IND is on the roadmap of v3. (b) `config/official_scope.yaml` declares `hydro_applicability` per country and `core/official_scope.py` checks the matrix by country: solar and wind 15 members in every country; the three hydrological models (45 combinations) where the hydro fleet is `evaluable`; where it is `not_evaluable`, the explicit state in `fleet_risk_coverage` (every hydro plant in the class of the reason, none eligible), `fleet_risk_components` and the F7 hypothesis states, and no hydrological member in F7. An absence is never accepted as a state. (c) The calculations of the round of 2026-12-15 were produced under `prereg-v2-a2`; their conformity is re-evaluated under `prereg-v2-a3`, a post-round amendment of the conformity contract of the finalizer with the limitation L-276 and DEC-122 (`docs/prereg/prereg-v2-a3.md`). It changes no formula, datum, parameter, scenario, algorithm or hypothesis H1 to H5. (d) Phases are reused only if their fingerprints and artifacts are proven unchanged (DEC-155 exception of the owner, 2026-12-16).
+
+Justificativa: the finalizer required three hydrological models in every country, contrary to D-M1-013 (DEC-122) and L-276; the round was complete in every phase and was refused only for that.
+
+Referência: M-F7-13, M-M1-06, L-276, L-289; DEC-122, DEC-155, DEC-158, DEC-159; OQ-142 (closed with scope limitation); audit `_notas_geofrea/v2/oq142_hydro/`.

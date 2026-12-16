@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-15. Methodology version: 12.1.0. Current milestone: V2-2.
+Last updated: 2026-12-16. Methodology version: 12.2.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -142,7 +142,7 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Pre-7A audit (2026-12-14): pre-registered subset version 5 and input gate of the three climate phases (DEC-149); OQ-139 closed, OQ-140 opened (raw inputs that are not climate files; blocks the digest). No phase run.
 - OQ-140, step 6 (2026-12-14, DEC-150): input manifests, integrity gate, `--official` and subset version 6; OQ-140 closed with limitations L-302 to L-307. No phase run, no digest. Full read of the three countries: 2,050 s, peak 219 MB, no file refused.
 - Session 7A (closed): H3 to H5 descriptive (DEC-151), L-307, F7, digest v7, hashed lock and draft of `prereg-v2`. Review of the draft (2026-12-14): resume verification tested, official command corrected (`--real-run`), L-311 added. Text and digest approved; the official round re-executes the 16 phases (DEC-155). Session 7B (closed): annotated tag `prereg-v2` on `53e72fc`, pushed, `--check` passed (DEC-156). Next: the official round. M1, M2 and M3 are implemented and tested with synthetic data, with no empirical validation and no real run.
-- Session 8A (2026-12-14, DEC-157): official round plan approved; cap of `potential_maps` raised to 3,520 MB; backup of the outputs before the round. Round started 2026-12-15 and stopped (not complete): PRT F7 refused `H5.CH` (OQ-141), corrected in M3 (D-M3-008, DEC-158); IND M3 peaked at 4,404 MB, so M3 runs in blocks per member (D-M3-009, DEC-159). Registration amended by `prereg-v2-a1` and `prereg-v2-a2` (`docs/prereg/`); the round is run again.
+- Session 8A (2026-12-14, DEC-157): official round plan approved; cap of `potential_maps` raised to 3,520 MB; backup of the outputs before the round. Round started 2026-12-15 and stopped (not complete): PRT F7 refused `H5.CH` (OQ-141), corrected in M3 (D-M3-008, DEC-158); IND M3 peaked at 4,404 MB, so M3 runs in blocks per member (D-M3-009, DEC-159). Registration amended by `prereg-v2-a1` and `prereg-v2-a2` (`docs/prereg/`); the round ran 2026-12-15 (HEAD `1deeac6`, exit 0, PRT 11 min, IND 66 min, BRA 164 min, peaks 698, 3,781 and 4,927 MB) and is `complete: false`: OQ-142 (no hydrological members in the F7 of PRT and IND). Not accepted; F8 not run.
 
 Gates before the definitive digest and `prereg-v2`:
 
