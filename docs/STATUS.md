@@ -17,7 +17,7 @@ Vocabulary: `docs/CONVENTIONS.md` (Status vocabulary). Updated by the sync cycle
 | V2-2 | Design commands and code of M1, M2 and M3 | in_progress |
 | V2-3 | Publication layer and map standard (commands 216 to 223, adapted) | not_started |
 | V2-4 | prereg-v2 | complete |
-| V2-5 | Single run in the three countries and comparison with v1.1 | not_started |
+| V2-5 | Single run in the three countries and comparison with v1.1 | in_progress |
 
 Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 to 306 committed, CI green, documentation synchronized.
 
@@ -142,7 +142,7 @@ Session 2 is closed with its limitations documented (L-274, L-278, DEC-119). Not
 - Pre-7A audit (2026-12-14): pre-registered subset version 5 and input gate of the three climate phases (DEC-149); OQ-139 closed, OQ-140 opened (raw inputs that are not climate files; blocks the digest). No phase run.
 - OQ-140, step 6 (2026-12-14, DEC-150): input manifests, integrity gate, `--official` and subset version 6; OQ-140 closed with limitations L-302 to L-307. No phase run, no digest. Full read of the three countries: 2,050 s, peak 219 MB, no file refused.
 - Session 7A (closed): H3 to H5 descriptive (DEC-151), L-307, F7, digest v7, hashed lock and draft of `prereg-v2`. Review of the draft (2026-12-14): resume verification tested, official command corrected (`--real-run`), L-311 added. Text and digest approved; the official round re-executes the 16 phases (DEC-155). Session 7B (closed): annotated tag `prereg-v2` on `53e72fc`, pushed, `--check` passed (DEC-156). Next: the official round. M1, M2 and M3 are implemented and tested with synthetic data, with no empirical validation and no real run.
-- Session 8A (2026-12-14, DEC-157): official round plan approved; cap of `potential_maps` raised to 3,520 MB; backup of the outputs before the round. Round started 2026-12-15 and stopped (not complete): PRT F7 refused `H5.CH` (OQ-141), corrected in M3 (D-M3-008, DEC-158); IND M3 peaked at 4,404 MB, so M3 runs in blocks per member (D-M3-009, DEC-159). Registration amended by `prereg-v2-a1` and `prereg-v2-a2` (`docs/prereg/`); the round ran 2026-12-15 (HEAD `1deeac6`, exit 0, PRT 11 min, IND 66 min, BRA 164 min, peaks 698, 3,781 and 4,927 MB) and is `complete: false`: OQ-142 (no hydrological members in the F7 of PRT and IND). Not accepted; F8 not run.
+- Session 8A (2026-12-14, DEC-157): official round plan approved; cap of `potential_maps` raised to 3,520 MB; backup of the outputs before the round. Round started 2026-12-15 and stopped (not complete): PRT F7 refused `H5.CH` (OQ-141), corrected in M3 (D-M3-008, DEC-158); IND M3 peaked at 4,404 MB, so M3 runs in blocks per member (D-M3-009, DEC-159). Registration amended by `prereg-v2-a1` and `prereg-v2-a2` (`docs/prereg/`); the round ran 2026-12-15 (HEAD `1deeac6`, exit 0, PRT 11 min, IND 66 min, BRA 164 min, peaks 698, 3,781 and 4,927 MB) and was `complete: false` for OQ-142. Owner decision of 2026-12-16 (DEC-160, `prereg-v2-a3`, post-round): hydro is evaluable in BRA only and `not_evaluable` in PRT and IND (L-313). The calculations of `prereg-v2-a2` were reused (60 of 60 manifests success, 497 artifacts hashed, 0 mismatches) and the finalizer alone ran at `46866e1` (invocation `20261216T023657Z-699973b1`): `official_round.json` is `complete: true`, no problems. Owner acceptance pending; F8 not run.
 
 Gates before the definitive digest and `prereg-v2`:
 
