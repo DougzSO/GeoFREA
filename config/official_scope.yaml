@@ -30,3 +30,11 @@ matrix:
   reference_member: m0
   land_scenarios: [central, restrictive, permissive]
   fleet_scenarios: [F0, F1, F2, F3]
+# Applicability of the hydro component of the fleet by country (METHODOLOGY M-M1-06, DEC-122, L-276; amendment `prereg-v2-a3`). `evaluable`: the three
+# hydrological models and the whole member matrix are required for the hydro metrics. `not_evaluable`: the country has no registered plant-to-river
+# association limit, so no hydro plant is eligible; the finalizer then requires the explicit state in `fleet_risk_coverage`, `fleet_risk_components`
+# and the hypothesis states of F7, and no hydro row in the F7 members. The solar and wind matrix is required in every country.
+hydro_applicability:
+  BRA: {fleet_hydro: evaluable}
+  IND: {fleet_hydro: not_evaluable, reason: no_registered_association_limit}
+  PRT: {fleet_hydro: not_evaluable, reason: no_registered_association_limit}

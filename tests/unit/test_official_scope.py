@@ -100,9 +100,18 @@ def _world(tmp_path):
     for iso in SCOPE["countries"]:
         folder = core_paths.output_dir(iso, "climate_evaluation", "data", outputs=tmp_path)
         folder.mkdir(parents=True)
-        columns = {"gcm": [*matrix["gcms"], "m0"], "ssp": matrix["ssps"], "ghm": matrix["ghms"], "land_scenario": matrix["land_scenarios"], "fleet_scenario": matrix["fleet_scenarios"]}
+        evaluable = SCOPE["hydro_applicability"][iso]["fleet_hydro"] == "evaluable"
+        reason = None if evaluable else SCOPE["hydro_applicability"][iso]["reason"]
+        columns = {"gcm": [*matrix["gcms"], "m0"], "ssp": matrix["ssps"], "ghm": matrix["ghms"] if evaluable else ["not_applicable"], "land_scenario": matrix["land_scenarios"], "fleet_scenario": matrix["fleet_scenarios"]}
         size = max(len(v) for v in columns.values())
         pd.DataFrame({k: (v * size)[:size] for k, v in columns.items()}).to_parquet(folder / f"f7_members_{iso}.parquet")
+        state = "evaluable" if evaluable else "not_evaluable"
+        pd.DataFrame({"technology": ["hydro", "solar"], "item": ["component_status"] * 2, "value": [state, "evaluable"], "reason": [reason, None]}).to_parquet(folder / f"f7_hypothesis_states_{iso}.parquet")
+        risk = core_paths.output_dir(iso, "fleet_risk", "data", outputs=tmp_path)
+        risk.mkdir(parents=True)
+        pd.DataFrame({"technology": ["hydro", "solar"], "status": [state, "evaluable"], "reason": [reason, None]}).to_parquet(risk / f"fleet_risk_components_{iso}.parquet")
+        cov = [("eligible", 3 if evaluable else 0)] + ([] if evaluable else [("no_registered_association_limit", 4)])
+        pd.DataFrame({"technology": "hydro", "coverage_class": [c for c, _ in cov], "n": [n for _, n in cov], "n_total": 4}).to_parquet(risk / f"fleet_risk_coverage_{iso}.parquet")
         (folder / f"f7_provenance_{iso}.json").write_text(json.dumps({"official_eligible": False, "status": "provisional"}), encoding="utf-8")
         product = folder / f"f7_members_{iso}.parquet"
         artifact = SimpleNamespace(phase="climate_evaluation", run_id="r1", sha256=hashlib.sha256(product.read_bytes()).hexdigest(), path=SimpleNamespace(resolve=lambda p=product: p))
@@ -156,3 +165,59 @@ def test_a_round_is_not_complete_when_a_product_or_the_matrix_is_not_verified(tm
         kw = {"run_failed": True}
     problems, declared = _finalize(tmp_path, manifests, statuses, **kw)
     assert problems and declared["complete"] is False and not (tmp_path / "official").exists()
+
+
+def _damage_hydro(tmp_path, iso, kind):
+    folder = core_paths.output_dir(iso, "climate_evaluation", "data", outputs=tmp_path)
+    risk = core_paths.output_dir(iso, "fleet_risk", "data", outputs=tmp_path)
+    members = pd.read_parquet(folder / f"f7_members_{iso}.parquet")
+    if kind == "hydro_rows_in_a_country_without_hydro":
+        members["ghm"] = SCOPE["matrix"]["ghms"][0]
+        members.to_parquet(folder / f"f7_members_{iso}.parquet")
+    elif kind == "coverage_missing":
+        (risk / f"fleet_risk_coverage_{iso}.parquet").unlink()
+    elif kind == "eligible_plant_in_a_not_evaluable_country":
+        pd.DataFrame({"technology": "hydro", "coverage_class": ["eligible", "no_registered_association_limit"], "n": [1, 3], "n_total": 4}).to_parquet(risk / f"fleet_risk_coverage_{iso}.parquet")
+    elif kind == "state_missing_in_f7":
+        pd.DataFrame({"technology": ["solar"], "item": ["component_status"], "value": ["evaluable"], "reason": [None]}).to_parquet(folder / f"f7_hypothesis_states_{iso}.parquet")
+    elif kind == "wrong_reason":
+        c = pd.read_parquet(risk / f"fleet_risk_components_{iso}.parquet")
+        c.loc[c.technology == "hydro", "reason"] = "other"
+        c.to_parquet(risk / f"fleet_risk_components_{iso}.parquet")
+    elif kind == "hydro_member_missing":
+        members = members[members.ghm != SCOPE["matrix"]["ghms"][0]]
+        members.to_parquet(folder / f"f7_members_{iso}.parquet")
+
+
+@pytest.mark.unit
+def test_the_matrix_is_by_country_and_a_complete_world_has_no_problem(tmp_path):
+    _world(tmp_path)
+    assert official_scope.matrix_problems(SCOPE, tmp_path) == []
+    assert {c: r["fleet_hydro"] for c, r in SCOPE["hydro_applicability"].items()} == {"BRA": "evaluable", "IND": "not_evaluable", "PRT": "not_evaluable"}
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("iso", "kind"),
+    [
+        ("PRT", "hydro_rows_in_a_country_without_hydro"),
+        ("PRT", "coverage_missing"),
+        ("IND", "eligible_plant_in_a_not_evaluable_country"),
+        ("IND", "state_missing_in_f7"),
+        ("PRT", "wrong_reason"),
+        ("BRA", "hydro_member_missing"),
+        ("BRA", "state_missing_in_f7"),
+    ],
+)
+def test_a_hydro_state_that_is_not_proven_or_not_the_declared_one_is_refused(tmp_path, iso, kind):
+    _world(tmp_path)
+    _damage_hydro(tmp_path, iso, kind)
+    problems = official_scope.matrix_problems(SCOPE, tmp_path)
+    assert problems and all(p.startswith(f"{iso}:") for p in problems)
+
+
+@pytest.mark.unit
+def test_a_scope_without_a_hydro_declaration_for_a_country_is_refused(tmp_path):
+    _world(tmp_path)
+    scope = {**SCOPE, "hydro_applicability": {k: v for k, v in SCOPE["hydro_applicability"].items() if k != "IND"}}
+    assert any(p.startswith("IND:") and "no valid hydro applicability" in p for p in official_scope.matrix_problems(scope, tmp_path))

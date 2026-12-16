@@ -8,7 +8,8 @@ the end of an invocation, writes `complete: true`, and only when:
 - every phase of the scope succeeded, executed or resumed, in every country of the scope;
 - the live pre-registered subset of each country is the one of the tag;
 - each manifest entry of those phases records its fingerprints and each of its artifacts has the recorded SHA-256 today;
-- the F7 table of each country holds the whole member and scenario matrix.
+- the F7 table of each country holds the whole member and scenario matrix, and the hydro component is as the scope declares for the country: evaluated
+  (three hydrological models) or explicitly not_evaluable with its reason, proven by the fleet records and not inferred from an absence.
 
 The F7 tables of a run are working products (`official_eligible: false`). The official ones are the copy that the finalizer writes under
 `official/<invocation_id>/`, with its own declaration: a later run, partial or not, never writes there again. A publication of official results
@@ -128,13 +129,66 @@ def _f7_dir(iso: str, outputs: Path) -> Path:
     return core_paths.output_dir(iso, F7_PHASE, "data", outputs=outputs)
 
 
+HYDRO_EVALUATED, HYDRO_NOT_EVALUABLE = "evaluable", "not_evaluable"
+NOT_APPLICABLE = "not_applicable"
+
+
+def _read(path: Path, columns: list[str] | None = None) -> pd.DataFrame | None:
+    return pd.read_parquet(path, columns=columns) if path.is_file() else None
+
+
+def hydro_applicability_problems(scope: Mapping[str, Any], outputs: Path, iso: str) -> list[str]:
+    """The hydro component of a country must be as the scope declares it, in the three records that carry its state; nothing is inferred from an absence."""
+    rules = scope.get("hydro_applicability", {})
+    rule = rules.get(iso)
+    if rule is None or rule.get("fleet_hydro") not in (HYDRO_EVALUATED, HYDRO_NOT_EVALUABLE):
+        return [f"{iso}: the scope declares no valid hydro applicability"]
+    expected, reason = rule["fleet_hydro"], rule.get("reason")
+    if expected == HYDRO_NOT_EVALUABLE and not reason:
+        return [f"{iso}: hydro not_evaluable without a registered reason"]
+    problems: list[str] = []
+    risk = core_paths.output_dir(iso, "fleet_risk", "data", outputs=outputs)
+    states = _read(_f7_dir(iso, outputs) / f"f7_hypothesis_states_{iso}.parquet")
+    components = _read(risk / f"fleet_risk_components_{iso}.parquet")
+    coverage = _read(risk / f"fleet_risk_coverage_{iso}.parquet")
+    for name, table in (("f7_hypothesis_states", states), ("fleet_risk_components", components), ("fleet_risk_coverage", coverage)):
+        if table is None:
+            problems.append(f"{iso}: no {name} table to prove the hydro state")
+    if problems:
+        return problems
+    hydro = states[(states["technology"] == "hydro") & (states["item"] == "component_status")]
+    got = sorted(set(hydro["value"]))
+    if got != [expected]:
+        problems.append(f"{iso}: F7 records hydro component_status {got or 'nothing'}, the scope declares {expected}")
+    comp = components[components["technology"] == "hydro"]
+    if len(comp) != 1 or comp["status"].iloc[0] != expected:
+        problems.append(f"{iso}: fleet_risk_components hydro is not {expected}")
+    if expected == HYDRO_NOT_EVALUABLE:
+        if not hydro.empty and set(hydro["reason"].dropna()) != {reason}:
+            problems.append(f"{iso}: F7 hydro reason is not {reason}")
+        if len(comp) == 1 and comp["reason"].iloc[0] != reason:
+            problems.append(f"{iso}: fleet_risk_components hydro reason is not {reason}")
+        cov = coverage[coverage["technology"] == "hydro"]
+        total, eligible = cov["n_total"].max() if len(cov) else 0, cov.loc[cov["coverage_class"] == "eligible", "n"].sum()
+        if not total or eligible != 0:
+            problems.append(f"{iso}: fleet_risk_coverage does not show a hydro fleet with no eligible plant (total {total}, eligible {eligible})")
+        else:
+            held = cov.loc[cov["coverage_class"] == reason, "n"].sum()
+            if held != total:
+                problems.append(f"{iso}: {total - held} hydro plants are not in the coverage class {reason}")
+    return problems
+
+
 def matrix_problems(scope: Mapping[str, Any], outputs: Path) -> list[str]:
-    """Members and scenarios of the registered matrix that the F7 table of a country does not hold."""
+    """Members and scenarios of the registered matrix that the F7 table of a country does not hold, by the hydro applicability of the country.
+
+    Solar and wind: gcm, ssp, land scenario and fleet scenario in every country. Hydrological models: required where the hydro fleet is evaluated; where
+    it is not, F7 must hold none (`not_applicable` only) and the not_evaluable state must be proven by `hydro_applicability_problems`.
+    """
     matrix = scope["matrix"]
     wanted = {
         "gcm": [*matrix["gcms"], matrix["reference_member"]],
         "ssp": matrix["ssps"],
-        "ghm": matrix["ghms"],
         "land_scenario": matrix["land_scenarios"],
         "fleet_scenario": matrix["fleet_scenarios"],
     }
@@ -144,11 +198,20 @@ def matrix_problems(scope: Mapping[str, Any], outputs: Path) -> list[str]:
         if not path.is_file():
             problems.append(f"{iso}: no F7 member table")
             continue
-        table = pd.read_parquet(path, columns=list(wanted))
+        table = pd.read_parquet(path, columns=[*wanted, "ghm"])
         for column, values in wanted.items():
             absent = sorted(set(values) - set(table[column]))
             if absent:
                 problems.append(f"{iso}: F7 holds no {column} {', '.join(absent)}")
+        problems.extend(hydro_applicability_problems(scope, outputs, iso))
+        rule = scope.get("hydro_applicability", {}).get(iso, {}).get("fleet_hydro")
+        present = set(table["ghm"]) - {NOT_APPLICABLE}
+        if rule == HYDRO_EVALUATED:
+            absent = sorted(set(matrix["ghms"]) - present)
+            if absent:
+                problems.append(f"{iso}: F7 holds no ghm {', '.join(absent)}")
+        elif rule == HYDRO_NOT_EVALUABLE and present:
+            problems.append(f"{iso}: hydro is not_evaluable but F7 holds hydrological members {', '.join(sorted(present))}")
     return problems
 
 
