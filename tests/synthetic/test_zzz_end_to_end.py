@@ -1235,6 +1235,41 @@ def _build_thesis(out_dir, technologies=("solar", "wind")):
 
 
 @pytest.mark.synthetic
+def test_f8_gate_marks_a_synthetic_build_as_not_official_and_refuses_an_official_one_without_a_round(zzz, tmp_path, monkeypatch):
+    import shutil
+
+    from geofrea.results_synthesis.official_gate import OfficialRoundError
+
+    copied = tmp_path / "copy"
+    shutil.copytree(zzz[0] / "outputs" / "ZZZ", copied / "outputs" / "ZZZ")
+    (copied / "outputs" / "ZZZ" / "manifest__0p1.json").unlink(missing_ok=True)
+    monkeypatch.setenv("GEOFREA_DATA_DIR", str(copied))
+
+    first = tmp_path / "default"
+    assert _build_thesis(first).publication == {"official": False}
+    provenance = next(first.glob("*.provenance.json"))
+    assert json.loads(provenance.read_text(encoding="utf-8"))["publication"] == {"official": False}
+
+    import main
+    from geofrea.results_synthesis.runner import build_thesis
+
+    refused = tmp_path / "refused"
+    with pytest.raises(OfficialRoundError, match="no official round"):
+        build_thesis(
+            "ZZZ",
+            ("solar", "wind"),
+            technologies_yaml=main.TECHNOLOGIES_YAML,
+            experiments_yaml=main.EXPERIMENTS_YAML,
+            parameters_json=main.PARAMETERS_JSON,
+            methodology_md=main.METHODOLOGY_MD,
+            out_dir=refused,
+            outputs=tmp_path / "no_outputs",
+            official=True,
+        )
+    assert not refused.exists()
+
+
+@pytest.mark.synthetic
 def test_f8_writes_every_implemented_output_with_its_thesis_name_and_a_provenance_file(zzz):
     _, results = zzz
     assert results["results_synthesis"].status == "success"

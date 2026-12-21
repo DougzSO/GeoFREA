@@ -279,3 +279,79 @@ def test_f8_source_carries_no_country_or_technology_literal():
             ):
                 offenders.append((path.name, node.lineno, node.value))
     assert not offenders, offenders
+
+@pytest.mark.unit
+def test_a_table_wider_than_the_page_is_set_in_a_longtable_with_wrapped_text_columns():
+    frame = pd.DataFrame({"name": ["a" * 40], "value": [1.5], "source": ["s " * 80], "note": ["n " * 60]})
+    text = latex_table(frame, "wide", "tab:wide")
+    assert r"\begin{longtable}" in text and r"\endhead" in text and r"\begin{tabular}" not in text
+    assert text.count(r"\raggedright\arraybackslash}p{") == 3  # the three text columns wrap; the number does not
+    assert r"\textwidth" in text
+
+
+@pytest.mark.unit
+def test_a_table_that_fits_the_page_stays_a_tabular():
+    text = latex_table(pd.DataFrame({"a": ["x"], "b": [1.0]}), "narrow", "tab:narrow")
+    assert r"\begin{tabular}{lr}" in text and "longtable" not in text
+
+
+@pytest.mark.unit
+def test_a_unit_label_leaves_out_what_the_source_does_not_give():
+    from types import SimpleNamespace
+
+    from geofrea.results_synthesis.method_tables import _unit_label
+
+    assert _unit_label(SimpleNamespace(unit="BRL/km", currency="BRL", price_year=None)) == "BRL/km (BRL)"
+    assert _unit_label(SimpleNamespace(unit="BRL", currency="BRL", price_year=2017)) == "BRL (BRL, 2017)"
+    assert _unit_label(SimpleNamespace(unit="1", currency=None, price_year=None)) == "1"
+
+
+def test_a_table_too_wide_for_the_page_is_split_by_columns_and_each_part_repeats_the_first_column():
+    from geofrea.results_synthesis.output import latex_table
+
+    frame = pd.DataFrame({f"column_number_{i:02d}_name": [f"value{i}", "x"] for i in range(30)})
+    tex = latex_table(frame, "cap", "tab:t")
+    assert tex.count("\\begin{longtable}") + tex.count("\\begin{tabular}") >= 2
+    assert "(part 1 of" in tex and "tab:t-p2" in tex
+    assert tex.count("column\\_\\allowbreak{}number\\_\\allowbreak{}00") >= tex.count("(part ")
+
+
+def test_numbers_on_the_page_have_no_scientific_notation_and_no_lost_digits_while_the_csv_keeps_everything():
+    from geofrea.results_synthesis.output import _number_text
+
+    assert _number_text(14580.123456, "GW") == r"14\,580.1"
+    assert _number_text(26741.5751, "TWh/yr") == r"26\,741.6"
+    assert _number_text(0.52, "1") == "0.52"
+    assert _number_text(0.18599, "ratio") == "0.1860"
+    assert _number_text(2.5, "%") == "2.50"
+    assert _number_text(-1.937596, "%") == "-1.94"
+    assert _number_text(2041.0, "") == "2041"
+    assert _number_text(12345678.0, "MWh/yr") == r"12\,345\,678"
+    assert "e+" not in _number_text(4.708e4, "MW")
+    frame = pd.DataFrame({"unit": ["GW"], "value": [float("nan")]})
+    assert "-- " in latex_table(frame, "c", "t") and " 0" not in latex_table(frame, "c", "t").split("midrule")[1]
+
+
+def test_the_t_m2_rows_say_what_low_and_high_mean():
+    from geofrea.results_synthesis.method_tables import (
+        BOUND_RANGE,
+        BOUND_RESTRICTION,
+        _scenario_row,
+    )
+
+    class Item:
+        central, restrictive, permissive, unit, source, tier, status = 20.0, 10.0, 30.0, "%", "s", 2, "sourced"
+
+    row = _scenario_row("slope_max_pct", Item())
+    assert (row["low"], row["high"], row["bound_kind"]) == (10.0, 30.0, BOUND_RESTRICTION)
+    assert BOUND_RANGE == "parameter_range"
+
+
+def test_a_note_is_set_under_the_products_that_carry_the_limitation_and_nowhere_else():
+    from geofrea.results_synthesis.output import NOTE_TEXT, NOTES
+
+    frame = pd.DataFrame({"a": ["x"], "b": [1.0]})
+    tex = latex_table(frame, "c", "t", (NOTE_TEXT["gross"],))
+    assert r"\textit{Note.}" in tex and "Technical potential is gross" in tex
+    assert r"\textit{Note.}" not in latex_table(frame, "c", "t")
+    assert ("T-M3", "members") not in NOTES and ("T-R3", "cf_agreement") not in NOTES

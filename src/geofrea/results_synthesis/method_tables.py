@@ -15,6 +15,8 @@ from geofrea.results_synthesis.members import members_table
 from geofrea.results_synthesis.output import BuildContext, NotBuilt, write_table
 
 T_M2, T_M3 = "T-M2", "T-M3"
+# T-M2 `low` and `high`: the restrictive and permissive land scenario values, or the minimum and maximum of a sampled parameter
+BOUND_RESTRICTION, BOUND_RANGE = "restriction_bounds", "parameter_range"
 
 # the sampled keys of Group 3 and the entry of `connection` that holds each (source currency, as recorded); the degradation weight is a position
 # in [0, 1] between the bounds of the cell
@@ -62,6 +64,12 @@ def check_values(ctx: BuildContext, technology: str) -> None:
         raise ThesisValueError(f"{ctx.iso} {technology}: " + "; ".join(problems))
 
 
+def _unit_label(entry) -> str:
+    """The unit of a Group 3 value with its currency and price year; a part the source does not give is left out, never printed as None."""
+    parts = [str(x) for x in (entry.currency, entry.price_year) if x is not None]
+    return f"{entry.unit} ({', '.join(parts)})" if parts else str(entry.unit)
+
+
 def _group3_row(ctx: BuildContext, technology: str, name: str) -> dict:
     """The T-M3 row of a Group 3 sampled parameter: costs in the currency and unit of their source (F6 converts them to 2024 USD)."""
     description = ctx.experiments.uncertain_parameters[name].description
@@ -77,7 +85,7 @@ def _group3_row(ctx: BuildContext, technology: str, name: str) -> dict:
     if isinstance(entry, UnitCost):
         flag = "test value" if entry.synthetic else ("to be sourced" if entry.value is None else "")
         return {
-            "parameter": name, "description": description, "unit": f"{entry.unit} ({entry.currency}, {entry.price_year})",
+            "parameter": name, "description": description, "unit": _unit_label(entry),
             "nominal": entry.value, "min": entry.low, "max": entry.high, "distribution": "uniform",
             "range_source": entry.source, "range_tier": entry.tier, "nominal_source": entry.source, "nominal_tier": entry.tier, "flag": flag,
         }  # fmt: skip
@@ -101,6 +109,7 @@ def _scenario_row(name: str, item: ScenarioValue) -> dict:
         "nominal": item.central,
         "low": item.restrictive,
         "high": item.permissive,
+        "bound_kind": BOUND_RESTRICTION,
         "unit": item.unit,
         "source": item.source,
         "tier": item.tier,
@@ -130,6 +139,7 @@ def _land_rows(ctx: BuildContext, technology: str) -> list[dict]:
                     "nominal": item.nominal,
                     "low": None,
                     "high": None,
+                    "bound_kind": None,
                     "unit": "level",
                     "source": item.source,
                     "tier": None,
@@ -168,6 +178,7 @@ def t_m2(ctx: BuildContext) -> None:
                     "nominal": None,
                     "low": None,
                     "high": None,
+                    "bound_kind": None,
                     "unit": None,
                     "source": None,
                     "tier": None,
@@ -184,6 +195,7 @@ def t_m2(ctx: BuildContext) -> None:
                     "nominal": v.value,
                     "low": v.range.min if v.range else None,
                     "high": v.range.max if v.range else None,
+                    "bound_kind": BOUND_RANGE if v.range else None,
                     "unit": v.unit,
                     "source": v.source,
                     "tier": v.tier,

@@ -24,6 +24,10 @@ from geofrea.results_synthesis.climate_change import t_r3
 from geofrea.results_synthesis.dag import t_m1
 from geofrea.results_synthesis.inputs import ArtifactReader
 from geofrea.results_synthesis.method_tables import ThesisValueError, t_m2, t_m3
+from geofrea.results_synthesis.official_gate import (
+    not_official_provenance,
+    verify_official_round,
+)
 from geofrea.results_synthesis.output import (
     BuildContext,
     NotBuilt,
@@ -67,6 +71,7 @@ class ThesisSummary(BaseModel):
     scale: str
     test_values: bool
     methodology_version: str
+    publication: dict = {"official": False}
     built: dict[str, list[str]]
     not_built: list[NotBuiltItem]
 
@@ -123,6 +128,9 @@ def build_thesis(
     only: Sequence[str] | None = None,
     out_dir: Path | None = None,
     phase_graph: Mapping[str, Sequence[str]] | None = None,
+    outputs: Path | None = None,
+    official: bool | None = None,
+    repo: Path | None = None,
 ) -> ThesisSummary:
     """Build the implemented thesis outputs of `iso`.
 
@@ -132,9 +140,13 @@ def build_thesis(
         only: T-IDs to build (default: all implemented).
         out_dir: Default `outputs/thesis`.
         phase_graph: The graph of the orchestrator (phase -> phases it depends on), drawn by T-M1; without it T-M1 is not built.
+        outputs: The `outputs` directory that holds `official/<invocation_id>/official_round.json` (default: `GEOFREA_DATA_DIR/outputs`).
+        repo: The repository whose tags register the subset (default: this repository).
+        official: Publish from the official round (the gate of M-F7-13). Default: yes, unless every value of the country is a test value.
 
     Raises:
         ThesisBuildError: an Essential T-ID has no output for the country.
+        OfficialRoundError: the official round is not complete, or does not match the files on disk; nothing is written.
         OutputNameError: `only` names something that is not a thesis output.
         KeyError: `only` names a thesis output without a script.
     """
@@ -146,6 +158,20 @@ def build_thesis(
         raise KeyError(f"no script for {unknown}; implemented: {sorted(SCRIPTS)}")
     parameters = load_parameters(parameters_json).countries.get(iso)
     technologies = tuple(technologies)
+    test_values = is_test_build(parameters, technologies)
+    version = methodology_version(methodology_md)
+    if official is None:
+        official = not test_values
+    publication = not_official_provenance()
+    if official:
+        root = Path(outputs) if outputs else core_paths.outputs_dir()
+        publication = verify_official_round(
+            root,
+            iso,
+            core_paths.manifest_path(iso, outputs=root),
+            methodology_version=version,
+            repo=Path(repo) if repo else Path(__file__).resolve().parents[3],
+        ).provenance()
     ctx = BuildContext(
         iso=iso,
         technologies=technologies,
@@ -158,11 +184,12 @@ def build_thesis(
             "experiments.yaml": experiments_yaml,
             "parameters.json": parameters_json,
         },
-        methodology_version=methodology_version(methodology_md),
+        methodology_version=version,
+        publication=publication,
         registry=load_technologies(technologies_yaml),
         experiments=load_experiments(experiments_yaml),
         country_params=parameters,
-        test_values=is_test_build(parameters, technologies),
+        test_values=test_values,
     )
     for t_id in chosen:
         try:
@@ -174,6 +201,7 @@ def build_thesis(
         scale=ctx.reader.scale_id,
         test_values=ctx.test_values,
         methodology_version=ctx.methodology_version,
+        publication=ctx.publication,
         built={
             t: sorted({p.name for p in ctx.written.get(t, [])}) for t in chosen if t in ctx.written
         },

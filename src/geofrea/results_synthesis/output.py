@@ -61,6 +61,7 @@ class BuildContext:
         written: Files written so far, by T-ID.
         not_built: `(T-ID, item, reason)` of what could not be built.
         phase_graph: Phase -> the phases it depends on, from the orchestrator (T-M1); None when the build was not started by it.
+        publication: The official round the build was published from (`official_gate.OfficialRound.provenance`), or `{"official": False}`.
     """
 
     iso: str
@@ -77,6 +78,7 @@ class BuildContext:
     written: dict[str, list[Path]] = field(default_factory=dict)
     not_built: list[tuple[str, str, str]] = field(default_factory=list)
     phase_graph: Mapping[str, tuple[str, ...]] | None = None
+    publication: dict = field(default_factory=lambda: {"official": False})
 
     def begin(self) -> None:
         """Start a group of outputs: from here on, the provenance lists only the artifacts read after this call."""
@@ -96,38 +98,264 @@ def latex_escape(text: str) -> str:
     return "".join(_LATEX_SPECIAL.get(c, c) for c in str(text))
 
 
+class _Tex(str):
+    """A cell already formatted for LaTeX (not escaped again)."""
+
+
+_RATIO_WORDS = ("share", "ratio", "fraction", "agreement", "rho", "enrichment")
+
+
+def _group(digits: str) -> str:
+    return r"\,".join([digits[max(i - 3, 0) : i] for i in range(len(digits), 0, -3)][::-1])
+
+
+def _number_text(value: float, hint: str) -> str:
+    """A number for the page: no scientific notation unless tiny, thousands set apart, and the full precision stays in the CSV and the provenance.
+
+    The decimals follow the unit or the column (percent 2, ratios and shares 4), otherwise the magnitude (at least four significant digits).
+    """
+    h = hint.lower()
+    sign = "-" if value < 0 else ""
+    ax = abs(float(value))
+    if "%" in h or "pct" in h:
+        body = f"{ax:.2f}"
+    elif any(w in h for w in _RATIO_WORDS):
+        body = f"{ax:.4f}"
+    elif ax == 0:
+        body = "0"
+    elif ax.is_integer() and ax < 1e15:
+        body = f"{int(ax)}"
+        if ax < 1e4:
+            return sign + body
+    elif ax >= 1e5:
+        body = f"{ax:.0f}"
+    elif ax >= 1e3:
+        body = f"{ax:.1f}"
+    elif ax >= 10:
+        body = f"{ax:.2f}"
+    elif ax >= 1:
+        body = f"{ax:.3f}"
+    elif ax >= 1e-2:
+        body = f"{ax:.5f}"
+    elif ax >= 1e-4:
+        body = f"{ax:.7f}"
+    else:
+        return sign + f"{ax:.3e}"
+    if "." in body and not ("%" in h or "pct" in h or any(w in h for w in _RATIO_WORDS)):
+        body = body.rstrip("0").rstrip(".")
+    whole, _, frac = body.partition(".")
+    return sign + (_group(whole) if len(whole) >= 4 else whole) + ("." + frac if frac else "")
+
+
+def _display(frame: pd.DataFrame) -> pd.DataFrame:
+    """The frame with its numbers as page text; a missing value stays missing (`--`), never zero."""
+    out = frame.astype(object).copy()
+    units = frame["unit"].astype(object) if "unit" in frame.columns else None
+    for c in frame.columns:
+        if not (pd.api.types.is_numeric_dtype(frame[c]) and frame[c].dtype != bool):
+            continue
+        out[c] = pd.Series(
+            [
+            _Tex("--")
+            if v is None or (isinstance(v, float) and math.isnan(v)) or v is pd.NA
+            else _Tex(_number_text(v, f"{'' if units is None else units.iloc[k]} {c}"))
+            for k, v in enumerate(frame[c].astype(object))
+        ],
+            index=out.index,
+            dtype=object,
+        )
+    return out
+
+
 def _latex_cell(value: object) -> str:
+    if isinstance(value, _Tex):
+        return str(value)
     if value is None or value is pd.NA or (isinstance(value, float) and math.isnan(value)):
         return "--"
     if isinstance(value, bool):
         return "yes" if value else "no"
     if isinstance(value, float):
-        return f"{value:.4g}"
+        return _number_text(value, "")
     return latex_escape(value)
 
 
-def latex_table(frame: pd.DataFrame, caption: str, label: str) -> str:
-    """A booktabs table: columns left-aligned for text and right-aligned for numbers, missing values as `--`."""
-    align = "".join(
-        "r" if pd.api.types.is_numeric_dtype(frame[c]) and frame[c].dtype != bool else "l"
+def _is_numeric(series: pd.Series) -> bool:
+    if series.dtype == object:
+        kept = series.dropna()
+        return len(kept) > 0 and all(isinstance(v, _Tex) for v in kept)
+    return pd.api.types.is_numeric_dtype(series) and series.dtype != bool
+
+
+# a table whose cells would run past the text width is set in a `longtable` with wrapped text columns (needs `array`, `booktabs`, `longtable`)
+_FONTS = (("footnotesize", 5.5), ("scriptsize", 4.3), ("tiny", 3.3))
+_NARROW_CHARS = 95
+_WRAP_CAP = 60
+_NUMERIC_WIDTH_CM = 1.9
+
+
+def _widths(frame: pd.DataFrame) -> list[int]:
+    return [
+        max([len(str(c))] + [len(_latex_cell(v)) for v in frame[c].astype(object)]) if len(frame) else len(str(c))
         for c in frame.columns
-    )
-    lines = [
-        r"\begin{table}[htbp]",
-        r"\centering",
-        r"\small",
-        rf"\caption{{{latex_escape(caption)}}}",
-        rf"\label{{{label}}}",
-        rf"\begin{{tabular}}{{{align or 'l'}}}",
-        r"\toprule",
-        " & ".join(latex_escape(c) for c in frame.columns) + r" \\",
-        r"\midrule",
     ]
-    lines += [
+
+
+def _note_lines(notes: tuple[str, ...]) -> list[str]:
+    return [r"\par\smallskip{\footnotesize\textit{Note.} " + " ".join(latex_escape(n) for n in notes) + "}"] if notes else []
+
+
+# standard notes by product (T-ID, what): only the products whose values depend on the limitation carry it
+NOTE_TEXT = {
+    "gross": "Technical potential is gross: land scenarios and the resource model only, with no network, demand, permitting or deployment limit.",
+    "fleet": (
+        "Fleet figures use the operating fleet of the GEM snapshot of September 2026; hydro is not evaluated in the solar and wind results (L-289). "
+        "M2 and M3 assess only units with exact coordinates; the assessed share by country and technology is in L-314 "
+        "(in some cases a minority of the capacity), so a result for the assessed units is not a result for the whole fleet."
+    ),
+    "road": (
+        "Cost parameters appear in the unit of their source (F6 converts them to 2024 USD). The access road is not billed in the central scenario (L-054); "
+        "where the high-road sensitivity is not a national value it is a converted value of a Brazilian source (L-218). S15 and S16 are not aggregated nationally (L-316)."
+    ),
+}
+NOTES = {
+    ("T-R2", "potential"): ("gross",),
+    ("T-R2", "land_interval"): ("gross",),
+    ("T-M3", "uncertain_parameters"): ("road",),
+    ("T-R9", "enrichment"): ("fleet",),
+    ("T-R9", "exclusion_shares"): ("fleet",),
+    ("T-R9", "units"): ("fleet",),
+}
+
+
+def _frame_tokens(frame: pd.DataFrame) -> list[int]:
+    return [
+        max(
+            [len(t) for t in re.split(r"[ _/]", str(c)) if t]
+            + [len(t) for v in frame[c].astype(object) for t in re.split(r"[ _/]", _latex_cell(v).replace("\\_", "_")) if t]
+            or [1]
+        )
+        for c in frame.columns
+    ]
+
+
+def latex_table(frame: pd.DataFrame, caption: str, label: str, notes: tuple[str, ...] = ()) -> str:
+    """A table that is too wide for the page at \\footnotesize is split by columns into parts, each repeating the first column."""
+    frame = _display(frame)
+    n = len(frame.columns)
+    tokens = _frame_tokens(frame)
+    room = 470 - 2 * n * 2
+    if n <= 3 or sum(tokens) * _FONTS[0][1] <= room:
+        return _latex_table_part(frame, caption, label, notes)
+    parts: list[list[int]] = []
+    current: list[int] = []
+    for i in range(1, n):
+        trial = [0, *current, i]
+        if current and sum(tokens[j] for j in trial) * _FONTS[0][1] > 470 - 2 * len(trial) * 2:
+            parts.append(current)
+            current = []
+        current.append(i)
+    parts.append(current)
+    out = []
+    for k, cols in enumerate(parts, 1):
+        out.append(
+            _latex_table_part(
+                frame.iloc[:, [0, *cols]], f"{caption} (part {k} of {len(parts)})", f"{label}-p{k}", notes if k == len(parts) else ()
+            )
+        )
+    return "\n".join(out)
+
+
+def _latex_table_part(frame: pd.DataFrame, caption: str, label: str, notes: tuple[str, ...] = ()) -> str:
+    """A booktabs table: columns left-aligned for text and right-aligned for numbers, missing values as `--`.
+
+    A table that fits the text width is a `table` with a `tabular`. A wider one is a `longtable` whose text columns wrap (`p` columns sharing the
+    width left by the numeric ones, in proportion to the length of their content, capped), so no cell runs past the page.
+    """
+    widths = _widths(frame)
+    head = " & ".join(latex_escape(c) for c in frame.columns) + r" \\"
+    rows = [
         " & ".join(_latex_cell(v) for v in row) + r" \\"
         for row in frame.astype(object).itertuples(index=False, name=None)
     ]
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    if sum(min(w, _WRAP_CAP * 4) + 2 for w in widths) <= _NARROW_CHARS:
+        align = "".join("r" if _is_numeric(frame[c]) else "l" for c in frame.columns)
+        lines = [
+            r"\begin{table}[htbp]",
+            r"\centering",
+            r"\small",
+            rf"\caption{{{latex_escape(caption)}}}",
+            rf"\label{{{label}}}",
+            rf"\begin{{tabular}}{{{align or 'l'}}}",
+            r"\toprule",
+            head,
+            r"\midrule",
+            *rows,
+            r"\bottomrule",
+            r"\end{tabular}",
+            *_note_lines(notes),
+            r"\end{table}",
+            "",
+        ]
+        return "\n".join(lines)
+    n = len(frame.columns)
+    numeric = [_is_numeric(frame[c]) for c in frame.columns]
+    # every column wraps: a text column in proportion to its content (capped), a number to its content or a third of its header
+    weights = [
+        (max(len(_latex_cell(v)) for v in frame[c].astype(object)) if len(frame) else 1, len(str(c)))
+        for c in frame.columns
+    ]
+    weights = [
+        max(content, -(-header // 2)) + 7 if num else min(max(content, header), _WRAP_CAP) + 4
+        for num, (content, header) in zip(numeric, weights, strict=True)
+    ]
+    # a column is never narrower than its longest unbreakable word (a space or an underscore breaks a line): about 4.8 pt a character at \footnotesize
+    # on the narrowest text width met (470 pt), with a margin, so a header or a number never runs into its neighbour
+    tokens = [
+        max(
+            [len(t) for t in re.split(r"[ _/]", str(c)) if t]
+            + [len(t) for v in frame[c].astype(object) for t in re.split(r"[ _/]", _latex_cell(v).replace("\\_", "_")) if t]
+            or [1]
+        )
+        for c in frame.columns
+    ]
+    # a wide table uses a narrow column gap and the largest font whose longest words still fit the 470 pt text width
+    gap = 2
+    room = 470 - 2 * n * gap
+    font, per_char = next(
+        ((f, c) for f, c in _FONTS if sum(tokens) * c <= room), _FONTS[-1]
+    )
+    share = per_char / room
+    for _ in range(12):
+        total = sum(weights)
+        weights = [max(w, int(share * tok * total) + 1) for w, tok in zip(weights, tokens, strict=True)]
+    total = sum(weights)
+    free = rf"(\textwidth-{2 * n}\tabcolsep)"
+    align = "".join(
+        rf">{{\{'raggedleft' if num else 'raggedright'}\arraybackslash}}p{{\dimexpr{free}*{w}/{total}\relax}}"
+        for num, w in zip(numeric, weights, strict=True)
+    )
+    head, rows = (x.replace(r"\_", r"\_\allowbreak{}").replace("/", r"/\allowbreak{}") for x in (head, "\n".join(rows)))
+    rows = rows.split("\n") if rows else []
+    lines = [
+        rf"{{\{font}\setlength{{\tabcolsep}}{{{gap}pt}}",
+        rf"\begin{{longtable}}{{{align}}}",
+        rf"\caption{{{latex_escape(caption)}}}\label{{{label}}} \\",
+        r"\toprule",
+        head,
+        r"\midrule",
+        r"\endfirsthead",
+        r"\toprule",
+        head,
+        r"\midrule",
+        r"\endhead",
+        r"\bottomrule",
+        r"\endfoot",
+        *rows,
+        r"\end{longtable}",
+        *_note_lines(notes),
+        "}",
+        "",
+    ]
     return "\n".join(lines)
 
 
@@ -142,6 +370,7 @@ def _provenance(
         "scale": ctx.reader.scale_id,
         "methodology_version": ctx.methodology_version,
         "test_values": ctx.test_values,
+        "publication": ctx.publication,
         "artifacts_read": dict(sorted(ctx.reader.used.items())),
         "config_files_read": {n: sha256_of(p) for n, p in sorted(ctx.config_files.items())},
     }
@@ -177,12 +406,14 @@ def write_table(
     ctx.out_dir.mkdir(parents=True, exist_ok=True)
     stem = names.stem(t_id, what, ctx.iso if per_country else None, technology)
     text = ctx.caption(caption)
+    notes = tuple(NOTE_TEXT[k] for k in NOTES.get((t_id, what), ()))
+    extra = {**(extra or {}), "notes": list(notes)} if notes else extra
     csv = ctx.out_dir / f"{stem}.csv"
     frame.to_csv(csv, index=False, lineterminator="\n", float_format="%.10g")
     files = [csv]
     if latex:
         tex = ctx.out_dir / f"{stem}.tex"
-        tex.write_text(latex_table(frame, text, f"tab:{stem}"), encoding="utf-8", newline="\n")
+        tex.write_text(latex_table(frame, text, f"tab:{stem}", notes), encoding="utf-8", newline="\n")
         files.append(tex)
     files.append(_write_provenance(ctx, stem, _provenance(ctx, t_id, files, text, extra)))
     ctx.written.setdefault(t_id, []).extend(files)

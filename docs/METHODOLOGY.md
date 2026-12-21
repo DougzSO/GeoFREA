@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document | `docs/METHODOLOGY.md` |
-| Version | 12.2.0 |
+| Version | 12.3.0 |
 | Adopted | 2026-11-24 |
 | Updated | 2026-12-16 |
 | Owner | Douglas |
@@ -54,6 +54,12 @@ All architecture and output decisions are subordinate to this section.
 - **RQ3.** How do multi-SSP climate projections change the generation of the fleet (M1), the national supply (M2) and the potential and cost of new sites (F5, F6)?
 - **RQ4.** What decision-robustness rule is adequate to treat deep climate uncertainty without collapsing it into an arbitrary score?
 - **RQ5.** Does the framework generalize across Brazil, Portugal and India, or is the result context-specific?
+- **RQ-T (exploratory cross-cutting synthesis question, identified as a post-analysis).** "To what extent and in what way are the estimates of technical potential of solar PV and onshore wind influenced, separately and in interaction, by the variability of the climate conditions and by the assumptions of land availability, use and restriction, and how do these sensitivities differ among countries and technologies?"
+  - Status: formulated after the official results; it is not one of the pre-registered questions or hypotheses, gives no confirmatory inference and is outside `prereg-v2-a3`.
+  - Relation: RQ1, RQ3, RQ5 and RO1. It starts from the official F5 potential (as carried by the F7 member tables) and from T-R2, and depends on the outputs of the official V2-5 round.
+  - Method: three land scenarios by 15 climate members plus the reference member; range of each axis and a descriptive two-way decomposition on energy and log energy (`docs/evidence/rqt_climate_vs_land_2026-12-16.md`).
+  - Limitations: the shares describe this design (land scenarios are bounds, members are not draws), gross potential, 0.05 degree resolution, no causal attribution and no p-value.
+  - Paper: `02_POTENCIAL_CLIMA_VERSUS_TERRITORIO`.
 
 ### 1.2 Research objectives
 
@@ -484,6 +490,7 @@ Full bibliographic details must be confirmed during the literature review before
 
 | Version | Date | Change |
 |---|---|---|
+| 12.3.0 | 2026-12-16 | MINOR (DEC-163; owner authorization of 2026-12-16): RQ-T, exploratory cross-cutting synthesis question identified as a post-analysis. No result definition, hypothesis, parameter or pre-registered item changes. |
 | 12.2.0 | 2026-12-16 | MINOR (DEC-160; owner decision of 2026-12-16): M-F7-13a, applicability of the hydro component by country in the scope and in the finalizer. No result definition changes. |
 | 12.1.0 | 2026-12-14 | MINOR (DEC-153; owner decisions of 2026-12-14): M-F7-13 takes the pre-registered subset to version 7 (configuration and code of every scientific phase, orchestration, environment, hypotheses and digest algorithm). No result definition changes. The official round is closed by a finalizer, official F7 copies are kept apart, F8 refuses to publish without a complete declaration, and the sign counts of a `not_comparable` ensemble are null in M-F7-01 (DEC-154). |
 | 12.0.0 | 2026-12-14 | MAJOR (DEC-152; owner decisions of 2026-12-14): M-F7-01 redefines F7 as a synthesis of the persisted tables of F5, M1, M2 and M3, with no re-evaluation of F5 or F6. |
