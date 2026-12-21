@@ -553,7 +553,10 @@ def build_adaptive_expansion(
     root: Path | None = None,
     provenance: dict[str, object] | None = None,
 ) -> AdaptiveExpansionSummary:
-    """Write the tables of one country. `atoms` has one row per (technology, land scenario, member, cell) with the S00/S15/S16 LCOE (NaN where absent)."""
+    """Write the tables of one country. `atoms` has one row per (technology, land scenario, member, cell) with the S00/S15/S16 LCOE (NaN where absent).
+
+    Implements: M-M3-01, M-M3-02, M-M3-03.
+    """
     if not cfg.rules:
         raise AdaptiveExpansionError(
             "config/adaptive_expansion.yaml registers no rule (rules is empty)"

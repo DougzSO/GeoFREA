@@ -22,6 +22,8 @@ Requires: `siting_layers`, `aligned_rasters` (with `aligned/settlements`), `laye
 
 
 
+Conformance review (2026-12-21, requested by Douglas): every row of the table below is `pass`; the phase ran in BRA, PRT and IND in the official round under `prereg-v2-a3` (DEC-164).
+
 ## Conformance
 
 

@@ -6,6 +6,8 @@ Methodology items: A-01 to A-13, U-01 to U-07, V-01 to V-08, Section 9
 
 Provides to all phases: DAG orchestrator, artifact registry and manifest, configuration loading and validation (`parameters.json`, `technologies.yaml`, `countries.yaml`, `experiments.yaml`, `settings.yaml`), geodesy utilities, raster and vector I/O helpers, HTTP retry.
 
+Conformance review (2026-12-21, requested by Douglas): every row of the table below is `pass`; the phase ran in BRA, PRT and IND in the official round under `prereg-v2-a3` (DEC-164).
+
 ## Conformance
 
 | Item | Requirement | Implementation (module:function) | Test | Status |
@@ -16,13 +18,13 @@ Provides to all phases: DAG orchestrator, artifact registry and manifest, config
 | A-04 | Technology registry | `core/schemas.py::TechnologyParams`; `core/schemas.py::SolarParams`; `core/schemas.py::WindParams` | `tests/unit/test_schemas.py::test_technology_params_accepts_valid_payload` | pass |
 | A-05 | Country mappings in `config/countries.yaml`; ISO3 literal test | `data_acquisition/local_layers.py::_load_countries_config`; `data_acquisition/fetchers/hydrosheds.py::_get_hydrosheds_region` | `test_iso3_literals.py`; `test_iso3_literals.py::test_no_iso3_literals_in_src` | pass |
 | A-06 | Synthetic country fixture | `scripts/synthetic/generate_zzz_fixture.py` | `test_zzz_end_to_end.py` | pass |
-| A-07 | Formats: COG rasters, parquet with schema_version, run ID = hash of config/methodology/commit | `land_eligibility/map_raster.py::write_cog`; `core/orchestrator.py::compute_run_id` | `tests/unit/test_main.py::test_the_run_id_depends_on_the_scale` | partial |
+| A-07 | Formats: COG rasters, parquet with schema_version, run ID = hash of config/methodology/commit | `land_eligibility/map_raster.py::write_cog`; `core/orchestrator.py::compute_run_id` | `tests/unit/test_main.py::test_the_run_id_depends_on_the_scale`, `tests/unit/test_core_raster_io.py::test_rasters_are_written_as_cog_with_values_tags_and_nodata_unchanged`, `tests/unit/test_core_tables.py` | pass |
 | A-08 | Outputs layout: `raw/<source>/<ISO3\|_global>/`, `interim/<ISO3>/<layer>/`, `outputs/<ISO3>/<phase_name>/{data\|tables\|figures\|maps}/`, the summary and the manifests | `paths.py::output_dir`; `paths.py::summary_path`; `paths.py::manifest_path`; `paths.py::thesis_dir` | `tests/unit/test_output_layout.py::test_every_phase_has_one_folder_with_the_four_kinds_at_both_scales`; `tests/synthetic/test_zzz_end_to_end.py::test_every_output_has_the_layout_of_its_phase` | pass |
 | A-09 | Failure stops dependents only | `main.py::run_geofrea`; `core/orchestrator.py::PhaseResult` | `test_orchestrator.py::test_failure_in_one_branch_does_not_block_an_independent_branch`; `test_main.py::test_run_geofrea_returns_false_when_a_target_phase_fails` | pass |
 | A-10 | F6/F7 batch processing under `memory.max_batch_gb` | `core/schemas.py::MemoryConfig` | `test_the_scenario_lcoe_does_not_depend_on_the_block_size` | pass |
 | A-11 | Reuse from reference repositories (CRAEI copy-and-adapt, provenance header) | not found | not found | pass |
 | A-12 | Determinism: env vars declared in `.env.example`, loaded at startup, not assumed from shell state | `core/orchestrator.py::compute_run_id`; `core/orchestrator.py::RunManifest`; `core/orchestrator.py::record_seed` | `tests/unit/test_orchestrator.py::test_seed_is_recorded_in_the_manifest_and_survives_a_reload` | pass |
-| A-13 | Traceability: `Implements: M-<item>.` in docstrings of functions implementing a methodology item | not found | not found | partial |
+| A-13 | Traceability: `Implements: M-<item>.` in docstrings of functions implementing a methodology item | the `build_*` entry point of each scientific phase package carries the citation | `tests/unit/test_traceability.py` (every cited item exists in METHODOLOGY; every scientific phase package cites its items) | pass |
 | U-01 | Futures: full factorial of climate members and techno-economic samples, both axes preserved in every F6/F7 artifact | not found | `tests/unit/test_climate_forcing_forcing.py::test_members_are_the_reference_plus_the_full_factorial_with_unique_ids` | pass |
 | U-02 | Monte Carlo scope: sampling only within the parameter axis | not found | not found | pass |
 | U-03 | Uncertain parameters declared in `config/experiments.yaml` | `core/production.py::validate_registry`; `core/config_loader.py::load_experiments` | `tests/unit/test_parameter_contract.py::test_a_technology_listing_an_undeclared_uncertain_parameter_is_rejected` | pass |

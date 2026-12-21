@@ -398,7 +398,10 @@ def build_supply_gap(
     root: Path | None = None,
     provenance: dict[str, object] | None = None,
 ) -> SupplyGapSummary:
-    """Write the tables of one country. A technology or scenario that cannot be evaluated is `not_evaluable` with its reason; nothing is estimated in its place."""
+    """Write the tables of one country. A technology or scenario that cannot be evaluated is `not_evaluable` with its reason; nothing is estimated in its place.
+
+    Implements: M-M2-01, M-M2-02, M-M2-03.
+    """
     if not cfg.scenario_statuses:
         raise SupplyGapError(
             "config/supply_gap.yaml registers no scenario (scenario_statuses is empty)"

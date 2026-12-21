@@ -655,6 +655,7 @@ def build_fleet_risk(
     technologies: tuple[str, ...] = TECHNOLOGIES,
 ) -> FleetRiskSummary:
     """Write the tables of one country, component by component. `max_distance_m` and the rules come from the pre-registered configuration; none has a default.
+    Implements: M-M1-02, M-M1-06, M-M1-08, M-M1-09.
     A component whose input is absent (no association limit for the country, no atmospheric forcing, no plant, no eligible plant) is `not_evaluable` with its
     reason and keeps its data; it never stops another component. The region of a plant is the GADM unit (`region_polygons`, DEC-117);
     `synthetic_gem_label_regions` is an explicit test mode for fixtures built on GEM labels."""

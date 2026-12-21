@@ -295,7 +295,10 @@ def _states(iso: str, sources: dict[str, list[_Source]]) -> pd.DataFrame:
 
 
 def build_climate_evaluation(iso: str, *, cfg: ClimateEvaluationConfig, root: Path | None = None) -> ClimateEvaluationSummary:
-    """Write the F7 tables of one country from the tables of F5, M1, M2 and M3 under `root`."""
+    """Write the F7 tables of one country from the tables of F5, M1, M2 and M3 under `root`.
+
+    Implements: M-F7-01.
+    """
     sources, m3_provenance = _load_sources(iso, cfg, root)
     members, summaries = [], []
     for metric in cfg.metrics:

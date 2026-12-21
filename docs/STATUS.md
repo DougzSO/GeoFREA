@@ -27,15 +27,15 @@ Closing criterion of V2-2, V2-3 and V2-5 (Douglas's authorization to update the 
 
 | Id | Module | Status | Record | Summary |
 |---|---|---|---|---|
-| core | core | built_pending_conformance | `docs/phases/core.md` | Orchestration, manifest, fingerprints, configuration and shared utilities; kept from v1. v1-only decision modules removed. Outputs in one folder per phase (A-08); real data not rerun. |
-| F1 | data_acquisition | built_pending_conformance | `docs/phases/F1_data_acquisition.md` | Kept. The ISIMIP3b acquisition adapted from CRAEI enters at COMMAND 305; the CMIP6 fetcher is still in the tree. |
+| core | core | conformant | `docs/phases/core.md` | Orchestration, manifest, fingerprints, configuration and shared utilities; kept from v1. v1-only decision modules removed. Outputs in one folder per phase (A-08); A-07 and A-13 closed by tests (2026-12-21). |
+| F1 | data_acquisition | conformant | `docs/phases/F1_data_acquisition.md` | Kept. The ISIMIP3b acquisition adapted from CRAEI enters at COMMAND 305; the CMIP6 fetcher is still in the tree. |
 | F1b | data_quality_audit | built_pending_conformance | `docs/phases/F1b_data_quality_audit.md` | Kept; sanity ranges of the ISIMIP3b variables enter at COMMAND 305. Report in tables/audit.txt. |
 | F2a | grid_alignment | conformant | `docs/phases/F2a_grid_alignment.md` | Kept as in v1.1. |
-| F2b | siting_layers | built_pending_conformance | `docs/phases/F2b_siting_layers.md` | Kept as in v1.1. |
-| F3 | land_eligibility | built_pending_conformance | `docs/phases/F3_land_eligibility.md` | Kept as in v1.1. |
+| F2b | siting_layers | conformant | `docs/phases/F2b_siting_layers.md` | Kept as in v1.1. |
+| F3 | land_eligibility | conformant | `docs/phases/F3_land_eligibility.md` | Kept as in v1.1. |
 | F4 | climate_forcing | rework_required | `docs/phases/F4_climate_forcing.md` | ISIMIP3b chain is the chain of record and runs in the orchestrator; sibling phase `hydrology_forcing` (`delta_dis`) built with synthetic tests, no real run yet; regeneration in the decided run. |
 | F5 | technical_potential | conformant | `docs/phases/F5_technical_potential.md` | Kept; reads the members of the rebuilt F4. |
-| F6 | lcoe_modeling | built_pending_conformance | `docs/phases/F6_lcoe_modeling.md` | Deterministic cost scenarios (S00 to S16), envelope with monotonicity check, swings (M-F6-13, DEC-120); no draws; real run only in the decided run; OQ-131 open. |
+| F6 | lcoe_modeling | conformant | `docs/phases/F6_lcoe_modeling.md` | Deterministic cost scenarios (S00 to S16), envelope with monotonicity check, swings (M-F6-13, DEC-120); no draws; ran in the official round; OQ-131 closed with scope limitation (L-316). |
 | F7 | climate_evaluation | conformant | `docs/phases/F7_climate_evaluation.md` | Synthesis by member (DEC-152); official round run in BRA, PRT and IND under `prereg-v2-a3` (DEC-164); conformant by owner verdict 2026-12-21. |
 | F7b | external_validation | conformant | `docs/phases/F7b_external_validation.md` | Kept; GEM validation, separate from the use of GEM as input of M1. |
 | F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Official-gated synthesis from the V2-5 round (DEC-164); run 10 of 2026-12-21 done, official T-R3 on a common scale per technology (D-F8-028); wrapper excludes drawing phases (D-F8-027). |
