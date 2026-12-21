@@ -4,7 +4,9 @@ Phase record of v2. The phase is rebuilt for v2 (see `docs/METHODOLOGY.md`, Sect
 
 ## Contract
 
-To be written when the phase is built.
+Methodology items: M-F4-01, M-F4-03, M-F4-05 to M-F4-08, S-05, A-08 (METHODOLOGY Section 5).
+
+Requires: the verified ISIMIP3b files (`tas`, `rsds` and `sfcWind` for the forcing, `tasmax` and `pr` for the hazard context, the `dis` products for `hydrology_forcing`; five GCMs, three SSPs, reference 1995-2014 and core window 2041-2070), checked by SHA-256 before anything is written (M-F4-08). Produces, per country, under `outputs/<ISO>/<phase>/`: `climate_forcing` (`forcing.parquet`, an empty `forcing_masked.parquet`, `members.yaml`; a second table pair for 2071-2100 read only by the climate maps), `hazard_context`, `hydrology_forcing` (`delta_dis`, a sibling phase) and `climate_maps`. Member key `v2_<model>_<ensemble>_<ssp>_<start>_<end>`, reference member `m0`. The CMIP6 chain of v1 is legacy, selectable with `--f4-version v1`.
 
 ## Conformance
 
@@ -17,7 +19,7 @@ To be written when the phase is built.
 | M-F4-08 | Consumed climate files verified by SHA-256 before computing and before a resume; pinned records on a real country | `climate_acquisition/integrity.py`, `climate_forcing_v2/pipeline.py:verify_forcing_inputs`, `core/orchestrator.py:_check_inputs` | `test_climate_input_integrity.py`, `test_hydrology_forcing.py::test_a_dis_file_altered_at_the_same_size_stops_the_build` | pass |
 | S-05 | The members of 2071-2100 are in their own table pair and enter the climate maps only | `climate_forcing_v2/pipeline.py:build_forcing_v2`, `build_maps_v2` | `test_climate_forcing_v2_wiring.py::test_the_sensitivity_window_goes_to_its_own_pair_and_never_into_the_core_table` | pass |
 | M-F1-04, M-F4-05 | Hazard channel of F4 v2: a model enters only with every file of `tasmax` and `pr` | `climate_forcing_v2/pipeline.py:hazard_models`, `build_hazard_context_v2` | `test_climate_forcing_v2_wiring.py::test_hazard_channel_needs_every_file_of_the_model` | pass |
-| M-F4-03 | `hydrology_forcing`: `delta_dis = mean_future / mean_reference` per cell for (h08, miroc-integ-land, watergap2-2e) x 5 GCMs x 3 SSPs at 0.5 degrees, 2015soc files only, CF calendars with day weights, flags `incomplete`, `no_data`, `ref_zero`, no fill | `hydrology_forcing/series.py:window_mean`, `pipeline.py:build_hydrology_forcing` | `test_hydrology_forcing.py` (14 tests: analytical ratio, three calendars, missing step, zero reference, soc selection, grids, table contract) | pass (synthetic; no real run before `prereg-v2`) |
+| M-F4-03 | `hydrology_forcing`: `delta_dis = mean_future / mean_reference` per cell for (h08, miroc-integ-land, watergap2-2e) x 5 GCMs x 3 SSPs at 0.5 degrees, 2015soc files only, CF calendars with day weights, flags `incomplete`, `no_data`, `ref_zero`, no fill | `hydrology_forcing/series.py:window_mean`, `pipeline.py:build_hydrology_forcing` | `test_hydrology_forcing.py` (14 tests: analytical ratio, three calendars, missing step, zero reference, soc selection, grids, table contract) | pass (ran in BRA, PRT and IND in the official round) |
 | M-F4-03, A-01 | The phase is a sibling: fingerprint and cache independent of the solar and wind chain; F1 to F3 not stale | `core/code_fingerprint.py:PHASE_CODE_ROOTS`, `core/config_fingerprint.py:PHASE_CONFIG_SCOPE` | `test_hydrology_forcing_fingerprint.py` (5 tests), `--plan` of BRA, IND and PRT | pass |
 | A-08 | F4 v2 writes under `outputs/<ISO>/<phase>/` and is recorded in the manifest of the orchestrator, like every phase; its builders write only under the root they are given | `main.py:climate_forcing_run`, `hazard_context_run`, `climate_maps_run`; `climate_forcing_v2/pipeline.py:data_dir` | `test_climate_forcing_v2_wiring.py::test_the_builders_write_only_under_the_root_they_are_given`, `test_the_default_root_is_the_official_outputs_root` | pass |
 
