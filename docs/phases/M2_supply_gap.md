@@ -6,6 +6,8 @@ Methodology items: M-M2-01 to M-M2-06, M-M1-02, M-M1-08, M-M1-09, M-F5-02, M-F5-
 
 Phase `supply_gap` (`src/geofrea/supply_gap/`, `preregistered=True`, configuration `config/supply_gap.yaml`, schema 1.0). Inputs: the tables of M1 (`fleet_risk_plants`, `_plant_members`, `_non_operating`), the GADM level-1 polygons, the F4 `forcing`, the F2b layers (`pvout_kwh_kwp_day`, the GWA Weibull layers) with the F5 wind kernel, and optionally the regional potential of F5, a hydro conversion source and the official demand figures. Outputs under `outputs/<ISO>/supply_gap/data/`: `supply_gap_members`, `_regions`, `_fleet_scenarios`, `_demand`, `_coverage`, `_country` and `supply_gap_provenance_<ISO>.json` (input digests, evidential status, hydro and demand status). Energies are MWh/yr in the member and region tables and TWh/yr in the scenario, demand and country tables. No M1, F5 or F6 table or code is modified and nothing is downloaded. Real data are refused until `prereg-v2` exists (M-F7-13).
 
+Owner verdict (Douglas, 2026-12-21): the phase is conformant to its methodology items. It ran in the official round in BRA, PRT and IND under `prereg-v2-a3` (manifests `success`, DEC-164) and F8 published from it; the Status column below records the test evidence of each row.
+
 ## Conformance
 
 | Item | Requirement | Implementation (module:function) | Test | Status |

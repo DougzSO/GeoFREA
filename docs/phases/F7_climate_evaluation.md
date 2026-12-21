@@ -6,6 +6,8 @@ Phase record of v2. Phase record of the F7 of v2 (`docs/METHODOLOGY.md`, Section
 
 Reads: `potential_aggregates_{solar,wind}` (F5); `fleet_risk_{country,regions,components}` (M1); `supply_gap_{members,regions,country}` (M2); `m3_{members,h3_coverage,rho,h4,h5}` and `m3_provenance` (M3). Writes in `climate_evaluation/data`: `f7_members` (one row per metric, axes and member, with unit, state, denominator, source file and field), `f7_ensemble`, `f7_catalog`, `f7_hypothesis_states` (decisions and statuses copied as written) and `f7_provenance` (SHA-256 of every source file, inputs of M3, `official_eligible: false`, `status: provisional`). Configuration: `config/climate_evaluation.yaml`. Preregistered: refused on real data without `prereg-v2`.
 
+Owner verdict (Douglas, 2026-12-21): the phase is conformant to its methodology items. It ran in the official round in BRA, PRT and IND under `prereg-v2-a3` (manifests `success`, DEC-164) and F8 published from it; the Status column below records the test evidence of each row.
+
 ## Conformance
 
 | Item | Requirement | Implementation (module:function) | Test | Status |

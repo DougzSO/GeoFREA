@@ -6,6 +6,8 @@ Methodology items: M-M1-01 to M-M1-09, M-F7-14, U-09, V-06, L-270 to L-273, L-28
 
 Phase `fleet_risk` (`src/geofrea/fleet_risk/`, `preregistered=True`, configuration `config/fleet_risk.yaml`). Three independent components per country (hydro, solar, wind). Inputs: the canonical GEM table (`raw/gem_canonical_v2/`), GADM level 1, `hydrology_forcing` (`delta_dis`), HydroRIVERS and HydroBASINS (hydro), the F4 `forcing` (`delta_rsds`, `dT`, `delta_wind`) and the F2b GWA layers with the F5 kernel (solar and wind). Outputs (schema 2.0): `fleet_risk_plants`, `_plant_members`, `_regions`, `_country`, `_coverage`, `_components`, `_excluded_units`, `_non_operating`, `_intervals` (hydro) and `fleet_risk_hypotheses_<ISO>.json` (per component). No reference generation and no MWh per plant.
 
+Owner verdict (Douglas, 2026-12-21): the phase is conformant to its methodology items. It ran in the official round in BRA, PRT and IND under `prereg-v2-a3` (manifests `success`, DEC-164) and F8 published from it; the Status column below records the test evidence of each row.
+
 ## Conformance
 
 | Item | Requirement | Implementation (module:function) | Test | Status |

@@ -6,6 +6,8 @@ Methodology items: M-M3-01 to M-M3-07, M-M2-01, M-M2-02, M-M2-06, M-F5-02, M-F6-
 
 Phase `adaptive_expansion` (`src/geofrea/adaptive_expansion/`, `preregistered=True`, configuration `config/adaptive_expansion.yaml`, schema 1.0). Inputs: the F5 potential (`potential_<tech>__<land>`), the F6 LCOE (`lcoe_summary_<tech>` for the central land scenario, `lcoe_nominal_<tech>__<land>` for the others), the tables of M2 (`supply_gap_members`, `_regions`, `_coverage`), the contractual outputs of M1 (`fleet_risk_plants`, `_non_operating`, the hypotheses file), the GADM level-1 polygons and the F4 `forcing`. The GEM tables are never read. Outputs under `outputs/<ISO>/adaptive_expansion/data/`: `m3_members`, `m3_portfolio_atoms`, `m3_regions`, `m3_rho`, `m3_transfers`, `m3_h4`, `m3_h5`, `m3_coverage_fleet`, `m3_regional_potential`, `m3_supply_curve`, `m3_cell_support`, `m3_overlap`, `m3_h3_coverage` (schema 1.1) and `m3_provenance_<ISO>.json` (input and output digests, axes, status of the audits). Energies are MWh/yr; the cost is the LCOE-weighted annual energy cost (USD2024/yr), a comparative metric and not a financial cost. No F1 to F6, M1 or M2 table or code is modified; nothing is downloaded; no solver is used. Real data are refused until `prereg-v2` exists (M-F7-13).
 
+Owner verdict (Douglas, 2026-12-21): the phase is conformant to its methodology items. It ran in the official round in BRA, PRT and IND under `prereg-v2-a3` (manifests `success`, DEC-164) and F8 published from it; the Status column below records the test evidence of each row.
+
 ## Conformance
 
 | Item | Requirement | Implementation (module:function) | Test | Status |
