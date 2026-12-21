@@ -23,6 +23,8 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 
 Closing criterion of V2-2, V2-3 and V2-5 (Douglas's authorization to update the states, 2026-12-21): V2-2, code of M1, M2 and M3 committed and run in the three countries in the official round (manifests `success`); V2-3, licence record closed, map standard and F8 figures committed, CI green. V2-5 (declared by Douglas, 2026-12-21): the official round ran in the three countries and F8 published from it; the comparison with v1.1 is waived.
 
+V2 declared finished by Douglas, 2026-12-21: milestones V2-0 to V2-5 are `complete`, every phase is `conformant`, the official round (`20261216T023657Z-699973b1`, tag `prereg-v2-a3`) ran in BRA, PRT and IND, and F8 published from it. Licence terms of the sources are recorded in `THIRD_PARTY_NOTICES.md`; those of the sources the owner summarised (Global Solar Atlas, Copernicus DEM, ONS, EPE, ANEEL, DNIT) were not read on the producers' pages. Scientific validation of the results is not asserted by this declaration.
+
 ## Phases
 
 | Id | Module | Status | Record | Summary |
