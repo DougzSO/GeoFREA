@@ -170,3 +170,71 @@ def test_the_axes_of_the_shipped_configuration_name_phases_of_the_real_graph():
     axes = _experiments().thesis_figures.dag_axes
     assert set(axes.member) | set(axes.scenario) <= set(graph)
     assert graph.get("results_synthesis")
+
+
+@pytest.mark.parametrize("value,expected", [(0.0158, 0.016), (0.2185, 0.22), (0.016, 0.016), (3.21, 3.3), (0.0, 0.0)])
+def test_the_common_scale_limit_is_rounded_outwards_and_never_cuts(value, expected):
+    from geofrea.results_synthesis.climate_change import readable_limit
+
+    assert readable_limit(value) == pytest.approx(expected) and readable_limit(value) >= value
+
+
+def _t_r3_context(iso, scale_countries):
+    from types import SimpleNamespace
+
+    skipped, drawn = [], []
+    ctx = SimpleNamespace(
+        iso=iso, technologies=("solar",), scale_countries=scale_countries, experiments=_experiments(), reader=iso,
+        begin=lambda: None, skip=lambda *a: skipped.append(a), skipped=skipped, drawn=drawn,
+    )
+    return ctx
+
+
+def _patch_t_r3(monkeypatch, peaks):
+    from geofrea.results_synthesis import climate_change as cc
+
+    def by_ssp(potential, members, window):
+        iso = potential
+        grid = np.array([[peaks[iso], -peaks[iso] / 2, 0.0]])
+        return np.arange(3), {"SSP1-2.6": (["m1", "m2", "m3"], np.vstack([grid, grid, grid]))}
+
+    monkeypatch.setattr(cc, "members_table", lambda reader: reader)
+    monkeypatch.setattr(cc, "changes_by_ssp", by_ssp)
+    monkeypatch.setattr(cc, "median_change", lambda changes: changes[0])
+    monkeypatch.setattr(cc, "agreement_mask", lambda changes, share: np.ones(changes.shape[1], dtype=bool))
+    monkeypatch.setattr(cc, "table_grid", lambda ids, values: (values.reshape(1, -1), None))
+    monkeypatch.setattr(cc, "ArtifactReader", lambda iso: type("R", (), {"table": lambda s, k, v, iso=iso: iso})())
+    monkeypatch.setattr(cc, "write_table", lambda *a, **k: None)
+    monkeypatch.setattr(cc, "POTENTIAL_TABLE_SCHEMA_VERSION", "1")
+
+    def write_figure(ctx, t_id, name, draw, text, technology):
+        ctx.drawn.append((ctx.iso, text, draw.__defaults__[1]))
+
+    monkeypatch.setattr(cc, "write_figure", write_figure)
+    return cc
+
+
+def test_every_country_of_the_round_is_drawn_on_the_same_scale_of_the_technology(monkeypatch):
+    peaks = {"AAA": 0.0158, "BBB": 0.004, "CCC": 0.009}
+    cc = _patch_t_r3(monkeypatch, peaks)
+    for iso in peaks:
+        ctx = _t_r3_context(iso, tuple(peaks))
+        ctx.reader = type("R", (), {"table": lambda s, k, v, iso=iso: iso})()
+        cc.t_r3(ctx)
+        (_drawn_iso, text, limit), = ctx.drawn
+        assert limit == pytest.approx(0.016) and "±0.016" in text and "AAA, BBB, CCC" in text and ctx.skipped == []
+
+
+def test_a_peer_that_cannot_be_read_stops_the_common_scale_instead_of_changing_it(monkeypatch):
+    from geofrea.results_synthesis.inputs import MissingArtifactError
+
+    cc = _patch_t_r3(monkeypatch, {"AAA": 0.01, "BBB": 0.02})
+
+    def missing(iso):
+        raise MissingArtifactError("no potential table")
+
+    monkeypatch.setattr(cc, "ArtifactReader", missing)
+    ctx = _t_r3_context("AAA", ("AAA", "BBB"))
+    ctx.reader = type("R", (), {"table": lambda s, k, v: "AAA"})()
+    cc.t_r3(ctx)
+    assert ctx.drawn == [] and "cannot be set" in ctx.skipped[0][2]

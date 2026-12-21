@@ -163,15 +163,18 @@ def build_thesis(
     if official is None:
         official = not test_values
     publication = not_official_provenance()
+    scale_countries: tuple[str, ...] = ()
     if official:
         root = Path(outputs) if outputs else core_paths.outputs_dir()
-        publication = verify_official_round(
+        round_ = verify_official_round(
             root,
             iso,
             core_paths.manifest_path(iso, outputs=root),
             methodology_version=version,
             repo=Path(repo) if repo else Path(__file__).resolve().parents[3],
-        ).provenance()
+        )
+        publication = round_.provenance()
+        scale_countries = round_.countries
     ctx = BuildContext(
         iso=iso,
         technologies=technologies,
@@ -186,6 +189,7 @@ def build_thesis(
         },
         methodology_version=version,
         publication=publication,
+        scale_countries=scale_countries,
         registry=load_technologies(technologies_yaml),
         experiments=load_experiments(experiments_yaml),
         country_params=parameters,

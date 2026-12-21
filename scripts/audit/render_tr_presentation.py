@@ -20,7 +20,12 @@ import numpy as np
 
 from geofrea.core import paths as core_paths
 from geofrea.core.artifact_reader import ArtifactReader
-from geofrea.results_synthesis.climate_change import agreement_mask, changes_by_ssp, median_change
+from geofrea.results_synthesis.climate_change import (
+    agreement_mask,
+    changes_by_ssp,
+    median_change,
+    readable_limit,
+)
 from geofrea.results_synthesis.maps import read_grid, table_grid
 from geofrea.results_synthesis.members import members_table
 from geofrea.technical_potential.display_layers import load_display_layer
@@ -78,15 +83,6 @@ def tr_raster(iso, tech, key, name, kind, variable, label, out, layer_name=None)
         "scale": {k: v for k, v in canvas.meta.items() if k.startswith("scale_")},
     }
     _save(canvas, out, f"{iso}_{name}_{tech}_presentation", {"raster": path}, extra)
-
-
-def readable_limit(value: float) -> float:
-    """`value` rounded outwards to two significant figures (a readable symmetric limit that never cuts a value)."""
-    if not value > 0.0:
-        return 0.0
-    exponent = int(np.floor(np.log10(value))) - 1
-    step = 10.0**exponent
-    return round(float(np.ceil(value / step - 1e-9)) * step, 12)
 
 
 def tr3_panels(iso, tech, core_window, min_share):

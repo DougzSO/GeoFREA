@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from geofrea.results_synthesis import style
-from geofrea.results_synthesis.inputs import MissingArtifactError
+from geofrea.results_synthesis.inputs import ArtifactReader, MissingArtifactError
 from geofrea.results_synthesis.maps import Extent, draw_grid, map_aspect, table_grid
 from geofrea.results_synthesis.members import REFERENCE, members_table
 from geofrea.results_synthesis.output import BuildContext, NotBuilt, write_figure, write_table
@@ -73,6 +73,22 @@ def changes_by_ssp(
     return wide.index.to_numpy(), out
 
 
+def readable_limit(value: float) -> float:
+    """`value` rounded outwards to two significant figures: a readable symmetric limit of a colour scale that never cuts a value."""
+    if not value > 0.0:
+        return 0.0
+    step = 10.0 ** (int(np.floor(np.log10(value))) - 1)
+    return round(float(np.ceil(value / step - 1e-9)) * step, 12)
+
+
+def max_abs_median_change(reader, technology: str, core_window: str) -> float:
+    """The largest absolute finite value of the median change over the GCMs, over the SSPs of one country (nothing is drawn)."""
+    potential = reader.table(f"potential_{technology}__central", {POTENTIAL_TABLE_SCHEMA_VERSION})
+    _, by_ssp = changes_by_ssp(potential, members_table(reader), core_window)
+    peaks = [float(np.nanmax(np.abs(m))) for m in (median_change(c) for _, c in by_ssp.values()) if np.isfinite(m).any()]
+    return max(peaks, default=0.0)
+
+
 def stipple_points(marked: np.ndarray, extent: Extent) -> tuple[np.ndarray, np.ndarray]:
     """Longitude and latitude of the marks: the marked cells on a lattice thinned to about `STIPPLE_TARGET` marks along the longer side."""
     rows, cols = marked.shape
@@ -121,21 +137,24 @@ def t_r3(ctx: BuildContext) -> None:
                     "min_share": rule.min_share,
                 }
             )
-        limit = max(
-            (
-                float(np.nanmax(np.abs(grid)))
-                for _, (grid, _), _ in panels
-                if np.isfinite(grid).any()
-            ),
-            default=0.0,
-        )
+        peaks = [float(np.nanmax(np.abs(grid))) for _, (grid, _), _ in panels if np.isfinite(grid).any()]
+        scale_isos = tuple(ctx.scale_countries) or (ctx.iso,)
+        try:
+            for other in scale_isos:  # one scale per technology, shared by the countries of the round (owner decision, D-F8-025)
+                if other != ctx.iso:
+                    peaks.append(max_abs_median_change(ArtifactReader(other), technology, core_window))
+        except (MissingArtifactError, NotBuilt) as exc:
+            ctx.skip(T_R3, technology, f"the common scale of {scale_isos} cannot be set: {other}: {exc}")
+            continue
+        limit = readable_limit(max(peaks, default=0.0))
         if limit == 0.0:
             ctx.skip(T_R3, technology, "the capacity factor does not change in any member")
             continue
         text = (
             f"Change of the capacity factor of {technology} in the core window ({core_window}) against the reference climate, by SSP: the median over the GCMs of the SSP, "
             f"central land scenario. Dots mark the cells where at least {rule.min_share} of the GCMs agree on the sign of the change "
-            "(the convention of the IPCC AR6 WGI Atlas); a member without a value in a cell, and a change of zero, agree with no sign."
+            "(the convention of the IPCC AR6 WGI Atlas); a member without a value in a cell, and a change of zero, agree with no sign. "
+            f"The colour scale is symmetric about zero, ±{limit:g}, and the same for {technology} in {', '.join(scale_isos)} and in every SSP."
         )
 
         def draw(panels=panels, limit=limit, technology=technology):

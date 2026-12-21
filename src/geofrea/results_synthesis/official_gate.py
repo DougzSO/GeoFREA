@@ -69,6 +69,7 @@ class OfficialRound:
     declaration_sha256: str
     f7_products: dict[str, str]
     version_exception: str = ""
+    countries: tuple[str, ...] = ()
 
     def provenance(self) -> dict:
         block = {
@@ -260,4 +261,5 @@ def verify_official_round(
         declaration_sha256=sha256_of(path),
         f7_products=mine,
         version_exception=exception,
+        countries=tuple(declaration.get("countries", ())),
     )

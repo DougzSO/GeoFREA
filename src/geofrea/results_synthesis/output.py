@@ -62,6 +62,7 @@ class BuildContext:
         not_built: `(T-ID, item, reason)` of what could not be built.
         phase_graph: Phase -> the phases it depends on, from the orchestrator (T-M1); None when the build was not started by it.
         publication: The official round the build was published from (`official_gate.OfficialRound.provenance`), or `{"official": False}`.
+        scale_countries: The countries of the official round, over which a scale shared between countries (T-R3) is set; empty outside an official build.
     """
 
     iso: str
@@ -79,6 +80,7 @@ class BuildContext:
     not_built: list[tuple[str, str, str]] = field(default_factory=list)
     phase_graph: Mapping[str, tuple[str, ...]] | None = None
     publication: dict = field(default_factory=lambda: {"official": False})
+    scale_countries: tuple[str, ...] = ()
 
     def begin(self) -> None:
         """Start a group of outputs: from here on, the provenance lists only the artifacts read after this call."""
