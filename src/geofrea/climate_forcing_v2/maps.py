@@ -20,7 +20,7 @@ def maps_dir(iso: str, root: Path | None = None) -> Path:
 
 def build_maps_v2(iso: str, figures_mode: str, display_smoothing: str = "auto", root: Path | None = None) -> dict:
     """The figures of the climate forcing (the sheets of `climate_forcing/figures.py`) for the core window and the 2071-2100 sensitivity window, from the v2
-    tables, under `outputs_f4v2/<ISO>/climate_maps/maps/`."""
+    tables, under `<outputs>/<ISO>/climate_maps/maps/`."""
     if figures_mode not in ("all", "summary", "none"):
         raise ValueError(f"figures must be all, summary or none, got {figures_mode!r}")
     if figures_mode == "none":

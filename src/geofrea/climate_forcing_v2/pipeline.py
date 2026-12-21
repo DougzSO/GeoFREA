@@ -2,9 +2,9 @@
 
 The tables follow the contracts the consumers already read, so F5 and F6 read them unchanged (`forcing.parquet` of `ForcingRow`, an empty
 `forcing_masked.parquet`, `members.yaml` with `member`, `gcm`, `ssp`, `window`, `channels`): only the member key differs
-(`v2_<model>_<ensemble>_<ssp>_<start>_<end>`, METHODOLOGY M-F4-01) and the reference member keeps `m0`. Every product is written under a root of its own
-(`GEOFREA_DATA_DIR/outputs_f4v2/<ISO>/<phase>/...`); nothing under `outputs/` is read for writing or touched. The CMIP6 chain of
-`geofrea.climate_forcing` stays the default of the orchestrator and is not imported for any write here.
+(`v2_<model>_<ensemble>_<ssp>_<start>_<end>`, METHODOLOGY M-F4-01) and the reference member keeps `m0`. Every product is written under the root the orchestrator passes
+(`GEOFREA_DATA_DIR/outputs/<ISO>/<phase>/...`, D-F4-016); with no root given, `outputs_root()` returns the same directory. The CMIP6 chain of
+`geofrea.climate_forcing` is not imported for any write here.
 
 Windows: the core window of `forcing.parquet` is the one of `future_window` (2041-2070, S-05); the windows of `extra_future_windows` (2071-2100,
 OQ-118, DEC-106) go to a second table pair that only the climate maps read.
