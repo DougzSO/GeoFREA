@@ -29,7 +29,7 @@ Closing criterion of V2-2, V2-3 and V2-5 (Douglas's authorization to update the 
 |---|---|---|---|---|
 | core | core | conformant | `docs/phases/core.md` | Orchestration, manifest, fingerprints, configuration and shared utilities; kept from v1. v1-only decision modules removed. Outputs in one folder per phase (A-08); A-07 and A-13 closed by tests (2026-12-21). |
 | F1 | data_acquisition | conformant | `docs/phases/F1_data_acquisition.md` | Kept. The ISIMIP3b acquisition adapted from CRAEI enters at COMMAND 305; the CMIP6 fetcher is still in the tree. |
-| F1b | data_quality_audit | built_pending_conformance | `docs/phases/F1b_data_quality_audit.md` | Kept; sanity ranges of the ISIMIP3b variables enter at COMMAND 305. Report in tables/audit.txt. |
+| F1b | data_quality_audit | conformant | `docs/phases/F1b_data_quality_audit.md` | Kept; sanity ranges of the ISIMIP3b variables enter at COMMAND 305. Report in tables/audit.txt. |
 | F2a | grid_alignment | conformant | `docs/phases/F2a_grid_alignment.md` | Kept as in v1.1. |
 | F2b | siting_layers | conformant | `docs/phases/F2b_siting_layers.md` | Kept as in v1.1. |
 | F3 | land_eligibility | conformant | `docs/phases/F3_land_eligibility.md` | Kept as in v1.1. |
