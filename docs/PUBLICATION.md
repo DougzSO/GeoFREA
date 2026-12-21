@@ -12,7 +12,7 @@ The thesis outputs `T-M1`, `T-M2`, `T-M3`, `T-R1`, `T-R2`, `T-R3`, `T-R9`, `T-R1
 2. A map states its resolution (0.05 degree analysis grid), its CRS and its period (reference 1995-2014; window 2041-2070).
 3. A product that depends on a declared limitation carries the standard note of `results_synthesis/output.py` (`NOTES`): gross potential, fleet coverage (L-314), road and cost conventions (L-054, L-218, L-316). A table that does not use the variable carries no note.
 4. A value that is not evaluable or not comparable is shown as `--`, never as zero or as a negative result.
-5. No licence is claimed for a source whose terms are `[NV]` in `THIRD_PARTY_NOTICES.md`; the line stays until the producer's text is read.
+5. No licence is claimed for a source whose terms are `[NV]` in `THIRD_PARTY_NOTICES.md`; the line stays until the producer's text is read. Owner decision of 2026-12-21: the `[NV]` sources are used for academic, non-commercial research only (thesis, articles, figures and maps with attribution); their data are not redistributed.
 6. Restricted data (WDPA, GADM, FABDEM, the CC BY-NC part of GEM) and any file reproducing them cell by cell never enter a public directory, Git or a deposit. A map or figure derived from them may be published with attribution.
 
 ## Rules
