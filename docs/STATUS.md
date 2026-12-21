@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-21. Methodology version: 12.3.0. Current milestone: V2-5.
+Last updated: 2026-12-21. Methodology version: 12.3.0. Current milestone: none open.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -17,11 +17,11 @@ Vocabulary: `docs/CONVENTIONS.md` (Status vocabulary). Updated by the sync cycle
 | V2-2 | Design commands and code of M1, M2 and M3 | complete |
 | V2-3 | Publication layer and map standard (commands 216 to 223, adapted) | complete |
 | V2-4 | prereg-v2 | complete |
-| V2-5 | Single run in the three countries and comparison with v1.1 | in_progress |
+| V2-5 | Single run in the three countries and comparison with v1.1 | complete |
 
 Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 to 306 committed, CI green, documentation synchronized.
 
-Closing criterion of V2-2 and V2-3 (Douglas's authorization to update the states, 2026-12-21): V2-2, code of M1, M2 and M3 committed and run in the three countries in the official round (manifests `success`); V2-3, licence record closed, map standard and F8 figures committed, CI green. V2-5 stays open: the comparison with v1.1 has no record yet.
+Closing criterion of V2-2, V2-3 and V2-5 (Douglas's authorization to update the states, 2026-12-21): V2-2, code of M1, M2 and M3 committed and run in the three countries in the official round (manifests `success`); V2-3, licence record closed, map standard and F8 figures committed, CI green. V2-5 (declared by Douglas, 2026-12-21): the official round ran in the three countries and F8 published from it; the comparison with v1.1 is waived.
 
 ## Phases
 
@@ -38,7 +38,7 @@ Closing criterion of V2-2 and V2-3 (Douglas's authorization to update the states
 | F6 | lcoe_modeling | built_pending_conformance | `docs/phases/F6_lcoe_modeling.md` | Deterministic cost scenarios (S00 to S16), envelope with monotonicity check, swings (M-F6-13, DEC-120); no draws; real run only in the decided run; OQ-131 open. |
 | F7 | climate_evaluation | built_pending_conformance | `docs/phases/F7_climate_evaluation.md` | Synthesis by member (DEC-152); official round run in BRA, PRT and IND under `prereg-v2-a3` (DEC-164); conformance not yet recorded. |
 | F7b | external_validation | conformant | `docs/phases/F7b_external_validation.md` | Kept; GEM validation, separate from the use of GEM as input of M1. |
-| F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Official-gated synthesis from the V2-5 round (DEC-164); run 9 of 2026-12-21 done, official T-R3 on a common scale per technology (D-F8-028); wrapper excludes drawing phases (D-F8-027). |
+| F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Official-gated synthesis from the V2-5 round (DEC-164); run 10 of 2026-12-21 done, official T-R3 on a common scale per technology (D-F8-028); wrapper excludes drawing phases (D-F8-027). |
 | M1 | fleet_risk | built_pending_conformance | `docs/phases/M1_fleet_risk.md` | Three components (hydro, solar, wind), H1/H2 per technology (METHODOLOGY 7.0.0); official round run in the three countries (DEC-164); conformance not yet recorded; H1 exploratory; region = GADM level 1. |
 | M2 | supply_gap | built_pending_conformance | `docs/phases/M2_supply_gap.md` | Reference energy and variation of solar and wind, nested scenarios F0 to F3, supply-only counterfactual demand; hydro separate; official round run in the three countries (DEC-164); conformance not yet recorded. |
 | M3 | adaptive_expansion | built_pending_conformance | `docs/phases/M3_adaptive_expansion.md` | B0 and I portfolios, P0 and P1, rho, H4-B, H5, fleet overlap and `C_m` of H3 (DEC-130 to DEC-144); official round run in the three countries (DEC-164); conformance not yet recorded. |

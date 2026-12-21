@@ -163,7 +163,7 @@ def t_r3(ctx: BuildContext) -> None:
                 fig, axes = style.plt.subplots(
                     1,
                     len(panels),
-                    figsize=(style.PAGE_WIDTH_IN, style.PAGE_WIDTH_IN * map_aspect(grid0) * 0.45),
+                    figsize=(style.PAGE_WIDTH_IN, style.PAGE_WIDTH_IN * map_aspect(grid0) * 0.45 + 0.7),
                     sharey=True,
                     layout="constrained",
                     squeeze=False,
@@ -190,7 +190,10 @@ def t_r3(ctx: BuildContext) -> None:
                     image,
                     ax=list(axes[0]),
                     label="change of the capacity factor (median over the GCMs)",
-                    shrink=0.85,
+                    location="bottom",
+                    shrink=0.6,
+                    aspect=40,
+                    pad=0.04,
                 )
                 return fig
 
