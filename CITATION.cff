@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below. Third-party data keep their own citations (see THIRD_PARTY_NOTICES.md)."
+title: "GeoFREA V2: a spatially explicit framework for the climate adaptation of power supply planning"
+type: software
+version: "2.0.0"
+license: Apache-2.0
+authors:
+  - family-names: "Silva de Oliveira"
+    given-names: "Douglas"
+    orcid: "https://orcid.org/0009-0003-6857-0122"
+    affiliation: "Universidade Federal de Minas Gerais (UFMG)"
+abstract: >-
+  GeoFREA is a spatially explicit framework for the climate adaptation of power supply planning: fleet risk, supply gap
+  and adaptive solar and wind expansion, developed for a doctoral thesis at UFMG. Provisional title and version;
+  the release date, DOI and any co-authors are added only at the release.
+keywords:
+  - climate adaptation
+  - solar photovoltaic
+  - onshore wind
+  - technical potential
+  - supply planning
