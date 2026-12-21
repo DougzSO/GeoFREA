@@ -243,3 +243,58 @@ def test_the_sheet_png_carries_its_metadata(tmp_path):
     path = ms.save_png(sheet, tmp_path / scaled_name("climate_maps", "PRT_F4_forcing_solar_SSP3-7.0_2071-2100.png"))
     meta = ms.read_png_metadata(path)
     assert meta["geofrea_scale_mode"] == "shared" and meta["Title"].startswith("Portugal")
+
+
+LANDSCAPE = [(1, 3), (2, 3)]  # three SSPs side by side, one row per window
+
+
+@pytest.mark.parametrize("iso", list(ARCHETYPES))
+@pytest.mark.parametrize("rows,cols", LANDSCAPE)
+def test_a_landscape_sheet_has_the_ssps_side_by_side_and_a_long_shared_bar(iso, rows, cols):
+    c = archetype_country(iso)
+    ssps = ["SSP1-2.6", "SSP3-7.0", "SSP5-8.5"]
+    windows = ["2041–2070", "2071–2100"][:rows]
+    caps = [f"{s} · {w}" for w in windows for s in ssps]
+    sheet = new_panels(
+        c.geometry,
+        iso=iso,
+        variable="Change",
+        captions=caps,
+        n_rows=rows,
+        n_cols=cols,
+        subtitle="Median of the GCMs",
+        total_text="Dots: at least 2/3 of the GCMs agree on the sign",
+        neighbours=c.neighbours,
+        contiguous=c.contiguous,
+        bar="shared",
+        width_mm=240.0,
+    )
+    norm = Normalize(-5, 10)
+    image = None
+    for panel in sheet.panels:
+        image = panel.draw_raster(c.change, c.grid_extent, cmap="RdBu", norm=norm)
+    add_panel_colorbar(sheet, image, "Change (%)", "neither")
+    boxes = _boxes(sheet)
+    names = list(boxes)
+    for i, a in enumerate(names):
+        for b in names[i + 1 :]:
+            assert not _meet(boxes[a], boxes[b]), f"{a} meets {b} ({iso} {rows}x{cols})"
+    w, h = sheet.width_mm, sheet.height_mm
+    assert all(
+        b[0] >= -0.2 and b[1] >= -0.2 and b[2] <= w + 0.2 and b[3] <= h + 0.2
+        for b in boxes.values()
+    )
+    # the SSPs of a row share its height and run left to right; every scenario and period label is kept
+    assert [" ".join(p.caption.get_text().split()) for p in sheet.panels] == caps  # a narrow map may wrap its caption
+    tops = {round(p.ax.get_position().y1, 4) for p in sheet.panels[:cols]}
+    assert len(tops) == 1
+    xs = [p.ax.get_position().x0 for p in sheet.panels[:cols]]
+    assert xs == sorted(xs)
+    # one colour scale for all the maps, in one bar that takes about 65 to 80 % of the width of the maps
+    grid_w = sheet.grid_box[2] - sheet.grid_box[0]
+    bar_w = sheet.bar_boxes[0][2] - sheet.bar_boxes[0][0]
+    assert len(sheet.bar_boxes) == 1 and 0.6 <= bar_w / grid_w <= 0.8
+    assert len({id(p.ax.images[0].norm) for p in sheet.panels}) == 1 or all(
+        (p.ax.images[0].norm.vmin, p.ax.images[0].norm.vmax) == (-5, 10) for p in sheet.panels
+    )
+    sheet.fig.clf()

@@ -53,12 +53,18 @@ from geofrea.viz import mapstyle as ms
 from geofrea.viz.charts import ChartFigure, curves, interval_rows, new_chart
 from geofrea.viz.context import MapContext, lattice_of, technology_name, to_grid
 from geofrea.viz.figure_table import figure_path
-from geofrea.viz.panels import PanelFigure, add_panel_colorbar, new_panels, stipple_note
+from geofrea.viz.panels import (
+    PanelFigure,
+    add_panel_colorbar,
+    new_panels,
+    stipple_note,
+)
 
 logger = logging.getLogger("geofrea.technical_potential.question_figures")
 
 FIGURE_PHASE = "F5"
 CENTRAL = "central"
+LANDSCAPE_MM = 240.0  # the width of a sheet with the SSPs side by side
 ORDER = ("restrictive", CENTRAL, "permissive")
 SCENARIO_FILE = "land-scenarios"
 ALL_COUNTRIES = "ALL"  # the code in the name of a figure that compares countries
@@ -378,7 +384,9 @@ def change_sheet(
     info = _norm("change", values, limits)
     extent = lattice.extent
     resolution = _resolution_text(members, ctx)
-    captions = [f"{s} · {_window_label(w)}" for s in ssps for w in windows]
+    order = [(s, w) for w in windows for s in ssps]  # the SSPs side by side in a row, one row per window (landscape sheet)
+    captions = [f"{s} · {_window_label(w)}" for s, w in order]
+    n_rows, n_cols = len(windows), len(ssps)
 
     def build(shown: str | None) -> PanelFigure:
         return new_panels(
@@ -387,8 +395,8 @@ def change_sheet(
             technology=technology_name(data.tech),
             variable="Change of the capacity factor by SSP and window",
             captions=captions,
-            n_rows=len(ssps),
-            n_cols=len(windows),
+            n_rows=n_rows,
+            n_cols=n_cols,
             subtitle=ms.format_subtitle(
                 "Ensemble mean of the GCMs against the reference climate",
                 "the capacity of a cell does not change, so the energy changes by the same percentage",
@@ -402,6 +410,7 @@ def change_sheet(
             country=country,
             preset=preset,
             bar="shared",
+            width_mm=LANDSCAPE_MM,
         )
 
     sheet = build(resolution)
@@ -411,7 +420,7 @@ def change_sheet(
         sheet = build(plan.shown)
     image = None
     cmap = ms.colormap_for("delta")
-    for panel, sw in zip(sheet.panels, [(s, w) for s in ssps for w in windows], strict=True):
+    for panel, sw in zip(sheet.panels, order, strict=True):
         field = fields.get(sw)
         if field is None:  # a combination the members do not have: the panel stays empty
             panel.fill_country()

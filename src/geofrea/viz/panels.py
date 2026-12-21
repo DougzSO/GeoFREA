@@ -15,7 +15,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 
+import geopandas as gpd
 import numpy as np
+from shapely.ops import transform as shapely_transform
 
 from geofrea.viz import mapstyle as ms
 from geofrea.viz.mapstyle import (
@@ -46,6 +48,8 @@ ROW_GAP_MM = 2.0  # between the bottom of a map and the caption of the next row
 TICK_MM = 5.0  # the degrees under the bottom row
 BAR_MM = 12.5  # a horizontal colour bar with its numbers and its name, and the space above it
 MAX_SHEET_MM = 250.0
+BAR_SHARE = 0.72  # a shared colour bar takes this share of the width of the maps, up to BAR_MAX_MM
+BAR_MAX_MM = 180.0
 STIPPLE_MM = 1.8  # the distance between two dots of the stipple, on paper
 SLOT_MIN_MM = (
     55.0  # a legend under a narrow map may be this wide (the room between two maps allowing)
@@ -242,7 +246,6 @@ def new_panels(
     as that legend needs at the width of a map, and `legend_extra_mm` more room under it (the circles of `add_panel_circles`). The rest is as in `mapstyle.new_map`; the projection and the frame are those of `new_map` for
     the same country.
     """
-    import geopandas as gpd
 
     if len(captions) != n_rows * n_cols:
         raise ValueError(
@@ -438,7 +441,7 @@ def new_panels(
         sheet.grid_box = (x_first, y_bottom, x_first + grid_w, map_y0[0] + ph + caption_mm)
         # colour bar slots: the bar is at the top of its slot, its numbers and its name under it
         if bar == "shared":
-            bw = min(0.6 * grid_w, 90.0)
+            bw = min(BAR_SHARE * grid_w, BAR_MAX_MM)
             bx = x_first + (grid_w - bw) / 2.0
             by = shared_slot_y + slot_mm - COLORBAR_MM - 1.0
             sheet.bar_boxes = [(bx, by, bx + bw, by + COLORBAR_MM)]
@@ -678,3 +681,140 @@ def add_panel_colorbar(
 def stipple_note() -> str:
     """What the dots of a stippled map mean (T-09): fewer than two thirds of the models agree on the sign of the change."""
     return "Dots: fewer than 2/3 of the models agree on the sign"
+
+
+# ---------------------------------------------------------------------------------------- the cartographic standard of the national maps
+# Used by `scripts/audit/render_tr_presentation.py` (T-R1, T-R3 and T-R11 as presentation-derived products); draws the values it is given and changes none.
+
+LANDSCAPE_MM = 240.0  # the SSPs side by side on a landscape sheet
+DISPLAY_NOTE = "Analytic grid 0.05° unchanged; any smoothing is visual only (bilinear, mask-aware)"
+ADMIN1_COLOUR = "#4d4d4d"  # thin, discreet, under the black national outline
+ADMIN1_WIDTH_PT = 0.25
+ADMIN1_SOURCE_NOTE = "Internal boundaries: GADM 4.1 level 1"
+
+
+def admin1_geometry(iso: str):
+    """The GADM 4.1 level-1 mainland units of the country (the file the pipeline already reads for regions), or `None` when it is missing."""
+    from geofrea.core import paths as core_paths
+
+    path = core_paths.fetched_raw("gadm", iso) / f"gadm41_{iso}_1_mainland.shp"
+    if not path.is_file():
+        return None
+    units = gpd.read_file(path).to_crs("EPSG:4326")
+    return units.geometry.simplify(0.002, preserve_topology=True)
+
+
+def draw_admin1(canvas, iso: str) -> bool:
+    """Draw the level-1 boundaries as thin grey lines, with no labels, over the data and under the national outline; `False` when the file is missing."""
+    from matplotlib.collections import LineCollection
+
+    units = admin1_geometry(iso)
+    if units is None:
+        return False
+    segments = []
+    for geometry in units:
+        boundary = shapely_transform(canvas.to_xy, geometry.boundary)
+        for line in getattr(boundary, "geoms", [boundary]):
+            if not line.is_empty:
+                segments.append(np.asarray(line.coords))
+    canvas.ax.add_collection(
+        LineCollection(segments, colors=ADMIN1_COLOUR, linewidths=ADMIN1_WIDTH_PT, zorder=3.0, rasterized=True)
+    )
+    return True
+
+
+def territory_map(
+    iso: str,
+    grid: np.ndarray,
+    extent: ms.Extent,
+    *,
+    technology: str,
+    variable: str,
+    label: str,
+    kind: str,
+    tech: str | None,
+    subtitle: str = DISPLAY_NOTE,
+    display_layer=None,
+):
+    """A cell raster in the common cartographic standard: the territory of the country in its projection with a margin and the neighbours,
+    black national outline, level-1 boundaries, scale bar, compass and graticule, cells without a value in the grey of "no potential".
+
+    The values are those of `grid`; the display layer and the smoothing only change how a continuous field is drawn (declared in the subtitle).
+    """
+    from geofrea.viz.context import country_context
+
+    finite = np.isfinite(grid)
+    ctx = country_context(iso)
+    canvas = ms.raster_map(
+        grid,
+        extent,
+        ctx.polygon,
+        iso=iso,
+        technology=technology,
+        variable=variable,
+        label=label,
+        kind=kind,
+        tech=tech,
+        subtitle=subtitle,
+        neighbours=ctx.neighbours,
+        extent=ctx.extent,
+        contiguous=False,
+        no_data_label=ms.NO_DATA_LABEL,
+        display_layer=display_layer,
+        resolution=ms.resolution_note(cell_deg=float(abs(extent[1] - extent[0]) / grid.shape[1])),
+    )
+    if draw_admin1(canvas, iso):
+        canvas.meta["admin1_source"] = ADMIN1_SOURCE_NOTE
+    canvas.meta["cells_with_value"] = str(int(finite.sum()))
+    return canvas
+
+
+def territory_panels(
+    iso: str,
+    panels,
+    limit: float,
+    *,
+    technology: str,
+    variable: str,
+    label: str,
+    subtitle: str = "",
+    note: str,
+):
+    """One sheet of maps of a diverging change, one panel per `(caption, (grid, extent), (mark_grid, _))`, in the common cartographic standard:
+    the territory with its margin and neighbours, black national outline, level-1 boundaries, one symmetric colour scale shared by all the panels
+    (`-limit` to `limit`) and dots where the members agree on the sign. The SSPs are side by side in one row on a landscape sheet.
+
+    Raises FileNotFoundError when the country has no GADM border (a synthetic fixture): the caller draws the plain grid then.
+    """
+    from matplotlib.colors import Normalize
+
+    from geofrea.viz.context import country_context
+
+    ctx = country_context(iso)
+    sheet = new_panels(
+        ctx.polygon,
+        iso=iso,
+        technology=technology,
+        variable=variable,
+        captions=[caption for caption, _, _ in panels],
+        n_rows=1,
+        n_cols=len(panels),
+        width_mm=LANDSCAPE_MM,
+        subtitle=subtitle,
+        total_text=note,
+        neighbours=ctx.neighbours,
+        extent=ctx.extent,
+        contiguous=False,
+        no_data_label=ms.NO_DATA_LABEL,
+        bar="shared",
+    )
+    cmap = ms.colormap_for("delta")
+    norm = Normalize(-limit, limit)
+    image = None
+    for panel, (_, (grid, extent), (mark_grid, _)) in zip(sheet.panels, panels, strict=True):
+        panel.fill_country()
+        image = panel.draw_raster(np.ma.masked_invalid(grid), extent, cmap=cmap, norm=norm)
+        panel.stipple(mark_grid > 0.5, extent)
+        draw_admin1(panel, iso)
+    add_panel_colorbar(sheet, image, label, "neither")
+    return sheet
