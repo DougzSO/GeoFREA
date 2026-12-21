@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2026-12-16. Methodology version: 12.2.0. Current milestone: V2-2.
+Last updated: 2026-12-20. Methodology version: 12.3.0. Current milestone: V2-2.
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -15,7 +15,7 @@ Vocabulary: `docs/CONVENTIONS.md` (Status vocabulary). Updated by the sync cycle
 | V2-0 | Audit, cleanup and retirement of v1 records (COMMANDS 301 to 304) | complete |
 | V2-1 | ISIMIP3b acquisition integrated (305); v1-only code removed (306) | complete |
 | V2-2 | Design commands and code of M1, M2 and M3 | in_progress |
-| V2-3 | Publication layer and map standard (commands 216 to 223, adapted) | not_started |
+| V2-3 | Publication layer and map standard (commands 216 to 223, adapted) | in_progress |
 | V2-4 | prereg-v2 | complete |
 | V2-5 | Single run in the three countries and comparison with v1.1 | in_progress |
 
@@ -36,7 +36,7 @@ Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 
 | F6 | lcoe_modeling | built_pending_conformance | `docs/phases/F6_lcoe_modeling.md` | Deterministic cost scenarios (S00 to S16), envelope with monotonicity check, swings (M-F6-13, DEC-120); no draws; real run only in the decided run; OQ-131 open. |
 | F7 | climate_evaluation | built_pending_conformance | `docs/phases/F7_climate_evaluation.md` | Synthesis by member (DEC-152); provisional until the round finalizer (DEC-154); synthetic tests only; `prereg-v2` tagged, no real run. |
 | F7b | external_validation | conformant | `docs/phases/F7b_external_validation.md` | Kept; GEM validation, separate from the use of GEM as input of M1. |
-| F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Synthesis kept; v1 tables and figures removed; the outputs of M1 to M3 and F7 still to enter. |
+| F8 | results_synthesis | rework_required | `docs/phases/F8_results_synthesis.md` | Official-gated synthesis from the V2-5 round (gate: 12.2.0 round under 12.3.0, DEC-164); run 8 of 2026-12-20 done, numbers unchanged against run 6; wrapper snapshot excludes the drawing phases (D-F8-027); commits and CI pending. |
 | M1 | fleet_risk | built_pending_conformance | `docs/phases/M1_fleet_risk.md` | Three components (hydro, solar, wind), H1/H2 per technology (METHODOLOGY 7.0.0); synthetic tests only (accepted as implemented, not empirically validated, DEC-130); `prereg-v2` tagged, no real run; H1 exploratory; region = GADM level 1. |
 | M2 | supply_gap | built_pending_conformance | `docs/phases/M2_supply_gap.md` | Reference energy and variation of solar and wind, nested scenarios F0 to F3, supply-only counterfactual demand; synthetic tests only; hydro separate; `prereg-v2` tagged, no real run. |
 | M3 | adaptive_expansion | built_pending_conformance | `docs/phases/M3_adaptive_expansion.md` | B0 and I portfolios, P0 and P1, rho, H4-B, H5, fleet overlap and `C_m` of H3 (DEC-130 to DEC-144); synthetic tests only; `prereg-v2` tagged, no real run. |
@@ -156,10 +156,10 @@ Gates before the definitive digest and `prereg-v2`:
 | F7 implementation | implemented | DEC-152; synthetic tests only, owner review of the code |
 | Input gate during acquisition (L-307) | implemented (M-F4-09, METHODOLOGY 11.5.0) | DEC-151 session; synthetic tests only |
 | Digest of code, configuration and environment (M-F7-13) | implemented (subset version 7, DEC-153, DEC-154); rebuild from the lock demonstrated | none: tag `prereg-v2` created (DEC-156) |
-| Fleet coverage by candidate cells (OQ-132) | depends on the official run | Session 8B |
-| National totals under the cost scenarios (OQ-131) | awaiting owner | F6 and F8 totals; F7 uses nominal parameters (M-F7-01) |
+| Fleet coverage by candidate cells (OQ-132) | closed with scope limitation (L-314) | measured from official outputs |
+| National totals under the cost scenarios (OQ-131) | closed with scope limitation (L-316) | F6 and F8 totals; F7 uses nominal parameters (M-F7-01) |
 | OQ-097, OQ-099 to OQ-103, OQ-106 | awaiting owner | code and baseline choices; no rule of H1 to H5 depends on them |
-| OQ-098 (TeX compilation of F8) | awaiting evidence | no effect on the pre-registration |
+| OQ-098 (TeX compilation of F8) | closed | all 42 `.tex` tables compile with MiKTeX (pdfTeX 4.27, MiKTeX 26.5) with no overfull box; wide tables split by columns (D-F8-022); figures inspected |
 
 ## References
 
@@ -183,21 +183,21 @@ Open questions: `docs/OPEN_QUESTIONS.md` (OQ-132 is measured by the official run
 | ID | State | Note |
 |---|---|---|
 | OQ-007 | CLOSED WITH SCOPE LIMITATION | No Tier 1-2 loss functions support quantitative hazard-loss modelling; hazard layers remain contextual. |
-| OQ-013 | DEFERRED | Platform and hosting decisions remain post-publication implementation work. |
+| OQ-013 | DEFERRED_TO_V3 | Platform and hosting: V3 backlog (DEC-161). |
 | OQ-043 | CLOSED WITH SCOPE LIMITATION | Interval diagnostic, no mask in the main result; IPSL BRA ssp585 2071-2100 flagged (DEC-107, L-263). |
 | OQ-057 | CLOSED WITH SCOPE LIMITATION | Validation-source register is incomplete; full independent benchmark validation is not claimed. |
-| OQ-064 | DEFERRED | Resolution sensitivity remains future work; no additional run is claimed. |
+| OQ-064 | DEFERRED_TO_V3 | Resolution sensitivity: V3 backlog; 0.05 degree fixed (DEC-161, L-317). |
 | OQ-072 | CLOSED - ACADEMIC/NON-COMMERCIAL ONLY | FABDEM, REN and OSM source-specific attribution, share-alike, non-commercialisation and ODbL obligations remain applicable. |
 | OQ-078 | CLOSED WITH SCOPE LIMITATION | Linux/fork issue was not reproduced; spawn migration remains deferred. |
-| OQ-095 | DEFERRED | Approximate 1.8x slowdown remains recorded; completed reproduction is not claimed. |
-| OQ-097 | OPEN | Awaiting the previously documented owner/evidence disposition. |
-| OQ-098 | OPEN | Awaiting the previously documented owner/evidence disposition. |
-| OQ-099 | OPEN | Awaiting the previously documented owner/evidence disposition. |
-| OQ-100 | OPEN | Awaiting the previously documented owner/evidence disposition. |
-| OQ-101 | OPEN | Awaiting the previously documented owner/evidence disposition. |
-| OQ-102 | OPEN | Awaiting the previously documented owner/evidence disposition. |
-| OQ-103 | OPEN | Awaiting the previously documented owner/evidence disposition. |
-| OQ-106 | OPEN | Awaiting the previously documented verdict. |
+| OQ-095 | DEFERRED_TO_V3 | 1.8x slowdown of BRA rivers and roads: V3 backlog (DEC-161). |
+| OQ-097 | CLOSED_WITH_SCOPE_LIMITATION | F3 resource layer names fixed in code for solar and wind (DEC-161, L-315). |
+| OQ-098 | CLOSED | F8 `.tex` tables and PDF figures compiled and inspected with MiKTeX (pdfTeX 4.27, MiKTeX 26.5, 2026-12-16); wide tables are split by columns (D-F8-022); no overfull box in 42 tables. Layout of values may change in later runs. |
+| OQ-099 | CLOSED_WITH_SCOPE_LIMITATION | F1b technologies fixed in code (DEC-161, L-315). |
+| OQ-100 | CLOSED | Default country list derived from the registry; BRA, PRT, IND are the v2 scope (DEC-161). |
+| OQ-101 | CLOSED_WITH_SCOPE_LIMITATION | Output schema versions declared only by F1 and F1b (DEC-161, L-315). |
+| OQ-102 | CLOSED_WITH_SCOPE_LIMITATION | Aligned raster keys of F2a fixed in `main.py` (DEC-161, L-315). |
+| OQ-103 | CLOSED | Slope expectation of F1b settled (DEC-161). |
+| OQ-106 | CLOSED_WITH_SCOPE_LIMITATION | ZZZ has no versioned fingerprint baseline; end-to-end test is the guard (DEC-161, L-315). |
 | OQ-117 | CLOSED - TRANSIENT CI ANOMALY | Same-commit rerun passed without code changes; monitor future CI. |
 | OQ-118 | CLOSED | F4 v2 opt-in wired (DEC-109); ISIMIP3b 2071-2100 maps at 0.05 degrees generated and validated in `outputs_f4v2`; V-07 compared (L-266, L-268). |
 | OQ-119 | CLOSED | Option A (DEC-113): `sensitivity_proportional_discharge`, `S_i = delta_dis_i - 1`; dimensionless, capacity-based; no MWh per plant. |
@@ -220,4 +220,6 @@ Open questions: `docs/OPEN_QUESTIONS.md` (OQ-132 is measured by the official run
 | OQ-138 | CLOSED WITH SCOPE LIMITATION | D3 is the demand of v2; official plans not ingested (DEC-143, L-288). |
 | OQ-139 | CLOSED WITH SCOPE LIMITATION | Subset version 5 pins the 2015soc manifest, the hazard registry and ERA5 gust; resume verifies the files (DEC-149, L-300). |
 | OQ-140 | CLOSED WITH SCOPE LIMITATION | Input manifests, gate and subset version 6 (DEC-150, L-302 to L-307). |
+| OQ-131 | CLOSED_WITH_SCOPE_LIMITATION | No national aggregation of S15 and S16 (DEC-161, L-316). |
+| OQ-132 | CLOSED_WITH_SCOPE_LIMITATION | Fleet coverage measured; IND wind 9.4% (DEC-161, L-314). |
 <!-- status-ledger:end -->

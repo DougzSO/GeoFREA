@@ -49,6 +49,11 @@ OQ_STATUSES = (
     "CLOSED - ACADEMIC/NON-COMMERCIAL ONLY",
     "CLOSED - TRANSIENT CI ANOMALY",
     "RESOLVED IN DESIGN - OPERATIONS PENDING",
+    # the formal states of the V2 closing (DEC-161); the older spellings above stay valid for the records that carry them
+    "OPEN_PENDING_OWNER",
+    "CLOSED",
+    "CLOSED_WITH_SCOPE_LIMITATION",
+    "DEFERRED_TO_V3",
 )
 CONFORMANCE_HEADER = "| Item | Requirement | Implementation (module:function) | Test | Status |"
 

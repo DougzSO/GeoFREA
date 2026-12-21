@@ -36,6 +36,8 @@ Used in `docs/STATUS.md` only (phase records carry no status line):
 - `rework_required`: code exists and conflicts with the methodology
 - `complete`: milestones only; the closing criterion declared by the owner is met (the criterion is recorded beside the milestone in `docs/STATUS.md`)
 
+Open-question states (ledger of `docs/STATUS.md`): `OPEN`, `OPEN_PENDING_OWNER`, `CLOSED`, `CLOSED_WITH_SCOPE_LIMITATION`, `DEFERRED_TO_V3`; older spellings are kept for history.
+
 Country run status per phase: `not_run`, `ran_with_issues`, `ran_clean`. They describe the execution only: `ran_with_issues` when the last run of the phase logged a warning, an error or an alert from that phase, `ran_clean` when it did not. The quality of the sources and open research questions are recorded in `docs/LIMITATIONS.md` and `docs/OPEN_QUESTIONS.md`, never in the run status.
 
 ## Where status lives

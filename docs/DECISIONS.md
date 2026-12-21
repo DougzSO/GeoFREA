@@ -817,3 +817,37 @@ Decisão: (a) In v2 the hydro component of the fleet is evaluated in BRA and sta
 Justificativa: the finalizer required three hydrological models in every country, contrary to D-M1-013 (DEC-122) and L-276; the round was complete in every phase and was refused only for that.
 
 Referência: M-F7-13, M-M1-06, L-276, L-289; DEC-122, DEC-155, DEC-158, DEC-159; OQ-142 (closed with scope limitation); audit `_notas_geofrea/v2/oq142_hydro/`.
+
+## [2026-12-16] DEC-161 - Closure of the open-question ledger and V3 backlog
+
+Decisão: formal states `OPEN_PENDING_OWNER`, `CLOSED`, `CLOSED_WITH_SCOPE_LIMITATION` and `DEFERRED_TO_V3` enter the ledger vocabulary. OQ-098, OQ-100 and OQ-103 are CLOSED; OQ-097, 099, 101, 102, 106, 131 and 132 are CLOSED_WITH_SCOPE_LIMITATION (L-314 to L-316); OQ-013, 064 and 095 are DEFERRED_TO_V3 (L-317 for resolution). F8 publishes only from the preserved official round through `official_gate.py` and the transactional wrapper `scripts/audit/run_f8_official.py`. The V3 backlog (platform, resolution sensitivity, hydro, legacy cleanup, naming) is undated.
+
+Justificativa: the owner approved each disposition in Session 9B; no record was deleted.
+
+Reabertura: OQ-097, 099 and 102 when a technology or resource is added or a country lacks an aligned layer; OQ-101 when a schema change of another phase breaks a reader; OQ-106 when the owner decides to freeze ZZZ fingerprints; OQ-131 with a pre-registered aggregation method for S15 and S16; OQ-132 when plant cells are added to F4 or exact coordinates arrive; OQ-098 when the thesis class or preamble changes; OQ-100 when the country lists diverge; OQ-103 when the slope source changes; OQ-013, 064 and 095 when V3 starts (platform, resolution runs at 0.025 and 0.1 degrees, BRA-scale F1 timing).
+
+Referência: OQ ledger in `docs/STATUS.md`; L-314 to L-317.
+
+## [2026-12-16] DEC-162 - Exploratory question RQ-T, licence and citation metadata
+
+Decisão: the cross-cutting question "climate versus territory" (RQ-T) is exploratory and post-analysis, not a confirmatory hypothesis, and does not touch the pre-registration (`docs/evidence/rqt_climate_vs_land_2026-12-16.md`); its METHODOLOGY entry is DEC-163. `LICENSE` (Apache-2.0, original code only), `THIRD_PARTY_NOTICES.md`, `CITATION.cff` and `docs/PUBLICATION.md` are added; unverified licences stay `[NV]`. No external publication, release or DOI.
+
+Justificativa: owner instruction of Session 9B; the owner confirmed on 2026-12-16 that neither UFMG nor the funder holds further rights over the original GeoFREA code. Third-party components keep their own terms.
+
+Referência: Session 9B; OQ-072.
+
+## [2026-12-16] DEC-163 - RQ-T enters METHODOLOGY 12.3.0
+
+Decisão: Section 1.1 receives RQ-T with the owner's exact wording, classified as an exploratory cross-cutting synthesis question identified as a post-analysis. It is not a hypothesis; `prereg-v2-a3`, its digest, parameters and scope are unchanged.
+
+Justificativa: explicit authorization of the owner (Session 9B); the question was formulated after the official results and must stay distinct from the pre-registered ones.
+
+Referência: DEC-162; `docs/evidence/rqt_climate_vs_land_2026-12-16.md`.
+
+## [2026-12-16] DEC-164 - F8 gate accepts the official round 12.2.0 under METHODOLOGY 12.3.0
+
+Decisão: the publication gate accepts one explicit exception: the preserved declaration of the official round 20261216T023657Z-699973b1 (pinned by SHA-256), methodology 12.2.0, published by a build of 12.3.0, with the tag `prereg-v2-a3` and its pinned aggregate digest, DEC-163 recorded, and a METHODOLOGY that differs from the text at the round commit only by RQ-T, its version row and its changelog row. Every other difference is refused; every other check is unchanged. The provenance records the exception.
+
+Justificativa: owner decision of Session 9B (option A). RQ-T adds no hypothesis, variable, parameter, procedure, datum or result, so the round is not affected; the declaration, the tag and the artifacts are not modified.
+
+Referência: DEC-154, DEC-163; `results_synthesis/official_gate.py`; `tests/unit/test_official_gate.py`.

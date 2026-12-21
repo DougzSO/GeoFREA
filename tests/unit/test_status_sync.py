@@ -143,3 +143,17 @@ def test_conflicting_table_projection_targets_fail_closed(tmp_path):
         assert "OQ-50 and G27" in str(exc)
     else:
         raise AssertionError("Conflicting ownership of a table cell was accepted.")
+
+
+def test_the_deferred_to_v3_state_is_projected_unchanged(tmp_path):
+    root, _queue = fixture_repo(tmp_path)
+    status = root / "docs" / "STATUS.md"
+    status.write_text(
+        status.read_text(encoding="utf-8").replace("CLOSED_WITH_DEVIATION", "DEFERRED_TO_V3"),
+        encoding="utf-8",
+    )
+
+    status_sync.sync_project(root)
+
+    oq = (root / "docs" / "OPEN_QUESTIONS.md").read_text(encoding="utf-8")
+    assert "| OQ-50 | DEFERRED_TO_V3 |" in oq
