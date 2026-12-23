@@ -35,4 +35,4 @@ python scripts/data/acquire_isimip3b_water_global.py --config config/climate_acq
 
 ## Value verification of the historical `dis` products (2026-12-08)
 
-45 of 45 local products equal their global sources (337,421,700 values, 0 differences). Method, calendars and limits: `docs/evidence/2015soc_acquisition/value_verification.md`; script `scripts/data/verify_2015soc_values.py`. `qtot` was not verified by value.
+45 of 45 local products equal their global sources (337,421,700 values, 0 differences). Method, calendars and limits: `docs/evidence/2015soc_acquisition/value_verification.md`; script `scripts/data/verify_2015soc_values.py`. `qtot` was not verified by value. The 45 global reference files of the future `dis` products are listed by `scripts/data/inventory_future_dis_references.py` (read-only, no download) in `docs/evidence/2015soc_acquisition/future_dis_references.csv`; the future values are verified by `verify_2015soc_values.py --future` (`docs/evidence/2015soc_acquisition/future_value_verification.md`).
