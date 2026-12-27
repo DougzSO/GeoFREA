@@ -1,5 +1,6 @@
 """Pytest configuration and fixtures for GeoFREA tests."""
 
+import hashlib
 import os
 import shutil
 import tempfile
@@ -7,6 +8,11 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
+
+# With pytest-xdist each worker is one process of the machine's cores: one thread per numerical library, set before numpy or GDAL is imported.
+if os.environ.get("PYTEST_XDIST_WORKER"):
+    for _name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "GDAL_NUM_THREADS"):
+        os.environ.setdefault(_name, "1")
 
 # Assigned, not defaulted, and at import time: a value of the caller's environment (the real data directory) must never be seen by a test
 # process, not even by the atexit save of core/code_fingerprint.py, which runs after every per-test mock has been undone. A test that reads
@@ -61,6 +67,47 @@ def synthetic_country_names():
     for names in mapstyle.COUNTRY_NAMES.values():
         for code in added:
             names.pop(code, None)
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _memoised_module_partition():
+    """`preregistration.module_partition` parses every source file (about 13 s) and runs in every digest; reuse it while nothing it reads changed.
+
+    The key is the content of the sources and of `main.py` plus the module lists the function reads, so an altered tree or list is computed again.
+    """
+    from geofrea.core import code_fingerprint as codefp
+    from geofrea.core import preregistration as prereg
+
+    real = prereg.module_partition
+    results: dict[str, dict[str, list[str]]] = {}
+
+    def cached(tree: Path = prereg.REPO_ROOT) -> dict[str, list[str]]:
+        files = sorted((tree / "src" / "geofrea").rglob("*.py")) + [tree / "main.py"]
+        digest = hashlib.sha256(
+            repr(
+                (
+                    prereg.SCIENTIFIC_PHASES,
+                    prereg.GENERATOR_MODULES,
+                    prereg.OUTSIDE_MODULES,
+                    prereg.OUTSIDE_PRESENTATION_EXTRA,
+                    prereg.ENTRY_PRESENTATION_FUNCTIONS,
+                    prereg.DRAWING_PHASES,
+                    codefp.PHASE_CODE_ROOTS,
+                    codefp.FINGERPRINT_EXEMPT_MODULES,
+                )
+            ).encode()
+        )
+        for path in files:
+            if path.is_file():
+                digest.update(f"{path.relative_to(tree).as_posix()}\0".encode() + path.read_bytes() + b"\0")
+        key = digest.hexdigest()
+        if key not in results:
+            results[key] = real(tree)
+        return {group: list(names) for group, names in results[key].items()}
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(prereg, "module_partition", cached)
+        yield
 
 
 def _sync_source_tree(source: Path, target: Path) -> None:

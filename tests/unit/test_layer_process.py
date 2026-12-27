@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import sys
+import time
+
+import psutil
 import pytest
 
 from geofrea.core import layer_process, memory_guard
@@ -36,7 +41,15 @@ def test_a_failing_layer_raises_with_the_traceback_tail_and_leaves_no_file(child
 
 
 def test_the_commit_limit_ends_the_child_and_says_so(child_mode, tmp_path, monkeypatch):
-    monkeypatch.setattr(memory_guard, "commit_fraction", lambda: 0.99)
+    def over_once_the_child_is_up() -> float:
+        # On Windows the venv python.exe is a launcher that starts the interpreter as a second process. A limit reported before that process
+        # exists ends the launcher only, and the interpreter still holds child.log while the work folder is removed (seen with test workers).
+        deadline = time.monotonic() + 10
+        while os.name == "nt" and sys.prefix != sys.base_prefix and len(psutil.Process().children(recursive=True)) < 2 and time.monotonic() < deadline:
+            time.sleep(0.02)
+        return 0.99
+
+    monkeypatch.setattr(memory_guard, "commit_fraction", over_once_the_child_is_up)
     with pytest.raises(memory_guard.CommitLimitExceeded, match="child was ended"):
         run_layer("over", ECHO, {"megabytes": 0}, work_dir=tmp_path)
 

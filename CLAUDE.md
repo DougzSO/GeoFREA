@@ -100,7 +100,7 @@ Note: All pipeline data lives in GEOFREA_DATA_DIR (external directory). No data 
 - Fixtures are refrozen only with Douglas's authorization, recorded in the phase record with the reason.
 - Phases F3 onward are tested by analytical cases, invariants, and sanity ranges (V-02 to V-04), not by legacy parity.
 - Every new method item needs at least one test that fails if the item is violated.
-- The suite runs in parallel with `pytest -n 3` (pytest-xdist, in the dev extras). In one process it takes about 29 to 36 minutes (2026-11-29: 2,433 passed and 2 skipped). Three workers hold up to 2.7 GB between them (the BRA-sized synthetic tests and the ZZZ fixtures): on a machine with 6 GB close the browser and the editor first, or use `-n 2`; free memory has fallen to 8 MB in a run with `-n 3`. The unit job of the CI uses `-n 4 --dist worksteal`. On this machine run it in one process: `python scripts/maintenance/affected_tests.py --run` for a small change, `python -m pytest` for a structural one. The memory caps of `core/memory_cap.py` bind the runs of `main.py` only: `tests/conftest.py` sets `GEOFREA_MEMORY_CAPS=0`.
+- The suite runs in parallel: `pytest -n 4 --dist loadfile` (pytest-xdist, in the dev extras) took 12 min on 2026-12-27 against 38 min in one process (3,266 passed, 1 skipped), with at least 3.8 GB of 14 GB free; close games and the browser first, and use `-n 2` on a machine with less memory. While editing, run the affected tests; before a commit, `pytest -m "not slow" -n 4 --dist loadfile`; before a merge, the full suite. The unit job of the CI uses `-n 4 --dist worksteal`. The memory caps of `core/memory_cap.py` bind the runs of `main.py` only: `tests/conftest.py` sets `GEOFREA_MEMORY_CAPS=0`.
 
 ## Concurrency
 

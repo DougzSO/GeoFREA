@@ -57,6 +57,8 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers --durations=20 --durations-min=5"
+tmp_path_retention_policy = "failed"
+tmp_path_retention_count = 1
 markers = [
     "unit: fast tests with no external data dependency",
     "regression: V-01 frozen regression on the synthetic ZZZ country (tests/fixtures/v01)",
