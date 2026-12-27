@@ -29,6 +29,8 @@ dependencies = [
     "h5netcdf>=1.8.1",
     "netCDF4>=1.7.4",
     "psutil>=5.9",
+    "pyogrio>=0.7",
+    "pillow>=10",
 ]
 
 [project.optional-dependencies]
