@@ -6,8 +6,9 @@ declaration says `complete: false`. The preserved copy is written once by the fi
 
 It refuses unless the preserved declaration is complete, has no problem, was made from a clean tree under the methodology version of this build (with the
 single authorized exception `AUTHORIZED_EXCEPTION`, DEC-164), lists the
-country, sits in the folder of its own invocation, and every official F7 product it names still has the SHA-256 recorded. It checks that the highest
-registration tag (`prereg-v2-a<N>`) is annotated and that its commit is an ancestor of the commit of the round. For each phase the round executed in
+country, sits in the folder of its own invocation, and every official F7 product it names still has the SHA-256 recorded. It checks the registration
+tag in force at the round, the highest `prereg-v2-a<N>` whose commit is an ancestor of the commit of the round (DEC-166): the tag must exist and be
+annotated, and an amendment registered after the round does not replace it. For each phase the round executed in
 the country it checks that the manifest of the country still records the finish time of the round, so a later rerun of an upstream phase (a partial or
 provisional result) is refused. Nothing is recomputed: the gate only reads declarations, hashes and the tag.
 """
@@ -118,11 +119,24 @@ def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=False)
 
 
-def _tag_problems(repo: Path, commit: str) -> tuple[list[str], str, str]:
-    """(problems, tag name, aggregate digest of the tag) for the highest registration tag against the commit of the round."""
+def _tag_in_force(repo: Path, commit: str) -> str:
+    """The highest amendment tag whose commit is an ancestor of `commit`; with none, the highest tag, which the checks then refuse."""
     from geofrea.core import preregistration as prereg
 
-    name = prereg.resolve_tag_name(repo)
+    listed = _git(repo, "tag", "-l", "prereg-v2-a*", "--merged", commit)
+    found = [(int(m.group(1)), line.strip()) for line in listed.stdout.splitlines() if (m := prereg.AMENDMENT_TAG.match(line.strip()))] if listed.returncode == 0 else []
+    if found:
+        return max(found)[1]
+    if _git(repo, "merge-base", "--is-ancestor", f"{prereg.TAG_NAME}^{{commit}}", commit).returncode == 0:
+        return prereg.TAG_NAME
+    return prereg.resolve_tag_name(repo)
+
+
+def _tag_problems(repo: Path, commit: str) -> tuple[list[str], str, str]:
+    """(problems, tag name, aggregate digest of the tag) for the registration tag in force at the commit of the round (DEC-166)."""
+    from geofrea.core import preregistration as prereg
+
+    name = _tag_in_force(repo, commit)
     try:
         message = prereg.read_tag_message(repo, name)
     except prereg.PreregistrationError as exc:

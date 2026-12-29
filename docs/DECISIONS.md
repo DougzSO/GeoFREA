@@ -861,3 +861,13 @@ Decisão: the owner accepts the deviation and authorizes the amendment (2026-12-
 Justificativa: same values in every compared file (0 different of 870), with a shorter run.
 
 Referência: M-F7-13; DEC-156, DEC-164; `docs/prereg/prereg-v2-a4.md`.
+
+## [2026-12-29] DEC-166 - The publication gate reads the registration tag in force at the round
+
+Descrição: the gate read the highest amendment tag and required it to be an ancestor of the commit of the round, so an amendment made after the round (`prereg-v2-a4`, DEC-165) would block the publication of that round.
+
+Decisão: the gate reads the highest `prereg-v2-a<N>` whose commit is an ancestor of the commit of the round. Authorized by the owner on 2026-12-29. `AUTHORIZED_EXCEPTION` (DEC-164) is unchanged.
+
+Justificativa: the registration that a round can cite is the one that existed when it ran.
+
+Referência: M-F7-13; DEC-154, DEC-164, DEC-165; `results_synthesis/official_gate.py`.

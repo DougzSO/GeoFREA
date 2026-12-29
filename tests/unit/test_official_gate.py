@@ -266,3 +266,29 @@ def test_the_exception_needs_the_repository(tmp_path):
     outputs, manifest = _round(tmp_path)
     with pytest.raises(OfficialRoundError, match="needs the repository"):
         _verify(outputs, manifest, "12.3.0")
+
+
+def test_an_amendment_registered_after_the_round_does_not_replace_the_tag_in_force(tmp_path):
+    outputs, manifest = _round(tmp_path)
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+
+    def commit_and_tag(name: str, digest: str | None) -> str:
+        (repo / f"{name}.txt").write_text(name, encoding="utf-8")
+        _git(repo, "add", ".")
+        _git(repo, "commit", "-q", "-m", name)
+        if digest:
+            _git(repo, "tag", "-a", name, "-m", f"subset_version: 7\naggregate: {digest}")
+        return subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+
+    commit_and_tag("prereg-v2-a3", "c" * 64)
+    round_commit = commit_and_tag("round", None)
+    later_commit = commit_and_tag("prereg-v2-a4", "d" * 64)
+    declaration = outputs / "official" / "inv1" / "official_round.json"
+    data = json.loads(declaration.read_text(encoding="utf-8"))
+    for commit, tag in ((round_commit, "prereg-v2-a3"), (later_commit, "prereg-v2-a4")):
+        data["git_commit"] = commit
+        declaration.write_text(json.dumps(data), encoding="utf-8")
+        cited = verify_official_round(outputs, ISO, manifest, methodology_version=VERSION, repo=repo)
+        assert cited.preregistration_tag == tag

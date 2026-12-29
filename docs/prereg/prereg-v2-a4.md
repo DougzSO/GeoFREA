@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Prepared 2026-12-29 (DEC-165). The tag is **not created yet**: see section 4. |
+| Status | Authorized 2026-12-29 (DEC-165, DEC-166). |
 | Nature | **Post-round** change of computation speed and of one presentation figure. Decided after the official round of 2026-12-15; not presented as if it had been registered before it. |
 | Amends | `prereg-v2-a3` (never moved or replaced) |
 
@@ -30,7 +30,8 @@ exceeded its hard memory limit once (1030 MB against 960 MB) and was run again w
 
 The `overview` slope figure and its table row do change (country mean 0.6 to 1.2 degrees lower).
 
-## 4. Open before the tag
+## 4. Publication gate (DEC-166)
 
-`results_synthesis/official_gate.py` reads the highest amendment tag of the repository and requires its commit to be an ancestor of the commit of the
-official round. A tag on a commit made after the round would make F8 refuse to publish that round. The tag waits for the owner's decision.
+The gate of F8 read the highest amendment tag and required its commit to be an ancestor of the commit of the official round, so this tag would have
+stopped F8 from publishing the round of 2026-12-15. The gate now reads the tag in force at the round, the highest amendment whose commit is an ancestor
+of the commit of the round. The round stays cited under `prereg-v2-a3`; the exception of DEC-164 and every other check are unchanged.
