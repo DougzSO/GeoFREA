@@ -170,6 +170,11 @@ HAZARD_MEANING = {  # panels that share a colormap say what they have in common
 
 
 def aligned_path(iso: str, stem: str) -> Path:
+    """The aligned raster of `stem`. The slope is the one the eligibility reads: FABDEM's, or GLO-30's for a country without FABDEM tiles."""
+    if stem == "slope":
+        fabdem = core_paths.output_path(iso, "grid_alignment", "data", f"{iso}_slope_fabdem_aligned.tif")
+        if fabdem.is_file():
+            return fabdem
     return core_paths.output_path(iso, "grid_alignment", "data", f"{iso}_{stem}_aligned.tif")
 
 

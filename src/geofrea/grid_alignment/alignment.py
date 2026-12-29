@@ -371,6 +371,8 @@ def run_grid_alignment_phase(
     # inside each pixel (METHODOLOGY 15.2.0, M-F2a-02). There is no other DEM input (the bundled `<ISO>_elevation.tif` is not read).
     dem_tiles = list(inputs.slope_dem_tiles)
     glo30: dict[str, Path | None] = {}
+    fabdem_tiles = _fabdem_tiles(dem_tiles)
+    use_fabdem = bool(dem_tiles) and bool(fabdem_tiles)
 
     def _glo30_layer(label: str) -> Path | None:
         """One pass over the GLO-30 tiles writes the elevation, the slope and the slope bins (COMMAND 75): the first of the three that is stale
@@ -383,7 +385,7 @@ def run_grid_alignment_phase(
             return current
         if not glo30:
             checkpoint = interim_dir / "glo30_ckpt"  # the groups of rows an interrupted pass finished (COMMAND 98); the key is the layer's own
-            built = _build(label, "glo30", "build_glo30", checkpoint_dir=checkpoint, checkpoint_key=key)
+            built = _build(label, "glo30", "build_glo30", checkpoint_dir=checkpoint, checkpoint_key=key, slope=not use_fabdem)
             glo30.update(built or {})
             for raster in glo30.values():  # every raster comes from one pass over one source: each is as current as the others
                 if raster is not None:
@@ -399,8 +401,6 @@ def run_grid_alignment_phase(
 
     # The slope and the slope bins come from FABDEM when its tiles were acquired (COMMAND 101, D-F2a-028), GLO-30 for a square FABDEM does not hold; the elevation
     # stays on GLO-30 and its layer, its key and its code are not touched. Without any FABDEM tile the slope is GLO-30's, as before, and the log says so.
-    fabdem_tiles = _fabdem_tiles(dem_tiles)
-    use_fabdem = bool(dem_tiles) and bool(fabdem_tiles)
     if dem_tiles and not use_fabdem:
         logger.warning("  slope: no FABDEM tile is acquired (`python scripts/data/acquire_fabdem.py`); the slope and the slope bins come from GLO-30.")
     fabdem_layers: dict[str, Path | None] = {}

@@ -17,6 +17,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
+import rasterio
 from rasterio.enums import Resampling
 
 from geofrea.core.cache_key import FileHashMemo
@@ -142,20 +143,27 @@ def _source(ctx: LayerContext, path: Path) -> Path:
     return clipped_source(path, ctx.grid, memo=FileHashMemo(ctx.interim_dir / "input_sha256.json"))
 
 
+# GDAL block cache of the two layers that walk the 30 m tiles row by row: one row of a wide country touches a few hundred 1024 x 1024 blocks,
+# more than the 256 MB of `geospatial.gdal_cachemax_mb` holds, so every block was read from disk again for the next row.
+SLOPE_LAYER_CACHE_BYTES = 1024 * 1024 * 1024
+
+
 def build_glo30(
-    ctx: LayerContext, checkpoint_dir: Path | None = None, checkpoint_key: str | None = None
+    ctx: LayerContext, checkpoint_dir: Path | None = None, checkpoint_key: str | None = None, slope: bool = True
 ) -> dict[str, Path | None]:
     """One pass over the GLO-30 tiles writes the elevation, the slope and the slope bins (COMMAND 75).
 
+    With `slope=False` only the elevation is written: when the FABDEM tiles exist the slope and the bins come from them and nothing reads GLO-30's.
+
     With a checkpoint directory and the key of the layer, the groups of rows already done by an interrupted run are taken from it (COMMAND 98).
     """
-    with gdal_quiet():
+    with gdal_quiet(), rasterio.Env(GDAL_CACHEMAX=SLOPE_LAYER_CACHE_BYTES):
         return glo30_aligned_outputs(
             list(ctx.inputs.slope_dem_tiles),
             ctx.grid,
             elevation_out=ctx.path("elevation"),
-            slope_out=ctx.path("slope"),
-            counts_out=ctx.path("slope_counts"),
+            slope_out=ctx.path("slope") if slope else None,
+            counts_out=ctx.path("slope_counts") if slope else None,
             checkpoint_dir=checkpoint_dir,
             checkpoint_key=checkpoint_key,
         )
@@ -171,7 +179,7 @@ def build_fabdem_slope(
     # imported here, not at the top: the fingerprint of every other layer holds the imports of this module
     from geofrea.grid_alignment.fabdem_slope import SOURCE_REPORT, fabdem_slope_outputs
 
-    with gdal_quiet():
+    with gdal_quiet(), rasterio.Env(GDAL_CACHEMAX=SLOPE_LAYER_CACHE_BYTES):
         return fabdem_slope_outputs(
             list(fabdem_tiles),
             list(ctx.inputs.slope_dem_tiles),

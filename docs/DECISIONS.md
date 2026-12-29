@@ -851,3 +851,13 @@ Decisão: the publication gate accepts one explicit exception: the preserved dec
 Justificativa: owner decision of Session 9B (option A). RQ-T adds no hypothesis, variable, parameter, procedure, datum or result, so the round is not affected; the declaration, the tag and the artifacts are not modified.
 
 Referência: DEC-154, DEC-163; `results_synthesis/official_gate.py`; `tests/unit/test_official_gate.py`.
+
+## [2026-12-29] DEC-165 - Speed-up of F2a after the official round; amendment `prereg-v2-a4`
+
+Descrição: the speed-up of F2a alters `code:grid_alignment`, a selector of the registered digest, which is a deviation (M-F7-13, DEC-156).
+
+Decisão: the owner accepts the deviation and authorizes the amendment (2026-12-28 and 29). The annotated tag waits for a verdict on the publication gate (section 4 of the amendment).
+
+Justificativa: same values in every compared file (0 different of 870), with a shorter run.
+
+Referência: M-F7-13; DEC-156, DEC-164; `docs/prereg/prereg-v2-a4.md`.

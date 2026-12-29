@@ -159,6 +159,7 @@ MAINTENANCE_SCRIPTS: tuple[str, ...] = tuple(
     f"scripts/maintenance/{name}"
     for name in (
         "adopt_aligned_cache_keys.py",
+        "build_output_guide.py",
         "prune_references.py",
         "publish_reference.py",
         "rebaseline_code_fingerprint.py",

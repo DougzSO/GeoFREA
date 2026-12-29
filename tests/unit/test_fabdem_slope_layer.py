@@ -30,7 +30,8 @@ from geofrea.grid_alignment.reference_grid import build_reference_grid
 
 # The code fingerprint of the elevation layer (`aligned_layer.glo30`) at the commit before COMMAND 101. The elevation layer of BRA took 11,117 s and its key holds this value:
 # a change here makes every country compute its elevation again, so it is a decision, not a side effect.
-GLO30_KEY_CODE_BEFORE_COMMAND_101 = "da77f0affc7fb57308100a0edda01a3dd983abe3443373ade0dce6a7472af717"
+# Changed on 2026-12-28 by decision (D8, speed-up: tile limit, block cache, no unused GLO-30 slope); the rasters are the same.
+GLO30_KEY_CODE_BEFORE_COMMAND_101 = "78050927818e08dd9302dd0bded7845eb8fe9988744b12c22731726618995d44"
 
 
 def _copy_src(tmp_path: Path) -> Path:

@@ -15,6 +15,7 @@ import contextlib
 import logging
 import re
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -495,9 +496,11 @@ class _TileHandles:
 
     Each strip of the grid reads a block of every tile it touches, and the tiles of one strip are the tiles of the next: opening the file
     again for each block was 55 opens for 19 tiles in PRT (docs/evidence/infrastructure/profile_76.md B.1). The read itself is unchanged, so the samples are too.
+    A strip of a wide country touches more than 12 tiles (19 to 27 in IND), and a smaller limit reopens and reads them all again for every row, so the
+    default is 64; the blocks themselves stay in the GDAL cache only if it is large enough (`layers.SLOPE_LAYER_CACHE_BYTES`).
     """
 
-    def __init__(self, limit: int = 12) -> None:
+    def __init__(self, limit: int = 64) -> None:
         self._limit = limit
         self._open: OrderedDict[Path, Any] = OrderedDict()
 
@@ -861,6 +864,7 @@ def slope_class_counts(
 WORLDCOVER_CLASSES = (10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 100)
 LAND_COVER_COUNT_NODATA = 65535
 _STRIP_GRID_ROWS = 8  # grid rows read at once from a tile (8 x 120 source rows)
+_COUNT_THREADS = 4  # WorldCover tiles counted at the same time; each holds one strip of its tile in memory
 
 
 class LandCoverCountNotExactError(RuntimeError):
@@ -917,6 +921,21 @@ def _count_exact(src, counts: np.ndarray, grid: GridContext, k: int, lut: np.nda
         )
         for i in range(n_classes):
             counts[i, r : r + nr, gc0:gc1] = per[:, :, i + 1]
+    return True
+
+
+def _windows_disjoint(tiles: list, grid: GridContext, k: int) -> bool:
+    """True if no two tiles fill the same pixel of the grid when block-counted."""
+    filled = np.zeros((grid.height, grid.width), dtype=bool)
+    for tile in tiles:
+        with rasterio.open(str(tile)) as src:
+            region = _count_region(src, grid, k)
+        if region is None:
+            continue
+        gr0, gr1, gc0, gc1 = region[:4]
+        if filled[gr0:gr1, gc0:gc1].any():
+            return False
+        filled[gr0:gr1, gc0:gc1] = True
     return True
 
 
@@ -1001,19 +1020,24 @@ def land_cover_class_counts(
             label="land_cover class counts",
         )
     used = 0
+    pending: list[Path] = []
     for tile_path in in_country:
-        progress.step()
         stored = store.load_arrays(tile_path.stem) if store is not None else None
-        if stored is not None:
-            arrays, meta = stored
-            if meta["touched"]:
-                gr0, gr1, gc0, gc1 = meta["window"]
-                counts[:, gr0:gr1, gc0:gc1] = arrays["counts"]
-            used += int(meta["touched"])
+        if stored is None:
+            pending.append(tile_path)
             continue
+        progress.step()
+        arrays, meta = stored
+        if meta["touched"]:
+            gr0, gr1, gc0, gc1 = meta["window"]
+            counts[:, gr0:gr1, gc0:gc1] = arrays["counts"]
+        used += int(meta["touched"])
+
+    def count_tile(tile_path: Path) -> bool:
         with rasterio.open(str(tile_path)) as src:
             region = _count_region(src, grid, block_factor)
             touched = _count_exact(src, counts, grid, block_factor, lut)
+        # Stored by the thread that counted it: an interruption keeps every finished tile, whatever the order they finish in.
         if store is not None:
             if touched:
                 gr0, gr1, gc0, gc1 = region[:4]
@@ -1024,7 +1048,15 @@ def land_cover_class_counts(
                 )
             else:
                 store.save_arrays(tile_path.stem, {}, {"touched": False})
-        used += int(touched)
+        return touched
+
+    # Each tile fills its own window of `counts`, so tiles can be counted at the same time. Where two windows overlap the later
+    # tile wins, so such a set is counted one tile at a time, in the order of the list.
+    workers = _COUNT_THREADS if _windows_disjoint(pending, grid, block_factor) else 1
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for touched in pool.map(count_tile, pending):
+            progress.step()
+            used += int(touched)
     logger.info("    Land cover class counts (exact blocks): %d tiles used.", used)
     if used == 0:
         return None
