@@ -35,3 +35,16 @@ The `overview` slope figure and its table row do change (country mean 0.6 to 1.2
 The gate of F8 read the highest amendment tag and required its commit to be an ancestor of the commit of the official round, so this tag would have
 stopped F8 from publishing the round of 2026-12-15. The gate now reads the tag in force at the round, the highest amendment whose commit is an ancestor
 of the commit of the round. The round stays cited under `prereg-v2-a3`; the exception of DEC-164 and every other check are unchanged.
+
+## 5. Registration and check
+
+| Field | Value |
+|---|---|
+| Tag | `prereg-v2-a4` (annotated), on commit `39b2ef6` of `perf/runtime` |
+| Aggregate digest | `e0eb40e851d81dc5b1d4cdc5593de5279fc8e3ccbf34cb62894c6fb61b65a483` |
+| CI | run 52526522286, unit tests and lint passed |
+| Pre-registered phases | `fleet_risk`, `supply_gap`, `adaptive_expansion`, `climate_evaluation` run on 2026-12-29 in PRT, IND and BRA with memory caps off |
+
+With those phases, the comparison with the reference has 478 identical files, **0 different** and 392 not produced (202 legacy `artifacts/`,
+168 of the 0.1 degree scale, 6 GLO-30 slope rasters, 16 retired LCOE files). This run is not an official round: the phases ran in separate
+invocations. BRA `adaptive_expansion` peaked at 10.2 GB of resident memory.
