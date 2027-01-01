@@ -1,0 +1,98 @@
+{
+ "country": "XAA",
+ "regions": [
+  {
+   "region_gid": "XAA.1_1",
+   "name": "Region One",
+   "status": "matched",
+   "rings": [
+    [
+     [
+      -60.0,
+      10.0
+     ],
+     [
+      -45.0,
+      10.0
+     ],
+     [
+      -45.0,
+      0.0
+     ],
+     [
+      -60.0,
+      0.0
+     ],
+     [
+      -60.0,
+      10.0
+     ]
+    ]
+   ]
+  },
+  {
+   "region_gid": "XAA.2_1",
+   "name": "Region Two",
+   "status": "matched",
+   "rings": [
+    [
+     [
+      -45.0,
+      10.0
+     ],
+     [
+      -30.0,
+      10.0
+     ],
+     [
+      -30.0,
+      0.0
+     ],
+     [
+      -45.0,
+      0.0
+     ],
+     [
+      -45.0,
+      10.0
+     ]
+    ]
+   ]
+  },
+  {
+   "region_gid": "XAA.3_1",
+   "name": "Region Three",
+   "status": "matched",
+   "rings": [
+    [
+     [
+      -60.0,
+      0.0
+     ],
+     [
+      -45.0,
+      0.0
+     ],
+     [
+      -45.0,
+      -10.0
+     ],
+     [
+      -60.0,
+      -10.0
+     ],
+     [
+      -60.0,
+      0.0
+     ]
+    ]
+   ]
+  },
+  {
+   "region_gid": "XAA.4_1",
+   "name": "Region Four",
+   "status": "unmatched",
+   "rings": []
+  }
+ ]
+}

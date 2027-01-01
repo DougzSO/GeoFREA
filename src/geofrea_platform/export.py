@@ -13,6 +13,8 @@ import json
 import sys
 from pathlib import Path
 
+import geopandas as gpd
+import pandas as pd
 import yaml
 
 from geofrea_platform.bundle import sha256_of, validate_bundle
@@ -28,7 +30,7 @@ from geofrea_platform.contract import (
 )
 from geofrea_platform.layers import build_country_technology
 from geofrea_platform.limitations import read_limitations
-from geofrea_platform.outlines import world_outlines
+from geofrea_platform.outlines import region_outlines, world_outlines
 from geofrea_platform.parameters import country_parameters
 from geofrea_platform.source import RoundSource, SourceError
 from geofrea_platform.tables import country_tables
@@ -37,6 +39,7 @@ from geofrea_platform.world import metric_rows
 REPO = Path(__file__).resolve().parents[2]
 LICENCE = "terms declared released by the owner for academic use (DEC-176); attribution required, see THIRD_PARTY_NOTICES.md"
 OUTLINES_FILE = "ne_50m_admin_0_countries.shp"
+ADMIN1_FILE = "ne_10m_admin_1_states_provinces.shp"
 PUBLIC_DOMAIN = "public domain (Natural Earth)"
 ATTRIBUTION = "GeoFREA platform, derived from the official round of GeoFREA v2; distances derived from OpenStreetMap (c) OpenStreetMap contributors"
 
@@ -70,6 +73,7 @@ def export(
     repo: Path = REPO,
     outlines: Path | None = None,
     cell_layers: bool = True,
+    regions: bool = True,
 ) -> Path:
     data_dir = Path(data_dir)
     out = Path(out)
@@ -79,6 +83,11 @@ def export(
     outlines = Path(outlines or data_dir / "raw" / "natural_earth" / "_global" / OUTLINES_FILE)
     if not outlines.is_file():
         raise SourceError(f"{outlines} is absent: run scripts/data/acquire_platform_boundaries.py")
+    admin1 = data_dir / "raw" / "natural_earth" / "_global" / ADMIN1_FILE
+    if regions and not admin1.is_file():
+        raise SourceError(f"{admin1} is absent: run scripts/data/acquire_platform_boundaries.py")
+    ne_admin1 = gpd.read_file(admin1) if regions else None
+    region_sources: list[SourceEntry] = []
     out.mkdir(parents=True, exist_ok=True)
 
     entries: list[CountryEntry] = []
@@ -115,6 +124,28 @@ def export(
                 written += build_country_technology(
                     source, iso, tech, out, repo / "config" / "parameters.json"
                 )
+        if regions:
+            gadm_file = data_dir / "raw" / "gadm" / iso / f"gadm41_{iso}_1_mainland.shp"
+            if not gadm_file.is_file():
+                raise SourceError(f"{gadm_file} is absent")
+            m2 = source.table(
+                iso,
+                "supply_gap",
+                f"supply_gap_regions_{iso}.parquet",
+                columns=["region", "region_gid"],
+            )
+            gadm_attributes = pd.DataFrame(gpd.read_file(gadm_file).drop(columns="geometry"))
+            outline = region_outlines(iso, m2, gadm_attributes, ne_admin1)
+            dump(json.loads(outline.model_dump_json()), out / f"regions_{iso}.json")
+            written.append(out / f"regions_{iso}.json")
+            region_sources.append(
+                SourceEntry(
+                    name=f"GADM 4.1 level 1 codes of {iso} (region correspondence)",
+                    licence=LICENCE,
+                    attribution=ATTRIBUTION,
+                    sha256=sha256_of(gadm_file),
+                )
+            )
         tables = country_tables(iso, source)
         dump(json.loads(tables.model_dump_json()), out / f"country_tables_{iso}.json")
         written.append(out / f"country_tables_{iso}.json")
@@ -147,6 +178,16 @@ def export(
             sha256=sha256_of(outlines),
         )
     ]
+    if regions:
+        sources.append(
+            SourceEntry(
+                name="Natural Earth 10 m admin 1 (outlines of the regions)",
+                licence=PUBLIC_DOMAIN,
+                attribution="Made with Natural Earth",
+                sha256=sha256_of(admin1),
+            )
+        )
+    sources += region_sources
     sources += [
         SourceEntry(name=f"outputs/{rel}", licence=LICENCE, attribution=ATTRIBUTION, sha256=digest)
         for rel, digest in sorted(source.read_log.items())
@@ -166,7 +207,7 @@ def export(
                 licence=PUBLIC_DOMAIN if p.name == "boundaries.json" else LICENCE,
                 attribution="Made with Natural Earth"
                 if p.name == "boundaries.json"
-                else ATTRIBUTION,
+                else ATTRIBUTION + ("; Natural Earth" if p.name.startswith("regions_") else ""),
             )
             for p in sorted(written)
         ],

@@ -26,7 +26,7 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 - [TODO] V3-09 Home page with the world map (built and tested on the synthetic bundle 2027-01-01: map, legend, tooltip, selector, search, cards, accessible table, texts, keyboard; stays TODO until the real bundle, G1 and V3-04 to V3-07)
 - [DONE 2027-01-01] V3-09P Early preview online in a separate repository, synthetic data only (DEC-168 to DEC-171): https://dougzso.github.io/geofrea-platform/
 - [DONE 2027-01-01] V3-10 Country page shell, map engine and URL state (DEC-178; seven tabs, cell and regional map, state in the URL; Overview and Potential show data, the other tabs a designed "later" state)
-- [TODO] V3-11 Tabs Overview and Fleet and gap
+- [DONE 2027-01-01] V3-11 Tabs Overview and Fleet and gap (DEC-179; contract 1.2.0; every displayed number equals its cell in BRA, IND and PRT over four scenarios)
 - [TODO] V3-12 Tabs Climate and Potential
 - [TODO] V3-13 LCOE kernel in the browser
 - [TODO] V3-14 Tab Cost, with adjustable parameters

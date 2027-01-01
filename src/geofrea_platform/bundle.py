@@ -23,6 +23,7 @@ from geofrea_platform.contract import (
     Limitations,
     Manifest,
     Parameters,
+    RegionOutlines,
     Registry,
     SourceEntry,
     SupplyBins,
@@ -82,6 +83,28 @@ def _check_cell_layers(folder: Path, layers: CellLayers) -> list[str]:
     return problems
 
 
+def _check_regions(regions: RegionOutlines, tables: CountryTables | None) -> list[str]:
+    """Every region of the M2 table has an entry in the outlines file, and the file names no other region."""
+    if tables is None:
+        return [f"regions_{regions.country}.json: the country has no tables file"]
+    table = next((t for t in tables.tables if t.id == "supply_gap_regions"), None)
+    if table is None:
+        return []
+    gid = [c.name for c in table.columns].index("region_gid")
+    expected = {row[gid] for row in table.rows}
+    found = {r.region_gid for r in regions.regions}
+    problems = []
+    if expected - found:
+        problems.append(
+            f"regions_{regions.country}.json: {len(expected - found)} region(s) of the tables have no entry"
+        )
+    if found - expected:
+        problems.append(
+            f"regions_{regions.country}.json: {len(found - expected)} region(s) are not in the tables"
+        )
+    return problems
+
+
 def validate_bundle(folder: Path, *, partial: bool = False) -> list[str]:
     """Problems of a bundle folder. `partial` (V3-05 output) does not require the outlines, which the bundle of V3-07 adds."""
     problems: list[str] = []
@@ -107,9 +130,17 @@ def validate_bundle(folder: Path, *, partial: bool = False) -> list[str]:
     for path in sorted(folder.glob("supply_bins_*.json")):
         _, errs = _load(path, SupplyBins)
         problems += errs
+    tables: dict[str, CountryTables] = {}
     for path in sorted(folder.glob("country_tables_*.json")):
-        _, errs = _load(path, CountryTables)
+        obj, errs = _load(path, CountryTables)
         problems += errs
+        if isinstance(obj, CountryTables):
+            tables[obj.country] = obj
+    for path in sorted(folder.glob("regions_*.json")):
+        regions, errs = _load(path, RegionOutlines)
+        problems += errs
+        if isinstance(regions, RegionOutlines):
+            problems += _check_regions(regions, tables.get(regions.country))
     manifest, errs = _load(folder / "manifest.json", Manifest)
     problems += errs
     if manifest is not None:

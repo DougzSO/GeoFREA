@@ -1,6 +1,6 @@
 # BUNDLE_CONTRACT.md: bundle of the public platform
 
-Contract version 1.1.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
+Contract version 1.2.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
 
 ## Files
 
@@ -13,6 +13,7 @@ Contract version 1.1.0. The bundle is the only input of the site (`web/`); the P
 | `cell_layers_<ISO>_<tech>.json` | `CellLayers` | Sparse layers of the candidate cells (central land scenario) on the 0.05 degree grid: origin, step, rows, columns, `n_cells`, index file (int32, `row*cols+col`, increasing), and per layer a float32 little-endian file with null `-9999`: `cf_m0`, `cf_median`, `cf_min`, `cf_max` (15 members), `n_members`, `dist_sub_km`, `degradation_low`, `degradation_high`. The degradation bounds are derived from the zone; the zone is not exported. |
 | `supply_bins_<ISO>_<tech>.json` | `SupplyBins` | Capacity in bins (D2) per land scenario and member (`m0`, `median`): capacity-weighted CF and distance, degradation pair, capacity in MW. Bins split by energy share (0.1%) up to 10 levels; a bin never holds fewer than 2 cells. With these bins the reduced LCOE form gives a supply curve within 1% of the F6 curve. |
 | `country_tables_<ISO>.json` | `CountryTables` | Per country, the tables of the tabs Overview, Fleet and gap, Potential and Expansion, copied from one source file of the official round each (source path and SHA-256 kept), with the states, reasons and nulls as they are. |
+| `regions_<ISO>.json` | `RegionOutlines` | One entry per M2 region (GADM level 1): identifier, name, state (`matched`, `unmatched`, `ambiguous`, `shared`) and the rings of the Natural Earth admin 1 unit matched by an exact code. A region that is not `matched` has no rings: it stays in the tables, is named on the page and is not drawn. The validator requires the same regions as the table `supply_gap_regions`. |
 | `limitations.json` | `Limitations` | The texts of the limitations each tab cites, read from `docs/LIMITATIONS.md`. |
 | `manifest.json` | `Manifest` | Contract and bundle version, kind (`synthetic`, `real`), official round, methodology version, code commit, and for every other file its size, SHA-256, licence and attribution; the sources with licence and attribution. |
 
@@ -33,6 +34,10 @@ Contract version 1.1.0. The bundle is the only input of the site (`web/`); the P
 ## Cell layers (V3-06) and the real bundle (V3-07)
 
 The reduced LCOE form of the plan holds only while road cost and transmission loss are zero; the exporter stops otherwise. Per-member capacity-factor files are not exported (size); V3-12 decides them. `boundaries.json` comes from Natural Earth 50 m admin 0 (simplified 0.02 degrees, 2 decimals). `scripts/platform/trace_values.py` traces 15 values to the source and writes the size report.
+
+## Tabs Overview and Fleet and gap (V3-11)
+
+Contract 1.2.0 adds the table `supply_gap_members` (one row per member, scenario and selection: the dots of the page) and the column `sum_regional_deficits_mwh_yr` of `supply_gap_ensemble` (the sum of the regional deficits against the national deficit). `solar_wind` is a sum of energy and has no regional class or index in M2; the page does not colour its regions. Hydro is read from `fleet_risk_components` (state and reason) and, where evaluable, from the rows of `fleet_risk_country` (indicator S per member).
 
 ## Serving the bundle (V3-10)
 

@@ -6,7 +6,8 @@ import { extname, join, resolve } from "node:path";
 const ALLOWED = new Set([".html", ".css", ".xml", ".js", ".mjs"]);
 const FORBIDDEN = [
   [/20261216T023657Z/, "identifier of the official round"],
-  [/supply_gap|fleet_risk|adaptive_expansion|climate_evaluation|DATASET_INDEX|official_round|prereg/i, "name of a result artifact"],
+  // a table id of the contract (`supply_gap_members`) is not an artifact; a file of the round (`supply_gap_members_BRA`, `outputs/`) is
+  [/(supply_gap|fleet_risk|adaptive_expansion|climate_evaluation)_\w*_[A-Z]{3}\b|\boutputs\/|DATASET_INDEX|official_round|prereg/i, "name of a result artifact"],
   [/\.parquet|\.tif\b|\.geojson/i, "data file reference"],
   [/\b(BRA|PRT|IND)\b/, "code of a real country"],
 ];

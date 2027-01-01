@@ -24,7 +24,7 @@ test("a clean synthetic site passes", () => {
 
 for (const [name, files, re] of [
   ["official round identifier", { "index.html": page("20261216T023657Z") }, /official round/],
-  ["result artifact name", { "index.html": page("supply_gap_members") }, /result artifact/],
+  ["result artifact name", { "index.html": page("supply_gap_members_XYZ.parquet") }, /result artifact/],
   ["data file reference", { "index.html": page('<a href="x.parquet">x</a>') }, /data file/],
   ["real country code", { "index.html": page("BRA") }, /real country/],
   ["data file type", { "index.html": page("ok"), "d.json": "{}" }, /not allowed/],

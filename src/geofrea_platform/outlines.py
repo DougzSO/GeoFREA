@@ -9,8 +9,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import geopandas as gpd
+import pandas as pd
 
-from geofrea_platform.contract import Boundaries, BoundaryCountry
+from geofrea_platform.contract import Boundaries, BoundaryCountry, RegionOutline, RegionOutlines
+from geofrea_platform.regions import match_regions
 
 SIMPLIFY_DEG = 0.02
 DECIMALS = 2
@@ -62,3 +64,36 @@ def world_outlines(shapefile: Path) -> Boundaries:
         note="Natural Earth 50 m countries, de facto lines, simplified (public domain).",
         countries=countries,
     )
+
+
+# ---- regions of a country (V3-11): Natural Earth admin 1 outlines of the M2 regions matched by an exact code -----------------------------
+
+REGION_SIMPLIFY_DEG = 0.02
+
+
+def region_outlines(
+    iso: str, m2: pd.DataFrame, gadm_attributes: pd.DataFrame, ne_admin1: gpd.GeoDataFrame
+) -> RegionOutlines:
+    """One entry per M2 region. A region matches by an exact code only (`match_regions`); the others keep their row, with no rings."""
+    ne = ne_admin1[ne_admin1["adm0_a3"] == iso]
+    match = match_regions(
+        m2[["region_gid", "region"]],
+        gadm_attributes,
+        pd.DataFrame(ne[["adm1_code", "code_hasc", "iso_3166_2"]]),
+    )
+    geometry = dict(zip(ne["adm1_code"], ne.geometry, strict=True))
+    regions = []
+    for row in match.itertuples(index=False):
+        rings: list[list[tuple[float, float]]] = []
+        if row.status == "matched":
+            shape = geometry[row.ne_adm1_code].simplify(REGION_SIMPLIFY_DEG, preserve_topology=True)
+            rings = _rings(shape) if not shape.is_empty else []
+        regions.append(
+            RegionOutline(
+                region_gid=str(row.region_gid),
+                name=str(row.region),
+                status=row.status if rings or row.status != "matched" else "unmatched",
+                rings=rings,
+            )
+        )
+    return RegionOutlines(country=iso, regions=regions)

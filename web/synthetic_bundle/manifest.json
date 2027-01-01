@@ -1,5 +1,5 @@
 {
- "contract_version": "1.1.0",
+ "contract_version": "1.2.0",
  "bundle_version": "synthetic-1",
  "bundle_kind": "synthetic",
  "official_round": null,
@@ -84,6 +84,34 @@
    "attribution": "GeoFREA platform preview, synthetic data"
   },
   {
+   "path": "country_tables_XAA.json",
+   "bytes": 55215,
+   "sha256": "05987afac55152234e3ae6897fec39a504e16cfe53e1767ec5d6192a56047a47",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "country_tables_XBB.json",
+   "bytes": 29825,
+   "sha256": "3ffe566f1415ee5adc25cbffef50cb40ebf98837d1b0e2eefb7d6b000131d835",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "regions_XAA.json",
+   "bytes": 1073,
+   "sha256": "2427058883ec42a0debad872309f52793145ea985f015332315885ef49b9c190",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "regions_XBB.json",
+   "bytes": 241,
+   "sha256": "2e85bef546241366f9f7b85c2cd8a7ab9049531eb868d87e31663cd941c3c017",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
    "path": "registry.json",
    "bytes": 639,
    "sha256": "94b077d23bbf79080e1e7c64cc80a3ddd8553eb3323ecf7092507dbb0445ca76",
@@ -99,8 +127,8 @@
   },
   {
    "path": "world_metric.json",
-   "bytes": 1777,
-   "sha256": "72b0d59f8efb6fb8f9c0dda532f57a4260ec14ec0168aecc1d16ee4720aefe42",
+   "bytes": 1945,
+   "sha256": "391588d5936279dd3c609c4dcb8dfa4b3a1d0b75b8739ced722ca0e5a553bb70",
    "licence": "not applicable (invented data)",
    "attribution": "GeoFREA platform preview, synthetic data"
   }

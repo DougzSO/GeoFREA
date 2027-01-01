@@ -992,3 +992,13 @@ Justificativa: the completion criteria are tests of known cells at the expected 
 
 Referência: `docs/V3_PLAN.md` V3-10; DEC-177.
 
+## [2027-01-01] DEC-179 - Tabs Overview and Fleet and gap (V3-11), contract 1.2.0
+
+Descrição: the first two tabs with results of the country page.
+
+Decisão: (1) Contract 1.2.0, amended in place: table `supply_gap_members`, column `sum_regional_deficits_mwh_yr`, and `regions_<ISO>.json` with the outlines of the M2 regions (Natural Earth admin 1 matched by exact code only; a region without a match keeps its table row, is named on the page and is not drawn; nothing is merged or invented). (2) The regional class is the one of the M2 table, never recomputed in the browser; `solar_wind` has none and its regions are not coloured. (3) The sentences of Overview come from templates by class and state; a null is `--`, a real zero is zero, and a missing national deficit or coverage gets its own sentence. (4) Hydro in its own block: the indicator S per member where evaluable, the reason where not. (5) The synthetic bundle gains invented tables for two countries built so that the world map and the tables tell one story; the real bundle is checked by the same test where it exists locally.
+
+Justificativa: the completion criterion is a test that compares every displayed number with its cell in the three countries and four scenarios.
+
+Referência: `docs/V3_PLAN.md` V3-11; DEC-175, DEC-177, DEC-178.
+

@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-CONTRACT_VERSION = "1.1.0"
+CONTRACT_VERSION = "1.2.0"
 LANGUAGES = ("en", "pt-br")
 SELECTIONS = ("solar_wind", "solar", "wind")
 CLASSES = ("loss_all", "loss_most", "mixed", "gain_most", "gain_all")
@@ -270,6 +270,42 @@ class Limitations(_Model):
     items: list[LimitationItem]
 
 
+# ---- regions_<ISO>.json: outlines of the M2 regions (V3-11) -------------------------------------------------------------------
+
+
+class RegionOutline(_Model):
+    """One M2 region (GADM level 1). `rings` are those of the Natural Earth admin 1 unit matched by an exact code; a region without an
+    exact match has `status` other than `matched` and no rings: it stays in the tables and is not drawn, and nothing is merged or invented."""
+
+    region_gid: str
+    name: str
+    status: Literal["matched", "unmatched", "ambiguous", "shared"]
+    rings: list[list[tuple[float, float]]]
+
+    @model_validator(mode="after")
+    def _rings(self) -> RegionOutline:
+        if (self.status == "matched") != bool(self.rings):
+            raise ValueError(f"{self.region_gid}: rings exist exactly when the region is matched")
+        for ring in self.rings:
+            if len(ring) < 4 or ring[0] != ring[-1]:
+                raise ValueError("a ring is closed and has at least four points")
+            if any(not (-180 <= lon <= 180 and -90 <= lat <= 90) for lon, lat in ring):
+                raise ValueError("a point is outside longitude and latitude")
+        return self
+
+
+class RegionOutlines(_Model):
+    country: Iso3
+    regions: list[RegionOutline]
+
+    @model_validator(mode="after")
+    def _unique(self) -> RegionOutlines:
+        gids = [r.region_gid for r in self.regions]
+        if len(set(gids)) != len(gids):
+            raise ValueError("duplicate region")
+        return self
+
+
 # ---- cell layers (float32, candidate cells only) and supply bins (V3-06) -----------------------------------------------------------
 
 
@@ -378,7 +414,7 @@ class SourceEntry(_Model):
 
 
 class Manifest(_Model):
-    contract_version: Literal["1.1.0"]
+    contract_version: Literal["1.2.0"]
     bundle_version: str
     bundle_kind: Literal["synthetic", "real"]
     official_round: str | None

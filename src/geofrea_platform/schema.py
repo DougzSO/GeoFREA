@@ -14,6 +14,7 @@ from geofrea_platform.contract import (
     Limitations,
     Manifest,
     Parameters,
+    RegionOutlines,
     Registry,
     SupplyBins,
     WorldMetric,
@@ -27,6 +28,7 @@ MODELS = {
     "cell_layers": CellLayers,
     "supply_bins": SupplyBins,
     "country_tables": CountryTables,
+    "region_outlines": RegionOutlines,
     "limitations": Limitations,
     "manifest": Manifest,
 }

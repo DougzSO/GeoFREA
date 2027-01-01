@@ -160,18 +160,33 @@ export class CellMap extends BaseMap {
 }
 
 export class RegionMap extends BaseMap {
-  // regions: [{ id, name, rings, value (number or null), cls (css colour token or null) }]
+  // regions: [{ gid, name, rings, value (number or null), cls (favourable | adverse | indeterminate | null), text }].
+  // options.mode "class" colours by class with a categorical legend; otherwise by value with the sequential ramp.
   constructor(root, options, regions) {
     super(root, options);
-    this.regions = regions;
-    this.grid = makeFrame(regions.flatMap((r) => r.rings));
+    this.regions = regions.filter((r) => r.rings.length);
+    this.mode = options.mode ?? "value";
+    this.grid = makeFrame(this.regions.length ? this.regions.flatMap((r) => r.rings) : this.rings.length ? this.rings : [[[0, 0], [1, 0], [1, 1], [0, 0]]]);
     this.unit = options.unit ?? "1";
-    const vals = regions.map((r) => r.value).filter((v) => v !== null && v !== undefined);
+    const vals = this.regions.map((r) => r.value).filter((v) => v !== null && v !== undefined);
     this.range = vals.length ? [Math.min(...vals), Math.max(...vals)] : null;
-    this.setLegend(this.range?.[0] ?? null, this.range?.[1] ?? null, this.unit, options.label ?? "");
+    if (this.mode === "class") this.classLegend(options.classNames, options.classTokens);
+    else this.setLegend(this.range?.[0] ?? null, this.range?.[1] ?? null, this.unit, options.label ?? "");
+    this.tokens = options.classTokens ?? {};
     this.resize();
   }
+  classLegend(names, tokens) {
+    this.legend.replaceChildren();
+    const list = el("ul", { class: "legend-classes" });
+    for (const key of [...Object.keys(tokens), null]) {
+      const swatch = el("span", { class: "swatch", style: `background:${key ? css(tokens[key], "#888") : css("--map-no-value", "#bdbdbd")}` });
+      const li = el("li"); li.append(swatch, document.createTextNode(key ? names[key] : names.none));
+      list.append(li);
+    }
+    this.legend.append(list);
+  }
   colour(r) {
+    if (this.mode === "class") return r.cls ? css(this.tokens[r.cls], "#888") : css("--map-no-value", "#bdbdbd");
     if (r.value === null || r.value === undefined) return css("--map-no-value", "#bdbdbd");
     const span = this.range[1] - this.range[0] || 1;
     return `rgb(${rampColour(this.ramp, (r.value - this.range[0]) / span).join(",")})`;
@@ -180,7 +195,7 @@ export class RegionMap extends BaseMap {
     const ctx = this.canvas.getContext("2d");
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.fillStyle = css("--map-sea", "#ffffff"); ctx.fillRect(0, 0, this.view.width, this.view.height);
-    ctx.strokeStyle = css("--color-line", "#d5dbe1"); ctx.lineWidth = 1;
+    ctx.strokeStyle = css("--color-text", "#17212b"); ctx.lineWidth = 0.8;
     for (const r of this.regions) {
       ctx.fillStyle = this.colour(r);
       ctx.beginPath();
@@ -193,7 +208,9 @@ export class RegionMap extends BaseMap {
   hover(p) {
     const [lon, lat] = fromPixel(this.view, this.grid, p[0], p[1]);
     const r = this.regions.find((x) => inRings(x.rings, lon, lat));
-    this.readout.textContent = r ? `${r.name}: ${r.value === null || r.value === undefined ? "-- (" + this.s.state_null + ")" : formatNumber(r.value, this.unit)}` : this.s.hover_hint;
+    if (!r) { this.readout.textContent = this.s.hover_hint; return; }
+    const cls = r.cls ? this.o.classNames[r.cls] : this.o.classNames.none;
+    this.readout.textContent = `${r.name}: ${cls}, ${r.text ?? "--"}`;
   }
 }
 export { MAX_ZOOM, MIN_ZOOM, toPixel };

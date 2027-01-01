@@ -204,6 +204,7 @@ def test_frame_to_table_filters_keeps_states_and_rejects_missing_column() -> Non
         gross_loss_mwh_yr=0.0,
         gross_gain_mwh_yr=1.0,
         national_deficit_mwh_yr=0.0,
+        sum_regional_deficits_mwh_yr=0.0,
         robust_sign="mixed",
     )
     table = frame_to_table(spec, frame, "f", "0" * 64)
@@ -296,6 +297,10 @@ def _build(tmp: Path) -> tuple[Path, Path]:
             gross_loss_mwh_yr=0.0,
             gross_gain_mwh_yr=1.0,
             national_deficit_mwh_yr=0.0,
+            sum_regional_deficits_mwh_yr=0.0,
+            ghm="not_applicable",
+            gcm="gcm-a",
+            ssp="ssp370",
             robust_sign="mixed",
         ),
         "supply_gap_coverage": _coverage().assign(
@@ -388,8 +393,8 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path, 
 
 def test_export_is_valid_deterministic_and_equal_to_its_sources(world) -> None:
     data, repo, _ = world
-    a = export(data, ROUND, data / "platform" / "a", repo=repo, cell_layers=False)
-    b = export(data, ROUND, data / "platform" / "b", repo=repo, cell_layers=False)
+    a = export(data, ROUND, data / "platform" / "a", repo=repo, cell_layers=False, regions=False)
+    b = export(data, ROUND, data / "platform" / "b", repo=repo, cell_layers=False, regions=False)
     assert validate_bundle(a) == []
     for name in sorted(p.name for p in a.iterdir()):
         assert (a / name).read_bytes() == (b / name).read_bytes(), name
@@ -417,7 +422,7 @@ def test_export_is_valid_deterministic_and_equal_to_its_sources(world) -> None:
 
 def test_outlines_follow_the_registry_and_leave_antarctica_out(world) -> None:
     data, repo, _ = world
-    a = export(data, ROUND, data / "platform" / "o", repo=repo, cell_layers=False)
+    a = export(data, ROUND, data / "platform" / "o", repo=repo, cell_layers=False, regions=False)
     b = json.loads((a / "boundaries.json").read_text(encoding="utf-8"))
     assert [c["iso3"] for c in b["countries"]] == [ISO, "QQQ"]  # largest first, no Antarctica
     assert (
@@ -435,7 +440,7 @@ def test_a_missing_outline_file_stops(world) -> None:
 def test_another_round_stops(world) -> None:
     data, repo, _ = world
     with pytest.raises(SourceError, match="not 2099"):
-        export(data, "2099", data / "platform" / "x", repo=repo)
+        export(data, "2099", data / "platform" / "x", repo=repo, regions=False)
 
 
 def test_a_changed_source_stops(world) -> None:
@@ -443,14 +448,14 @@ def test_a_changed_source_stops(world) -> None:
     path = data / "outputs" / ISO / "supply_gap" / "data" / f"supply_gap_coverage_{ISO}.parquet"
     pd.read_parquet(path).assign(n=99).to_parquet(path)
     with pytest.raises(SourceError, match="differs from the SHA-256"):
-        export(data, ROUND, data / "platform" / "x", repo=repo)
+        export(data, ROUND, data / "platform" / "x", repo=repo, regions=False)
 
 
 def test_a_changed_official_product_stops(world) -> None:
     data, repo, _ = world
     (data / "outputs" / "official" / "p.txt").write_text("changed", encoding="utf-8")
     with pytest.raises(SourceError, match="official product"):
-        export(data, ROUND, data / "platform" / "x", repo=repo)
+        export(data, ROUND, data / "platform" / "x", repo=repo, regions=False)
 
 
 def test_a_source_absent_from_the_index_stops(world) -> None:
@@ -460,7 +465,7 @@ def test_a_source_absent_from_the_index_stops(world) -> None:
     content["countries"][ISO]["supply_gap"] = []
     index.write_text(json.dumps(content), encoding="utf-8")
     with pytest.raises(SourceError, match="not in DATASET_INDEX"):
-        export(data, ROUND, data / "platform" / "x", repo=repo)
+        export(data, ROUND, data / "platform" / "x", repo=repo, regions=False)
 
 
 def test_a_manifest_hash_that_differs_stops(world) -> None:
@@ -473,7 +478,7 @@ def test_a_manifest_hash_that_differs_stops(world) -> None:
     }
     (data / "outputs" / ISO / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(Exception, match="changed since it was registered"):
-        export(data, ROUND, data / "platform" / "x", repo=repo)
+        export(data, ROUND, data / "platform" / "x", repo=repo, regions=False)
 
 
 def test_output_inside_the_repository_or_outputs_is_refused(world) -> None:
@@ -481,9 +486,9 @@ def test_output_inside_the_repository_or_outputs_is_refused(world) -> None:
     from geofrea_platform.export import REPO
 
     with pytest.raises(SourceError, match="inside the repository"):
-        export(data, ROUND, REPO / "web" / "real_bundle", repo=repo)
+        export(data, ROUND, REPO / "web" / "real_bundle", repo=repo, regions=False)
     with pytest.raises(SourceError, match="read only"):
-        export(data, ROUND, data / "outputs" / "platform", repo=repo)
+        export(data, ROUND, data / "outputs" / "platform", repo=repo, regions=False)
 
 
 def test_a_country_outside_the_round_stops(world) -> None:

@@ -1,0 +1,17 @@
+{
+ "country": "XBB",
+ "regions": [
+  {
+   "region_gid": "XBB.1_1",
+   "name": "Region A",
+   "status": "unmatched",
+   "rings": []
+  },
+  {
+   "region_gid": "XBB.2_1",
+   "name": "Region B",
+   "status": "unmatched",
+   "rings": []
+  }
+ ]
+}

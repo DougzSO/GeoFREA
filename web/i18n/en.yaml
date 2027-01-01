@@ -218,3 +218,119 @@ country_metric:
   other: "Change in energy (solar and wind, unchanged fleet)"
 country_noscript:
   other: "The country page needs JavaScript to show its maps."
+ctl_selection:
+  other: "Selection"
+ctl_fleet:
+  other: "Fleet scenario"
+fleet_F0:
+  other: "fleet as built"
+fleet_F1:
+  other: "plus plants under construction"
+fleet_F2:
+  other: "plus announced plants"
+fleet_F3:
+  other: "all of the above"
+fig_change:
+  other: "Change in supplied energy (ensemble median)"
+fig_worst:
+  other: "Worst member"
+fig_negative:
+  other: "Members with a loss"
+fig_coverage:
+  other: "Capacity covered by the model"
+fig_deficit:
+  other: "National deficit per year"
+fig_reference:
+  other: "Reference energy of the fleet per year"
+fig_ensemble:
+  other: "Change, ensemble"
+fig_median:
+  other: "Median of the members"
+fig_national:
+  other: "National deficit per year"
+fig_sum_regional:
+  other: "Sum of the regional deficits"
+fig_difference:
+  other: "Difference"
+median:
+  other: "Median"
+ov_s1_loss_all:
+  other: "Every member of the ensemble shows a loss: the energy the fleet can supply changes by {value}."
+ov_s1_loss_most:
+  other: "Most members ({neg} of {found}) show a loss: the energy the fleet can supply changes by {value} (median)."
+ov_s1_mixed:
+  other: "The members do not agree on a sign ({neg} losses and {pos} gains among {found}): the median change is {value}."
+ov_s1_gain_most:
+  other: "Most members ({pos} of {found}) show a gain: the energy the fleet can supply changes by {value} (median)."
+ov_s1_gain_all:
+  other: "Every member of the ensemble shows a gain: the energy the fleet can supply changes by {value}."
+ov_s1_not_evaluable:
+  other: "This selection cannot be evaluated."
+ov_s2:
+  other: "{coverage} of the capacity of the fleet enters the model; the rest is left out for the reasons listed in Data and limits."
+ov_s2_unknown:
+  other: "The share of the fleet covered by the model is not available."
+ov_s3_deficit:
+  other: "In the ensemble median the country shows a national deficit of {deficit} per year."
+ov_s3_none:
+  other: "In the ensemble median the country shows no national deficit."
+ov_s3_unknown:
+  other: "The national deficit is not available for this selection."
+ov_s_not_evaluable:
+  other: "This selection cannot be evaluated for this country."
+ov_caveat_fixed:
+  other: "These are modelled energies of a fixed fleet. They are neither observed generation nor a forecast."
+ov_caveat_coverage:
+  other: "Plants without coordinates, region or a reference capacity factor are left out; the coverage figure says how much."
+ov_caveat_agreement:
+  other: "The members share climate models, so agreement among them is not a probability."
+caveats_title:
+  other: "Read with care"
+fleet_regions_title:
+  other: "Regions by class"
+fleet_no_class_sum:
+  other: "Solar and wind together is a sum of energy. It has no regional class, so the regions are not coloured."
+fleet_no_outline:
+  other: "Regions without an outline on the map (they stay in the table): {names}."
+fleet_indeterminate:
+  other: "Indeterminate does not mean low risk: it means the members do not agree on a sign."
+fleet_announced:
+  other: "Announced projects carry no probability of being built."
+fleet_members_title:
+  other: "One dot per member of the ensemble"
+fleet_deficit_title:
+  other: "National deficit against regional deficits"
+fleet_deficit_explain:
+  other: "The national deficit nets gains against losses across the country. The regional deficits count the loss of each region on its own, so their sum is never smaller."
+fleet_table_title:
+  other: "Regions in a table"
+col_region:
+  other: "Region"
+col_class:
+  other: "Class"
+col_deficit:
+  other: "Regional deficit per year"
+class_favourable:
+  other: "favourable"
+class_adverse:
+  other: "adverse"
+class_indeterminate:
+  other: "indeterminate"
+class_none:
+  other: "no class"
+no_outline:
+  other: "no outline"
+hydro_title:
+  other: "Hydro"
+hydro_explain:
+  other: "Indicator S of the hydro fleet per member: the relative change of discharge, weighted by capacity. It is not an energy."
+hydro_not_evaluable:
+  other: "Hydro cannot be evaluated for this country. Reason: {reason}"
+hydro_absent:
+  other: "The bundle has no hydro information for this country."
+reason_no_registered_association_limit:
+  other: "no registered limit for associating plants to river reaches"
+reason_no_reference_cf:
+  other: "no reference capacity factor"
+reason_unknown:
+  other: "code {code}"

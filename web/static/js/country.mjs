@@ -1,12 +1,14 @@
 // Controller of the country page (V3-10): header, seven tabs, state in the URL, data loaded when a tab opens, designed states.
-import { TABS, TECHNOLOGIES, parseState, encodeState } from "./country-state.mjs";
+import { TABS, parseState, encodeState } from "./country-state.mjs";
 import { parseIndex, parseLayer } from "./cellmap-model.mjs";
 import { formatValue, formatShare } from "./worldmap-model.mjs";
+import { overviewModel, fleetModel, hydroModel, fill as fillTpl, REGION_CLASS_TOKEN, SELECTIONS, SCENARIOS } from "./fleet-model.mjs";
 
 const data = JSON.parse(document.getElementById("data-country").textContent);
 const S = data.strings;
 const root = document.getElementById("country-app");
-const techs = data.technologies.length ? data.technologies : TECHNOLOGIES;
+const techs = data.technologies.length ? data.technologies : ["solar", "wind"];
+const stateTechs = [...techs, "solar_wind"];
 const el = (tag, attrs = {}, text) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
@@ -15,12 +17,12 @@ const el = (tag, attrs = {}, text) => {
 };
 const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
 
-let { state, notices } = parseState(location.search, techs);
+let { state, notices } = parseState(location.search, stateTechs);
 let current = null; // the map of the open tab
 const loaded = new Map(); // tab -> promise of its data (each tab loads once, when opened)
 
 function sync(push) {
-  const url = location.pathname + encodeState(state, techs) + location.hash;
+  const url = location.pathname + encodeState(state, stateTechs) + location.hash;
   (push ? history.pushState : history.replaceState).call(history, null, "", url);
 }
 
@@ -51,6 +53,46 @@ async function loadLayers(tech) {
   return loaded.get(key);
 }
 
+async function loadTables() {
+  if (!loaded.has("tables")) {
+    loaded.set("tables", (async () => {
+      const tables = JSON.parse(new TextDecoder().decode(await fetchBuffer(`country_tables_${data.iso3}.json`)));
+      let regions = null;
+      try { regions = JSON.parse(new TextDecoder().decode(await fetchBuffer(`regions_${data.iso3}.json`))); } catch { regions = null; }
+      return { tables, regions };
+    })().catch((e) => { loaded.delete("tables"); throw e; }));
+  }
+  return loaded.get("tables");
+}
+
+// A strip of dots: one row per SSP, one dot per member, the median marked, the zero line dashed. Values are relative changes.
+function stripChart(members, median, label) {
+  const NS = "http://www.w3.org/2000/svg", rowsOf = ["ssp126", "ssp370", "ssp585"];
+  const vals = members.map((m) => m.raw).filter((v) => v !== null);
+  if (!vals.length) return stateBox("not-evaluable", S.not_evaluable_tab);
+  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  if (lo === hi) { lo -= 0.01; hi += 0.01; }
+  const W = 640, H = 150, L = 64, R = 16, x = (v) => L + ((v - lo) / (hi - lo)) * (W - L - R);
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "strip"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", label);
+  const add = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text !== undefined) n.textContent = text; svg.append(n); return n; };
+  add("line", { x1: x(0), x2: x(0), y1: 8, y2: H - 28, class: "strip-zero" });
+  rowsOf.forEach((ssp, i) => {
+    const y = 26 + i * 36;
+    add("text", { x: 4, y: y + 4, class: "strip-label" }, ssp.toUpperCase());
+    add("line", { x1: L, x2: W - R, y1: y, y2: y, class: "strip-axis" });
+    for (const m of members.filter((q) => q.ssp === ssp && q.raw !== null)) add("circle", { cx: x(m.raw), cy: y, r: 5, class: "strip-dot" }).append(Object.assign(document.createElementNS(NS, "title"), { textContent: `${m.label}: ${m.text}` }));
+  });
+  if (median.raw !== null) {
+    add("line", { x1: x(median.raw), x2: x(median.raw), y1: 8, y2: H - 28, class: "strip-median" });
+    add("text", { x: x(median.raw), y: H - 6, "text-anchor": "middle", class: "strip-median-label" }, `${S.median}: ${median.text}`);
+  }
+  add("text", { x: L, y: H - 6, class: "strip-label" }, formatValue(lo)); add("text", { x: W - R, y: H - 6, "text-anchor": "end", class: "strip-label" }, formatValue(hi));
+  return svg;
+}
+const reasonText = (code) => (code ? (S[`reason_${code}`] ?? fillTpl(S.reason_unknown, { code })) : "--");
+const note = (text) => el("p", { class: "note" }, text);
+
 // -- panels ---------------------------------------------------------------------------------------------------------------------
 function attribution() {
   const p = el("p", { class: "map-attribution" });
@@ -68,25 +110,113 @@ function controls(items) {
   return form;
 }
 
-function overviewPanel(panel) {
-  const rows = ["solar_wind", "solar", "wind"].map((sel) => [sel, data.metric?.[sel]]).filter(([, r]) => r);
-  if (!rows.length) { panel.append(stateBox("not-evaluable", S.not_evaluable_tab)); return; }
-  const table = el("table", { class: "figures" });
-  table.append(el("caption", {}, S.overview_caption));
-  const head = el("tr"); for (const h of [S.col_selection, S.col_value, S.col_members, S.col_coverage]) head.append(el("th", { scope: "col" }, h));
-  table.append(head);
-  for (const [sel, r] of rows) {
-    const tr = el("tr");
-    tr.append(el("th", { scope: "row" }, S[`sel_${sel}`]));
-    if (r.status !== "value") for (let i = 0; i < 3; i++) tr.append(el("td", { title: S.not_evaluable_tab }, "--"));
-    else tr.append(el("td", {}, formatValue(r.value)), el("td", {}, `${r.n_members_found}/${r.n_members_expected}`), el("td", {}, formatShare(r.coverage_share)));
-    table.append(tr);
-  }
-  panel.append(table);
-  if (rows.some(([, r]) => r.status !== "value")) panel.append(stateBox("not-evaluable", S.not_evaluable_tab));
+async function overviewPanel(panel) {
+  const holder = el("div", { class: "overview" });
+  panel.append(holder);
+  holder.append(stateBox("loading", S.loading));
+  const draw = async () => {
+    holder.replaceChildren(stateBox("loading", S.loading));
+    let loadedTables;
+    try { loadedTables = await loadTables(); } catch { holder.replaceChildren(stateBox("error", S.load_error, draw)); return; }
+    holder.replaceChildren();
+    const sels = ["solar_wind", ...techs];
+    holder.append(controls([{ key: "tech", label: S.ctl_selection, options: sels, names: Object.fromEntries(sels.map((t) => [t, S[`sel_${t}`]])) }]));
+    const m = overviewModel(loadedTables.tables, sels.includes(state.tech) ? state.tech : "solar_wind");
+    if (!m.evaluable) { holder.append(stateBox("not-evaluable", S.not_evaluable_tab), note(S.ov_caveat_fixed)); return; }
+    const fig = el("dl", { class: "key-figures" });
+    for (const f of m.figures) { const box = el("div", { class: "figure" }); box.append(el("dt", {}, S[`fig_${f.id}`]), el("dd", { "data-figure": f.id, "data-raw": f.raw === null ? "" : String(f.raw) }, f.text)); fig.append(box); }
+    const sentences = el("ul", { class: "sentences" });
+    for (const sent of m.sentences) sentences.append(el("li", { "data-sentence": sent.key }, fillTpl(S[sent.key], sent.vars)));
+    const caveats = el("ul", { class: "caveats" });
+    for (const k of ["ov_caveat_fixed", "ov_caveat_coverage", "ov_caveat_agreement"]) caveats.append(el("li", {}, S[k]));
+    holder.append(fig, sentences, el("h3", {}, S.caveats_title), caveats);
+    // every selection in one table, as before
+    const rowsSel = ["solar_wind", "solar", "wind"].map((sel) => [sel, data.metric?.[sel]]).filter(([, r]) => r);
+    if (rowsSel.length) {
+      const table = el("table", { class: "figures" });
+      table.append(el("caption", {}, S.overview_caption));
+      const head = el("tr"); for (const h of [S.col_selection, S.col_value, S.col_members, S.col_coverage]) head.append(el("th", { scope: "col" }, h));
+      table.append(head);
+      for (const [sel, r] of rowsSel) {
+        const tr = el("tr");
+        tr.append(el("th", { scope: "row" }, S[`sel_${sel}`]));
+        if (r.status !== "value") for (let i = 0; i < 3; i++) tr.append(el("td", { title: S.not_evaluable_tab }, "--"));
+        else tr.append(el("td", {}, formatValue(r.value)), el("td", {}, `${r.n_members_found}/${r.n_members_expected}`), el("td", {}, formatShare(r.coverage_share)));
+        table.append(tr);
+      }
+      holder.append(table);
+    }
+  };
+  await draw();
+}
+
+async function fleetPanel(panel) {
+  const holder = el("div", { class: "fleet" });
+  panel.append(holder);
+  const draw = async () => {
+    holder.replaceChildren(stateBox("loading", S.loading));
+    let t;
+    try { t = await loadTables(); } catch { holder.replaceChildren(stateBox("error", S.load_error, draw)); return; }
+    holder.replaceChildren();
+    const sels = ["solar_wind", ...techs];
+    holder.append(controls([
+      { key: "tech", label: S.ctl_selection, options: sels, names: Object.fromEntries(sels.map((x) => [x, S[`sel_${x}`]])) },
+      { key: "fleet", label: S.ctl_fleet, options: SCENARIOS, names: Object.fromEntries(SCENARIOS.map((x) => [x, `${x}: ${S[`fleet_${x}`]}`])) },
+    ]));
+    const selection = sels.includes(state.tech) ? state.tech : "solar_wind";
+    const fm = fleetModel(t.tables, t.regions, selection, state.fleet);
+    if (!fm.evaluable) holder.append(stateBox("not-evaluable", fm.reason ? reasonText(fm.reason) : S.not_evaluable_tab));
+    else {
+      holder.append(el("h3", {}, S.fleet_regions_title));
+      if (selection === "solar_wind") holder.append(note(S.fleet_no_class_sum));
+      const mapRoot = el("div", { class: "map-root" });
+      holder.append(mapRoot);
+      const { RegionMap } = await import("./cellmap.mjs");
+      const classNames = { favourable: S.class_favourable, adverse: S.class_adverse, indeterminate: S.class_indeterminate, none: S.class_none };
+      current = new RegionMap(mapRoot, { strings: S, rings: data.rings, mode: "class", classNames, classTokens: REGION_CLASS_TOKEN }, fm.regions);
+      if (fm.missingOutline.length) holder.append(note(fillTpl(S.fleet_no_outline, { names: fm.missingOutline.map((r) => r.name).join(", ") })));
+      holder.append(note(S.fleet_indeterminate));
+      holder.append(el("h3", {}, S.fleet_members_title), stripChart(fm.members, fm.median, S.fleet_members_title));
+      const dl = el("dl", { class: "key-figures compact" });
+      for (const [id, text, raw] of [["ensemble", fm.ensemble.text, fm.ensemble.raw], ["median", fm.median.text, fm.median.raw]]) {
+        const box = el("div", { class: "figure" }); box.append(el("dt", {}, S[`fig_${id}`]), el("dd", { "data-figure": id, "data-raw": raw === null ? "" : String(raw) }, text)); dl.append(box);
+      }
+      holder.append(dl);
+      holder.append(el("h3", {}, S.fleet_deficit_title));
+      const dd = el("dl", { class: "key-figures compact" });
+      for (const [id, v] of [["national", fm.national], ["sum_regional", fm.sumRegional], ["difference", fm.difference]]) {
+        const box = el("div", { class: "figure" }); box.append(el("dt", {}, S[`fig_${id}`]), el("dd", { "data-figure": id, "data-raw": v.raw === null ? "" : String(v.raw) }, v.text)); dd.append(box);
+      }
+      holder.append(dd, note(S.fleet_deficit_explain));
+      const det = el("details", {}); det.append(el("summary", {}, S.fleet_table_title));
+      const table = el("table", { class: "figures" });
+      const head = el("tr"); for (const h of [S.col_region, S.col_class, S.col_value, S.col_deficit]) head.append(el("th", { scope: "col" }, h));
+      table.append(head);
+      for (const r of fm.regions) {
+        const tr = el("tr", { "data-region": r.gid });
+        tr.append(el("th", { scope: "row" }, r.drawn ? r.name : `${r.name} (${S.no_outline})`), el("td", {}, r.cls ? S[`class_${r.cls}`] : S.class_none), el("td", {}, r.text), el("td", {}, r.deficitText));
+        table.append(tr);
+      }
+      det.append(table); holder.append(det);
+    }
+    holder.append(el("h3", {}, S.hydro_title));
+    const h = hydroModel(t.tables);
+    if (h.state === "absent") holder.append(stateBox("not-evaluable", S.hydro_absent));
+    else if (h.state === "not_evaluable") holder.append(stateBox("not-evaluable", fillTpl(S.hydro_not_evaluable, { reason: reasonText(h.reason) })));
+    else {
+      holder.append(note(S.hydro_explain), stripChart(h.members, h.median, S.hydro_title));
+      const box = el("p", {}); box.append(el("strong", {}, `${S.median}: `), el("span", { "data-figure": "hydro_median", "data-raw": h.median.raw === null ? "" : String(h.median.raw) }, h.median.text)); holder.append(box);
+    }
+    holder.append(el("h3", {}, S.caveats_title));
+    const caveats = el("ul", { class: "caveats" });
+    for (const k of ["ov_caveat_fixed", "fleet_indeterminate", "fleet_announced"]) caveats.append(el("li", {}, S[k]));
+    holder.append(caveats);
+  };
+  await draw();
 }
 
 async function potentialPanel(panel) {
+  if (!techs.includes(state.tech)) { state = { ...state, tech: techs[0] }; sync(false); }
   panel.append(controls([{ key: "tech", label: S.ctl_tech, options: techs, names: Object.fromEntries(techs.map((t) => [t, S[`tech_${t}`]])) }]));
   const holder = el("div", { class: "map-holder" });
   panel.append(holder);
@@ -117,7 +247,7 @@ function laterPanel(panel, tab) {
   panel.append(stateBox("later", fill(S.tab_later, { tab: S[`tab_${tab}`] })));
 }
 
-const PANELS = { overview: overviewPanel, potential: potentialPanel };
+const PANELS = { overview: overviewPanel, fleet: fleetPanel, potential: potentialPanel };
 
 // -- page -----------------------------------------------------------------------------------------------------------------------
 function render() {
@@ -145,7 +275,7 @@ function render() {
   (PANELS[state.tab] ?? ((p) => laterPanel(p, state.tab)))(panel, state);
 }
 
-window.addEventListener("popstate", () => { ({ state, notices } = parseState(location.search, techs)); render(); });
+window.addEventListener("popstate", () => { ({ state, notices } = parseState(location.search, stateTechs)); render(); });
 if (notices.length) sync(false); // the address is corrected at once; the notice stays on the page
 else if (location.search) sync(false);
 render();

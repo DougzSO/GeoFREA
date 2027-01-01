@@ -218,3 +218,119 @@ country_metric:
   other: "Variação da energia (solar e eólica, frota inalterada)"
 country_noscript:
   other: "A página do país precisa de JavaScript para mostrar os mapas."
+ctl_selection:
+  other: "Seleção"
+ctl_fleet:
+  other: "Cenário de frota"
+fleet_F0:
+  other: "frota como construída"
+fleet_F1:
+  other: "mais usinas em construção"
+fleet_F2:
+  other: "mais usinas anunciadas"
+fleet_F3:
+  other: "todas as anteriores"
+fig_change:
+  other: "Variação da energia suprida (mediana do conjunto)"
+fig_worst:
+  other: "Pior membro"
+fig_negative:
+  other: "Membros com perda"
+fig_coverage:
+  other: "Capacidade coberta pelo modelo"
+fig_deficit:
+  other: "Déficit nacional por ano"
+fig_reference:
+  other: "Energia de referência da frota por ano"
+fig_ensemble:
+  other: "Variação, conjunto"
+fig_median:
+  other: "Mediana dos membros"
+fig_national:
+  other: "Déficit nacional por ano"
+fig_sum_regional:
+  other: "Soma dos déficits regionais"
+fig_difference:
+  other: "Diferença"
+median:
+  other: "Mediana"
+ov_s1_loss_all:
+  other: "Todos os membros do conjunto mostram perda: a energia que a frota pode suprir muda {value}."
+ov_s1_loss_most:
+  other: "A maioria dos membros ({neg} de {found}) mostra perda: a energia que a frota pode suprir muda {value} (mediana)."
+ov_s1_mixed:
+  other: "Os membros não concordam no sinal ({neg} perdas e {pos} ganhos entre {found}): a variação mediana é {value}."
+ov_s1_gain_most:
+  other: "A maioria dos membros ({pos} de {found}) mostra ganho: a energia que a frota pode suprir muda {value} (mediana)."
+ov_s1_gain_all:
+  other: "Todos os membros do conjunto mostram ganho: a energia que a frota pode suprir muda {value}."
+ov_s1_not_evaluable:
+  other: "Esta seleção não pode ser avaliada."
+ov_s2:
+  other: "{coverage} da capacidade da frota entra no modelo; o restante fica de fora pelos motivos listados em Dados e limites."
+ov_s2_unknown:
+  other: "A parcela da frota coberta pelo modelo não está disponível."
+ov_s3_deficit:
+  other: "Na mediana do conjunto, o país mostra um déficit nacional de {deficit} por ano."
+ov_s3_none:
+  other: "Na mediana do conjunto, o país não mostra déficit nacional."
+ov_s3_unknown:
+  other: "O déficit nacional não está disponível para esta seleção."
+ov_s_not_evaluable:
+  other: "Esta seleção não pode ser avaliada para este país."
+ov_caveat_fixed:
+  other: "São energias modeladas de uma frota fixa. Não são geração observada nem previsão."
+ov_caveat_coverage:
+  other: "Usinas sem coordenadas, região ou fator de capacidade de referência ficam de fora; a cobertura mostra quanto."
+ov_caveat_agreement:
+  other: "Os membros compartilham modelos climáticos, então a concordância entre eles não é uma probabilidade."
+caveats_title:
+  other: "Leia com cuidado"
+fleet_regions_title:
+  other: "Regiões por classe"
+fleet_no_class_sum:
+  other: "Solar e eólica juntas são uma soma de energia. Não há classe regional, então as regiões não são coloridas."
+fleet_no_outline:
+  other: "Regiões sem contorno no mapa (continuam na tabela): {names}."
+fleet_indeterminate:
+  other: "Indeterminado não significa risco baixo: significa que os membros não concordam no sinal."
+fleet_announced:
+  other: "Projetos anunciados não carregam probabilidade de serem construídos."
+fleet_members_title:
+  other: "Um ponto por membro do conjunto"
+fleet_deficit_title:
+  other: "Déficit nacional e déficits regionais"
+fleet_deficit_explain:
+  other: "O déficit nacional compensa ganhos e perdas no país. Os déficits regionais contam a perda de cada região isoladamente, então a soma nunca é menor."
+fleet_table_title:
+  other: "Regiões em tabela"
+col_region:
+  other: "Região"
+col_class:
+  other: "Classe"
+col_deficit:
+  other: "Déficit regional por ano"
+class_favourable:
+  other: "favorável"
+class_adverse:
+  other: "adversa"
+class_indeterminate:
+  other: "indeterminada"
+class_none:
+  other: "sem classe"
+no_outline:
+  other: "sem contorno"
+hydro_title:
+  other: "Hidrelétrica"
+hydro_explain:
+  other: "Indicador S da frota hidrelétrica por membro: variação relativa da vazão, ponderada pela capacidade. Não é uma energia."
+hydro_not_evaluable:
+  other: "A hidrelétrica não pode ser avaliada neste país. Motivo: {reason}"
+hydro_absent:
+  other: "O pacote não traz informação de hidrelétrica para este país."
+reason_no_registered_association_limit:
+  other: "não há limite registrado para associar usinas a trechos de rio"
+reason_no_reference_cf:
+  other: "sem fator de capacidade de referência"
+reason_unknown:
+  other: "código {code}"
