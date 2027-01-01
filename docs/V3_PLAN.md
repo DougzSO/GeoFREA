@@ -9,7 +9,7 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 **Stage A. Groundwork**
 
 - [DONE 2027-01-01] V3-01 Preflight and registration of the plan (1,178 files of F4 to F8 and M1 to M3 match the rebuilt index, 0 divergences; 15 of 15 official products intact; DEC-167 registered)
-- [TODO] V3-02 Audit of the data the platform can show
+- [DONE 2027-01-01] V3-02 Audit of the data the platform can show (report outside the repository; reduced LCOE form holds; 10 findings for the plan)
 - [TODO] V3-03 Licence matrix and decision sheet
 - [TODO] GATE G1: owner verdicts on D1 to D8
 
@@ -119,7 +119,7 @@ The 2/3 limit is rule U-09, already in the method. The limit of 1 is unanimity. 
 | Presets S00, S15, S16 | sets the eight controls above | recomputed live |
 | Exclusion rules, land-use factor, power density, resolution | needs F3 to F5 again, or has no registered range | not offered; explained in the text |
 
-The eight live parameters are those of `SCENARIO_PARAMETERS` in `src/geofrea/lcoe_modeling/scenarios.py`: they have registered ranges, and F6 checks that the LCOE is monotone in each one. Each slider is limited to its registered range and shows its source and tier.
+The eight live parameters are those of `SCENARIO_PARAMETERS` in `src/geofrea/lcoe_modeling/scenarios.py`: they have registered ranges, and F6 checks that the LCOE is monotone in each one. A parameter without a range in a country is not live there: IND has no range for the line cost (no scenario S09, D-F6-032), so it offers seven controls. The ranges are read from the bundle per country; no code assumes eight (V3-02, finding 5). Each slider is limited to its registered range and shows its source and tier.
 
 **The parameters change cost only.** They do not change the world map, the fleet, the gap or the M3 portfolios. The Cost tab says so next to the controls.
 
@@ -227,9 +227,9 @@ Actions:
    Count the states by country, rule, pooling and fleet scenario. Explain from code and data, not by assumption, why
    rule I has 950 uncoverable rows against 410 comparable ones, and why IND concentrates 712 of them.
 6. List the existing PNG maps per country, and say which tab could use each.
-Expected output: docs/evidence/platform/data_audit.md.
+Expected output: data_audit.md in D:\Douglas\DOUTORADO\_notas_geofrea\v3_02\, outside the repository (owner verdict 2027-01-01: a report with values derived from real data stays out of Git).
 Completion criteria: every tab has an artifact key or an explicit "does not exist"; every number in the report has the
-file and the filter that produced it; no file changed outside docs/.
+file and the filter that produced it; no file of the repository changed.
 Code mode: Compact
 ```
 
@@ -290,8 +290,8 @@ Code mode: Automatic
 Objective: produce the light part of the bundle from the official round, without recomputing any scientific quantity.
 Required attachments: BUNDLE_CONTRACT.md, data_audit.md, src/geofrea/core/artifact_reader.py.
 Actions:
-1. Read only through ArtifactReader, and accept only the official round. Another run id raises an error.
-2. Export the world metric, with class, member counts, worst case and coverage. Implement the classes of D1 in one pure
+1. Read through ArtifactReader where the manifest has an artifact key. The other tables of M1 to M3 and F7 have no key (one key per phase) and are read by path, each checked against the SHA-256 of DATASET_INDEX.json, which the exporter first verifies against the disk (V3-02, finding 9). Accept only the official round: the id in outputs/official_round.json and the hashes of its official products; never the run_id of the country manifest, which records the reruns of 2026-12-29. Another id raises an error.
+2. Export the world metric, with class, member counts, worst case and coverage. The coverage of solar_wind is not a persisted row: derive it from the solar and wind rows of supply_gap_coverage (units and capacity summed) and test it. Implement the classes of D1 in one pure
    function, with tests at 9, 10, 14 and 15 of 15 members on each side, with fewer members found and with null.
 3. Export the tables of Overview, Fleet and gap, Potential and Expansion, with the states of each table kept as they are.
 4. Export the parameters and ranges from the values resolved by F6, in 2024 USD, and the texts of the limitations each
@@ -452,7 +452,7 @@ Required attachments: src/geofrea/lcoe_modeling/kernel.py, src/geofrea/lcoe_mode
 Actions:
 1. Implement the annuities, the reduced LCOE and the supply curve from the bins, as pure functions in double precision,
    with the limits at zero rate and the rule of zero energy of the Python kernel.
-2. Refuse values outside the registered range, a lifetime that is not whole and non-finite inputs.
+2. Refuse values outside the registered range of the country, a parameter that has no range there, a lifetime that is not whole and non-finite inputs.
 3. Test against the reference vectors, the presets S00, S15 and S16 and the limit cases.
 4. Run the computation outside the main thread of the page if a country takes more than 50 ms. Record the measurement.
 5. Make CI regenerate the reference vectors with Python and compare them with the committed ones, so that a change of the
@@ -469,7 +469,7 @@ Code mode: Automatic
 Objective: the visitor changes an assumption and sees the map and the curve respond.
 Required attachments: outputs of V3-10 and V3-13, decisions D6 and D8.
 Actions:
-1. Panel with the eight parameters: name in plain words, unit, nominal value, range, source, tier, and a one-sentence
+1. Panel with the parameters that have a registered range in the country (eight in BRA and PRT, seven in IND): name in plain words, unit, nominal value, range, source, tier, and a one-sentence
    explanation. Presets: central, favorable, adverse. Button to return to the central case.
 2. LCOE map and supply curve updated while the control moves. Option to show the difference from the central case.
 3. Reading of the curve: the visitor chooses a cost and reads the energy available below it. No default cost is suggested
