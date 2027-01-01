@@ -1,0 +1,9 @@
+{{ $lang := .Site.Language.Lang }}
+<ul class="countries">
+{{ range hugo.Data.registry.countries }}
+  <li>
+    {{ if eq .state "available" }}<a href="{{ printf "countries/%s/" .slug | relLangURL }}">{{ index .names $lang }}</a>{{ else }}{{ index .names $lang }}{{ end }}
+    <span class="state">{{ i18n (printf "state_%s" .state) }}</span>
+  </li>
+{{ end }}
+</ul>

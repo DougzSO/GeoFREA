@@ -1,0 +1,13 @@
+{{/* One page per country of the registry. No template names a country. */}}
+{{ $lang := .Site.Language.Lang }}
+{{ range hugo.Data.registry.countries }}
+  {{ if eq .state "available" }}
+    {{ $page := dict
+      "kind" "page"
+      "path" .slug
+      "title" (index .names $lang)
+      "params" (dict "iso3" .iso3 "state" .state "technologies" .technologies)
+    }}
+    {{ $.AddPage $page }}
+  {{ end }}
+{{ end }}

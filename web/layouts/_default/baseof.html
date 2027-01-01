@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if .IsHome }}{{ i18n "site_title" }}{{ else }}{{ .Title }} | {{ i18n "site_title" }}{{ end }}</title>
+{{ $tokens := resources.Get "css/tokens.css" }}{{ $site := resources.Get "css/site.css" }}
+{{ $css := slice $tokens $site | resources.Concat "css/main.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+</head>
+<body>
+{{ partial "banner.html" . }}
+{{ partial "header.html" . }}
+<main>
+{{ block "main" . }}{{ end }}
+</main>
+{{ partial "footer.html" . }}
+</body>
+</html>

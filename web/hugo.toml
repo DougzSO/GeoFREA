@@ -1,0 +1,43 @@
+baseURL = "https://dougzso.github.io/GeoFREA/"
+title = "GeoFREA"
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = true
+enableRobotsTXT = false
+disableKinds = ["taxonomy", "term", "RSS"]
+enableMissingTranslationPlaceholder = true
+ignoreLogs = []
+
+[languages.en]
+label = "English"
+locale = "en"
+weight = 1
+
+[languages.pt-br]
+label = "Português (Brasil)"
+locale = "pt-BR"
+weight = 2
+
+# The bundle (real or synthetic) is copied to web/bundle by scripts/use_bundle.mjs and read as `data/`.
+[module]
+  [[module.mounts]]
+    source = "bundle"
+    target = "data"
+  [[module.mounts]]
+    source = "i18n"
+    target = "i18n"
+  [[module.mounts]]
+    source = "layouts"
+    target = "layouts"
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "content/shared"
+    target = "content"
+    [module.mounts.sites.matrix]
+      languages = ["en"]
+  [[module.mounts]]
+    source = "content/shared"
+    target = "content"
+    [module.mounts.sites.matrix]
+      languages = ["pt-br"]

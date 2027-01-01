@@ -1,0 +1,7 @@
+{{ define "main" }}
+<h1>{{ i18n "home_heading" }}</h1>
+<p class="tagline">{{ i18n "site_tagline" }}</p>
+<p class="lead">{{ i18n "home_lead" }}</p>
+<h2>{{ i18n "countries_heading" }}</h2>
+{{ partial "country_list.html" . }}
+{{ end }}

@@ -1,0 +1,10 @@
+<header class="site">
+  <a class="brand" href="{{ "" | relLangURL }}">{{ i18n "site_title" }}</a>
+  <nav aria-label="{{ i18n "nav_countries" }}">
+    <a href="{{ "" | relLangURL }}">{{ i18n "nav_home" }}</a>
+    <a href="{{ "countries/" | relLangURL }}">{{ i18n "nav_countries" }}</a>
+  </nav>
+  <nav aria-label="{{ i18n "nav_language" }}">
+    {{ range .Site.Home.AllTranslations }}<a href="{{ .RelPermalink }}" hreflang="{{ .Language.Locale }}">{{ .Language.Label }}</a>{{ end }}
+  </nav>
+</header>

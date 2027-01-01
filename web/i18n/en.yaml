@@ -1,0 +1,36 @@
+site_title:
+  other: "GeoFREA platform"
+site_tagline:
+  other: "Climate adaptation of power supply planning"
+banner_preview:
+  other: "Preview. Synthetic data. No result of the GeoFREA thesis is shown."
+nav_home:
+  other: "Home"
+nav_countries:
+  other: "Countries"
+nav_language:
+  other: "Language"
+home_heading:
+  other: "Where will solar and wind supply change?"
+home_lead:
+  other: "A spatially explicit view of fleet risk, supply gap and adaptive expansion. This page is a skeleton: the world map arrives in a later step."
+countries_heading:
+  other: "Countries"
+state_available:
+  other: "available"
+state_in_preparation:
+  other: "in preparation"
+country_state:
+  other: "Status"
+country_technologies:
+  other: "Evaluable technologies"
+country_none:
+  other: "none yet"
+tech_solar:
+  other: "solar PV"
+tech_wind:
+  other: "onshore wind"
+country_placeholder:
+  other: "The tabs of this country arrive in later steps."
+footer_note:
+  other: "Synthetic skeleton. Sources and licences are listed with each result once results are shown."

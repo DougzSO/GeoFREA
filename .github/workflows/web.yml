@@ -1,0 +1,40 @@
+name: web
+
+# Builds and tests the platform site with the synthetic bundle. It does not deploy (V3-08).
+on:
+  pull_request:
+    paths: ["web/**", ".github/workflows/web.yml"]
+  push:
+    paths: ["web/**", ".github/workflows/web.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "26.15.1"
+      - uses: peaceiris/actions-hugo@v3.3.0
+        with:
+          hugo-version: "0.174.0"
+          extended: true
+      - name: Versions match web/versions.json
+        working-directory: web
+        run: |
+          test "$(node -p "require('./versions.json').hugo")" = "0.174.0"
+          test "$(node -p "require('./versions.json').node")" = "26.15.1"
+      - name: Synthetic bundle
+        working-directory: web
+        run: npm run bundle:synthetic
+      - name: Tests
+        working-directory: web
+        run: npm test
+      - name: Build (project base path)
+        working-directory: web
+        run: |
+          npm run build -- --baseURL https://dougzso.github.io/GeoFREA/
+          node scripts/check_links.mjs public /GeoFREA/

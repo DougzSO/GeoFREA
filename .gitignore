@@ -34,3 +34,10 @@ Thumbs.db
 *.log
 # pytest-testmon database
 .testmondata*
+
+# Platform (V3): generated folders of web/
+/web/public/
+/web/resources/
+/web/bundle/
+/web/.hugo_build.lock
+/web/node_modules/

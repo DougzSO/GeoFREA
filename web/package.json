@@ -1,0 +1,13 @@
+{
+  "name": "geofrea-platform-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "bundle:synthetic": "node scripts/use_bundle.mjs synthetic",
+    "bundle:real": "node scripts/use_bundle.mjs",
+    "check:i18n": "node scripts/check_i18n.mjs",
+    "build": "node scripts/check_i18n.mjs && hugo --minify --panicOnWarning --enableGitInfo=false",
+    "test": "node --test \"tests/**/*.test.mjs\""
+  }
+}

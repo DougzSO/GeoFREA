@@ -1,0 +1,36 @@
+site_title:
+  other: "Plataforma GeoFREA"
+site_tagline:
+  other: "Adaptação climática do planejamento da oferta de energia"
+banner_preview:
+  other: "Prévia. Dados sintéticos. Nenhum resultado da tese GeoFREA é mostrado."
+nav_home:
+  other: "Início"
+nav_countries:
+  other: "Países"
+nav_language:
+  other: "Idioma"
+home_heading:
+  other: "Onde a oferta solar e eólica vai mudar?"
+home_lead:
+  other: "Uma visão espacialmente explícita do risco da frota, da lacuna de oferta e da expansão adaptativa. Esta página é um esqueleto: o mapa-múndi chega em uma etapa posterior."
+countries_heading:
+  other: "Países"
+state_available:
+  other: "disponível"
+state_in_preparation:
+  other: "em preparação"
+country_state:
+  other: "Situação"
+country_technologies:
+  other: "Tecnologias avaliáveis"
+country_none:
+  other: "nenhuma ainda"
+tech_solar:
+  other: "solar fotovoltaica"
+tech_wind:
+  other: "eólica em terra"
+country_placeholder:
+  other: "As abas deste país chegam em etapas posteriores."
+footer_note:
+  other: "Esqueleto sintético. Fontes e licenças serão listadas com cada resultado quando resultados forem mostrados."

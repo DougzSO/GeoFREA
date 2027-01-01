@@ -1,0 +1,12 @@
+body { margin: 0; font-family: var(--font-body); color: var(--color-text); background: var(--color-bg); line-height: 1.5; }
+a { color: var(--color-accent); }
+.banner { background: var(--color-warning-bg); color: var(--color-warning-text); padding: var(--space-2) var(--space-3); text-align: center; font-weight: 600; }
+header.site, footer.site, main { max-width: var(--measure); margin: 0 auto; padding: var(--space-3); }
+header.site { display: flex; gap: var(--space-3); align-items: baseline; flex-wrap: wrap; border-bottom: 1px solid var(--color-line); }
+header.site .brand { font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--color-text); }
+header.site nav { display: flex; gap: var(--space-3); flex: 1; }
+footer.site { color: var(--color-muted); border-top: 1px solid var(--color-line); font-size: 0.9rem; }
+.tagline, .lead { color: var(--color-muted); }
+ul.countries { list-style: none; padding: 0; }
+ul.countries li { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-line); }
+.state { color: var(--color-muted); font-size: 0.9rem; }

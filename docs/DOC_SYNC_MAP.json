@@ -101,6 +101,10 @@
         {
           "path": "docs/STATUS.md",
           "when": "the state of milestone V3-P changed"
+        },
+        {
+          "path": "web/README.md",
+          "when": "how to run or check the site changed"
         }
       ],
       "validation": [

@@ -1,0 +1,12 @@
+{
+  "hugo": "0.174.0",
+  "node": "26.15.1",
+  "actions": {
+    "actions/checkout": "v7.0.1",
+    "actions/setup-node": "v7.2.0",
+    "peaceiris/actions-hugo": "v3.3.0"
+  },
+  "read_on": "2027-01-01",
+  "sources": "gohugoio/hugo, actions/checkout, actions/setup-node and peaceiris/actions-hugo latest releases (GitHub API); nodejs.org/dist/index.json for the Node LTS line",
+  "verified_locally_with": {"hugo": "0.169.0 extended", "node": "24.15.0"}
+}

@@ -1,0 +1,9 @@
+{
+  "bundle_kind": "synthetic",
+  "note": "Invented countries and no result of the GeoFREA thesis. Replaced by the contract of V3-04.",
+  "countries": [
+    {"iso3": "XAA", "slug": "xaa", "names": {"en": "Aurelia (synthetic)", "pt-br": "Aurélia (sintético)"}, "state": "available", "technologies": ["solar", "wind"]},
+    {"iso3": "XBB", "slug": "xbb", "names": {"en": "Borealis (synthetic)", "pt-br": "Borealis (sintético)"}, "state": "available", "technologies": ["solar"]},
+    {"iso3": "XCC", "slug": "xcc", "names": {"en": "Cendra (synthetic)", "pt-br": "Cendra (sintético)"}, "state": "in_preparation", "technologies": []}
+  ]
+}

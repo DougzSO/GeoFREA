@@ -1,0 +1,7 @@
+{{ define "main" }}
+<h1>{{ .Title }}</h1>
+<p><strong>{{ i18n "country_state" }}:</strong> {{ i18n (printf "state_%s" .Params.state) }}</p>
+<p><strong>{{ i18n "country_technologies" }}:</strong>
+{{ if .Params.technologies }}{{ range $i, $t := .Params.technologies }}{{ if $i }}, {{ end }}{{ i18n (printf "tech_%s" $t) }}{{ end }}{{ else }}{{ i18n "country_none" }}{{ end }}</p>
+<p class="lead">{{ i18n "country_placeholder" }}</p>
+{{ end }}

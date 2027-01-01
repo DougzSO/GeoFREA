@@ -22,7 +22,7 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 
 **Stage C. Site**
 
-- [TODO] V3-08 Hugo skeleton, design and CI build
+- [DONE 2027-01-01] V3-08 Hugo skeleton, design and CI build (synthetic contract in web/ until V3-04; Hugo 0.174.0 and Node 26.15.1 pinned, verified locally with 0.169.0 and 24.15.0; workflow validated only on GitHub after the push)
 - [TODO] V3-09 Home page with the world map
 - [TODO] V3-09P Early preview online: skeleton and home page with synthetic data only (DEC-168)
 - [TODO] V3-10 Country page shell, map engine and URL state
