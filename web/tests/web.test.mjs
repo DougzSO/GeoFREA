@@ -27,7 +27,7 @@ test("removing a translation key is detected", () => {
   const d = workCopy();
   try {
     const f = join(d, "i18n", "pt-br.yaml");
-    writeFileSync(f, readFileSync(f, "utf8").replace(/^banner_preview:\n  other: .*\n/m, ""));
+    writeFileSync(f, readFileSync(f, "utf8").replace(/^banner_preview:\r?\n  other: .*\r?\n/m, ""));
     assert.deepEqual(missingKeys(d), ["pt-br.yaml: banner_preview"]);
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
@@ -36,7 +36,7 @@ test("the build gate fails when a translation key is removed", () => {
   const d = workCopy();
   try {
     const f = join(d, "i18n", "pt-br.yaml");
-    writeFileSync(f, readFileSync(f, "utf8").replace(/^home_heading:\n  other: .*\n/m, ""));
+    writeFileSync(f, readFileSync(f, "utf8").replace(/^home_heading:\r?\n  other: .*\r?\n/m, ""));
     // Hugo alone falls back to the default language; the gate of `npm run build` is the checker.
     assert.throws(() => execFileSync("node", [join(web, "scripts", "check_i18n.mjs"), d], { stdio: "pipe" }), /status 1|Command failed/);
   } finally { rmSync(d, { recursive: true, force: true }); }

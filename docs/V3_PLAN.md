@@ -24,7 +24,7 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 
 - [DONE 2027-01-01] V3-08 Hugo skeleton, design and CI build (synthetic contract in web/ until V3-04; Hugo 0.174.0 and Node 26.15.1 pinned, verified locally with 0.169.0 and 24.15.0; workflow validated only on GitHub after the push)
 - [TODO] V3-09 Home page with the world map
-- [TODO] V3-09P Early preview online in a separate repository, synthetic data only (DEC-168, DEC-169); local steps done 2027-01-01, external acts 4 to 7 pending
+- [DONE 2027-01-01] V3-09P Early preview online in a separate repository, synthetic data only (DEC-168 to DEC-171): https://dougzso.github.io/geofrea-platform/
 - [TODO] V3-10 Country page shell, map engine and URL state
 - [TODO] V3-11 Tabs Overview and Fleet and gap
 - [TODO] V3-12 Tabs Climate and Potential
@@ -379,7 +379,7 @@ Local steps (done by Claude Code, no external act):
    Pages workflow web/preview/pages.yml, manual trigger only) to an empty folder.
 3. Tests of both, including an export that builds and passes the check.
 External acts, each needing its own written authorization of the owner, in this order:
-4. Create the public repository (name to be confirmed; default GeoFREA-platform) and push the exported files.
+4. Create the public repository (geofrea-platform, DEC-170) and push the exported files.
 5. Enable GitHub Pages with build_type workflow.
 6. Run the workflow pages.yml by hand (each deployment).
 7. After each deployment, download the published site and run check_preview.mjs on it; record the SHA and the result

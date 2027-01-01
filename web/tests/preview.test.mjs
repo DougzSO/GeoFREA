@@ -41,12 +41,15 @@ test("a redirect page needs no banner", () => {
   try { assert.deepEqual(previewProblems(d), []); } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
-test("exported preview repository builds and passes the preview check", () => {
+const canExport = existsSync(join(web, "preview"));
+
+test("exported preview repository builds and passes the preview check", { skip: !canExport }, () => {
   const d = join(tmp(), "out");
   try {
     execFileSync("node", [join(web, "scripts", "export_preview.mjs"), d], { stdio: "pipe" });
     for (const f of [".github/workflows/pages.yml", "LICENSE", "README.md", "versions.json", "synthetic_bundle/registry.json"]) assert.ok(existsSync(join(d, f)), f);
     assert.ok(!existsSync(join(d, "bundle")) && !existsSync(join(d, "public")));
+    assert.ok(!existsSync(join(d, "scripts", "export_preview.mjs")));
     const wf = readFileSync(join(d, ".github/workflows/pages.yml"), "utf8");
     assert.match(wf, /workflow_dispatch/);
     assert.doesNotMatch(wf, /\n\s+push:|pull_request/);
@@ -57,7 +60,7 @@ test("exported preview repository builds and passes the preview check", () => {
   } finally { rmSync(dirname(d), { recursive: true, force: true }); }
 });
 
-test("export refuses a non-empty folder", () => {
+test("export refuses a non-empty folder", { skip: !canExport }, () => {
   const d = site({ "a.txt": "x" });
   try { assert.throws(() => execFileSync("node", [join(web, "scripts", "export_preview.mjs"), d], { stdio: "pipe" })); }
   finally { rmSync(d, { recursive: true, force: true }); }

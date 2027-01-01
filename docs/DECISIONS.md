@@ -902,3 +902,23 @@ Justificativa: the preview discloses nothing of the thesis and D7 stays intact; 
 
 Referência: DEC-167, DEC-168; `docs/V3_PLAN.md`.
 
+## [2027-01-01] DEC-170 - Expansion of the name GeoFREA and name of the preview repository
+
+Descrição: the acronym had no recorded meaning; the owner wants a name that says what the thesis does.
+
+Decisão: GeoFREA is read as "Geospatial Fleet Risk, Expansion and Adaptation"; the brand, the package and the tags do not change. The platform carries the subtitle "Climate adaptation of power supply planning". "Low carbon transition" stays out of the name because GHG abatement is out of scope. The preview repository is `geofrea-platform` (public). Chosen by the owner on 2027-01-01.
+
+Justificativa: the expansion matches the modules (fleet risk, supply gap, adaptive expansion) and keeps the history of the thesis.
+
+Referência: DEC-169; `docs/V3_PLAN.md`.
+
+## [2027-01-01] DEC-171 - The synthetic preview is online
+
+Descrição: the owner authorized creating the public repository, the push, enabling Pages and the first deployment (DEC-169, DEC-170).
+
+Decisão: `https://github.com/DougzSO/geofrea-platform` (public) was created with one commit, `257eff6`; GitHub Pages was enabled with build type `workflow`; the workflow `pages` ran by hand (run 53187407156, all steps green, including tests, link check and the preview check) and published `https://dougzso.github.io/geofrea-platform/`. The published pages (6 fetched, HTTP 200) passed `check_preview.mjs`: only HTML, CSS and XML, no marker of real data, banner present. This repository (`GeoFREA`) was not pushed. The preview shows synthetic data only; D1, D2, D5, D6, D8 and gate G1 stay open.
+
+Justificativa: the owner reviews the design while the site grows, without disclosing results (D7).
+
+Referência: DEC-168, DEC-169, DEC-170; `docs/V3_PLAN.md`.
+
