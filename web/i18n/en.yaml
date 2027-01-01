@@ -134,3 +134,87 @@ chip_open:
   other: "Open method"
 banner_draft:
   other: "Draft for the author. Results of the official round of the GeoFREA thesis; not published."
+tab_overview:
+  other: "Overview"
+tab_climate:
+  other: "Climate"
+tab_fleet:
+  other: "Fleet and gap"
+tab_potential:
+  other: "Potential"
+tab_cost:
+  other: "Cost"
+tab_expansion:
+  other: "Expansion"
+tab_data:
+  other: "Data and limits"
+tabs_label:
+  other: "Sections of the country page"
+loading:
+  other: "Loading data…"
+load_error:
+  other: "The data of this tab could not be loaded. Check the connection and try again."
+retry:
+  other: "Try again"
+tab_later:
+  other: "The tab {tab} arrives in a later step of the platform."
+url_notice:
+  other: "Some values of the address were not valid and went back to the default: {keys}."
+not_evaluable_tab:
+  other: "This selection cannot be evaluated for this country."
+attribution:
+  other: "Sources"
+overview_caption:
+  other: "Change in the energy the fleet can supply, unchanged fleet (ensemble)"
+col_selection:
+  other: "Selection"
+col_value:
+  other: "Change in energy"
+col_members:
+  other: "Members"
+col_coverage:
+  other: "Coverage"
+ctl_tech:
+  other: "Technology"
+ctl_layer:
+  other: "Layer"
+layer_cf_m0:
+  other: "Capacity factor, reference member"
+layer_cf_median:
+  other: "Capacity factor, median of members"
+layer_cf_min:
+  other: "Capacity factor, lowest member"
+layer_cf_max:
+  other: "Capacity factor, highest member"
+layer_n_members:
+  other: "Members available"
+layer_dist_sub_km:
+  other: "Distance to the substation"
+layer_degradation_low:
+  other: "Degradation, low bound"
+layer_degradation_high:
+  other: "Degradation, high bound"
+zoom_in:
+  other: "Zoom in"
+zoom_out:
+  other: "Zoom out"
+zoom_reset:
+  other: "Reset the view"
+hover_hint:
+  other: "Move over the map to read a value. Arrow keys pan, plus and minus zoom."
+cell_not_candidate:
+  other: "not a candidate cell"
+state_null:
+  other: "no value"
+legend_no_values:
+  other: "No value to show in this layer."
+unit_fraction:
+  other: "fraction"
+map_label:
+  other: "Map of the country, one square per grid cell"
+country_bundle:
+  other: "Data version"
+country_metric:
+  other: "Change in energy (solar and wind, unchanged fleet)"
+country_noscript:
+  other: "The country page needs JavaScript to show its maps."

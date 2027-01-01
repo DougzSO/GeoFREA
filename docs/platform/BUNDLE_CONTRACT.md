@@ -34,6 +34,10 @@ Contract version 1.1.0. The bundle is the only input of the site (`web/`); the P
 
 The reduced LCOE form of the plan holds only while road cost and transmission loss are zero; the exporter stops otherwise. Per-member capacity-factor files are not exported (size); V3-12 decides them. `boundaries.json` comes from Natural Earth 50 m admin 0 (simplified 0.02 degrees, 2 decimals). `scripts/platform/trace_values.py` traces 15 values to the source and writes the size report.
 
+## Serving the bundle (V3-10)
+
+The site reads the JSON files at build time (Hugo `data/`) and serves every file of the bundle under `bundle/`, where the country page loads the cell layers when a tab opens. A preview may carry the files of a synthetic bundle there (`check_preview.mjs` checks that the manifest says `synthetic` and names no round or commit); a real bundle is never served in a preview.
+
 ## Region correspondence
 
 M2 regions are GADM level 1; the outlines are Natural Earth admin 1 (10 m, `scripts/data/acquire_platform_boundaries.py`). A region matches only by an exact code: the HASC code of GADM against `code_hasc` of Natural Earth, else ISO 3166-2. A name is never compared. The states are `matched`, `unmatched`, `ambiguous` (one code for two units) and `shared` (two M2 regions on one unit). Result of 2027-01-01: BRA 24 of 24, PRT 18 of 18, IND 29 of 31; the two unmatched are Dadra and Nagar Haveli and Daman and Diu, which Natural Earth holds as one unit; they wait for the owner's verdict. The table holds GADM names and identifiers, so it stays outside the repository (`scripts/platform/build_region_correspondence.py`).

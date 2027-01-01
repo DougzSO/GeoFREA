@@ -1,0 +1,26 @@
+{
+ "country": "XAA",
+ "technology": "solar",
+ "cf_step": 0.01,
+ "dist_step_km": 5.0,
+ "columns": [
+  "land_scenario",
+  "member",
+  "cf",
+  "dist_sub_km",
+  "degradation_low",
+  "degradation_high",
+  "capacity_mw"
+ ],
+ "rows": [
+  [
+   "central",
+   "m0",
+   0.2,
+   20.0,
+   0.004,
+   0.007,
+   100.0
+  ]
+ ]
+}

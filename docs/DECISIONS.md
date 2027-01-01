@@ -981,3 +981,14 @@ Decisão: (1) layers are sparse (candidate cells of the central land scenario) w
 Justificativa: measured on the real cells, the reduced form and the median identity agree at 1e-15 and the bins reproduce the F6 curve within 0.51% (limit 1%); 15 of 15 traced values match.
 
 Referência: DEC-175, DEC-176; `docs/V3_PLAN.md`; `docs/platform/BUNDLE_CONTRACT.md`.
+
+## [2027-01-01] DEC-178 - Country page shell and map engine (V3-10)
+
+Descrição: one tab structure and one map component for every tab of the country page.
+
+Decisão: (1) seven tabs with the state (tab, technology, SSP, model, land scenario, fleet scenario, live parameters) in the URL; an invalid value returns to the default and is reported on the page. (2) The cell map draws one pixel per cell from the sparse layers, scaled by the cosine of the central latitude, with zoom, pan, value under the cursor, scale bar, legend with unit and outline; the regional map has the same interface. (3) No base map image: outlines and cells only, so there is no dependency on a tile server or its licence. (4) The synthetic bundle gains invented layers for one block of the invented country XAA; the preview check allows the files of a synthetic bundle under `bundle/`. (5) Overview and Potential show data; Climate, Fleet and gap, Cost, Expansion and Data and limits show a designed "later" state until V3-11 to V3-16.
+
+Justificativa: the completion criteria are tests of known cells at the expected pixel (corners included), of the restored URL and of the layout at 360 and 1440 px, which run without a browser.
+
+Referência: `docs/V3_PLAN.md` V3-10; DEC-177.
+

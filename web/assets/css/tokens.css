@@ -42,3 +42,12 @@
   --class-in-preparation: #ffffff;
   --class-no-data: #bdbdbd;
 }
+
+:root {
+  /* Sequential ramp of the cell maps (light to dark, colour-blind safe). */
+  --ramp-1: #ffffcc;
+  --ramp-2: #a1dab4;
+  --ramp-3: #41b6c4;
+  --ramp-4: #2c7fb8;
+  --ramp-5: #253494;
+}

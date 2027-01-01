@@ -36,6 +36,18 @@ for (const [name, files, re] of [
   });
 }
 
+test("the files of a synthetic bundle are allowed under bundle/, a real one is not", () => {
+  const ok = { "index.html": page("ok"), "bundle/manifest.json": '{"bundle_kind":"synthetic","official_round":null,"code_commit":null}', "bundle/a.json": "{}", "bundle/a.f32": "xxxx" };
+  const d = site(ok);
+  try { assert.deepEqual(previewProblems(d), []); } finally { rmSync(d, { recursive: true, force: true }); }
+  const real = site({ ...ok, "bundle/manifest.json": '{"bundle_kind":"real","official_round":"r","code_commit":"c"}' });
+  try { assert.match(previewProblems(real).join("\n"), /not allowed/); } finally { rmSync(real, { recursive: true, force: true }); }
+  const named = site({ ...ok, "bundle/manifest.json": '{"bundle_kind":"synthetic","official_round":"r","code_commit":null}' });
+  try { assert.match(previewProblems(named).join("\n"), /names a round/); } finally { rmSync(named, { recursive: true, force: true }); }
+  const elsewhere = site({ ...ok, "other/a.f32": "xxxx" });
+  try { assert.match(previewProblems(elsewhere).join("\n"), /not allowed/); } finally { rmSync(elsewhere, { recursive: true, force: true }); }
+});
+
 test("a redirect page needs no banner", () => {
   const d = site({ "index.html": '<!doctype html><meta http-equiv="refresh" content="0; url=/en/">' });
   try { assert.deepEqual(previewProblems(d), []); } finally { rmSync(d, { recursive: true, force: true }); }

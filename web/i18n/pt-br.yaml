@@ -134,3 +134,87 @@ chip_open:
   other: "Método aberto"
 banner_draft:
   other: "Rascunho do autor. Resultados da rodada oficial da tese GeoFREA; não publicado."
+tab_overview:
+  other: "Visão geral"
+tab_climate:
+  other: "Clima"
+tab_fleet:
+  other: "Frota e déficit"
+tab_potential:
+  other: "Potencial"
+tab_cost:
+  other: "Custo"
+tab_expansion:
+  other: "Expansão"
+tab_data:
+  other: "Dados e limites"
+tabs_label:
+  other: "Seções da página do país"
+loading:
+  other: "Carregando dados…"
+load_error:
+  other: "Não foi possível carregar os dados desta aba. Verifique a conexão e tente de novo."
+retry:
+  other: "Tentar de novo"
+tab_later:
+  other: "A aba {tab} chega em uma etapa posterior da plataforma."
+url_notice:
+  other: "Alguns valores do endereço não eram válidos e voltaram ao padrão: {keys}."
+not_evaluable_tab:
+  other: "Esta seleção não pode ser avaliada para este país."
+attribution:
+  other: "Fontes"
+overview_caption:
+  other: "Variação da energia que a frota pode suprir, frota inalterada (conjunto)"
+col_selection:
+  other: "Seleção"
+col_value:
+  other: "Variação da energia"
+col_members:
+  other: "Membros"
+col_coverage:
+  other: "Cobertura"
+ctl_tech:
+  other: "Tecnologia"
+ctl_layer:
+  other: "Camada"
+layer_cf_m0:
+  other: "Fator de capacidade, membro de referência"
+layer_cf_median:
+  other: "Fator de capacidade, mediana dos membros"
+layer_cf_min:
+  other: "Fator de capacidade, menor membro"
+layer_cf_max:
+  other: "Fator de capacidade, maior membro"
+layer_n_members:
+  other: "Membros disponíveis"
+layer_dist_sub_km:
+  other: "Distância à subestação"
+layer_degradation_low:
+  other: "Degradação, limite inferior"
+layer_degradation_high:
+  other: "Degradação, limite superior"
+zoom_in:
+  other: "Aproximar"
+zoom_out:
+  other: "Afastar"
+zoom_reset:
+  other: "Restaurar a vista"
+hover_hint:
+  other: "Passe o cursor no mapa para ler um valor. Setas movem, mais e menos aproximam."
+cell_not_candidate:
+  other: "célula não candidata"
+state_null:
+  other: "sem valor"
+legend_no_values:
+  other: "Nenhum valor a mostrar nesta camada."
+unit_fraction:
+  other: "fração"
+map_label:
+  other: "Mapa do país, um quadrado por célula da grade"
+country_bundle:
+  other: "Versão dos dados"
+country_metric:
+  other: "Variação da energia (solar e eólica, frota inalterada)"
+country_noscript:
+  other: "A página do país precisa de JavaScript para mostrar os mapas."

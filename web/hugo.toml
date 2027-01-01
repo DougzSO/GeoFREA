@@ -24,6 +24,9 @@ weight = 2
     target = "data"
     files = ["**.json"]
   [[module.mounts]]
+    source = "bundle"
+    target = "static/bundle"
+  [[module.mounts]]
     source = "i18n"
     target = "i18n"
   [[module.mounts]]

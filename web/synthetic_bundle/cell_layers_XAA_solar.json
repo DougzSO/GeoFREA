@@ -1,0 +1,70 @@
+{
+ "country": "XAA",
+ "technology": "solar",
+ "step_deg": 0.05,
+ "origin_lon": -55.0,
+ "origin_lat": 6.5,
+ "rows": 30,
+ "cols": 40,
+ "n_cells": 763,
+ "index_file": "cell_index_XAA_solar.i32",
+ "layers": [
+  {
+   "name": "cf_median",
+   "file": "cell_cf_median_XAA_solar.f32",
+   "dtype": "float32",
+   "unit": "1",
+   "null_value": -9999.0
+  },
+  {
+   "name": "cf_m0",
+   "file": "cell_cf_m0_XAA_solar.f32",
+   "dtype": "float32",
+   "unit": "1",
+   "null_value": -9999.0
+  },
+  {
+   "name": "cf_min",
+   "file": "cell_cf_min_XAA_solar.f32",
+   "dtype": "float32",
+   "unit": "1",
+   "null_value": -9999.0
+  },
+  {
+   "name": "cf_max",
+   "file": "cell_cf_max_XAA_solar.f32",
+   "dtype": "float32",
+   "unit": "1",
+   "null_value": -9999.0
+  },
+  {
+   "name": "n_members",
+   "file": "cell_n_members_XAA_solar.f32",
+   "dtype": "float32",
+   "unit": "members",
+   "null_value": -9999.0
+  },
+  {
+   "name": "dist_sub_km",
+   "file": "cell_dist_sub_km_XAA_solar.f32",
+   "dtype": "float32",
+   "unit": "km",
+   "null_value": -9999.0
+  },
+  {
+   "name": "degradation_low",
+   "file": "cell_degradation_low_XAA_solar.f32",
+   "dtype": "float32",
+   "unit": "1/yr",
+   "null_value": -9999.0
+  },
+  {
+   "name": "degradation_high",
+   "file": "cell_degradation_high_XAA_solar.f32",
+   "dtype": "float32",
+   "unit": "1/yr",
+   "null_value": -9999.0
+  }
+ ],
+ "supply_bins_file": "supply_bins_XAA_solar.json"
+}

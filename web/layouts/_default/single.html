@@ -1,9 +1,23 @@
 {{ define "main" }}
+{{ $iso := .Params.iso3 }}
+{{ $manifest := hugo.Data.manifest }}
+{{ $rings := slice }}
+{{ range hugo.Data.boundaries.countries }}{{ if eq .iso3 $iso }}{{ $rings = .rings }}{{ end }}{{ end }}
+{{ $metric := index hugo.Data.world_metric.countries $iso }}
+{{ $attr := slice }}
+{{ range $manifest.files }}{{ if or (hasPrefix .path "cell_") (eq .path "boundaries.json") }}{{ $attr = $attr | append .attribution }}{{ end }}{{ end }}
+{{ $attr = $attr | append (apply $manifest.sources "index" "." "attribution") }}
 <div class="country-head">
   <h1>{{ .Title }}</h1>
   <span class="state" data-state="{{ .Params.state }}">{{ i18n (printf "state_%s" .Params.state) }}</span>
 </div>
+<p class="country-meta"><span>{{ i18n "country_bundle" }}: <code>{{ $manifest.bundle_version }}</code></span>
+{{ with $metric }}{{ with .solar_wind }}{{ if eq .status "value" }} · <span>{{ i18n "country_metric" }}: <strong data-metric="{{ .value }}">{{ printf "%+.1f" (mul .value 100.0) }}%</strong></span>{{ end }}{{ end }}{{ end }}</p>
 <p><strong>{{ i18n "country_technologies" }}</strong></p>
 {{ if .Params.technologies }}<ul class="chips">{{ range .Params.technologies }}<li>{{ i18n (printf "tech_%s" .) }}</li>{{ end }}</ul>{{ else }}<p>{{ i18n "country_none" }}</p>{{ end }}
-<div class="placeholder">{{ i18n "country_placeholder" }}</div>
+<div id="country-app"><noscript><div class="placeholder">{{ i18n "country_noscript" }}</div></noscript></div>
+{{ $s := dict "tab_overview" (i18n "tab_overview") "tab_climate" (i18n "tab_climate") "tab_fleet" (i18n "tab_fleet") "tab_potential" (i18n "tab_potential") "tab_cost" (i18n "tab_cost") "tab_expansion" (i18n "tab_expansion") "tab_data" (i18n "tab_data") "tabs_label" (i18n "tabs_label") "loading" (i18n "loading") "load_error" (i18n "load_error") "retry" (i18n "retry") "tab_later" (i18n "tab_later") "url_notice" (i18n "url_notice") "not_evaluable_tab" (i18n "not_evaluable_tab") "attribution" (i18n "attribution") "overview_caption" (i18n "overview_caption") "col_selection" (i18n "col_selection") "col_value" (i18n "col_value") "col_members" (i18n "col_members") "col_coverage" (i18n "col_coverage") "ctl_tech" (i18n "ctl_tech") "ctl_layer" (i18n "ctl_layer") "layer_cf_m0" (i18n "layer_cf_m0") "layer_cf_median" (i18n "layer_cf_median") "layer_cf_min" (i18n "layer_cf_min") "layer_cf_max" (i18n "layer_cf_max") "layer_n_members" (i18n "layer_n_members") "layer_dist_sub_km" (i18n "layer_dist_sub_km") "layer_degradation_low" (i18n "layer_degradation_low") "layer_degradation_high" (i18n "layer_degradation_high") "zoom_in" (i18n "zoom_in") "zoom_out" (i18n "zoom_out") "zoom_reset" (i18n "zoom_reset") "hover_hint" (i18n "hover_hint") "cell_not_candidate" (i18n "cell_not_candidate") "state_null" (i18n "state_null") "legend_no_values" (i18n "legend_no_values") "unit_fraction" (i18n "unit_fraction") "map_label" (i18n "map_label") "sel_solar_wind" (i18n "sel_solar_wind") "sel_solar" (i18n "sel_solar") "sel_wind" (i18n "sel_wind") "tech_solar" (i18n "tech_solar") "tech_wind" (i18n "tech_wind") }}
+{{ $data := dict "iso3" $iso "technologies" .Params.technologies "rings" $rings "metric" $metric "attribution" ($attr | uniq) "bundle_base" (printf "%s/" ("bundle" | relURL)) "strings" $s }}
+<script type="application/json" id="data-country">{{ $data | jsonify | safeJS }}</script>
+<script type="module" src="{{ "js/country.mjs" | relURL }}"></script>
 {{ end }}

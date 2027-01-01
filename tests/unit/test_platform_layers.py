@@ -218,10 +218,37 @@ def test_a_broken_layer_file_is_reported(tmp_path: Path) -> None:
 
 
 def test_reduced_form_matches_the_reference_vectors_of_the_browser_kernel() -> None:
-    path = Path(__file__).resolve().parents[2] / "web" / "tests" / "fixtures" / "lcoe_reference_vectors.json"
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "web"
+        / "tests"
+        / "fixtures"
+        / "lcoe_reference_vectors.json"
+    )
     doc = json.loads(path.read_text(encoding="utf-8"))
     c = {k: np.asarray(v, dtype=float) for k, v in doc["cells"].items()}
     assert len(doc["parameters"]) == len(doc["lcoe"]) >= 10
     for params, expected in zip(doc["parameters"], doc["lcoe"], strict=True):
-        got = lcoe_reduced(c["cf"], c["dist_sub_km"], c["degradation_low"], c["degradation_high"], params)
+        got = lcoe_reduced(
+            c["cf"], c["dist_sub_km"], c["degradation_low"], c["degradation_high"], params
+        )
         assert np.allclose(got, np.asarray(expected, dtype=float), rtol=1e-9)
+
+
+def test_the_invented_layers_of_the_synthetic_bundle_are_the_ones_the_script_writes(
+    tmp_path: Path,
+) -> None:
+    import importlib.util
+
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location(
+        "write_synthetic_layers", root / "scripts" / "platform" / "write_synthetic_layers.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.main(tmp_path)
+    for written in sorted(tmp_path.glob("cell_*")) + sorted(tmp_path.glob("supply_bins_*")):
+        assert (
+            written.read_bytes() == (root / "web" / "synthetic_bundle" / written.name).read_bytes()
+        ), written.name

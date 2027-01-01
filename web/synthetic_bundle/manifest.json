@@ -14,6 +14,76 @@
    "attribution": "GeoFREA platform preview, synthetic data"
   },
   {
+   "path": "cell_cf_m0_XAA_solar.f32",
+   "bytes": 3052,
+   "sha256": "bb123e2cf1a11cedbbb0077513ca807304ca48a6464c21fab648058b159799a8",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "cell_cf_max_XAA_solar.f32",
+   "bytes": 3052,
+   "sha256": "8e1779668608718139d699a6411ebcad806e0961abd93c5bc772a0a0c0984654",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "cell_cf_median_XAA_solar.f32",
+   "bytes": 3052,
+   "sha256": "0ce2cc2b20be6a6b318222ddc7755cf8d75d4c38e1a139aa9a4b093028c5cd6b",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "cell_cf_min_XAA_solar.f32",
+   "bytes": 3052,
+   "sha256": "762349fa40444add99e8a7ce67e22163a1ceb752f380f4bdd8576347edce2065",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "cell_degradation_high_XAA_solar.f32",
+   "bytes": 3052,
+   "sha256": "a3f56e495b3cc63aaa93c155aa3200e7f9ab70e630b33e8e7eaf6154cd9808e9",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "cell_degradation_low_XAA_solar.f32",
+   "bytes": 3052,
+   "sha256": "8ff31d7ef5981ae6311ac49c89d579ee310cf9d950f8ebe7d2c56d7069914e29",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "cell_dist_sub_km_XAA_solar.f32",
+   "bytes": 3052,
+   "sha256": "301a9c3ebc0a5f8ccfcae343c2789084b7d19a21465b572f6e1dcbe8e5b484d3",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "cell_index_XAA_solar.i32",
+   "bytes": 3052,
+   "sha256": "3bea8cbcbabbb860320d70579db7069223765830e3d02803b6fbe917f091f132",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "cell_layers_XAA_solar.json",
+   "bytes": 1403,
+   "sha256": "96acea84ddde41d86e1c072af7d55768c764b401ff944e4e305e2212619c8ab5",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "cell_n_members_XAA_solar.f32",
+   "bytes": 3052,
+   "sha256": "079604f55c3d128327b52bc812d20231b9217dc427498396456a00bb85e840ea",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
    "path": "registry.json",
    "bytes": 639,
    "sha256": "94b077d23bbf79080e1e7c64cc80a3ddd8553eb3323ecf7092507dbb0445ca76",
@@ -21,9 +91,16 @@
    "attribution": "GeoFREA platform preview, synthetic data"
   },
   {
+   "path": "supply_bins_XAA_solar.json",
+   "bytes": 311,
+   "sha256": "097d02e88923e31c5ab6f92c6a9b0518c6eaa6d940b8281724e2bf6c1827f027",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
    "path": "world_metric.json",
-   "bytes": 1778,
-   "sha256": "a38e0ba07638c8c20cb455a5045bc2d7a07a52254c6ca1e9efe72557a49c1031",
+   "bytes": 1777,
+   "sha256": "72b0d59f8efb6fb8f9c0dda532f57a4260ec14ec0168aecc1d16ee4720aefe42",
    "licence": "not applicable (invented data)",
    "attribution": "GeoFREA platform preview, synthetic data"
   }

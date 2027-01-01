@@ -138,3 +138,34 @@ footer.site a { color: #ffffff; }
 @media (max-width: 40rem) { .hero { padding: var(--space-3); } .wm-sub { display: none; } }
 @media (prefers-reduced-motion: reduce) { .logo, .card { transition: none !important; } }
 @media print { header.site { position: static; box-shadow: none; } .hero { background: none; color: #000; } .hero * { color: #000 !important; } }
+
+/* Country page (V3-10): tabs, controls, map, designed states */
+.country-meta { color: var(--color-muted); font-size: var(--font-size-small); margin: 0 0 var(--space-3); }
+.tabs { display: flex; gap: var(--space-1); overflow-x: auto; border-bottom: 1px solid var(--color-line); margin-bottom: var(--space-3); scrollbar-width: thin; }
+.tabs [role="tab"] { flex: 0 0 auto; font: inherit; background: none; border: 0; border-bottom: 3px solid transparent; padding: var(--space-2) var(--space-3); color: var(--color-muted); cursor: pointer; min-height: 2.75rem; }
+.tabs [role="tab"][aria-selected="true"] { color: var(--color-accent-dark); border-bottom-color: var(--color-accent); font-weight: 600; }
+.tabs [role="tab"]:focus-visible, #panel:focus-visible, .map-stage canvas:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.controls { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-3); align-items: center; max-width: 30rem; margin-bottom: var(--space-3); }
+.controls select, #ctl-layer { font: inherit; padding: 0.4rem var(--space-2); border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-bg); min-height: 2.5rem; max-width: 100%; }
+.map-holder > label { display: inline-block; margin-right: var(--space-2); }
+.map-root { margin-top: var(--space-3); }
+.map-stage { position: relative; border: 1px solid var(--color-line); border-radius: var(--radius); overflow: hidden; background: var(--map-sea); }
+.map-stage canvas { display: block; width: 100%; touch-action: none; cursor: grab; }
+.map-controls { position: absolute; top: var(--space-2); right: var(--space-2); display: flex; flex-direction: column; gap: var(--space-1); }
+.map-controls button { width: 2.5rem; height: 2.5rem; font: inherit; font-size: 1.2rem; border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-bg); cursor: pointer; box-shadow: var(--shadow); }
+.map-readout { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--space-1) var(--space-2); background: rgba(255,255,255,0.92); font-size: var(--font-size-small); border-top: 1px solid var(--color-line); min-height: 1.6rem; }
+.map-scale { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-small); margin-top: var(--space-2); }
+.scale-line { display: inline-block; height: 0.5rem; border: 2px solid var(--color-text); border-top: 0; }
+.map-legend { margin-top: var(--space-2); font-size: var(--font-size-small); max-width: 26rem; }
+.legend-bar { display: block; height: 0.7rem; border: 1px solid var(--color-line); margin: var(--space-1) 0; }
+.legend-ticks { display: flex; justify-content: space-between; color: var(--color-muted); }
+.map-attribution { font-size: var(--font-size-small); color: var(--color-muted); }
+.state-box { border: 1px dashed var(--color-line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); background: var(--color-surface); color: var(--color-muted); }
+.state-box p { margin: 0 0 var(--space-2); }
+.state-box button { font: inherit; padding: 0.4rem var(--space-3); border-radius: var(--radius); border: 1px solid var(--color-accent); background: var(--color-bg); color: var(--color-accent-dark); cursor: pointer; }
+.state-error { border-style: solid; border-color: var(--color-accent-2); color: var(--color-warning-text); background: var(--color-warning-bg); }
+.state-notice { background: var(--color-warning-bg); color: var(--color-warning-text); border-style: solid; border-color: var(--color-accent-2); margin-bottom: var(--space-3); }
+.figures { border-collapse: collapse; width: 100%; max-width: 40rem; }
+.figures caption { text-align: left; font-weight: 600; padding-bottom: var(--space-2); }
+.figures th, .figures td { border-bottom: 1px solid var(--color-line); padding: var(--space-2); text-align: left; }
+@media (max-width: 40rem) { .controls { grid-template-columns: 1fr; } .tabs [role="tab"] { padding: var(--space-2); } }

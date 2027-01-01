@@ -9,3 +9,5 @@
 *.png binary
 *.gpkg binary
 *.nc binary
+*.f32 binary
+*.i32 binary
