@@ -881,3 +881,13 @@ Decisão: V3 is a static site that reads the frozen official round `20261216T023
 Justificativa: the results exist and are frozen; the plan separates display from science.
 
 Referência: DEC-161; `docs/V3_PLAN.md`.
+
+## [2027-01-01] DEC-168 - V3 early preview with synthetic data
+
+Descrição: the owner asked to see the site online from the skeleton and the home page, at the GitHub Pages address of the repository.
+
+Decisão: the plan gains V3-09P, an early preview built with the synthetic bundle only and a visible banner; no real value and no file derived from real data is published before G1 and G2. For this preview the owner authorized, on 2027-01-01, D3 (GitHub Pages of this repository) and D4 (English default, Brazilian Portuguese) as recommended; gate G1 stays open and D1, D2, D5, D6, D8 are not decided. D7 is changed only for the preview: the site may be online with synthetic data before G2; results stay local until G2. Push of main, enabling Pages and each deployment need the owner's separate authorization. The licence and decision reports of V3-03 stay outside the repository (derived from real data).
+
+Justificativa: the owner reviews the design as it grows; the synthetic bundle discloses nothing of the thesis.
+
+Referência: DEC-167; `docs/V3_PLAN.md`.

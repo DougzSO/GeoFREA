@@ -18,7 +18,7 @@ Vocabulary: `docs/CONVENTIONS.md` (Status vocabulary). Updated by the sync cycle
 | V2-3 | Publication layer and map standard (commands 216 to 223, adapted) | complete |
 | V2-4 | prereg-v2 | complete |
 | V2-5 | Single run in the three countries and comparison with v1.1 | complete |
-| V3-P | Platform: public static site that reads the frozen official round; plan, decisions and command checklist in `docs/V3_PLAN.md` | in_progress |
+| V3-P | Platform: public static site that reads the frozen official round; plan, decisions and command checklist in `docs/V3_PLAN.md`; V3-01 to V3-03 done, early preview V3-09P planned (DEC-168), G1 open | in_progress |
 
 Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 to 306 committed, CI green, documentation synchronized.
 
@@ -190,6 +190,10 @@ Open questions: `docs/OPEN_QUESTIONS.md` (OQ-132 is measured by the official run
 |---|---|---|
 | OQ-007 | CLOSED WITH SCOPE LIMITATION | No Tier 1-2 loss functions support quantitative hazard-loss modelling; hazard layers remain contextual. |
 | OQ-013 | OPEN_PENDING_OWNER | Platform and hosting: opened by DEC-167; decided in D3 of `docs/V3_PLAN.md` (gate G1). |
+| OQ-143 | OPEN_PENDING_OWNER | Licence of the bundle part derived from OSM distances (ODbL); opened by V3-03. |
+| OQ-144 | OPEN_PENDING_OWNER | Publication of the candidate-cell silhouette (WDPA, FABDEM); opened by V3-03. |
+| OQ-145 | OPEN_PENDING_OWNER | India line-cost range needs a documented source; opened by V3-03. |
+| OQ-146 | OPEN_PENDING_OWNER | Natural Earth admin 1 for region outlines (download needs the owner's order); opened by V3-03. |
 | OQ-043 | CLOSED WITH SCOPE LIMITATION | Interval diagnostic, no mask in the main result; IPSL BRA ssp585 2071-2100 flagged (DEC-107, L-263). |
 | OQ-057 | CLOSED WITH SCOPE LIMITATION | Validation-source register is incomplete; full independent benchmark validation is not claimed. |
 | OQ-064 | DEFERRED_TO_V3 | Resolution sensitivity: V3 backlog; 0.05 degree fixed (DEC-161, L-317). |

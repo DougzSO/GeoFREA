@@ -10,7 +10,7 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 
 - [DONE 2027-01-01] V3-01 Preflight and registration of the plan (1,178 files of F4 to F8 and M1 to M3 match the rebuilt index, 0 divergences; 15 of 15 official products intact; DEC-167 registered)
 - [DONE 2027-01-01] V3-02 Audit of the data the platform can show (report outside the repository; reduced LCOE form holds; 10 findings for the plan)
-- [TODO] V3-03 Licence matrix and decision sheet
+- [DONE 2027-01-01] V3-03 Licence matrix and decision sheet (reports outside the repository; D2 option A barred by rule 6; 4 questions drafted, not sent; OQ-143 to OQ-146)
 - [TODO] GATE G1: owner verdicts on D1 to D8
 
 **Stage B. Data bundle**
@@ -24,6 +24,7 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 
 - [TODO] V3-08 Hugo skeleton, design and CI build
 - [TODO] V3-09 Home page with the world map
+- [TODO] V3-09P Early preview online: skeleton and home page with synthetic data only (DEC-168)
 - [TODO] V3-10 Country page shell, map engine and URL state
 - [TODO] V3-11 Tabs Overview and Fleet and gap
 - [TODO] V3-12 Tabs Climate and Potential
@@ -251,7 +252,7 @@ Actions:
    the level-1 regions of M2 with no match in Natural Earth. Show the India case on a map.
 5. Write the decision sheet: one page with D1 to D8, evidence, options, recommendation and what each choice blocks.
 6. Draft the questions to send to UNEP-WCMC, GADM and the University of Bristol, if D2 depends on them. Do not send.
-Expected output: docs/evidence/platform/licence_matrix.md and docs/evidence/platform/decision_sheet.md.
+Expected output: licence_matrix.md and decision_sheet.md in D:\Douglas\DOUTORADO\_notas_geofrea\v3_03\ (outside the repository, as they derive from real data).
 Completion criteria: 100% of the layers of the audit classified; no layer without a rule or an open question.
 Code mode: Compact
 ```
@@ -321,7 +322,7 @@ Actions (written for option B; for A or C, propose the edit of this command befo
    cumulative energy differs by at most 1% of the national total. If it fails, refine the bins and report the size.
 6. Write reference vectors for V3-13: synthetic cells and parameters, with the LCOE of the Python kernel. They go to the
    repository because they hold no real data.
-Expected output: layers, reference vectors, tests, docs/evidence/platform/cell_layers.md with the measurements.
+Expected output: layers, reference vectors, tests, cell_layers.md with the measurements in D:\Douglas\DOUTORADO\_notas_geofrea\v3_06\ (outside the repository).
 Completion criteria: largest relative difference of action 3 at most 1e-6 (float32 input); actions 4 and 5 pass in the
 three countries; no exported file holds eligible area, excluded area or capacity per cell.
 Code mode: Automatic
@@ -363,6 +364,26 @@ Expected output: site skeleton, workflow, README.
 Completion criteria: clean build with the synthetic bundle, no warning; links valid under the project base path and
 under the root; the build fails when a translation key is removed (test).
 Code mode: Automatic
+```
+
+### V3-09P: Early preview online (DEC-168)
+
+```
+Objective: the owner sees the skeleton and the home page at https://dougzso.github.io/GeoFREA/ while the site grows.
+Required attachments: output of V3-08 and of the home page shell of V3-09, DEC-168.
+Preconditions: V3-08 done; the home page built with the synthetic bundle only; the owner's separate, written
+   authorization for each act: push of main, enabling Pages, each deployment.
+Actions:
+1. Add a deploy workflow that builds with the synthetic bundle only and publishes to GitHub Pages. No real bundle, no
+   file derived from real data, no value of the official round in the page, the build or the logs.
+2. Put a visible banner on every page: "Preview. Synthetic data. No result of the GeoFREA thesis is shown."
+3. Before the push, list the commits that would become public and present them; the owner decides.
+4. After the deployment, check that the deployed files contain no real value (search for the registered file names and
+   the official round identifier).
+Expected output: workflow, banner, check record in docs/evidence/platform/preview_check.md (no real values).
+Completion criteria: the address serves the preview; the check of action 4 finds nothing; the action is recorded in
+   docs/DECISIONS.md with the SHA. Real data stay blocked until G1 and G2 (V3-20).
+Code mode: Compact
 ```
 
 ### V3-09: Home page with the world map
@@ -556,7 +577,7 @@ Actions:
 5. Comprehension: prepare a script of five tasks for three to five people outside the field ("what does the color of
    Portugal mean?"). The owner applies it; record the answers without personal data.
 6. Classify the findings as blocking or not. Fix the blocking ones only after presenting the list.
-Expected output: docs/evidence/platform/quality_review.md and corrections.
+Expected output: quality_review.md in D:\Douglas\DOUTORADO\_notas_geofrea\v3_quality\ (outside the repository) and corrections.
 Completion criteria: zero divergent numbers; zero blocking findings open; result of the comprehension test recorded or
 marked as pending by the owner.
 Code mode: Automatic
