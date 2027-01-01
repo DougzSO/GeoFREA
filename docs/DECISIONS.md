@@ -931,3 +931,14 @@ Decisão: `DougzSO/geofrea-platform` commit `80e4d44` (home map on the synthetic
 Justificativa: the owner reviews the design online; nothing of the thesis is disclosed.
 
 Referência: DEC-171; `docs/V3_PLAN.md`.
+
+## [2027-01-01] DEC-173 - Gate G1: decisions D1 to D6 and D8
+
+Descrição: the owner accepted, on 2027-01-01, the recommendations of the decision sheet of V3-03 ("Concordo com tudo").
+
+Decisão: D1 the world metric is `delta_e_relative` of `supply_gap_members`, scenario F0, ensemble rows, colored by agreement on the sign with the 2/3 limit (U-09), value, member counts and coverage always shown. D2 option B: per cell only CF, Weibull, distances and ids; no exclusion columns (E1 to E6, dominant exclusion, eligible area), no elevation, no `pvcz_zone`; capacity only in bins; condition: if UNEP-WCMC or the University of Bristol answer negatively on the silhouette of the candidate cells (OQ-144), the bundle becomes option C (regional tables and PNG only). The licence of the part derived from OSM distances stays under OQ-143. D3 GitHub Pages; the preview stays in `geofrea-platform` (DEC-169) and the address of the final site is fixed at G2 (V3-20). D4 English default and Brazilian Portuguese. D5 Natural Earth, de facto lines, disputed lines dashed, with a disclaimer (admin 1 outlines under OQ-146). D6 no value outside the registered ranges. D8 a live national curve for parameter sets other than S00 is allowed, labeled "exploratory, not a result of the official round". D7 (when to publish) stays open until G2; real data stay out of Git, Releases, artifacts and logs until the owner authorizes publication. Stage B may start. Decided by the owner.
+
+Justificativa: the evidence and the options are in the decision sheet of V3-03; the conditions keep the licence rule 6 of `docs/PUBLICATION.md`.
+
+Referência: DEC-167 to DEC-172; `docs/V3_PLAN.md`.
+

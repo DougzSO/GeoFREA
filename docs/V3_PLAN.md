@@ -11,7 +11,7 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 - [DONE 2027-01-01] V3-01 Preflight and registration of the plan (1,178 files of F4 to F8 and M1 to M3 match the rebuilt index, 0 divergences; 15 of 15 official products intact; DEC-167 registered)
 - [DONE 2027-01-01] V3-02 Audit of the data the platform can show (report outside the repository; reduced LCOE form holds; 10 findings for the plan)
 - [DONE 2027-01-01] V3-03 Licence matrix and decision sheet (reports outside the repository; D2 option A barred by rule 6; 4 questions drafted, not sent; OQ-143 to OQ-146)
-- [TODO] GATE G1: owner verdicts on D1 to D8
+- [DONE 2027-01-01] GATE G1: owner verdicts on D1 to D6 and D8 as recommended, D2 = B with a condition (DEC-173); D7 stays open until G2
 
 **Stage B. Data bundle**
 

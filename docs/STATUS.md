@@ -18,7 +18,7 @@ Vocabulary: `docs/CONVENTIONS.md` (Status vocabulary). Updated by the sync cycle
 | V2-3 | Publication layer and map standard (commands 216 to 223, adapted) | complete |
 | V2-4 | prereg-v2 | complete |
 | V2-5 | Single run in the three countries and comparison with v1.1 | complete |
-| V3-P | Platform: public static site that reads the frozen official round; plan, decisions and command checklist in `docs/V3_PLAN.md`; V3-01 to V3-03 and V3-08 done, early preview V3-09P online at dougzso.github.io/geofrea-platform (DEC-168 to DEC-171), G1 open | in_progress |
+| V3-P | Platform: public static site that reads the frozen official round; plan, decisions and command checklist in `docs/V3_PLAN.md`; V3-01 to V3-03, V3-08 and gate G1 done (DEC-173), early preview V3-09P online at dougzso.github.io/geofrea-platform (DEC-168 to DEC-171), G1 open | in_progress |
 
 Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 to 306 committed, CI green, documentation synchronized.
 
@@ -189,7 +189,7 @@ Open questions: `docs/OPEN_QUESTIONS.md` (OQ-132 is measured by the official run
 | ID | State | Note |
 |---|---|---|
 | OQ-007 | CLOSED WITH SCOPE LIMITATION | No Tier 1-2 loss functions support quantitative hazard-loss modelling; hazard layers remain contextual. |
-| OQ-013 | OPEN_PENDING_OWNER | Platform and hosting: opened by DEC-167; decided in D3 of `docs/V3_PLAN.md` (gate G1). |
+| OQ-013 | OPEN_PENDING_OWNER | Platform and hosting: opened by DEC-167; D3 decided in DEC-173 (GitHub Pages; address of the final site fixed at G2). |
 | OQ-143 | OPEN_PENDING_OWNER | Licence of the bundle part derived from OSM distances (ODbL); opened by V3-03. |
 | OQ-144 | OPEN_PENDING_OWNER | Publication of the candidate-cell silhouette (WDPA, FABDEM); opened by V3-03. |
 | OQ-145 | OPEN_PENDING_OWNER | India line-cost range needs a documented source; opened by V3-03. |
