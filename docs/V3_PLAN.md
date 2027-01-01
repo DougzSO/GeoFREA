@@ -24,7 +24,7 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 
 - [DONE 2027-01-01] V3-08 Hugo skeleton, design and CI build (synthetic contract in web/ until V3-04; Hugo 0.174.0 and Node 26.15.1 pinned, verified locally with 0.169.0 and 24.15.0; workflow validated only on GitHub after the push)
 - [TODO] V3-09 Home page with the world map
-- [TODO] V3-09P Early preview online: skeleton and home page with synthetic data only (DEC-168)
+- [TODO] V3-09P Early preview online in a separate repository, synthetic data only (DEC-168, DEC-169); local steps done 2027-01-01, external acts 4 to 7 pending
 - [TODO] V3-10 Country page shell, map engine and URL state
 - [TODO] V3-11 Tabs Overview and Fleet and gap
 - [TODO] V3-12 Tabs Climate and Potential
@@ -366,23 +366,26 @@ under the root; the build fails when a translation key is removed (test).
 Code mode: Automatic
 ```
 
-### V3-09P: Early preview online (DEC-168)
+### V3-09P: Early preview online (DEC-168, DEC-169)
 
 ```
-Objective: the owner sees the skeleton and the home page at https://dougzso.github.io/GeoFREA/ while the site grows.
-Required attachments: output of V3-08 and of the home page shell of V3-09, DEC-168.
-Preconditions: V3-08 done; the home page built with the synthetic bundle only; the owner's separate, written
-   authorization for each act: push of main, enabling Pages, each deployment.
-Actions:
-1. Add a deploy workflow that builds with the synthetic bundle only and publishes to GitHub Pages. No real bundle, no
-   file derived from real data, no value of the official round in the page, the build or the logs.
-2. Put a visible banner on every page: "Preview. Synthetic data. No result of the GeoFREA thesis is shown."
-3. Before the push, list the commits that would become public and present them; the owner decides.
-4. After the deployment, check that the deployed files contain no real value (search for the registered file names and
-   the official round identifier).
-Expected output: workflow, banner, check record in docs/evidence/platform/preview_check.md (no real values).
-Completion criteria: the address serves the preview; the check of action 4 finds nothing; the action is recorded in
-   docs/DECISIONS.md with the SHA. Real data stay blocked until G1 and G2 (V3-20).
+Objective: the owner sees the skeleton and the home page online while the site grows, in a separate repository that
+holds only the synthetic preview (DEC-169).
+Required attachments: output of V3-08, DEC-168 and DEC-169.
+Local steps (done by Claude Code, no external act):
+1. web/scripts/check_preview.mjs: fails on any file that is not HTML, CSS or XML, on a marker of real data (round
+   identifier, result artifact names, data file references, codes BRA, PRT, IND) and on a page without the banner.
+2. web/scripts/export_preview.mjs: writes the files of the preview repository (source, synthetic bundle, LICENSE, README,
+   Pages workflow web/preview/pages.yml, manual trigger only) to an empty folder.
+3. Tests of both, including an export that builds and passes the check.
+External acts, each needing its own written authorization of the owner, in this order:
+4. Create the public repository (name to be confirmed; default GeoFREA-platform) and push the exported files.
+5. Enable GitHub Pages with build_type workflow.
+6. Run the workflow pages.yml by hand (each deployment).
+7. After each deployment, download the published site and run check_preview.mjs on it; record the SHA and the result
+   in docs/DECISIONS.md.
+Completion criteria: the address serves the preview; the check of step 7 finds nothing; the preview is recorded.
+   Real data stay blocked until G1 and G2 (V3-20); this repository is not pushed for the preview.
 Code mode: Compact
 ```
 

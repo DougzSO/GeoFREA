@@ -22,4 +22,7 @@ Real bundle (after V3-07; the bundle never enters Git): `npm run bundle:real -- 
 - `npm run build`: i18n gate, then `hugo --minify --panicOnWarning`. A missing translation key fails here.
 - `node scripts/check_links.mjs public /GeoFREA/`: internal links of the built site.
 
+- `node scripts/check_preview.mjs public`: a preview has only HTML, CSS and XML, no marker of real data, a banner on every page.
+- `node scripts/export_preview.mjs <empty-dir>`: writes the files of the separate preview repository (DEC-169), with the manual Pages workflow `preview/pages.yml`.
+
 Texts live in `i18n/en.yaml` and `i18n/pt-br.yaml`; colours, type and spacing in `assets/css/tokens.css`. Generated folders (`public/`, `resources/`, `bundle/`) are ignored by Git.

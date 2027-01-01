@@ -891,3 +891,14 @@ Decisão: the plan gains V3-09P, an early preview built with the synthetic bundl
 Justificativa: the owner reviews the design as it grows; the synthetic bundle discloses nothing of the thesis.
 
 Referência: DEC-167; `docs/V3_PLAN.md`.
+
+## [2027-01-01] DEC-169 - The preview lives in a separate repository
+
+Descrição: pushing this repository would publish its local commits, among them the thesis-hub reading of results (`e28d58d`), while D7 keeps results local until G2.
+
+Decisão: the early preview of DEC-168 is hosted in a separate public repository that holds only the site source, the synthetic bundle and a manual Pages workflow, exported by `web/scripts/export_preview.mjs`. The address is therefore that of the new repository (name to be confirmed, default `GeoFREA-platform`), not `https://dougzso.github.io/GeoFREA/`; D3 changes only for the preview. This repository is not pushed for the preview. Creating the repository, enabling Pages and each deployment need the owner's separate written authorization. Chosen by the owner on 2027-01-01.
+
+Justificativa: the preview discloses nothing of the thesis and D7 stays intact; the cost is a second repository and a copy of the source.
+
+Referência: DEC-167, DEC-168; `docs/V3_PLAN.md`.
+

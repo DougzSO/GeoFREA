@@ -1,0 +1,36 @@
+// A preview carries no real data: the built site holds only HTML, CSS and sitemaps, no marker of the official round,
+// and the banner on every page. Usage: node scripts/check_preview.mjs <public-dir>
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { extname, join, resolve } from "node:path";
+
+const ALLOWED = new Set([".html", ".css", ".xml"]);
+const FORBIDDEN = [
+  [/20261216T023657Z/, "identifier of the official round"],
+  [/supply_gap|fleet_risk|adaptive_expansion|climate_evaluation|DATASET_INDEX|official_round|prereg/i, "name of a result artifact"],
+  [/\.parquet|\.tif\b|\.geojson/i, "data file reference"],
+  [/\b(BRA|PRT|IND)\b/, "code of a real country"],
+];
+const BANNER = /role="?note"?/;
+
+export function previewProblems(dir) {
+  const problems = [];
+  const walk = (d) => {
+    for (const f of readdirSync(d)) {
+      const p = join(d, f);
+      if (statSync(p).isDirectory()) { walk(p); continue; }
+      const ext = extname(p).toLowerCase();
+      if (!ALLOWED.has(ext)) { problems.push(`${p}: file type ${ext || "(none)"} is not allowed in a preview`); continue; }
+      const text = readFileSync(p, "utf8");
+      for (const [re, why] of FORBIDDEN) if (re.test(text)) problems.push(`${p}: ${why}`);
+      if (ext === ".html" && !/http-equiv="?refresh"?/i.test(text) && !BANNER.test(text)) problems.push(`${p}: banner missing`);
+    }
+  };
+  walk(dir);
+  return problems;
+}
+
+if (process.argv[1] && resolve(process.argv[1]).endsWith("check_preview.mjs")) {
+  const problems = previewProblems(resolve(process.argv[2]));
+  if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
+  console.log("preview check: only HTML, CSS and XML; no marker of real data; banner on every page");
+}
