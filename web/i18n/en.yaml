@@ -36,3 +36,89 @@ country_placeholder:
   other: "The tabs of this country arrive in later steps."
 footer_note:
   other: "Synthetic skeleton. Sources and licences are listed with each result once results are shown."
+about_title:
+  other: "What GeoFREA is"
+about_text:
+  other: "GeoFREA is a spatial framework for adapting power supply planning to climate change. It assesses the risk to the operating fleet of hydro, solar and wind, the resulting supply gap, and where solar and wind expansion can adapt. It reads a frozen, pre-registered round of results."
+read_title:
+  other: "How to read the map"
+read_text:
+  other: "Each country shows the climate shift of its solar and wind fleet: the change in annual energy under the future climate against the reference period. Color shows how many climate members agree on the sign. The value, the member counts and the coverage sit beside the color."
+notsay_title:
+  other: "What the map does not say"
+notsay_text:
+  other: "The map does not rank countries, does not say a change is good or bad, and is not a forecast. Color is agreement, not size. Hydro is outside this metric. A gray country is not a zero: it has no data yet."
+sources_title:
+  other: "Where the numbers come from"
+sources_text:
+  other: "Numbers come from the supply-gap table of the official round of GeoFREA, median of the climate members. Each value keeps its count of members and the share of installed capacity assessed. Sources and licences are listed with each result."
+map_aria:
+  other: "World map of the climate shift of the solar and wind fleet"
+legend_title:
+  other: "Legend"
+sel_legend:
+  other: "Technology"
+sel_solar_wind:
+  other: "Solar and wind"
+sel_solar:
+  other: "Solar"
+sel_wind:
+  other: "Wind"
+search_label:
+  other: "Search a country"
+search_none:
+  other: "No country matches."
+class_loss_all:
+  other: "Loss in every member"
+class_loss_most:
+  other: "Loss in most members"
+class_mixed:
+  other: "No agreement on the sign"
+class_gain_most:
+  other: "Gain in most members"
+class_gain_all:
+  other: "Gain in every member"
+class_not_evaluable:
+  other: "Not evaluable"
+class_in_preparation:
+  other: "In preparation"
+class_no_data:
+  other: "No data"
+tip_value:
+  other: "{name}: {value} ({cls}). Members: {negative} negative and {positive} positive of {found}. Worst case: {worst}. Installed capacity assessed: {coverage}."
+tip_no_data:
+  other: "No GeoFREA data yet"
+tip_in_preparation:
+  other: "In preparation, no value yet"
+tip_not_evaluable:
+  other: "Not evaluable for this selection"
+limits_title:
+  other: "Limits of this map"
+limit_1:
+  other: "Color shows agreement on the sign, not size. The number is always written beside the color."
+limit_2:
+  other: "Some classes hang on one member. The count of members is shown, never only the class."
+limit_3:
+  other: "The members are several climate models under several scenarios. They share models, so a count of members is not a probability."
+limit_4:
+  other: "Coverage is uneven. The share of installed capacity assessed is printed with the value."
+limit_5:
+  other: "Hydro is outside this metric, so it is not the change of the national supply."
+limit_6:
+  other: "A few colored countries in a gray world look empty. Below the map, every country has its own card."
+table_title:
+  other: "The same data as a table"
+table_country:
+  other: "Country"
+table_value:
+  other: "Change of annual energy"
+table_class:
+  other: "Class"
+table_members:
+  other: "Members negative / positive / found"
+table_worst:
+  other: "Worst case"
+table_coverage:
+  other: "Installed capacity assessed"
+card_open:
+  other: "Open country page"

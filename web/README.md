@@ -25,4 +25,8 @@ Real bundle (after V3-07; the bundle never enters Git): `npm run bundle:real -- 
 - `node scripts/check_preview.mjs public`: a preview has only HTML, CSS and XML, no marker of real data, a banner on every page.
 - `node scripts/export_preview.mjs <empty-dir>`: writes the files of the separate preview repository (DEC-169), with the manual Pages workflow `preview/pages.yml`.
 
+- `tests/worldmap.test.mjs`: classes of the bundle follow the rule of two thirds, the model and the drawn map agree with the bundle in the three selections, keyboard and search, accessible table.
+
+The home map is drawn by `static/js/worldmap.mjs` from `static/js/worldmap-model.mjs` (pure, tested) with the bundle files `world_metric.json` and `boundaries.json`; the synthetic ones hold invented outlines.
+
 Texts live in `i18n/en.yaml` and `i18n/pt-br.yaml`; colours, type and spacing in `assets/css/tokens.css`. Generated folders (`public/`, `resources/`, `bundle/`) are ignored by Git.

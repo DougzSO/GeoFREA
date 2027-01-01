@@ -36,3 +36,89 @@ country_placeholder:
   other: "As abas deste país chegam em etapas posteriores."
 footer_note:
   other: "Esqueleto sintético. Fontes e licenças serão listadas com cada resultado quando resultados forem mostrados."
+about_title:
+  other: "O que é o GeoFREA"
+about_text:
+  other: "O GeoFREA é uma estrutura espacial para adaptar o planejamento da oferta de energia à mudança do clima. Avalia o risco da frota operante de hidro, solar e eólica, a lacuna de oferta resultante e onde a expansão solar e eólica pode se adaptar. Lê uma rodada congelada e pré-registrada de resultados."
+read_title:
+  other: "Como ler o mapa"
+read_text:
+  other: "Cada país mostra a mudança climática da sua frota solar e eólica: a variação da energia anual sob o clima futuro em relação ao período de referência. A cor mostra quantos membros climáticos concordam no sinal. O valor, a contagem de membros e a cobertura aparecem ao lado da cor."
+notsay_title:
+  other: "O que o mapa não diz"
+notsay_text:
+  other: "O mapa não ordena países, não diz se uma mudança é boa ou ruim e não é uma previsão. A cor é concordância, não tamanho. A hidro está fora desta métrica. Um país cinza não é zero: ainda não tem dados."
+sources_title:
+  other: "De onde vêm os números"
+sources_text:
+  other: "Os números vêm da tabela de lacuna de oferta da rodada oficial do GeoFREA, mediana dos membros climáticos. Cada valor mantém a contagem de membros e a parcela da capacidade instalada avaliada. Fontes e licenças são listadas com cada resultado."
+map_aria:
+  other: "Mapa-múndi da mudança climática da frota solar e eólica"
+legend_title:
+  other: "Legenda"
+sel_legend:
+  other: "Tecnologia"
+sel_solar_wind:
+  other: "Solar e eólica"
+sel_solar:
+  other: "Solar"
+sel_wind:
+  other: "Eólica"
+search_label:
+  other: "Buscar um país"
+search_none:
+  other: "Nenhum país encontrado."
+class_loss_all:
+  other: "Perda em todos os membros"
+class_loss_most:
+  other: "Perda na maioria dos membros"
+class_mixed:
+  other: "Sem concordância no sinal"
+class_gain_most:
+  other: "Ganho na maioria dos membros"
+class_gain_all:
+  other: "Ganho em todos os membros"
+class_not_evaluable:
+  other: "Não avaliável"
+class_in_preparation:
+  other: "Em preparação"
+class_no_data:
+  other: "Sem dados"
+tip_value:
+  other: "{name}: {value} ({cls}). Membros: {negative} negativos e {positive} positivos de {found}. Pior caso: {worst}. Capacidade instalada avaliada: {coverage}."
+tip_no_data:
+  other: "Ainda sem dados do GeoFREA"
+tip_in_preparation:
+  other: "Em preparação, ainda sem valor"
+tip_not_evaluable:
+  other: "Não avaliável para esta seleção"
+limits_title:
+  other: "Limites deste mapa"
+limit_1:
+  other: "A cor mostra concordância no sinal, não tamanho. O número é sempre escrito ao lado da cor."
+limit_2:
+  other: "Algumas classes dependem de um membro. A contagem de membros é mostrada, nunca só a classe."
+limit_3:
+  other: "Os membros são vários modelos climáticos sob vários cenários. Eles compartilham modelos, então uma contagem de membros não é uma probabilidade."
+limit_4:
+  other: "A cobertura é desigual. A parcela da capacidade instalada avaliada é impressa junto do valor."
+limit_5:
+  other: "A hidro está fora desta métrica, então ela não é a mudança da oferta nacional."
+limit_6:
+  other: "Poucos países coloridos num mundo cinza parecem vazios. Abaixo do mapa, cada país tem o seu cartão."
+table_title:
+  other: "Os mesmos dados em tabela"
+table_country:
+  other: "País"
+table_value:
+  other: "Variação da energia anual"
+table_class:
+  other: "Classe"
+table_members:
+  other: "Membros negativos / positivos / encontrados"
+table_worst:
+  other: "Pior caso"
+table_coverage:
+  other: "Capacidade instalada avaliada"
+card_open:
+  other: "Abrir a página do país"

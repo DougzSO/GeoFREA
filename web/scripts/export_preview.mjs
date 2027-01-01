@@ -9,7 +9,7 @@ const target = resolve(process.argv[2] ?? "");
 if (!process.argv[2]) { console.error("usage: export_preview.mjs <empty-target-dir>"); process.exit(2); }
 if (existsSync(target) && readdirSync(target).length) { console.error(`${target} is not empty`); process.exit(1); }
 mkdirSync(join(target, ".github", "workflows"), { recursive: true });
-for (const n of ["hugo.toml", "package.json", "versions.json", "i18n", "layouts", "assets", "content", "synthetic_bundle", "scripts", "tests"]) {
+for (const n of ["hugo.toml", "package.json", "versions.json", "i18n", "layouts", "assets", "static", "content", "synthetic_bundle", "scripts", "tests"]) {
   cpSync(join(web, n), join(target, n), { recursive: true, filter: (src) => !src.endsWith("export_preview.mjs") });
 }
 copyFileSync(join(web, "preview", "pages.yml"), join(target, ".github", "workflows", "pages.yml"));

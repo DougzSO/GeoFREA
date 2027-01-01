@@ -1,0 +1,78 @@
+{
+ "metric": "delta_e_relative",
+ "scenario": "F0",
+ "row_kind": "ensemble",
+ "note": "Invented numbers for the synthetic preview.",
+ "countries": {
+  "XAA": {
+   "solar_wind": {
+    "status": "value",
+    "value": -0.031,
+    "n_members_found": 15,
+    "n_members_expected": 15,
+    "share_negative": 1.0,
+    "share_positive": 0.0,
+    "worst_case": -0.074,
+    "coverage_share": 0.62,
+    "class": "loss_all"
+   },
+   "solar": {
+    "status": "value",
+    "value": -0.012,
+    "n_members_found": 15,
+    "n_members_expected": 15,
+    "share_negative": 0.6666666666666666,
+    "share_positive": 0.3333333333333333,
+    "worst_case": -0.049,
+    "coverage_share": 0.71,
+    "class": "loss_most"
+   },
+   "wind": {
+    "status": "value",
+    "value": 0.018,
+    "n_members_found": 15,
+    "n_members_expected": 15,
+    "share_negative": 0.2,
+    "share_positive": 0.8,
+    "worst_case": -0.021,
+    "coverage_share": 0.4,
+    "class": "gain_most"
+   }
+  },
+  "XBB": {
+   "solar_wind": {
+    "status": "value",
+    "value": 0.002,
+    "n_members_found": 15,
+    "n_members_expected": 15,
+    "share_negative": 0.5333333333333333,
+    "share_positive": 0.4666666666666667,
+    "worst_case": -0.03,
+    "coverage_share": 0.55,
+    "class": "mixed"
+   },
+   "solar": {
+    "status": "value",
+    "value": 0.026,
+    "n_members_found": 15,
+    "n_members_expected": 15,
+    "share_negative": 0.0,
+    "share_positive": 1.0,
+    "worst_case": 0.004,
+    "coverage_share": 0.55,
+    "class": "gain_all"
+   },
+   "wind": {
+    "status": "not_evaluable",
+    "value": null,
+    "n_members_found": null,
+    "n_members_expected": null,
+    "share_negative": null,
+    "share_positive": null,
+    "worst_case": null,
+    "coverage_share": null,
+    "class": "not_evaluable"
+   }
+  }
+ }
+}

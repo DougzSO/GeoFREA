@@ -1,0 +1,33 @@
+{{ $metric := hugo.Data.world_metric }}
+{{ $lang := .Site.Language.Lang }}
+{{ range $sel := slice "solar_wind" "solar" "wind" }}
+<table class="world-table" data-selection="{{ $sel }}"{{ if ne $sel "solar_wind" }} hidden{{ end }}>
+  <caption>{{ i18n "table_title" }}: {{ i18n (printf "sel_%s" $sel) }}</caption>
+  <thead><tr>
+    <th scope="col">{{ i18n "table_country" }}</th><th scope="col">{{ i18n "table_value" }}</th><th scope="col">{{ i18n "table_class" }}</th>
+    <th scope="col">{{ i18n "table_members" }}</th><th scope="col">{{ i18n "table_worst" }}</th><th scope="col">{{ i18n "table_coverage" }}</th>
+  </tr></thead>
+  <tbody>
+  {{ range hugo.Data.registry.countries }}
+    {{ $iso := .iso3 }}
+    {{ $m := dict "status" "none" "class" "no_data" }}
+    {{ if eq .state "in_preparation" }}{{ $m = dict "status" "none" "class" "in_preparation" }}
+    {{ else }}
+      {{ $c := index $metric.countries $iso }}
+      {{ $r := "" }}{{ if $c }}{{ $r = index $c $sel }}{{ end }}
+      {{ if $r }}{{ $m = $r }}{{ else }}{{ $m = dict "status" "none" "class" "not_evaluable" }}{{ end }}
+    {{ end }}
+    <tr data-iso="{{ $iso }}" data-class="{{ $m.class }}">
+      <th scope="row">{{ index .names $lang }}</th>
+      {{ if eq $m.status "value" }}
+      <td>{{ printf "%+.1f%%" (mul $m.value 100) }}</td><td>{{ i18n (printf "class_%s" $m.class) }}</td>
+      <td>{{ printf "%d / %d / %d" (int (math.Round (mul $m.share_negative $m.n_members_found))) (int (math.Round (mul $m.share_positive $m.n_members_found))) $m.n_members_found }}</td>
+      <td>{{ printf "%+.1f%%" (mul $m.worst_case 100) }}</td><td>{{ printf "%.0f%%" (mul $m.coverage_share 100) }}</td>
+      {{ else }}
+      <td>--</td><td>{{ i18n (printf "class_%s" $m.class) }}</td><td>--</td><td>--</td><td>--</td>
+      {{ end }}
+    </tr>
+  {{ end }}
+  </tbody>
+</table>
+{{ end }}

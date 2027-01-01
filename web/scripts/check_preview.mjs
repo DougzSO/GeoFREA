@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 
-const ALLOWED = new Set([".html", ".css", ".xml"]);
+const ALLOWED = new Set([".html", ".css", ".xml", ".js", ".mjs"]);
 const FORBIDDEN = [
   [/20261216T023657Z/, "identifier of the official round"],
   [/supply_gap|fleet_risk|adaptive_expansion|climate_evaluation|DATASET_INDEX|official_round|prereg/i, "name of a result artifact"],
@@ -32,5 +32,5 @@ export function previewProblems(dir) {
 if (process.argv[1] && resolve(process.argv[1]).endsWith("check_preview.mjs")) {
   const problems = previewProblems(resolve(process.argv[2]));
   if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
-  console.log("preview check: only HTML, CSS and XML; no marker of real data; banner on every page");
+  console.log("preview check: only HTML, CSS, XML and scripts; no marker of real data; banner on every page");
 }

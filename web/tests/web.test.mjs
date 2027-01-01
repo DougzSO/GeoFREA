@@ -14,7 +14,7 @@ const hugo = (args, cwd = web) =>
 
 function workCopy() {
   const d = mkdtempSync(join(tmpdir(), "geofrea-web-"));
-  for (const n of ["hugo.toml", "i18n", "layouts", "assets", "content", "synthetic_bundle"]) cpSync(join(web, n), join(d, n), { recursive: true });
+  for (const n of ["hugo.toml", "i18n", "layouts", "assets", "static", "content", "synthetic_bundle"]) cpSync(join(web, n), join(d, n), { recursive: true });
   cpSync(join(web, "synthetic_bundle"), join(d, "bundle"), { recursive: true });
   return d;
 }
