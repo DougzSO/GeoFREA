@@ -64,6 +64,71 @@
       ]
     },
     {
+      "id": "platform-export",
+      "patterns": [
+        "src/geofrea/platform_export/**"
+      ],
+      "impact": "platform",
+      "docs": [
+        {
+          "path": "docs/platform/**",
+          "when": "a field, unit, type, null rule, size limit or version of the bundle changed"
+        },
+        {
+          "path": "docs/V3_PLAN.md",
+          "when": "the command that owns this code changed state or its text no longer fits"
+        },
+        {
+          "path": "docs/STATUS.md",
+          "when": "the state of milestone V3-P changed"
+        }
+      ],
+      "validation": [
+        "lint_docs.py"
+      ]
+    },
+    {
+      "id": "platform-web",
+      "patterns": [
+        "web/**"
+      ],
+      "impact": "platform",
+      "docs": [
+        {
+          "path": "docs/V3_PLAN.md",
+          "when": "the command that owns this code changed state or its text no longer fits"
+        },
+        {
+          "path": "docs/STATUS.md",
+          "when": "the state of milestone V3-P changed"
+        }
+      ],
+      "validation": [
+        "lint_docs.py"
+      ]
+    },
+    {
+      "id": "platform-plan",
+      "patterns": [
+        "docs/V3_PLAN.md",
+        "docs/platform/**"
+      ],
+      "impact": "platform",
+      "docs": [
+        {
+          "path": "docs/README.md",
+          "when": "an index entry changed"
+        },
+        {
+          "path": "docs/STATUS.md",
+          "when": "the state of milestone V3-P changed"
+        }
+      ],
+      "validation": [
+        "lint_docs.py"
+      ]
+    },
+    {
       "id": "raw-input-manifests",
       "patterns": [
         "config/raw_inputs/**"

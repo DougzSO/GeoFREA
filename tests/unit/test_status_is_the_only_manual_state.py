@@ -21,7 +21,7 @@ PHASE_STATUSES = {
     "rework_required",
 }
 RUN_STATUSES = {"not_run", "ran_with_issues", "ran_clean", "n/a"}
-MILESTONES = ["V2-0", "V2-1", "V2-2", "V2-3", "V2-4", "V2-5"]
+MILESTONES = ["V2-0", "V2-1", "V2-2", "V2-3", "V2-4", "V2-5", "V3-P"]
 PHASES = [
     "core",
     "F1",

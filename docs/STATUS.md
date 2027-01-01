@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2027-01-01. Methodology version: 12.3.0. Current milestone: none open.
+Last updated: 2027-01-01. Methodology version: 12.3.0. Current milestone: V3-P (Platform).
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -18,6 +18,7 @@ Vocabulary: `docs/CONVENTIONS.md` (Status vocabulary). Updated by the sync cycle
 | V2-3 | Publication layer and map standard (commands 216 to 223, adapted) | complete |
 | V2-4 | prereg-v2 | complete |
 | V2-5 | Single run in the three countries and comparison with v1.1 | complete |
+| V3-P | Platform: public static site that reads the frozen official round; plan, decisions and command checklist in `docs/V3_PLAN.md` | in_progress |
 
 Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 to 306 committed, CI green, documentation synchronized.
 
@@ -188,7 +189,7 @@ Open questions: `docs/OPEN_QUESTIONS.md` (OQ-132 is measured by the official run
 | ID | State | Note |
 |---|---|---|
 | OQ-007 | CLOSED WITH SCOPE LIMITATION | No Tier 1-2 loss functions support quantitative hazard-loss modelling; hazard layers remain contextual. |
-| OQ-013 | DEFERRED_TO_V3 | Platform and hosting: V3 backlog (DEC-161). |
+| OQ-013 | OPEN_PENDING_OWNER | Platform and hosting: opened by DEC-167; decided in D3 of `docs/V3_PLAN.md` (gate G1). |
 | OQ-043 | CLOSED WITH SCOPE LIMITATION | Interval diagnostic, no mask in the main result; IPSL BRA ssp585 2071-2100 flagged (DEC-107, L-263). |
 | OQ-057 | CLOSED WITH SCOPE LIMITATION | Validation-source register is incomplete; full independent benchmark validation is not claimed. |
 | OQ-064 | DEFERRED_TO_V3 | Resolution sensitivity: V3 backlog; 0.05 degree fixed (DEC-161, L-317). |

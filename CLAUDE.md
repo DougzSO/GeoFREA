@@ -4,6 +4,8 @@
 
 GeoFREA is a spatially explicit framework for the climate adaptation of power supply planning (fleet risk, supply gap and adaptive solar and wind expansion), built for Douglas's PhD thesis (UFMG). This is v2; v1 is summarised in `docs/v1/record.md` and lives in the tags `v1.0`, `v1.1` and `v1-final`. Its scientific method, scope, phase contracts, and thesis outputs are defined in `docs/METHODOLOGY.md`, which is the single source of truth. Anything in code or in other documents that conflicts with `docs/METHODOLOGY.md` is a defect or an open question, never an alternative authority.
 
+V3 is the public platform (a static site, `web/`, and the export package `src/geofrea/platform_export`); its plan and command checklist are in `docs/V3_PLAN.md`. It only reads the frozen official round of v2 and never changes the method, the pre-registration or the outputs; the scope reminders below bind the science (phases F1 to M3), not the platform code.
+
 All documentation, code, comments, docstrings, and commit messages are in US English.
 
 ## Session start

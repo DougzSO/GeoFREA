@@ -20,6 +20,7 @@ Index of the documents of GeoFREA v2. The documents describe the current state o
 | `figures/` | Style guide, the single specification of the figures and examples. |
 | `prereg/prereg-v2.md` | Text of the pre-registration `prereg-v2` (approved; registered in the tag `prereg-v2`). |
 | `prereg/prereg-v2-a1.md` to `prereg-v2-a4.md` | Amendments of the pre-registration; `a4` (post-round, DEC-165, DEC-166) is the tag in force after 2026-12-29. |
+| `V3_PLAN.md` | Plan of V3, the public platform: design, decisions D1 to D8 for the owner, and the commands V3-01 to V3-20 with the checklist that records which is done. |
 | `V3_BACKLOG.md` | Undated items left out of V2 (DEC-161 and the cleanup lists). |
 | `thesis_hub/` | Draft consolidation for the thesis text (index, methodology, data and platform, results F1 to F4); not a source of authority. |
 | `evidence/` | Measurement and audit reports that the documents cite, by subject: `costs/`, `land_and_potential/`, `climate/`, `infrastructure/`, `v1_diagnostics/`. |

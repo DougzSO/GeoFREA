@@ -871,3 +871,13 @@ Decisão: the gate reads the highest `prereg-v2-a<N>` whose commit is an ancesto
 Justificativa: the registration that a round can cite is the one that existed when it ran.
 
 Referência: M-F7-13; DEC-154, DEC-164, DEC-165; `results_synthesis/official_gate.py`.
+
+## [2027-01-01] DEC-167 - V3 opens: the public platform
+
+Descrição: v2 is closed (declared 2026-12-21) and the platform of OQ-013 (DEFERRED_TO_V3, DEC-161) is opened as milestone V3-P.
+
+Decisão: V3 is a static site that reads the frozen official round `20261216T023657Z-699973b1`; it changes neither the method, the pre-registration nor the outputs. Hosting, the licence of cell-level data and the time of publication stay with the owner (D1 to D8, gate G1; publication gate G2). OQ-013 leaves `DEFERRED_TO_V3` and is tracked by the plan. Authorized by the owner on 2027-01-01.
+
+Justificativa: the results exist and are frozen; the plan separates display from science.
+
+Referência: DEC-161; `docs/V3_PLAN.md`.

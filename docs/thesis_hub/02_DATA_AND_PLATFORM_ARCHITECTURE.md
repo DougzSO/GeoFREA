@@ -25,7 +25,7 @@ Folder names under `GeoFREA_data` are consumed by code, `countries.yaml`, fetche
 
 ## 3. Outputs layout for the platform
 
-`outputs/<ISO3>/<phase>/{artifacts,data}`; `artifacts` and `data` may hold the same file by design. `outputs/DATASET_INDEX.json` lists every file with path, bytes, SHA-256 and measured metadata (2235 files: BRA 654, IND 662, PRT 674; plus thesis, official, comparison). `outputs/references/` is frozen.
+`outputs/<ISO3>/<phase>/{artifacts,data}`; `artifacts` and `data` may hold the same file by design. `outputs/DATASET_INDEX.json` lists every file with path, bytes, SHA-256 and measured metadata (rebuilt 2027-01-01, 1,901 files: BRA 546, IND 552, PRT 558, plus 245 in thesis, official, comparison and the manifests; the 2026-12-23 version listed 2,235 files and 334 of them no longer exist on disk). `outputs/references/` is frozen.
 
 ## 4. Conventions measured on the GeoTIFFs
 
