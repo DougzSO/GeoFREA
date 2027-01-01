@@ -922,3 +922,12 @@ Justificativa: the owner reviews the design while the site grows, without disclo
 
 Referência: DEC-168, DEC-169, DEC-170; `docs/V3_PLAN.md`.
 
+## [2027-01-01] DEC-172 - Preview updated with the home map and the design
+
+Descrição: second deployment of the synthetic preview, authorized by the owner on 2027-01-01.
+
+Decisão: `DougzSO/geofrea-platform` commit `80e4d44` (home map on the synthetic bundle, full design) was pushed and deployed by hand (run 53188989822, all steps green). Pages fetched from the published site (en, pt-br, a country page, CSS and scripts) passed `check_preview.mjs`. `GeoFREA` commit `1ff5db6` holds the source. V3-09 stays TODO until the real bundle and G1.
+
+Justificativa: the owner reviews the design online; nothing of the thesis is disclosed.
+
+Referência: DEC-171; `docs/V3_PLAN.md`.
