@@ -319,6 +319,21 @@ def _build(tmp: Path) -> tuple[Path, Path]:
             ]
         ),
     }
+    import geopandas as gpd
+    from shapely.geometry import box
+
+    shape = data / "raw" / "natural_earth" / "_global"
+    shape.mkdir(parents=True)
+    gpd.GeoDataFrame(
+        {
+            "ADM0_A3": [ISO, "QQQ", "ATA"],
+            "NAME": ["Zedland", "Q", "Antarctica"],
+            "NAME_EN": ["Zedland", "Qland", "Antarctica"],
+            "NAME_PT": ["Zelândia", None, "Antártida"],
+        },
+        geometry=[box(0, 0, 2, 2), box(5, 5, 6, 6), box(-10, -80, 10, -70)],
+        crs="EPSG:4326",
+    ).to_file(shape / "ne_50m_admin_0_countries.shp")
     files: dict[str, pd.DataFrame] = {}
     for spec in SPECS:
         key = spec.file.format(iso=ISO).rsplit(".", 1)[0].replace(f"_{ISO}", "")
@@ -373,10 +388,9 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path, 
 
 def test_export_is_valid_deterministic_and_equal_to_its_sources(world) -> None:
     data, repo, _ = world
-    a = export(data, ROUND, data / "platform" / "a", repo=repo)
-    b = export(data, ROUND, data / "platform" / "b", repo=repo)
-    assert validate_bundle(a, partial=True) == []
-    assert validate_bundle(a) != []  # the outlines come with V3-07
+    a = export(data, ROUND, data / "platform" / "a", repo=repo, cell_layers=False)
+    b = export(data, ROUND, data / "platform" / "b", repo=repo, cell_layers=False)
+    assert validate_bundle(a) == []
     for name in sorted(p.name for p in a.iterdir()):
         assert (a / name).read_bytes() == (b / name).read_bytes(), name
     tables = json.loads((a / f"country_tables_{ISO}.json").read_text(encoding="utf-8"))
@@ -399,6 +413,23 @@ def test_export_is_valid_deterministic_and_equal_to_its_sources(world) -> None:
     assert manifest["bundle_kind"] == "real"
     params = json.loads((a / "parameters.json").read_text(encoding="utf-8"))["countries"][ISO]
     assert {p["name"] for p in params} == {"capex_usd_per_kw", "lifetime_years"}
+
+
+def test_outlines_follow_the_registry_and_leave_antarctica_out(world) -> None:
+    data, repo, _ = world
+    a = export(data, ROUND, data / "platform" / "o", repo=repo, cell_layers=False)
+    b = json.loads((a / "boundaries.json").read_text(encoding="utf-8"))
+    assert [c["iso3"] for c in b["countries"]] == [ISO, "QQQ"]  # largest first, no Antarctica
+    assert (
+        b["countries"][1]["names"]["pt-br"] == "Qland"
+    )  # a missing Portuguese name falls back to English
+    assert all(r[0] == r[-1] for c in b["countries"] for r in c["rings"])
+
+
+def test_a_missing_outline_file_stops(world) -> None:
+    data, repo, _ = world
+    with pytest.raises(SourceError, match="is absent"):
+        export(data, ROUND, data / "platform" / "n", repo=repo, outlines=data / "none.shp")
 
 
 def test_another_round_stops(world) -> None:

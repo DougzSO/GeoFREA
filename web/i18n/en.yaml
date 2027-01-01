@@ -132,3 +132,5 @@ chip_expansion:
   other: "Adaptive expansion"
 chip_open:
   other: "Open method"
+banner_draft:
+  other: "Draft for the author. Results of the official round of the GeoFREA thesis; not published."

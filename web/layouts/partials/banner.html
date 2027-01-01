@@ -1,1 +1,1 @@
-<div class="banner" role="note">{{ i18n "banner_preview" }}</div>
+{{ if eq hugo.Data.registry.bundle_kind "real" }}<div class="banner banner-draft" role="note">{{ i18n "banner_draft" }}</div>{{ else }}<div class="banner" role="note">{{ i18n "banner_preview" }}</div>{{ end }}

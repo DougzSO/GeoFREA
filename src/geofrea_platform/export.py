@@ -3,7 +3,7 @@
     python -m geofrea_platform.export --data-dir <GEOFREA_DATA_DIR> --round <id> --out <dir> [--countries BRA PRT IND]
 
 It reads the official round only (`source.RoundSource`), recomputes no scientific quantity and writes to a folder outside the repository. The
-outlines and cell layers come with V3-06 and V3-07, so the folder validates with `--partial`.
+cell layers come with V3-06; the folder validates as a bundle without them.
 """
 
 from __future__ import annotations
@@ -26,17 +26,19 @@ from geofrea_platform.contract import (
     SourceEntry,
     WorldMetric,
 )
+from geofrea_platform.layers import build_country_technology
 from geofrea_platform.limitations import read_limitations
+from geofrea_platform.outlines import world_outlines
 from geofrea_platform.parameters import country_parameters
 from geofrea_platform.source import RoundSource, SourceError
 from geofrea_platform.tables import country_tables
 from geofrea_platform.world import metric_rows
 
 REPO = Path(__file__).resolve().parents[2]
-LICENCE = (
-    "publication terms pending the owner's decision at gate G2 (D7); see THIRD_PARTY_NOTICES.md"
-)
-ATTRIBUTION = "GeoFREA platform, derived from the official round of GeoFREA v2"
+LICENCE = "terms declared released by the owner for academic use (DEC-176); attribution required, see THIRD_PARTY_NOTICES.md"
+OUTLINES_FILE = "ne_50m_admin_0_countries.shp"
+PUBLIC_DOMAIN = "public domain (Natural Earth)"
+ATTRIBUTION = "GeoFREA platform, derived from the official round of GeoFREA v2; distances derived from OpenStreetMap (c) OpenStreetMap contributors"
 
 
 def dump(obj: object, path: Path) -> None:
@@ -66,12 +68,17 @@ def export(
     out: Path,
     countries: list[str] | None = None,
     repo: Path = REPO,
+    outlines: Path | None = None,
+    cell_layers: bool = True,
 ) -> Path:
     data_dir = Path(data_dir)
     out = Path(out)
     _check_out(out, data_dir)
     source = RoundSource(data_dir, round_id, countries)
     names = _names(repo / "config" / "country_names.yaml")
+    outlines = Path(outlines or data_dir / "raw" / "natural_earth" / "_global" / OUTLINES_FILE)
+    if not outlines.is_file():
+        raise SourceError(f"{outlines} is absent: run scripts/data/acquire_platform_boundaries.py")
     out.mkdir(parents=True, exist_ok=True)
 
     entries: list[CountryEntry] = []
@@ -103,6 +110,11 @@ def export(
             )
         )
         parameters[iso] = country_parameters(iso, source, repo / "config" / "parameters.json")  # type: ignore[assignment]
+        if cell_layers:
+            for tech in evaluable:
+                written += build_country_technology(
+                    source, iso, tech, out, repo / "config" / "parameters.json"
+                )
         tables = country_tables(iso, source)
         dump(json.loads(tables.model_dump_json()), out / f"country_tables_{iso}.json")
         written.append(out / f"country_tables_{iso}.json")
@@ -116,8 +128,10 @@ def export(
     )
     params = Parameters(countries=parameters)  # type: ignore[arg-type]
     limitations = read_limitations(repo / "docs" / "LIMITATIONS.md")
+    world_boundaries = world_outlines(outlines)
     for name, model in (
         ("registry.json", registry),
+        ("boundaries.json", world_boundaries),
         ("world_metric.json", world),
         ("parameters.json", params),
         ("limitations.json", limitations),
@@ -126,12 +140,20 @@ def export(
         written.append(out / name)
 
     sources = [
+        SourceEntry(
+            name="Natural Earth 50 m admin 0 countries (outlines)",
+            licence=PUBLIC_DOMAIN,
+            attribution="Made with Natural Earth",
+            sha256=sha256_of(outlines),
+        )
+    ]
+    sources += [
         SourceEntry(name=f"outputs/{rel}", licence=LICENCE, attribution=ATTRIBUTION, sha256=digest)
         for rel, digest in sorted(source.read_log.items())
     ]
     manifest = Manifest(
         contract_version=CONTRACT_VERSION,  # type: ignore[arg-type]
-        bundle_version=f"{source.round_id}-tables",
+        bundle_version=f"{source.round_id}-bundle",
         bundle_kind="real",
         official_round=source.round_id,
         methodology_version=source.methodology_version,
@@ -141,15 +163,17 @@ def export(
                 path=p.name,
                 bytes=p.stat().st_size,
                 sha256=sha256_of(p),
-                licence=LICENCE,
-                attribution=ATTRIBUTION,
+                licence=PUBLIC_DOMAIN if p.name == "boundaries.json" else LICENCE,
+                attribution="Made with Natural Earth"
+                if p.name == "boundaries.json"
+                else ATTRIBUTION,
             )
             for p in sorted(written)
         ],
         sources=sources,
     )
     dump(json.loads(manifest.model_dump_json()), out / "manifest.json")
-    problems = validate_bundle(out, partial=True)
+    problems = validate_bundle(out)
     if problems:
         raise SourceError("the exported folder does not validate: " + "; ".join(problems))
     return out

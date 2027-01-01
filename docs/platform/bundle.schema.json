@@ -81,12 +81,8 @@
    "$defs": {
     "CellLayer": {
      "additionalProperties": false,
+     "description": "One value per candidate cell, in the order of the index file: little-endian float32 in a binary file of `4 * n_cells` bytes.",
      "properties": {
-      "cols": {
-       "exclusiveMinimum": 0,
-       "title": "Cols",
-       "type": "integer"
-      },
       "dtype": {
        "const": "float32",
        "title": "Dtype",
@@ -112,24 +108,6 @@
        "default": null,
        "title": "Null Value"
       },
-      "origin_lat": {
-       "title": "Origin Lat",
-       "type": "number"
-      },
-      "origin_lon": {
-       "title": "Origin Lon",
-       "type": "number"
-      },
-      "rows": {
-       "exclusiveMinimum": 0,
-       "title": "Rows",
-       "type": "integer"
-      },
-      "step_deg": {
-       "const": 0.05,
-       "title": "Step Deg",
-       "type": "number"
-      },
       "unit": {
        "title": "Unit",
        "type": "string"
@@ -139,29 +117,27 @@
       "name",
       "file",
       "dtype",
-      "unit",
-      "origin_lon",
-      "origin_lat",
-      "step_deg",
-      "rows",
-      "cols"
+      "unit"
      ],
      "title": "CellLayer",
      "type": "object"
     }
    },
    "additionalProperties": false,
+   "description": "Layers of one country and technology on a regular 0.05 degree grid. Only candidate cells are stored: `index_file` holds, as\nlittle-endian int32, the flat position `row * cols + col` of each cell (increasing), with row 0 at the north edge `origin_lat`\nand column 0 at the west edge `origin_lon`.",
    "properties": {
-    "capacity_bins_mw": {
-     "items": {
-      "type": "number"
-     },
-     "title": "Capacity Bins Mw",
-     "type": "array"
+    "cols": {
+     "exclusiveMinimum": 0,
+     "title": "Cols",
+     "type": "integer"
     },
     "country": {
      "pattern": "^[A-Z]{3}$",
      "title": "Country",
+     "type": "string"
+    },
+    "index_file": {
+     "title": "Index File",
      "type": "string"
     },
     "layers": {
@@ -170,12 +146,55 @@
      },
      "title": "Layers",
      "type": "array"
+    },
+    "n_cells": {
+     "exclusiveMinimum": 0,
+     "title": "N Cells",
+     "type": "integer"
+    },
+    "origin_lat": {
+     "title": "Origin Lat",
+     "type": "number"
+    },
+    "origin_lon": {
+     "title": "Origin Lon",
+     "type": "number"
+    },
+    "rows": {
+     "exclusiveMinimum": 0,
+     "title": "Rows",
+     "type": "integer"
+    },
+    "step_deg": {
+     "const": 0.05,
+     "title": "Step Deg",
+     "type": "number"
+    },
+    "supply_bins_file": {
+     "title": "Supply Bins File",
+     "type": "string"
+    },
+    "technology": {
+     "enum": [
+      "solar",
+      "wind"
+     ],
+     "title": "Technology",
+     "type": "string"
     }
    },
    "required": [
     "country",
+    "technology",
+    "step_deg",
+    "origin_lon",
+    "origin_lat",
+    "rows",
+    "cols",
+    "n_cells",
+    "index_file",
     "layers",
-    "capacity_bins_mw"
+    "supply_bins_file"
    ],
    "title": "CellLayers",
    "type": "object"
@@ -699,6 +718,67 @@
     "countries"
    ],
    "title": "Registry",
+   "type": "object"
+  },
+  "supply_bins": {
+   "additionalProperties": false,
+   "description": "Capacity only in bins (D2): each row sums the capacity of the cells of one land scenario and member that share a bin of capacity\nfactor, distance to the substation and degradation bounds; `cf` and `dist_sub_km` are the capacity-weighted means of the bin.",
+   "properties": {
+    "cf_step": {
+     "title": "Cf Step",
+     "type": "number"
+    },
+    "columns": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Columns",
+     "type": "array"
+    },
+    "country": {
+     "pattern": "^[A-Z]{3}$",
+     "title": "Country",
+     "type": "string"
+    },
+    "dist_step_km": {
+     "title": "Dist Step Km",
+     "type": "number"
+    },
+    "rows": {
+     "items": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "number"
+        }
+       ]
+      },
+      "type": "array"
+     },
+     "title": "Rows",
+     "type": "array"
+    },
+    "technology": {
+     "enum": [
+      "solar",
+      "wind"
+     ],
+     "title": "Technology",
+     "type": "string"
+    }
+   },
+   "required": [
+    "country",
+    "technology",
+    "cf_step",
+    "dist_step_km",
+    "columns",
+    "rows"
+   ],
+   "title": "SupplyBins",
    "type": "object"
   },
   "world_metric": {

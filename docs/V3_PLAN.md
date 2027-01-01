@@ -17,8 +17,8 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 
 - [DONE 2027-01-01] V3-04 Bundle contract and web boundaries (contract, models, schema; Natural Earth admin 1 acquired by script; regions matched by exact code: BRA 24/24, PRT 18/18, IND 29/31, the two unmatched under OQ-147)
 - [DONE 2027-01-01] V3-05 Exporter: country, region and world-map tables (contract 1.1.0, DEC-175; run in BRA, PRT and IND: 113,259 cells compared, 0 differences, two runs identical)
-- [TODO] V3-06 Exporter: cell layers and supply-curve input
-- [TODO] V3-07 Real bundle for BRA, PRT and IND
+- [DONE 2027-01-01] V3-06 Exporter: cell layers and supply-curve input (DEC-177; reduced form and median identity at 1e-15, bins within 0.51% of the F6 curve, bundle 29.6 MB; per-member CF files moved to V3-12)
+- [DONE 2027-01-01] V3-07 Real bundle for BRA, PRT and IND (75 files, 29.6 MB, valid; 15 of 15 values traced; private, outside Git; lock file generated locally)
 
 **Stage C. Site**
 

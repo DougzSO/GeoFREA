@@ -59,8 +59,12 @@ def test_the_package_is_outside_the_pre_registered_source_tree() -> None:
     assert not (ROOT / "src" / "geofrea" / "platform_export").exists()
     for path in (ROOT / "src" / "geofrea_platform").glob("*.py"):
         assert "import geofrea\n" not in path.read_text(encoding="utf-8")
-        text = path.read_text(encoding="utf-8").replace("from geofrea.core.artifact_reader import", "")
-        assert "from geofrea." not in text  # the only import of the pipeline is the ArtifactReader of the core (V3-05)
+        text = path.read_text(encoding="utf-8").replace(
+            "from geofrea.core.artifact_reader import", ""
+        )
+        assert (
+            "from geofrea." not in text
+        )  # the only import of the pipeline is the ArtifactReader of the core (V3-05)
     for path in (ROOT / "src" / "geofrea").rglob("*.py"):
         assert "geofrea_platform" not in path.read_text(encoding="utf-8"), path
 
@@ -235,29 +239,29 @@ def test_a_parameter_outside_its_range_fails_d6() -> None:
 # ---- cell layers (D2 option B) -------------------------------------------------------------------------------------------------
 
 
-def _layer(name: str = "pvout_kwh_kwp_day") -> dict:
-    return {
-        "name": name,
-        "file": "x.f32",
-        "dtype": "float32",
-        "unit": "kWh/kWp/day",
+def _layer(name: str = "cf_median") -> dict:
+    return {"name": name, "file": "x.f32", "dtype": "float32", "unit": "1", "null_value": None}
+
+
+def _layers(**over: object) -> dict:
+    base = {
+        "country": "BRA",
+        "technology": "solar",
+        "step_deg": 0.05,
         "origin_lon": -74.0,
         "origin_lat": 5.0,
-        "step_deg": 0.05,
         "rows": 10,
         "cols": 10,
-        "null_value": -9999.0,
+        "n_cells": 4,
+        "index_file": "i.i32",
+        "layers": [_layer(), _layer("dist_sub_km")],
+        "supply_bins_file": "b.json",
     }
+    return {**base, **over}
 
 
-def test_allowed_layers_and_bins_pass() -> None:
-    CellLayers.model_validate(
-        {
-            "country": "BRA",
-            "layers": [_layer(), _layer("dist_grid_km")],
-            "capacity_bins_mw": [0.0, 10.0, 50.0],
-        }
-    )
+def test_allowed_layers_pass() -> None:
+    CellLayers.model_validate(_layers())
 
 
 @pytest.mark.parametrize(
@@ -277,18 +281,25 @@ def test_a_restricted_cell_field_is_refused(name: str) -> None:
         CellLayer.model_validate(_layer(name))
 
 
-@pytest.mark.parametrize("mutate", [{"dtype": "float64"}, {"step_deg": 0.1}, {"rows": 0}])
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        {"step_deg": 0.1},
+        {"rows": 0},
+        {"n_cells": 101},
+        {"n_cells": 0},
+        {"layers": [_layer(), _layer()]},
+        {"technology": "hydro"},
+    ],
+)
 def test_broken_cell_layers_fail(mutate: dict) -> None:
     with pytest.raises(ValidationError):
-        CellLayer.model_validate({**_layer(), **mutate})
+        CellLayers.model_validate(_layers(**mutate))
 
 
-@pytest.mark.parametrize("bins", [[1.0], [0.0, 10.0, 10.0], [50.0, 10.0]])
-def test_capacity_must_be_in_increasing_bins(bins: list[float]) -> None:
+def test_a_layer_must_be_float32() -> None:
     with pytest.raises(ValidationError):
-        CellLayers.model_validate(
-            {"country": "BRA", "layers": [_layer()], "capacity_bins_mw": bins}
-        )
+        CellLayer.model_validate({**_layer(), "dtype": "float64"})
 
 
 # ---- manifest ------------------------------------------------------------------------------------------------------------------

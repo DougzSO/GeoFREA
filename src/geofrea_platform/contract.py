@@ -7,7 +7,6 @@ and D6 (no parameter value outside its registered range), recorded in DEC-173.
 
 from __future__ import annotations
 
-import itertools
 import math
 import re
 from typing import Annotated, Literal
@@ -271,19 +270,16 @@ class Limitations(_Model):
     items: list[LimitationItem]
 
 
-# ---- cell layers (float32, regular grid) ---------------------------------------------------------------------------------------
+# ---- cell layers (float32, candidate cells only) and supply bins (V3-06) -----------------------------------------------------------
 
 
 class CellLayer(_Model):
+    """One value per candidate cell, in the order of the index file: little-endian float32 in a binary file of `4 * n_cells` bytes."""
+
     name: str
     file: str
     dtype: Literal["float32"]
     unit: str
-    origin_lon: float
-    origin_lat: float
-    step_deg: Literal[0.05]
-    rows: Annotated[int, Field(gt=0)]
-    cols: Annotated[int, Field(gt=0)]
     null_value: float | None = None
 
     @field_validator("name")
@@ -297,18 +293,70 @@ class CellLayer(_Model):
 
 
 class CellLayers(_Model):
-    country: Iso3
-    layers: list[CellLayer]
-    capacity_bins_mw: list[float]
+    """Layers of one country and technology on a regular 0.05 degree grid. Only candidate cells are stored: `index_file` holds, as
+    little-endian int32, the flat position `row * cols + col` of each cell (increasing), with row 0 at the north edge `origin_lat`
+    and column 0 at the west edge `origin_lon`."""
 
-    @field_validator("capacity_bins_mw")
-    @classmethod
-    def _bins(cls, v: list[float]) -> list[float]:
-        if len(v) < 2 or any(b <= a for a, b in itertools.pairwise(v)):
-            raise ValueError(
-                "capacity bins are strictly increasing, at least two edges (D2: capacity only in bins)"
-            )
-        return v
+    country: Iso3
+    technology: Literal["solar", "wind"]
+    step_deg: Literal[0.05]
+    origin_lon: float
+    origin_lat: float
+    rows: Annotated[int, Field(gt=0)]
+    cols: Annotated[int, Field(gt=0)]
+    n_cells: Annotated[int, Field(gt=0)]
+    index_file: str
+    layers: list[CellLayer]
+    supply_bins_file: str
+
+    @model_validator(mode="after")
+    def _shape(self) -> CellLayers:
+        if self.n_cells > self.rows * self.cols:
+            raise ValueError("more cells than the grid holds")
+        names = [layer.name for layer in self.layers]
+        if len(set(names)) != len(names):
+            raise ValueError("duplicate layer name")
+        return self
+
+
+SUPPLY_BIN_COLUMNS = (
+    "land_scenario",
+    "member",
+    "cf",
+    "dist_sub_km",
+    "degradation_low",
+    "degradation_high",
+    "capacity_mw",
+)
+
+
+class SupplyBins(_Model):
+    """Capacity only in bins (D2): each row sums the capacity of the cells of one land scenario and member that share a bin of capacity
+    factor, distance to the substation and degradation bounds; `cf` and `dist_sub_km` are the capacity-weighted means of the bin."""
+
+    country: Iso3
+    technology: Literal["solar", "wind"]
+    cf_step: float
+    dist_step_km: float
+    columns: list[str]
+    rows: list[list[str | float]]
+
+    @model_validator(mode="after")
+    def _shape(self) -> SupplyBins:
+        if tuple(self.columns) != SUPPLY_BIN_COLUMNS:
+            raise ValueError(f"columns must be {SUPPLY_BIN_COLUMNS}")
+        if not self.rows:
+            raise ValueError("no bin")
+        for row in self.rows:
+            land, member, cf, dist, low, high, cap = row
+            if not (isinstance(land, str) and isinstance(member, str)):
+                raise TypeError("land scenario and member are text")
+            numbers = (cf, dist, low, high, cap)
+            if any(isinstance(x, str) or not math.isfinite(x) for x in numbers):
+                raise ValueError("a bin holds a number that is missing or not finite")
+            if not (0 < cf <= 1) or dist < 0 or not (0 <= low <= high < 1) or cap <= 0:
+                raise ValueError("a bin is outside its physical range")
+        return self
 
 
 # ---- manifest.json -------------------------------------------------------------------------------------------------------------

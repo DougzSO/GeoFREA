@@ -10,7 +10,8 @@ Contract version 1.1.0. The bundle is the only input of the site (`web/`); the P
 | `world_metric.json` | `WorldMetric` | D1: `delta_e_relative`, scenario F0, ensemble rows, for the selections `solar_wind`, `solar`, `wind`. A row has the value, members found and expected, shares negative and positive, worst case, coverage share and the class. |
 | `boundaries.json` | `Boundaries` | Simplified outlines (rings of longitude and latitude, closed) for the countries, Natural Earth, de facto lines (D5). |
 | `parameters.json` | `Parameters` | Per country, the live controls: name, unit, nominal value, registered minimum and maximum, source, tier. The nominal value lies inside its range; no value outside the range is accepted (D6). |
-| `cell_layers_<ISO>.json` | `CellLayers` | Layers as float32 on a regular 0.05 degree grid: origin, step, rows, columns, null value, unit; and the bin edges of capacity (D2). |
+| `cell_layers_<ISO>_<tech>.json` | `CellLayers` | Sparse layers of the candidate cells (central land scenario) on the 0.05 degree grid: origin, step, rows, columns, `n_cells`, index file (int32, `row*cols+col`, increasing), and per layer a float32 little-endian file with null `-9999`: `cf_m0`, `cf_median`, `cf_min`, `cf_max` (15 members), `n_members`, `dist_sub_km`, `degradation_low`, `degradation_high`. The degradation bounds are derived from the zone; the zone is not exported. |
+| `supply_bins_<ISO>_<tech>.json` | `SupplyBins` | Capacity in bins (D2) per land scenario and member (`m0`, `median`): capacity-weighted CF and distance, degradation pair, capacity in MW. Bins split by energy share (0.1%) up to 10 levels; a bin never holds fewer than 2 cells. With these bins the reduced LCOE form gives a supply curve within 1% of the F6 curve. |
 | `country_tables_<ISO>.json` | `CountryTables` | Per country, the tables of the tabs Overview, Fleet and gap, Potential and Expansion, copied from one source file of the official round each (source path and SHA-256 kept), with the states, reasons and nulls as they are. |
 | `limitations.json` | `Limitations` | The texts of the limitations each tab cites, read from `docs/LIMITATIONS.md`. |
 | `manifest.json` | `Manifest` | Contract and bundle version, kind (`synthetic`, `real`), official round, methodology version, code commit, and for every other file its size, SHA-256, licence and attribution; the sources with licence and attribution. |
@@ -28,6 +29,10 @@ Contract version 1.1.0. The bundle is the only input of the site (`web/`); the P
 ## Exporter (V3-05)
 
 `python -m geofrea_platform.export --data-dir <GEOFREA_DATA_DIR> --round <id> --out <folder>` writes registry, world metric, parameters, limitations, the tables of each country and the manifest. It reads the official round only, stops when the id, a product hash or a table hash differs, and refuses an output folder inside the repository or `outputs/`. The folder validates with `--partial` (no outlines yet). `scripts/platform/verify_export.py` compares every exported cell with its source and writes a report of counts only.
+
+## Cell layers (V3-06) and the real bundle (V3-07)
+
+The reduced LCOE form of the plan holds only while road cost and transmission loss are zero; the exporter stops otherwise. Per-member capacity-factor files are not exported (size); V3-12 decides them. `boundaries.json` comes from Natural Earth 50 m admin 0 (simplified 0.02 degrees, 2 decimals). `scripts/platform/trace_values.py` traces 15 values to the source and writes the size report.
 
 ## Region correspondence
 

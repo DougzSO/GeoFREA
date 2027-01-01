@@ -84,7 +84,12 @@ class RoundSource:
         return path
 
     def table(
-        self, iso: str, phase: str, name: str, artifact_key: str | None = None
+        self,
+        iso: str,
+        phase: str,
+        name: str,
+        artifact_key: str | None = None,
+        columns: list[str] | None = None,
     ) -> pd.DataFrame:
         """Parquet table `name` of `phase`, verified. `artifact_key` reads it through the manifest when the manifest registers it."""
         rel = f"{iso}/{phase}/data/{name}"
@@ -97,7 +102,7 @@ class RoundSource:
                 via_reader = reader.path(artifact_key)
                 if via_reader.resolve() != path.resolve():
                     raise SourceError(f"artifact {artifact_key} of {iso} is not {rel}")
-        return pd.read_parquet(path)
+        return pd.read_parquet(path, columns=columns)
 
     def sha256(self, rel: str) -> str:
         return self.read_log[rel]

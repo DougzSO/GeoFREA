@@ -11,6 +11,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 from pydantic import BaseModel, ValidationError
 
 from geofrea_platform.contract import (
@@ -24,6 +25,7 @@ from geofrea_platform.contract import (
     Parameters,
     Registry,
     SourceEntry,
+    SupplyBins,
     WorldMetric,
 )
 
@@ -50,6 +52,36 @@ def _load(path: Path, model: type[BaseModel]) -> tuple[BaseModel | None, list[st
         return None, [f"{path.name}: {exc}"]
 
 
+def _check_cell_layers(folder: Path, layers: CellLayers) -> list[str]:
+    """Binary files of the layers: size, increasing in-grid index, finite values."""
+    problems: list[str] = []
+    index_path = folder / layers.index_file
+    if not index_path.is_file():
+        return [f"{layers.index_file}: missing"]
+    index = np.fromfile(index_path, dtype="<i4")
+    if index.size != layers.n_cells:
+        problems.append(f"{layers.index_file}: {index.size} entries, {layers.n_cells} expected")
+    elif index.size and (
+        index[0] < 0 or index[-1] >= layers.rows * layers.cols or (np.diff(index) <= 0).any()
+    ):
+        problems.append(f"{layers.index_file}: the index is not increasing inside the grid")
+    for layer in layers.layers:
+        path = folder / layer.file
+        if not path.is_file():
+            problems.append(f"{layer.file}: missing")
+            continue
+        values = np.fromfile(path, dtype="<f4")
+        if values.size != layers.n_cells:
+            problems.append(f"{layer.file}: {values.size} values, {layers.n_cells} expected")
+        elif not np.isfinite(values).all():
+            problems.append(
+                f"{layer.file}: a value is not finite (a missing value is the null value of the layer)"
+            )
+    if not (folder / layers.supply_bins_file).is_file():
+        problems.append(f"{layers.supply_bins_file}: missing")
+    return problems
+
+
 def validate_bundle(folder: Path, *, partial: bool = False) -> list[str]:
     """Problems of a bundle folder. `partial` (V3-05 output) does not require the outlines, which the bundle of V3-07 adds."""
     problems: list[str] = []
@@ -68,7 +100,12 @@ def validate_bundle(folder: Path, *, partial: bool = False) -> list[str]:
             if obj is not None:
                 parsed[name] = obj
     for path in sorted(folder.glob("cell_layers_*.json")):
-        _, errs = _load(path, CellLayers)
+        layers, errs = _load(path, CellLayers)
+        problems += errs
+        if isinstance(layers, CellLayers):
+            problems += _check_cell_layers(folder, layers)
+    for path in sorted(folder.glob("supply_bins_*.json")):
+        _, errs = _load(path, SupplyBins)
         problems += errs
     for path in sorted(folder.glob("country_tables_*.json")):
         _, errs = _load(path, CountryTables)

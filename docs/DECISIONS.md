@@ -961,3 +961,23 @@ Decisão: the contract rises to 1.1.0 (owner's approval of 2027-01-01): a table 
 Justificativa: the exporter reads only what the round froze and stops on any difference, so the site cannot show a value the round did not produce.
 
 Referência: DEC-173, DEC-174; `docs/V3_PLAN.md`; `docs/platform/BUNDLE_CONTRACT.md`.
+
+## [2027-01-01] DEC-176 - Order of stage B, licences declared released, OQ-143 to OQ-145 and OQ-147 closed
+
+Descrição: the owner asked to finish the world map as soon as possible and to close the open questions it could depend on.
+
+Decisão: (1) the outlines and the tables of the real bundle come before the cell layers (V3-07 in two steps: the world bundle, then the cell layers of V3-06 added to it); V3-09 then runs on the real bundle. (2) The owner declared on 2027-01-01 that every licence of the sources is to be considered released, because the use is academic only. This is the owner's declaration, not a legal reading by the assistant: the attribution of every source stays in the manifest and on the pages, and gate G2 still decides when anything is published (D7). It closes OQ-143 (distances derived from OSM are exported, with attribution) and OQ-144 (option B of D2 stands; option C is not needed). (3) OQ-147: the two Indian regions without an outline are shown as "no outline" and keep their table rows; nothing is merged or invented. (4) OQ-145: India keeps seven live cost controls; without a documented primary source for the range no control is invented (D6). The four entries leave `docs/OPEN_QUESTIONS.md`.
+
+Justificativa: none of them blocked the world map, but three blocked the cell layers of the country page; the owner's declaration and the conservative defaults remove the blocks without assuming a value.
+
+Referência: DEC-173 to DEC-175; `docs/V3_PLAN.md`.
+
+## [2027-01-01] DEC-177 - Cell layers and supply bins of the platform (V3-06), real bundle (V3-07)
+
+Descrição: the layers of the country maps and the capacity input of the supply curve, within D2 option B.
+
+Decisão: (1) layers are sparse (candidate cells of the central land scenario) with an index file; the degradation zone is not exported, only the derived low and high bounds; the number of members replaces the per-cell flag. (2) Capacity enters only as bins per land scenario and member (`m0`, `median`), split adaptively (energy share 0.001, at most 10 levels, at least 2 cells per bin). (3) Per-member CF files are not exported now (size) and move to V3-12. (4) Contract 1.1.0 was amended in place (unpublished). (5) The real bundle (75 files, 29.6 MB) is written to `GEOFREA_DATA_DIR/platform/` only and stays private until G2.
+
+Justificativa: measured on the real cells, the reduced form and the median identity agree at 1e-15 and the bins reproduce the F6 curve within 0.51% (limit 1%); 15 of 15 traced values match.
+
+Referência: DEC-175, DEC-176; `docs/V3_PLAN.md`; `docs/platform/BUNDLE_CONTRACT.md`.
