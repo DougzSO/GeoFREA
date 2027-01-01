@@ -15,7 +15,7 @@ nav_language:
 home_heading:
   other: "Onde a oferta solar e eólica vai mudar?"
 home_lead:
-  other: "Uma visão espacialmente explícita do risco da frota, da lacuna de oferta e da expansão adaptativa. Esta página é um esqueleto: o mapa-múndi chega em uma etapa posterior."
+  other: "Uma visão espacialmente explícita do risco da frota, da lacuna de oferta e da expansão adaptativa. Cada país é colorido pelo acordo entre os membros dos modelos climáticos sobre o sinal da mudança na oferta solar e eólica."
 countries_heading:
   other: "Países"
 state_available:
@@ -122,3 +122,13 @@ table_coverage:
   other: "Capacidade instalada avaliada"
 card_open:
   other: "Abrir a página do país"
+brand_sub:
+  other: "Risco, expansão e adaptação da frota"
+chip_fleet:
+  other: "Risco da frota"
+chip_gap:
+  other: "Lacuna de oferta"
+chip_expansion:
+  other: "Expansão adaptativa"
+chip_open:
+  other: "Método aberto"

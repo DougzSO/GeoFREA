@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-CONTRACT_VERSION = "1.0.0"
+CONTRACT_VERSION = "1.1.0"
 LANGUAGES = ("en", "pt-br")
 SELECTIONS = ("solar_wind", "solar", "wind")
 CLASSES = ("loss_all", "loss_most", "mixed", "gain_most", "gain_all")
@@ -192,6 +192,7 @@ class Boundaries(_Model):
 
 
 class Parameter(_Model):
+    technology: Literal["solar", "wind"]
     name: str
     unit: str
     nominal: float
@@ -209,6 +210,65 @@ class Parameter(_Model):
 
 class Parameters(_Model):
     countries: dict[Iso3, list[Parameter]]
+
+
+# ---- country_tables_<ISO>.json and limitations.json (V3-05) --------------------------------------------------------------------
+
+TABS = ("overview", "fleet_gap", "potential", "expansion")
+Cell = str | int | float | bool | None
+
+
+class TableColumn(_Model):
+    name: str
+    unit: str | None = None
+
+
+class Table(_Model):
+    """A table of one tab, copied from one source file of the official round with its nulls and states kept as they are."""
+
+    id: Annotated[str, Field(pattern=r"^[a-z0-9_]+$")]
+    tab: Literal["overview", "fleet_gap", "potential", "expansion"]
+    state: Literal["value", "empty"]
+    source_file: str
+    source_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    columns: list[TableColumn]
+    rows: list[list[Cell]]
+
+    @model_validator(mode="after")
+    def _shape(self) -> Table:
+        width = len(self.columns)
+        if len({c.name for c in self.columns}) != width:
+            raise ValueError(f"{self.id}: duplicate column")
+        if any(len(r) != width for r in self.rows):
+            raise ValueError(f"{self.id}: a row does not have one cell per column")
+        if any(isinstance(c, float) and not math.isfinite(c) for r in self.rows for c in r):
+            raise ValueError(f"{self.id}: a cell is not finite (null is null)")
+        if (self.state == "empty") != (not self.rows):
+            raise ValueError(f"{self.id}: state and rows disagree")
+        return self
+
+
+class CountryTables(_Model):
+    country: Iso3
+    tables: list[Table]
+
+    @model_validator(mode="after")
+    def _unique(self) -> CountryTables:
+        ids = [t.id for t in self.tables]
+        if len(set(ids)) != len(ids):
+            raise ValueError("duplicate table id")
+        return self
+
+
+class LimitationItem(_Model):
+    id: Annotated[str, Field(pattern=r"^L-\d{3}$")]
+    tabs: list[Literal["overview", "fleet_gap", "potential", "expansion", "cost"]]
+    text: str
+
+
+class Limitations(_Model):
+    source: str
+    items: list[LimitationItem]
 
 
 # ---- cell layers (float32, regular grid) ---------------------------------------------------------------------------------------
@@ -270,7 +330,7 @@ class SourceEntry(_Model):
 
 
 class Manifest(_Model):
-    contract_version: Literal["1.0.0"]
+    contract_version: Literal["1.1.0"]
     bundle_version: str
     bundle_kind: Literal["synthetic", "real"]
     official_round: str | None

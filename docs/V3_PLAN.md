@@ -16,7 +16,7 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 **Stage B. Data bundle**
 
 - [DONE 2027-01-01] V3-04 Bundle contract and web boundaries (contract, models, schema; Natural Earth admin 1 acquired by script; regions matched by exact code: BRA 24/24, PRT 18/18, IND 29/31, the two unmatched under OQ-147)
-- [TODO] V3-05 Exporter: country, region and world-map tables
+- [DONE 2027-01-01] V3-05 Exporter: country, region and world-map tables (contract 1.1.0, DEC-175; run in BRA, PRT and IND: 113,259 cells compared, 0 differences, two runs identical)
 - [TODO] V3-06 Exporter: cell layers and supply-curve input
 - [TODO] V3-07 Real bundle for BRA, PRT and IND
 

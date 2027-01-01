@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ if .IsHome }}{{ i18n "site_title" }}{{ else }}{{ .Title }} | {{ i18n "site_title" }}{{ end }}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2715%27 fill=%27%231f5fa8%27/%3E%3Cpath d=%27M27.6 4.4A15 15 0 0 0 4.4 27.6z%27 fill=%27%23f1a340%27/%3E%3Cellipse cx=%2716%27 cy=%2716%27 rx=%276%27 ry=%2715%27 fill=%27none%27 stroke=%27white%27 stroke-width=%271.4%27/%3E%3Cpath d=%27M1 16h30%27 stroke=%27white%27 stroke-width=%271.4%27/%3E%3C/svg%3E">
 {{ $tokens := resources.Get "css/tokens.css" }}{{ $site := resources.Get "css/site.css" }}
 {{ $css := slice $tokens $site | resources.Concat "css/main.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">

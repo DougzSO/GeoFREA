@@ -15,7 +15,7 @@ nav_language:
 home_heading:
   other: "Where will solar and wind supply change?"
 home_lead:
-  other: "A spatially explicit view of fleet risk, supply gap and adaptive expansion. This page is a skeleton: the world map arrives in a later step."
+  other: "A spatially explicit view of fleet risk, supply gap and adaptive expansion. Each country is coloured by how many of the climate-model members agree on the sign of the change in solar and wind supply."
 countries_heading:
   other: "Countries"
 state_available:
@@ -122,3 +122,13 @@ table_coverage:
   other: "Installed capacity assessed"
 card_open:
   other: "Open country page"
+brand_sub:
+  other: "Fleet risk, expansion and adaptation"
+chip_fleet:
+  other: "Fleet risk"
+chip_gap:
+  other: "Supply gap"
+chip_expansion:
+  other: "Adaptive expansion"
+chip_open:
+  other: "Open method"

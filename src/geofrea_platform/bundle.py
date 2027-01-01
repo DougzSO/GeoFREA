@@ -17,7 +17,9 @@ from geofrea_platform.contract import (
     CONTRACT_VERSION,
     Boundaries,
     CellLayers,
+    CountryTables,
     FileEntry,
+    Limitations,
     Manifest,
     Parameters,
     Registry,
@@ -30,6 +32,7 @@ MODELS: dict[str, type[BaseModel]] = {
     "world_metric.json": WorldMetric,
     "boundaries.json": Boundaries,
     "parameters.json": Parameters,
+    "limitations.json": Limitations,
 }
 REQUIRED = ("registry.json", "world_metric.json", "boundaries.json", "manifest.json")
 
@@ -47,9 +50,11 @@ def _load(path: Path, model: type[BaseModel]) -> tuple[BaseModel | None, list[st
         return None, [f"{path.name}: {exc}"]
 
 
-def validate_bundle(folder: Path) -> list[str]:
+def validate_bundle(folder: Path, *, partial: bool = False) -> list[str]:
+    """Problems of a bundle folder. `partial` (V3-05 output) does not require the outlines, which the bundle of V3-07 adds."""
     problems: list[str] = []
-    for name in REQUIRED:
+    required = tuple(n for n in REQUIRED if not (partial and n == "boundaries.json"))
+    for name in required:
         if not (folder / name).is_file():
             problems.append(f"{name}: missing")
     if problems:
@@ -64,6 +69,9 @@ def validate_bundle(folder: Path) -> list[str]:
                 parsed[name] = obj
     for path in sorted(folder.glob("cell_layers_*.json")):
         _, errs = _load(path, CellLayers)
+        problems += errs
+    for path in sorted(folder.glob("country_tables_*.json")):
+        _, errs = _load(path, CountryTables)
         problems += errs
     manifest, errs = _load(folder / "manifest.json", Manifest)
     problems += errs
@@ -95,7 +103,7 @@ def validate_bundle(folder: Path) -> list[str]:
                     problems.append(
                         f"world_metric.json: {iso} is in preparation and must have no value"
                     )
-        if isinstance(boundaries, Boundaries):
+        if isinstance(boundaries, Boundaries) and not partial:
             drawn = {b.iso3 for b in boundaries.countries}
             for iso in by_iso:
                 if iso not in drawn:
@@ -150,11 +158,11 @@ def main(argv: list[str]) -> int:
     if len(argv) == 3 and argv[1] == "write-synthetic-manifest":
         print(write_synthetic_manifest(Path(argv[2])))
         return 0
-    if len(argv) == 3 and argv[1] == "validate":
-        problems = validate_bundle(Path(argv[2]))
+    if len(argv) in (3, 4) and argv[1] == "validate":
+        problems = validate_bundle(Path(argv[2]), partial=argv[3:] == ["--partial"])
         print("\n".join(problems) if problems else "bundle valid")
         return 1 if problems else 0
-    print("usage: bundle.py write-synthetic-manifest <dir> | validate <dir>")
+    print("usage: bundle.py write-synthetic-manifest <dir> | validate <dir> [--partial]")
     return 2
 
 

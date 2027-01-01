@@ -59,7 +59,8 @@ def test_the_package_is_outside_the_pre_registered_source_tree() -> None:
     assert not (ROOT / "src" / "geofrea" / "platform_export").exists()
     for path in (ROOT / "src" / "geofrea_platform").glob("*.py"):
         assert "import geofrea\n" not in path.read_text(encoding="utf-8")
-        assert "from geofrea." not in path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8").replace("from geofrea.core.artifact_reader import", "")
+        assert "from geofrea." not in text  # the only import of the pipeline is the ArtifactReader of the core (V3-05)
     for path in (ROOT / "src" / "geofrea").rglob("*.py"):
         assert "geofrea_platform" not in path.read_text(encoding="utf-8"), path
 
@@ -216,6 +217,7 @@ def test_boundary_rules() -> None:
 
 def test_a_parameter_outside_its_range_fails_d6() -> None:
     ok = {
+        "technology": "solar",
         "name": "capex",
         "unit": "USD/kW",
         "nominal": 1000.0,
@@ -294,7 +296,7 @@ def test_capacity_must_be_in_increasing_bins(bins: list[float]) -> None:
 
 def _manifest(**over) -> dict:
     base = {
-        "contract_version": "1.0.0",
+        "contract_version": "1.1.0",
         "bundle_version": "1",
         "bundle_kind": "synthetic",
         "official_round": None,

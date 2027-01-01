@@ -1,6 +1,6 @@
 <header class="site">
   <div class="header-inner">
-    <a class="brand" href="{{ "" | relLangURL }}">{{ i18n "site_title" }}</a>
+    <a class="brand" href="{{ "" | relLangURL }}">{{ partial "logo.html" . }}<span class="wordmark"><span class="wm-name">Geo<b>FREA</b></span><span class="wm-sub">{{ i18n "brand_sub" }}</span></span></a>
     <nav aria-label="{{ i18n "nav_countries" }}">
       <a href="{{ "" | relLangURL }}"{{ if .IsHome }} aria-current="page"{{ end }}>{{ i18n "nav_home" }}</a>
       <a href="{{ "countries/" | relLangURL }}"{{ if eq .Kind "section" }} aria-current="page"{{ end }}>{{ i18n "nav_countries" }}</a>

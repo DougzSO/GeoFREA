@@ -1,0 +1,461 @@
+"""V3-05: guarded reading of the official round, world metric, tables, parameters and the export (synthetic data only)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from geofrea_platform.bundle import validate_bundle
+from geofrea_platform.contract import MetricRow, agreement_class
+from geofrea_platform.export import export
+from geofrea_platform.parameters import PARAMETER_KEYS, ranges_from_scenarios
+from geofrea_platform.source import RoundSource, SourceError
+from geofrea_platform.tables import SPECS, cell, frame_to_table
+from geofrea_platform.world import coverage_share, metric_rows
+
+ROUND = "20990101T000000Z-aaaaaaaa"
+ISO = "ZZZ"
+
+
+# ---- classes at the limits of the rule of two thirds (D1, U-09) --------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("neg", "expected"),
+    [
+        (15, "loss_all"),
+        (14, "loss_most"),
+        (10, "loss_most"),
+        (9, "mixed"),
+    ],
+)
+def test_class_on_the_negative_side(neg: int, expected: str) -> None:
+    assert agreement_class(neg / 15, (15 - neg) / 15) == expected
+
+
+@pytest.mark.parametrize(
+    ("pos", "expected"),
+    [
+        (15, "gain_all"),
+        (14, "gain_most"),
+        (10, "gain_most"),
+        (9, "mixed"),
+    ],
+)
+def test_class_on_the_positive_side(pos: int, expected: str) -> None:
+    assert agreement_class((15 - pos) / 15, pos / 15) == expected
+
+
+def test_class_with_fewer_members_and_with_zeros() -> None:
+    assert (
+        agreement_class(2 / 3, 1 / 3) == "loss_most"
+    )  # 10 of 15 is 2/3 of 15, and 2 of 3 members too
+    assert agreement_class(1 / 3, 1 / 3) == "mixed"  # a third of the members at zero
+    assert agreement_class(0.0, 0.0) == "mixed"
+
+
+def test_metric_row_with_null_is_not_evaluable() -> None:
+    row = MetricRow.model_validate(
+        {
+            "status": "not_evaluable",
+            "value": None,
+            "n_members_found": None,
+            "n_members_expected": None,
+            "share_negative": None,
+            "share_positive": None,
+            "worst_case": None,
+            "coverage_share": None,
+            "class": "not_evaluable",
+        }
+    )
+    assert row.class_ == "not_evaluable"
+
+
+# ---- a small world built from the row models of the phases -------------------------------------------------------------------------
+
+
+def _members() -> pd.DataFrame:
+    def row(tech: str, neg: float, pos: float, found: int = 15) -> dict:
+        return {
+            "country": ISO,
+            "technology": tech,
+            "scenario": "F0",
+            "row_kind": "ensemble",
+            "e_ref_mwh_yr": 1000.0,
+            "delta_e_relative": -0.05,
+            "n_members_found": float(found),
+            "n_members_expected": 15.0,
+            "share_negative": neg,
+            "share_positive": pos,
+            "delta_e_worst_mwh_yr": -250.0,
+            "n_units": 3,
+            "capacity_mw": 10.0,
+        }
+
+    return pd.DataFrame(
+        [
+            row("solar", 10 / 15, 5 / 15),
+            row("wind", 1.0, 0.0),
+            row("solar_wind", 9 / 15, 6 / 15),
+            {**row("solar", 0.5, 0.5), "row_kind": "member"},
+        ]
+    )
+
+
+def _coverage() -> pd.DataFrame:
+    rows = []
+    for tech, inc, total in (("solar", 6.0, 10.0), ("wind", 3.0, 30.0)):
+        rows.append(
+            {
+                "technology": tech,
+                "scenario": "F0",
+                "coverage_class": "included",
+                "capacity_mw": inc,
+                "capacity_total_mw": total,
+            }
+        )
+        rows.append(
+            {
+                "technology": tech,
+                "scenario": "F0",
+                "coverage_class": "no_region",
+                "capacity_mw": total - inc,
+                "capacity_total_mw": total,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def _country(statuses: dict[str, str]) -> pd.DataFrame:
+    return pd.DataFrame(
+        [{"technology": t, "scenario": "F0", "status": s} for t, s in statuses.items()]
+    )
+
+
+def test_metric_rows_values_and_classes() -> None:
+    rows = metric_rows(
+        _members(),
+        _coverage(),
+        _country({"solar": "evaluable", "wind": "evaluable", "solar_wind": "evaluable"}),
+    )
+    assert rows["solar"].class_ == "loss_most"
+    assert rows["wind"].class_ == "loss_all"
+    assert rows["solar_wind"].class_ == "mixed"
+    assert rows["solar"].worst_case == pytest.approx(-0.25)
+    assert rows["solar"].coverage_share == pytest.approx(0.6)
+
+
+def test_coverage_of_solar_wind_sums_capacity() -> None:
+    assert coverage_share(_coverage(), ("solar", "wind")) == pytest.approx(
+        (6.0 + 3.0) / (10.0 + 30.0)
+    )
+    assert coverage_share(_coverage(), ("hydro",)) is None
+
+
+def test_not_evaluable_and_missing_row() -> None:
+    rows = metric_rows(
+        _members(),
+        _coverage(),
+        _country({"solar": "not_evaluable", "wind": "evaluable", "solar_wind": "evaluable"}),
+    )
+    assert rows["solar"].status == "not_evaluable"
+    assert rows["solar"].value is None
+    only_solar = _members()[lambda d: d["technology"] == "solar"]
+    assert (
+        metric_rows(only_solar, _coverage(), _country({"wind": "evaluable"}))["wind"].status
+        == "not_evaluable"
+    )
+
+
+def test_fewer_members_found_keep_a_whole_count() -> None:
+    members = _members()
+    members.loc[0, ["n_members_found", "share_negative", "share_positive"]] = [12.0, 0.75, 0.25]
+    rows = metric_rows(
+        members,
+        _coverage(),
+        _country({"solar": "evaluable", "wind": "evaluable", "solar_wind": "evaluable"}),
+    )
+    assert rows["solar"].n_members_found == 12
+    assert rows["solar"].class_ == "loss_most"
+
+
+# ---- tables -----------------------------------------------------------------------------------------------------------------------
+
+
+def test_cell_keeps_values_and_nulls() -> None:
+    import numpy as np
+
+    assert cell(float("nan")) is None
+    assert cell(None) is None
+    assert cell(np.float64(0.1 + 0.2)) == 0.1 + 0.2
+    assert cell(np.int64(3)) == 3
+    assert cell("x") == "x"
+
+
+def test_frame_to_table_filters_keeps_states_and_rejects_missing_column() -> None:
+    spec = next(s for s in SPECS if s.id == "supply_gap_ensemble")
+    frame = _members().assign(
+        delta_e_net_mwh_yr=1.0,
+        gross_loss_mwh_yr=0.0,
+        gross_gain_mwh_yr=1.0,
+        national_deficit_mwh_yr=0.0,
+        robust_sign="mixed",
+    )
+    table = frame_to_table(spec, frame, "f", "0" * 64)
+    assert len(table.rows) == 3  # member rows are not in the table
+    assert next(c.unit for c in table.columns if c.name == "capacity_mw") == "MW"
+    with pytest.raises(ValueError, match="lacks the columns"):
+        frame_to_table(spec, frame.drop(columns=["robust_sign"]), "f", "0" * 64)
+
+
+# ---- parameters -----------------------------------------------------------------------------------------------------------------
+
+
+def _scenarios() -> pd.DataFrame:
+    base = {k: 1.0 for k in PARAMETER_KEYS}
+    rows = [{"scenario_id": "S00", "parameter": None, **base}]
+    rows.append(
+        {"scenario_id": "S01", "parameter": "capex_usd_per_kw", **base, "capex_usd_per_kw": 0.5}
+    )
+    rows.append(
+        {"scenario_id": "S02", "parameter": "capex_usd_per_kw", **base, "capex_usd_per_kw": 2.0}
+    )
+    rows.append(
+        {"scenario_id": "S03", "parameter": "lifetime_years", **base, "lifetime_years": 0.8}
+    )
+    return pd.DataFrame(rows)
+
+
+def test_ranges_from_scenarios_and_absent_range() -> None:
+    ranges = ranges_from_scenarios(_scenarios())
+    assert ranges["capex_usd_per_kw"] == (1.0, 0.5, 2.0)
+    assert ranges["lifetime_years"] == (1.0, 0.8, 1.0)  # one-sided: the nominal value is a limit
+    assert "line_cost_usd_per_km" not in ranges  # no range: not a live control (D6)
+
+
+# ---- the guarded reader and the whole export -----------------------------------------------------------------------------------
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _build(tmp: Path) -> tuple[Path, Path]:
+    data = tmp / "data"
+    outputs = data / "outputs"
+    repo = tmp / "repo"
+    (repo / "config").mkdir(parents=True)
+    (repo / "docs").mkdir()
+    (repo / "config" / "country_names.yaml").write_text(
+        f'en:\n  {ISO}: "Zedland"\npt:\n  {ISO}: "Zelândia"\n', encoding="utf-8"
+    )
+    (repo / "docs" / "LIMITATIONS.md").write_text(
+        "".join(
+            f"| {lid} | Text of {lid}. | M | why | |\n"
+            for lid in ("L-289", "L-313", "L-314", "L-317", "L-054", "L-316")
+        ),
+        encoding="utf-8",
+    )
+    cfg = {
+        "countries": {
+            ISO: {
+                "technologies": {
+                    t: {
+                        "capex_usd_per_kw": {
+                            "value": 1.0,
+                            "unit": "USD/kW",
+                            "source": "s",
+                            "tier": 2,
+                            "range": {"min": 0.5, "max": 2.0, "source": "r", "tier": 2},
+                        },
+                        "lifetime_years": {
+                            "value": 1.0,
+                            "unit": "years",
+                            "source": "s",
+                            "tier": 1,
+                            "range": {"min": 0.8, "max": 1.0, "source": "r", "tier": 2},
+                        },
+                    }
+                    for t in ("solar", "wind")
+                },
+                "connection": {},
+            }
+        }
+    }
+    (repo / "config" / "parameters.json").write_text(json.dumps(cfg), encoding="utf-8")
+
+    members = _members()
+    full = {
+        "supply_gap_members": members.assign(
+            delta_e_net_mwh_yr=1.0,
+            gross_loss_mwh_yr=0.0,
+            gross_gain_mwh_yr=1.0,
+            national_deficit_mwh_yr=0.0,
+            robust_sign="mixed",
+        ),
+        "supply_gap_coverage": _coverage().assign(
+            country=ISO, n=1, n_total=2, share_n=0.5, share_capacity=0.5
+        ),
+        "supply_gap_country": pd.DataFrame(
+            [
+                {
+                    "technology": t,
+                    "scenario": "F0",
+                    "status": "evaluable",
+                    "reason": None,
+                    "n_units": 1,
+                    "capacity_mw": 1.0,
+                    "e_ref_twh_yr": 1.0,
+                    "n_members_found": 15,
+                    "n_members_expected": 15,
+                    "energy_basis": "b",
+                }
+                for t in ("solar", "wind", "solar_wind")
+            ]
+        ),
+    }
+    files: dict[str, pd.DataFrame] = {}
+    for spec in SPECS:
+        key = spec.file.format(iso=ISO).rsplit(".", 1)[0].replace(f"_{ISO}", "")
+        if key in full:
+            frame = full[key]
+        else:
+            frame = pd.DataFrame(
+                {c: [None, 1.0] for c in spec.columns}
+                | {c: ["ensemble", "ensemble"] for c, _ in spec.where}
+            )
+        files[f"{ISO}/{spec.phase}/data/{spec.file.format(iso=ISO)}"] = frame
+    files[f"{ISO}/supply_gap/data/supply_gap_regions_{ISO}.parquet"].loc[:, "row_kind"] = "ensemble"
+    scen = _scenarios()
+    for tech in ("solar", "wind"):
+        files[f"{ISO}/lcoe_modeling/data/lcoe_scenarios_{tech}__0p05.parquet"] = scen
+    index: dict[str, list[dict]] = {}
+    for rel, frame in files.items():
+        path = outputs / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        frame.to_parquet(path)
+        index.setdefault(rel.split("/")[1], []).append({"path": rel, "sha256": _sha(path)})
+    (outputs / "DATASET_INDEX.json").write_text(
+        json.dumps({"countries": {ISO: index}}), encoding="utf-8"
+    )
+    product = outputs / "official" / "p.txt"
+    product.parent.mkdir(parents=True)
+    product.write_text("x", encoding="utf-8")
+    (outputs / "official_round.json").write_text(
+        json.dumps(
+            {
+                "complete": True,
+                "dirty": False,
+                "problems": [],
+                "countries": [ISO],
+                "invocation_id": ROUND,
+                "methodology_version": "9.9.9",
+                "git_commit": "c" * 40,
+                "official_products": {"official/p.txt": _sha(product)},
+            }
+        ),
+        encoding="utf-8",
+    )
+    return data, repo
+
+
+@pytest.fixture
+def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path, Path]:
+    data, repo = _build(tmp_path)
+    monkeypatch.setenv("GEOFREA_DATA_DIR", str(data))
+    return data, repo, tmp_path
+
+
+def test_export_is_valid_deterministic_and_equal_to_its_sources(world) -> None:
+    data, repo, _ = world
+    a = export(data, ROUND, data / "platform" / "a", repo=repo)
+    b = export(data, ROUND, data / "platform" / "b", repo=repo)
+    assert validate_bundle(a, partial=True) == []
+    assert validate_bundle(a) != []  # the outlines come with V3-07
+    for name in sorted(p.name for p in a.iterdir()):
+        assert (a / name).read_bytes() == (b / name).read_bytes(), name
+    tables = json.loads((a / f"country_tables_{ISO}.json").read_text(encoding="utf-8"))
+    by_id = {t["id"]: t for t in tables["tables"]}
+    src = pd.read_parquet(
+        data / "outputs" / ISO / "supply_gap" / "data" / f"supply_gap_country_{ISO}.parquet"
+    )
+    col = [c["name"] for c in by_id["supply_gap_country"]["columns"]]
+    for exported, (_, original) in zip(
+        by_id["supply_gap_country"]["rows"], src.iterrows(), strict=True
+    ):
+        for name, value in zip(col, exported, strict=True):
+            truth = original[name]
+            if isinstance(truth, float) and math.isnan(truth) or truth is None:
+                assert value is None
+            else:
+                assert value == (truth.item() if hasattr(truth, "item") else truth)
+    manifest = json.loads((a / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["official_round"] == ROUND
+    assert manifest["bundle_kind"] == "real"
+    params = json.loads((a / "parameters.json").read_text(encoding="utf-8"))["countries"][ISO]
+    assert {p["name"] for p in params} == {"capex_usd_per_kw", "lifetime_years"}
+
+
+def test_another_round_stops(world) -> None:
+    data, repo, _ = world
+    with pytest.raises(SourceError, match="not 2099"):
+        export(data, "2099", data / "platform" / "x", repo=repo)
+
+
+def test_a_changed_source_stops(world) -> None:
+    data, repo, _ = world
+    path = data / "outputs" / ISO / "supply_gap" / "data" / f"supply_gap_coverage_{ISO}.parquet"
+    pd.read_parquet(path).assign(n=99).to_parquet(path)
+    with pytest.raises(SourceError, match="differs from the SHA-256"):
+        export(data, ROUND, data / "platform" / "x", repo=repo)
+
+
+def test_a_changed_official_product_stops(world) -> None:
+    data, repo, _ = world
+    (data / "outputs" / "official" / "p.txt").write_text("changed", encoding="utf-8")
+    with pytest.raises(SourceError, match="official product"):
+        export(data, ROUND, data / "platform" / "x", repo=repo)
+
+
+def test_a_source_absent_from_the_index_stops(world) -> None:
+    data, repo, _ = world
+    index = data / "outputs" / "DATASET_INDEX.json"
+    content = json.loads(index.read_text(encoding="utf-8"))
+    content["countries"][ISO]["supply_gap"] = []
+    index.write_text(json.dumps(content), encoding="utf-8")
+    with pytest.raises(SourceError, match="not in DATASET_INDEX"):
+        export(data, ROUND, data / "platform" / "x", repo=repo)
+
+
+def test_a_manifest_hash_that_differs_stops(world) -> None:
+    data, repo, _ = world
+    rel = f"{ISO}/supply_gap/data/supply_gap_members_{ISO}.parquet"
+    manifest = {
+        "artifacts": {
+            "supply_gap": {"path": {"root": "data", "rel": f"outputs/{rel}"}, "sha256": "0" * 64}
+        }
+    }
+    (data / "outputs" / ISO / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(Exception, match="changed since it was registered"):
+        export(data, ROUND, data / "platform" / "x", repo=repo)
+
+
+def test_output_inside_the_repository_or_outputs_is_refused(world) -> None:
+    data, repo, _ = world
+    from geofrea_platform.export import REPO
+
+    with pytest.raises(SourceError, match="inside the repository"):
+        export(data, ROUND, REPO / "web" / "real_bundle", repo=repo)
+    with pytest.raises(SourceError, match="read only"):
+        export(data, ROUND, data / "outputs" / "platform", repo=repo)
+
+
+def test_a_country_outside_the_round_stops(world) -> None:
+    data, _, _ = world
+    with pytest.raises(SourceError, match="not in the official round"):
+        RoundSource(data, ROUND, ["BRA"])

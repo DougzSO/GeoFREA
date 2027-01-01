@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "contract_version": "1.0.0",
+ "contract_version": "1.1.0",
  "files": {
   "boundaries": {
    "$defs": {
@@ -180,6 +180,198 @@
    "title": "CellLayers",
    "type": "object"
   },
+  "country_tables": {
+   "$defs": {
+    "Table": {
+     "additionalProperties": false,
+     "description": "A table of one tab, copied from one source file of the official round with its nulls and states kept as they are.",
+     "properties": {
+      "columns": {
+       "items": {
+        "$ref": "#/$defs/TableColumn"
+       },
+       "title": "Columns",
+       "type": "array"
+      },
+      "id": {
+       "pattern": "^[a-z0-9_]+$",
+       "title": "Id",
+       "type": "string"
+      },
+      "rows": {
+       "items": {
+        "items": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "integer"
+          },
+          {
+           "type": "number"
+          },
+          {
+           "type": "boolean"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "type": "array"
+       },
+       "title": "Rows",
+       "type": "array"
+      },
+      "source_file": {
+       "title": "Source File",
+       "type": "string"
+      },
+      "source_sha256": {
+       "pattern": "^[0-9a-f]{64}$",
+       "title": "Source Sha256",
+       "type": "string"
+      },
+      "state": {
+       "enum": [
+        "value",
+        "empty"
+       ],
+       "title": "State",
+       "type": "string"
+      },
+      "tab": {
+       "enum": [
+        "overview",
+        "fleet_gap",
+        "potential",
+        "expansion"
+       ],
+       "title": "Tab",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "tab",
+      "state",
+      "source_file",
+      "source_sha256",
+      "columns",
+      "rows"
+     ],
+     "title": "Table",
+     "type": "object"
+    },
+    "TableColumn": {
+     "additionalProperties": false,
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "unit": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Unit"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "title": "TableColumn",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "country": {
+     "pattern": "^[A-Z]{3}$",
+     "title": "Country",
+     "type": "string"
+    },
+    "tables": {
+     "items": {
+      "$ref": "#/$defs/Table"
+     },
+     "title": "Tables",
+     "type": "array"
+    }
+   },
+   "required": [
+    "country",
+    "tables"
+   ],
+   "title": "CountryTables",
+   "type": "object"
+  },
+  "limitations": {
+   "$defs": {
+    "LimitationItem": {
+     "additionalProperties": false,
+     "properties": {
+      "id": {
+       "pattern": "^L-\\d{3}$",
+       "title": "Id",
+       "type": "string"
+      },
+      "tabs": {
+       "items": {
+        "enum": [
+         "overview",
+         "fleet_gap",
+         "potential",
+         "expansion",
+         "cost"
+        ],
+        "type": "string"
+       },
+       "title": "Tabs",
+       "type": "array"
+      },
+      "text": {
+       "title": "Text",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "tabs",
+      "text"
+     ],
+     "title": "LimitationItem",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "items": {
+     "items": {
+      "$ref": "#/$defs/LimitationItem"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "source": {
+     "title": "Source",
+     "type": "string"
+    }
+   },
+   "required": [
+    "source",
+    "items"
+   ],
+   "title": "Limitations",
+   "type": "object"
+  },
   "manifest": {
    "$defs": {
     "FileEntry": {
@@ -283,7 +475,7 @@
      "title": "Code Commit"
     },
     "contract_version": {
-     "const": "1.0.0",
+     "const": "1.1.0",
      "title": "Contract Version",
      "type": "string"
     },
@@ -362,6 +554,14 @@
        "title": "Source",
        "type": "string"
       },
+      "technology": {
+       "enum": [
+        "solar",
+        "wind"
+       ],
+       "title": "Technology",
+       "type": "string"
+      },
       "tier": {
        "enum": [
         1,
@@ -377,6 +577,7 @@
       }
      },
      "required": [
+      "technology",
       "name",
       "unit",
       "nominal",

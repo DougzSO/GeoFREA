@@ -1,6 +1,6 @@
 # BUNDLE_CONTRACT.md: bundle of the public platform
 
-Contract version 1.0.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
+Contract version 1.1.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
 
 ## Files
 
@@ -11,6 +11,8 @@ Contract version 1.0.0. The bundle is the only input of the site (`web/`); the P
 | `boundaries.json` | `Boundaries` | Simplified outlines (rings of longitude and latitude, closed) for the countries, Natural Earth, de facto lines (D5). |
 | `parameters.json` | `Parameters` | Per country, the live controls: name, unit, nominal value, registered minimum and maximum, source, tier. The nominal value lies inside its range; no value outside the range is accepted (D6). |
 | `cell_layers_<ISO>.json` | `CellLayers` | Layers as float32 on a regular 0.05 degree grid: origin, step, rows, columns, null value, unit; and the bin edges of capacity (D2). |
+| `country_tables_<ISO>.json` | `CountryTables` | Per country, the tables of the tabs Overview, Fleet and gap, Potential and Expansion, copied from one source file of the official round each (source path and SHA-256 kept), with the states, reasons and nulls as they are. |
+| `limitations.json` | `Limitations` | The texts of the limitations each tab cites, read from `docs/LIMITATIONS.md`. |
 | `manifest.json` | `Manifest` | Contract and bundle version, kind (`synthetic`, `real`), official round, methodology version, code commit, and for every other file its size, SHA-256, licence and attribution; the sources with licence and attribution. |
 
 ## Rules
@@ -22,6 +24,10 @@ Contract version 1.0.0. The bundle is the only input of the site (`web/`); the P
 - **Manifest.** Every file of the folder, except the manifest, is listed with its SHA-256. A real bundle names the official round, the methodology version and the code commit; a synthetic one names no round.
 - **Links.** Every country of the metric is in the registry and is `available`; every country of the registry has an outline.
 - The real bundle never enters Git, a Release, a workflow artifact or a log before the owner authorizes publication (D7, gate G2). The synthetic bundle (`web/synthetic_bundle/`) is the valid example of the tests.
+
+## Exporter (V3-05)
+
+`python -m geofrea_platform.export --data-dir <GEOFREA_DATA_DIR> --round <id> --out <folder>` writes registry, world metric, parameters, limitations, the tables of each country and the manifest. It reads the official round only, stops when the id, a product hash or a table hash differs, and refuses an output folder inside the repository or `outputs/`. The folder validates with `--partial` (no outlines yet). `scripts/platform/verify_export.py` compares every exported cell with its source and writes a report of counts only.
 
 ## Region correspondence
 

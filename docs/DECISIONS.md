@@ -951,3 +951,13 @@ Decisão: the contract 1.0.0 is `docs/platform/BUNDLE_CONTRACT.md`, with Pydanti
 Justificativa: the contract fixes the format before either side is written; an exact code never relates two regions by accident.
 
 Referência: DEC-173; `docs/V3_PLAN.md`; `docs/platform/BUNDLE_CONTRACT.md`.
+
+## [2027-01-01] DEC-175 - Exporter of the tables and the world metric (V3-05), contract 1.1.0
+
+Descrição: the light part of the real bundle is produced from the official round, and the site gets a logo and a fuller design.
+
+Decisão: the contract rises to 1.1.0 (owner's approval of 2027-01-01): a table model (`country_tables_<ISO>.json`, four tabs, states and nulls kept as they are), `limitations.json`, and the technology on each parameter. `python -m geofrea_platform.export` accepts only the round named in `outputs/official_round.json` (the id is an argument; another id stops), checks the hashes of its official products and every table it reads against `DATASET_INDEX.json`, reads through `ArtifactReader` the tables that the manifest registers, recomputes no scientific quantity, and refuses an output folder inside the repository or `outputs/`. The single pipeline import of the package is the `ArtifactReader` of the core. The world metric takes `supply_gap_members` (F0, ensemble); its coverage is the included capacity over the total, and `solar_wind` sums the solar and wind rows of `supply_gap_coverage`; the worst case is `delta_e_worst_mwh_yr` over the reference energy. The parameters are the nominal value (S00) and the limits of the F6 scenario tables, with unit, source and tier from `config/parameters.json`; a difference stops the export, and a parameter with no scenario row (the Indian line cost) is not live. The bundle of the run is in `GEOFREA_DATA_DIR/platform/<round>-tables/` (8 files, outside Git, D7); the licence fields say that the terms wait for gate G2. The folder validates with `--partial` because the outlines and cell layers come with V3-06 and V3-07. The home page gets a logo (a globe of cells in the class palette) and a fuller design; the design changes no number.
+
+Justificativa: the exporter reads only what the round froze and stops on any difference, so the site cannot show a value the round did not produce.
+
+Referência: DEC-173, DEC-174; `docs/V3_PLAN.md`; `docs/platform/BUNDLE_CONTRACT.md`.

@@ -10,6 +10,8 @@ from geofrea_platform.contract import (
     CONTRACT_VERSION,
     Boundaries,
     CellLayers,
+    CountryTables,
+    Limitations,
     Manifest,
     Parameters,
     Registry,
@@ -22,6 +24,8 @@ MODELS = {
     "boundaries": Boundaries,
     "parameters": Parameters,
     "cell_layers": CellLayers,
+    "country_tables": CountryTables,
+    "limitations": Limitations,
     "manifest": Manifest,
 }
 
