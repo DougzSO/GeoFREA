@@ -34,13 +34,14 @@ Entry fields: blocking phase, question, resolution protocol, owner, status (`ope
 | OQ-143 | platform | **Licence of the bundle part derived from OSM distances.** `dist_grid_km`, `dist_sub_km` and `dist_road_km` per cell are a derived OSM database (ODbL share-alike); decides the bundle licence. | Opened by V3-03; decided with D2 (gate G1). | Douglas | OPEN_PENDING_OWNER |
 | OQ-144 | platform | **Publication of the candidate-cell silhouette.** Whether the set of cells that survive WDPA and slope exclusions may be public (questions to UNEP-WCMC and the University of Bristol drafted, not sent). | Opened by V3-03; decided with D2 (gate G1). | Douglas | OPEN_PENDING_OWNER |
 | OQ-145 | platform, F6 | **Source of the India line-cost range.** IND has no registered range for line cost (D-F6-032), so 7 live controls instead of 8; a range needs a documented source and would change F6. | Opened by V3-03; owner supplies a source or keeps 7 controls. | Douglas | OPEN_PENDING_OWNER |
-| OQ-146 | platform | **Natural Earth admin 1 for region outlines.** Not on disk; acquiring it is a download that needs the owner's explicit order; D5 depends on it. | Opened by V3-03; decided with D5 (gate G1). | Douglas | OPEN_PENDING_OWNER |
+| OQ-147 | platform | **Two Indian regions with no outline.** Dadra and Nagar Haveli and Daman and Diu (GADM) have no exact code in Natural Earth, which holds one merged unit; the outline of these regions needs the owner's verdict (merge, omit or another boundary set). | Opened by V3-04; decided with D5. | Douglas | OPEN_PENDING_OWNER |
 
 ## 2026-12-05 OWNER DISPOSITION
 
 - **OQ-007 — CLOSED WITH SCOPE LIMITATION:** no Tier 1–2 loss functions support quantitative hazard-loss modelling. Hazard layers remain contextual, not a validated risk score.
 - **OQ-013 — OPEN_PENDING_OWNER:** platform and hosting are opened by DEC-167 and decided in D3 of `docs/V3_PLAN.md`.
-- **OQ-143 to OQ-146 — OPEN_PENDING_OWNER:** opened by V3-03 (ODbL of the bundle, candidate-cell silhouette, India line-cost range, Natural Earth admin 1); decided with D2, D5 and the owner's source.
+- **OQ-143 to OQ-145 — OPEN_PENDING_OWNER:** opened by V3-03 (ODbL of the bundle, candidate-cell silhouette, India line-cost range); decided with D2 and the owner's source.
+- **OQ-147 — OPEN_PENDING_OWNER:** opened by V3-04; two Indian regions have no Natural Earth outline and wait for the owner's verdict.
 - **OQ-043 — CLOSED WITH SCOPE LIMITATION:** the interval [0.5, 1.5] is diagnostic; no mask in the main result (METHODOLOGY 3.2.0, DEC-107); the with-mask variant is a sensitivity analysis; IPSL-CM6A-LR for BRA, ssp585, 2071-2100 is flagged, not excluded (L-263). Closes OQ-042 option C.
 - **OQ-057 — CLOSED WITH SCOPE LIMITATION:** 13 validation-source entries are tracked; four are registered but not independently source-verified and nine remain unavailable/null. This is not completed national benchmark validation.
 - **OQ-064 — DEFERRED:** resolution sensitivity is future work; no new run is claimed.

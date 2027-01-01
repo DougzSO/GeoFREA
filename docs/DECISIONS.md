@@ -942,3 +942,12 @@ Justificativa: the evidence and the options are in the decision sheet of V3-03; 
 
 Referência: DEC-167 to DEC-172; `docs/V3_PLAN.md`.
 
+## [2027-01-01] DEC-174 - Bundle contract and web boundaries (V3-04)
+
+Descrição: stage B opens with the contract between the exporter and the site, and with the outlines of D5.
+
+Decisão: the contract 1.0.0 is `docs/platform/BUNDLE_CONTRACT.md`, with Pydantic models in `src/geofrea_platform` and a generated JSON Schema. The package lives outside `src/geofrea` by the owner's verdict of 2027-01-01: inside it, its modules would count as `code:wiring` of the pre-registered digest of the tag prereg-v2 and change it (a deviation), and the outside list belongs to the digest generator. It fixes the class rule of two thirds, D2 option B (restricted cell fields refused), D6 (nominal value inside its range) and the limits of 25 MiB per file and 60 MiB per bundle. The owner ordered the download of Natural Earth admin 1 on 2027-01-01; `scripts/data/acquire_platform_boundaries.py` fetched the 50 m file and, because it holds no first-level unit of Portugal, the 10 m file of the same source (public domain), with URL, date and SHA-256 in `manifest_admin1_<resolution>.json` of `raw/natural_earth/_global/`. M2 regions match outlines only by exact code (HASC, else ISO 3166-2): BRA 24 of 24, PRT 18 of 18, IND 29 of 31; the two unmatched (Dadra and Nagar Haveli, Daman and Diu) are OQ-147. The table stays outside the repository. OQ-146 is resolved and leaves the open questions.
+
+Justificativa: the contract fixes the format before either side is written; an exact code never relates two regions by accident.
+
+Referência: DEC-173; `docs/V3_PLAN.md`; `docs/platform/BUNDLE_CONTRACT.md`.

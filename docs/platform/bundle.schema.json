@@ -1,0 +1,672 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "contract_version": "1.0.0",
+ "files": {
+  "boundaries": {
+   "$defs": {
+    "BoundaryCountry": {
+     "additionalProperties": false,
+     "properties": {
+      "iso3": {
+       "pattern": "^[A-Z]{3}$",
+       "title": "Iso3",
+       "type": "string"
+      },
+      "names": {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "title": "Names",
+       "type": "object"
+      },
+      "rings": {
+       "items": {
+        "items": {
+         "maxItems": 2,
+         "minItems": 2,
+         "prefixItems": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "number"
+          }
+         ],
+         "type": "array"
+        },
+        "type": "array"
+       },
+       "title": "Rings",
+       "type": "array"
+      }
+     },
+     "required": [
+      "iso3",
+      "names",
+      "rings"
+     ],
+     "title": "BoundaryCountry",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "countries": {
+     "items": {
+      "$ref": "#/$defs/BoundaryCountry"
+     },
+     "title": "Countries",
+     "type": "array"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Note"
+    }
+   },
+   "required": [
+    "countries"
+   ],
+   "title": "Boundaries",
+   "type": "object"
+  },
+  "cell_layers": {
+   "$defs": {
+    "CellLayer": {
+     "additionalProperties": false,
+     "properties": {
+      "cols": {
+       "exclusiveMinimum": 0,
+       "title": "Cols",
+       "type": "integer"
+      },
+      "dtype": {
+       "const": "float32",
+       "title": "Dtype",
+       "type": "string"
+      },
+      "file": {
+       "title": "File",
+       "type": "string"
+      },
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "null_value": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Null Value"
+      },
+      "origin_lat": {
+       "title": "Origin Lat",
+       "type": "number"
+      },
+      "origin_lon": {
+       "title": "Origin Lon",
+       "type": "number"
+      },
+      "rows": {
+       "exclusiveMinimum": 0,
+       "title": "Rows",
+       "type": "integer"
+      },
+      "step_deg": {
+       "const": 0.05,
+       "title": "Step Deg",
+       "type": "number"
+      },
+      "unit": {
+       "title": "Unit",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name",
+      "file",
+      "dtype",
+      "unit",
+      "origin_lon",
+      "origin_lat",
+      "step_deg",
+      "rows",
+      "cols"
+     ],
+     "title": "CellLayer",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "capacity_bins_mw": {
+     "items": {
+      "type": "number"
+     },
+     "title": "Capacity Bins Mw",
+     "type": "array"
+    },
+    "country": {
+     "pattern": "^[A-Z]{3}$",
+     "title": "Country",
+     "type": "string"
+    },
+    "layers": {
+     "items": {
+      "$ref": "#/$defs/CellLayer"
+     },
+     "title": "Layers",
+     "type": "array"
+    }
+   },
+   "required": [
+    "country",
+    "layers",
+    "capacity_bins_mw"
+   ],
+   "title": "CellLayers",
+   "type": "object"
+  },
+  "manifest": {
+   "$defs": {
+    "FileEntry": {
+     "additionalProperties": false,
+     "properties": {
+      "attribution": {
+       "title": "Attribution",
+       "type": "string"
+      },
+      "bytes": {
+       "maximum": 26214400,
+       "minimum": 0,
+       "title": "Bytes",
+       "type": "integer"
+      },
+      "licence": {
+       "title": "Licence",
+       "type": "string"
+      },
+      "path": {
+       "title": "Path",
+       "type": "string"
+      },
+      "sha256": {
+       "pattern": "^[0-9a-f]{64}$",
+       "title": "Sha256",
+       "type": "string"
+      }
+     },
+     "required": [
+      "path",
+      "bytes",
+      "sha256",
+      "licence",
+      "attribution"
+     ],
+     "title": "FileEntry",
+     "type": "object"
+    },
+    "SourceEntry": {
+     "additionalProperties": false,
+     "properties": {
+      "attribution": {
+       "title": "Attribution",
+       "type": "string"
+      },
+      "licence": {
+       "title": "Licence",
+       "type": "string"
+      },
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "sha256": {
+       "anyOf": [
+        {
+         "pattern": "^[0-9a-f]{64}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Sha256"
+      }
+     },
+     "required": [
+      "name",
+      "licence",
+      "attribution"
+     ],
+     "title": "SourceEntry",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "bundle_kind": {
+     "enum": [
+      "synthetic",
+      "real"
+     ],
+     "title": "Bundle Kind",
+     "type": "string"
+    },
+    "bundle_version": {
+     "title": "Bundle Version",
+     "type": "string"
+    },
+    "code_commit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Code Commit"
+    },
+    "contract_version": {
+     "const": "1.0.0",
+     "title": "Contract Version",
+     "type": "string"
+    },
+    "files": {
+     "items": {
+      "$ref": "#/$defs/FileEntry"
+     },
+     "title": "Files",
+     "type": "array"
+    },
+    "methodology_version": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Methodology Version"
+    },
+    "official_round": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Official Round"
+    },
+    "sources": {
+     "items": {
+      "$ref": "#/$defs/SourceEntry"
+     },
+     "title": "Sources",
+     "type": "array"
+    }
+   },
+   "required": [
+    "contract_version",
+    "bundle_version",
+    "bundle_kind",
+    "official_round",
+    "methodology_version",
+    "code_commit",
+    "files",
+    "sources"
+   ],
+   "title": "Manifest",
+   "type": "object"
+  },
+  "parameters": {
+   "$defs": {
+    "Parameter": {
+     "additionalProperties": false,
+     "properties": {
+      "maximum": {
+       "title": "Maximum",
+       "type": "number"
+      },
+      "minimum": {
+       "title": "Minimum",
+       "type": "number"
+      },
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "nominal": {
+       "title": "Nominal",
+       "type": "number"
+      },
+      "source": {
+       "title": "Source",
+       "type": "string"
+      },
+      "tier": {
+       "enum": [
+        1,
+        2,
+        3
+       ],
+       "title": "Tier",
+       "type": "integer"
+      },
+      "unit": {
+       "title": "Unit",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name",
+      "unit",
+      "nominal",
+      "minimum",
+      "maximum",
+      "source",
+      "tier"
+     ],
+     "title": "Parameter",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "countries": {
+     "patternProperties": {
+      "^[A-Z]{3}$": {
+       "items": {
+        "$ref": "#/$defs/Parameter"
+       },
+       "type": "array"
+      }
+     },
+     "title": "Countries",
+     "type": "object"
+    }
+   },
+   "required": [
+    "countries"
+   ],
+   "title": "Parameters",
+   "type": "object"
+  },
+  "registry": {
+   "$defs": {
+    "CountryEntry": {
+     "additionalProperties": false,
+     "properties": {
+      "iso3": {
+       "pattern": "^[A-Z]{3}$",
+       "title": "Iso3",
+       "type": "string"
+      },
+      "names": {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "title": "Names",
+       "type": "object"
+      },
+      "slug": {
+       "pattern": "^[a-z0-9-]+$",
+       "title": "Slug",
+       "type": "string"
+      },
+      "state": {
+       "enum": [
+        "available",
+        "in_preparation"
+       ],
+       "title": "State",
+       "type": "string"
+      },
+      "technologies": {
+       "items": {
+        "enum": [
+         "solar",
+         "wind"
+        ],
+        "type": "string"
+       },
+       "title": "Technologies",
+       "type": "array"
+      }
+     },
+     "required": [
+      "iso3",
+      "slug",
+      "names",
+      "state",
+      "technologies"
+     ],
+     "title": "CountryEntry",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "bundle_kind": {
+     "enum": [
+      "synthetic",
+      "real"
+     ],
+     "title": "Bundle Kind",
+     "type": "string"
+    },
+    "countries": {
+     "items": {
+      "$ref": "#/$defs/CountryEntry"
+     },
+     "title": "Countries",
+     "type": "array"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Note"
+    }
+   },
+   "required": [
+    "bundle_kind",
+    "countries"
+   ],
+   "title": "Registry",
+   "type": "object"
+  },
+  "world_metric": {
+   "$defs": {
+    "MetricRow": {
+     "additionalProperties": false,
+     "properties": {
+      "class": {
+       "title": "Class",
+       "type": "string"
+      },
+      "coverage_share": {
+       "anyOf": [
+        {
+         "maximum": 1.0,
+         "minimum": 0.0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Coverage Share"
+      },
+      "n_members_expected": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "N Members Expected"
+      },
+      "n_members_found": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "N Members Found"
+      },
+      "share_negative": {
+       "anyOf": [
+        {
+         "maximum": 1.0,
+         "minimum": 0.0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Share Negative"
+      },
+      "share_positive": {
+       "anyOf": [
+        {
+         "maximum": 1.0,
+         "minimum": 0.0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Share Positive"
+      },
+      "status": {
+       "enum": [
+        "value",
+        "not_evaluable"
+       ],
+       "title": "Status",
+       "type": "string"
+      },
+      "value": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Value"
+      },
+      "worst_case": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Worst Case"
+      }
+     },
+     "required": [
+      "status",
+      "value",
+      "n_members_found",
+      "n_members_expected",
+      "share_negative",
+      "share_positive",
+      "worst_case",
+      "coverage_share",
+      "class"
+     ],
+     "title": "MetricRow",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "countries": {
+     "patternProperties": {
+      "^[A-Z]{3}$": {
+       "additionalProperties": {
+        "$ref": "#/$defs/MetricRow"
+       },
+       "type": "object"
+      }
+     },
+     "title": "Countries",
+     "type": "object"
+    },
+    "metric": {
+     "const": "delta_e_relative",
+     "title": "Metric",
+     "type": "string"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Note"
+    },
+    "row_kind": {
+     "const": "ensemble",
+     "title": "Row Kind",
+     "type": "string"
+    },
+    "scenario": {
+     "const": "F0",
+     "title": "Scenario",
+     "type": "string"
+    }
+   },
+   "required": [
+    "metric",
+    "scenario",
+    "row_kind",
+    "countries"
+   ],
+   "title": "WorldMetric",
+   "type": "object"
+  }
+ },
+ "title": "GeoFREA platform bundle contract"
+}

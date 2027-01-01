@@ -1,0 +1,297 @@
+"""Pydantic models of the bundle contract (V3-04, `docs/platform/BUNDLE_CONTRACT.md`).
+
+One model per file of the bundle. `extra="forbid"` everywhere: a field that the contract does not name is an error. The decisions that
+bind the content are D1 (metric, 2/3 limit of rule U-09), D2 option B (no exclusion column, no elevation, no zone, capacity in bins)
+and D6 (no parameter value outside its registered range), recorded in DEC-173.
+"""
+
+from __future__ import annotations
+
+import itertools
+import math
+import re
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+CONTRACT_VERSION = "1.0.0"
+LANGUAGES = ("en", "pt-br")
+SELECTIONS = ("solar_wind", "solar", "wind")
+CLASSES = ("loss_all", "loss_most", "mixed", "gain_most", "gain_all")
+MAX_FILE_BYTES = 25 * 1024 * 1024
+MAX_BUNDLE_BYTES = 60 * 1024 * 1024
+TWO_THIRDS = 2.0 / 3.0
+TOLERANCE = 1e-9
+# D2 option B: no column that reproduces WDPA, FABDEM or the PVCZ data cell by cell (docs/PUBLICATION.md, rule 6).
+FORBIDDEN_CELL_FIELDS = re.compile(
+    r"^(excluded_area_km2_E\d|dominant_exclusion|eligible_area_km2|elevation_m|pvcz_zone|slope.*)$"
+)
+
+Iso3 = Annotated[str, Field(pattern=r"^[A-Z]{3}$")]
+Share = Annotated[float, Field(ge=0.0, le=1.0)]
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+def agreement_class(share_negative: float, share_positive: float) -> str:
+    """Class of the world map (plan section 3): unanimity, or at least two thirds on one sign (rule U-09), else no agreement."""
+    limit = TWO_THIRDS - TOLERANCE
+    if share_negative >= 1.0 - TOLERANCE:
+        return "loss_all"
+    if share_negative >= limit:
+        return "loss_most"
+    if share_positive >= 1.0 - TOLERANCE:
+        return "gain_all"
+    if share_positive >= limit:
+        return "gain_most"
+    return "mixed"
+
+
+# ---- registry.json -------------------------------------------------------------------------------------------------------------
+
+
+class CountryEntry(_Model):
+    iso3: Iso3
+    slug: Annotated[str, Field(pattern=r"^[a-z0-9-]+$")]
+    names: dict[str, str]
+    state: Literal["available", "in_preparation"]
+    technologies: list[Literal["solar", "wind"]]
+
+    @field_validator("names")
+    @classmethod
+    def _names_cover_languages(cls, v: dict[str, str]) -> dict[str, str]:
+        missing = [lang for lang in LANGUAGES if not v.get(lang)]
+        if missing:
+            raise ValueError(f"names lack the languages {missing}")
+        return v
+
+    @model_validator(mode="after")
+    def _state_and_technologies(self) -> CountryEntry:
+        if self.state == "in_preparation" and self.technologies:
+            raise ValueError("a country in preparation lists no evaluable technology")
+        return self
+
+
+class Registry(_Model):
+    bundle_kind: Literal["synthetic", "real"]
+    note: str | None = None
+    countries: list[CountryEntry]
+
+    @model_validator(mode="after")
+    def _unique(self) -> Registry:
+        for attr in ("iso3", "slug"):
+            values = [getattr(c, attr) for c in self.countries]
+            if len(set(values)) != len(values):
+                raise ValueError(f"duplicate {attr} in the registry")
+        return self
+
+
+# ---- world_metric.json ---------------------------------------------------------------------------------------------------------
+
+
+class MetricRow(_Model):
+    status: Literal["value", "not_evaluable"]
+    value: float | None
+    n_members_found: int | None
+    n_members_expected: int | None
+    share_negative: Share | None
+    share_positive: Share | None
+    worst_case: float | None
+    coverage_share: Share | None
+    class_: str = Field(alias="class")
+
+    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> MetricRow:
+        numeric = (
+            self.value,
+            self.n_members_found,
+            self.n_members_expected,
+            self.share_negative,
+            self.share_positive,
+            self.worst_case,
+            self.coverage_share,
+        )
+        if self.status == "not_evaluable":
+            if any(x is not None for x in numeric) or self.class_ != "not_evaluable":
+                raise ValueError("a not evaluable row has null numbers and the class not_evaluable")
+            return self
+        if any(x is None for x in numeric):
+            raise ValueError("a row with a value has every number")
+        assert self.n_members_found is not None and self.n_members_expected is not None
+        assert (
+            self.share_negative is not None
+            and self.share_positive is not None
+            and self.value is not None
+        )
+        if not (0 < self.n_members_found <= self.n_members_expected):
+            raise ValueError("members found must be between 1 and the expected count")
+        if not math.isfinite(self.value):
+            raise ValueError("the value must be finite")
+        if self.share_negative + self.share_positive > 1.0 + TOLERANCE:
+            raise ValueError("the shares of the two signs exceed one")
+        for share in (self.share_negative, self.share_positive):
+            count = share * self.n_members_found
+            if abs(count - round(count)) > 1e-6:
+                raise ValueError("a share is not a whole number of members")
+        expected = agreement_class(self.share_negative, self.share_positive)
+        if self.class_ != expected:
+            raise ValueError(
+                f"class {self.class_} disagrees with the rule of two thirds ({expected})"
+            )
+        return self
+
+
+class WorldMetric(_Model):
+    metric: Literal["delta_e_relative"]
+    scenario: Literal["F0"]
+    row_kind: Literal["ensemble"]
+    note: str | None = None
+    countries: dict[Iso3, dict[str, MetricRow]]
+
+    @field_validator("countries")
+    @classmethod
+    def _selections(cls, v: dict[str, dict[str, MetricRow]]) -> dict[str, dict[str, MetricRow]]:
+        for iso, rows in v.items():
+            bad = [k for k in rows if k not in SELECTIONS]
+            if bad:
+                raise ValueError(f"{iso}: unknown selections {bad}")
+        return v
+
+
+# ---- boundaries.json -----------------------------------------------------------------------------------------------------------
+
+
+class BoundaryCountry(_Model):
+    iso3: Iso3
+    names: dict[str, str]
+    rings: list[list[tuple[float, float]]]
+
+    @field_validator("rings")
+    @classmethod
+    def _rings(cls, v: list[list[tuple[float, float]]]) -> list[list[tuple[float, float]]]:
+        if not v:
+            raise ValueError("a boundary needs at least one ring")
+        for ring in v:
+            if len(ring) < 4 or ring[0] != ring[-1]:
+                raise ValueError("a ring is closed and has at least four points")
+            if any(not (-180 <= lon <= 180 and -90 <= lat <= 90) for lon, lat in ring):
+                raise ValueError("a point is outside longitude and latitude")
+        return v
+
+
+class Boundaries(_Model):
+    note: str | None = None
+    countries: list[BoundaryCountry]
+
+
+# ---- parameters (D6: a live control stays inside its registered range) ---------------------------------------------------------
+
+
+class Parameter(_Model):
+    name: str
+    unit: str
+    nominal: float
+    minimum: float
+    maximum: float
+    source: str
+    tier: Literal[1, 2, 3]
+
+    @model_validator(mode="after")
+    def _inside_range(self) -> Parameter:
+        if not self.minimum <= self.nominal <= self.maximum:
+            raise ValueError(f"{self.name}: the nominal value is outside its registered range")
+        return self
+
+
+class Parameters(_Model):
+    countries: dict[Iso3, list[Parameter]]
+
+
+# ---- cell layers (float32, regular grid) ---------------------------------------------------------------------------------------
+
+
+class CellLayer(_Model):
+    name: str
+    file: str
+    dtype: Literal["float32"]
+    unit: str
+    origin_lon: float
+    origin_lat: float
+    step_deg: Literal[0.05]
+    rows: Annotated[int, Field(gt=0)]
+    cols: Annotated[int, Field(gt=0)]
+    null_value: float | None = None
+
+    @field_validator("name")
+    @classmethod
+    def _no_restricted_field(cls, v: str) -> str:
+        if FORBIDDEN_CELL_FIELDS.match(v):
+            raise ValueError(
+                f"{v} reproduces a restricted source cell by cell and is not allowed (D2 option B)"
+            )
+        return v
+
+
+class CellLayers(_Model):
+    country: Iso3
+    layers: list[CellLayer]
+    capacity_bins_mw: list[float]
+
+    @field_validator("capacity_bins_mw")
+    @classmethod
+    def _bins(cls, v: list[float]) -> list[float]:
+        if len(v) < 2 or any(b <= a for a, b in itertools.pairwise(v)):
+            raise ValueError(
+                "capacity bins are strictly increasing, at least two edges (D2: capacity only in bins)"
+            )
+        return v
+
+
+# ---- manifest.json -------------------------------------------------------------------------------------------------------------
+
+
+class FileEntry(_Model):
+    path: str
+    bytes: Annotated[int, Field(ge=0, le=MAX_FILE_BYTES)]
+    sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    licence: str
+    attribution: str
+
+
+class SourceEntry(_Model):
+    name: str
+    licence: str
+    attribution: str
+    sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
+
+
+class Manifest(_Model):
+    contract_version: Literal["1.0.0"]
+    bundle_version: str
+    bundle_kind: Literal["synthetic", "real"]
+    official_round: str | None
+    methodology_version: str | None
+    code_commit: str | None
+    files: list[FileEntry]
+    sources: list[SourceEntry]
+
+    @model_validator(mode="after")
+    def _kind_and_size(self) -> Manifest:
+        if self.bundle_kind == "real" and not (
+            self.official_round and self.methodology_version and self.code_commit
+        ):
+            raise ValueError(
+                "a real bundle names the official round, the methodology version and the code commit"
+            )
+        if self.bundle_kind == "synthetic" and self.official_round:
+            raise ValueError("a synthetic bundle names no official round")
+        if sum(f.bytes for f in self.files) > MAX_BUNDLE_BYTES:
+            raise ValueError("the bundle exceeds its size limit")
+        paths = [f.path for f in self.files]
+        if len(set(paths)) != len(paths):
+            raise ValueError("duplicate file in the manifest")
+        return self

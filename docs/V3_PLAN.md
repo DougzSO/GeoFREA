@@ -15,7 +15,7 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 
 **Stage B. Data bundle**
 
-- [TODO] V3-04 Bundle contract and web boundaries
+- [DONE 2027-01-01] V3-04 Bundle contract and web boundaries (contract, models, schema; Natural Earth admin 1 acquired by script; regions matched by exact code: BRA 24/24, PRT 18/18, IND 29/31, the two unmatched under OQ-147)
 - [TODO] V3-05 Exporter: country, region and world-map tables
 - [TODO] V3-06 Exporter: cell layers and supply-curve input
 - [TODO] V3-07 Real bundle for BRA, PRT and IND
@@ -139,7 +139,7 @@ Only the capacity factor, the distance to the substation and the degradation zon
 
 ```
 GeoFREA_data/outputs (frozen, official round)
-   |  src/geofrea/platform_export   Python, reads through ArtifactReader, checks SHA-256
+   |  src/geofrea_platform          Python, reads through ArtifactReader, checks SHA-256
    v
 bundle (JSON, float32 binaries, PNG) + bundle manifest
    |  GitHub Release asset, pinned by SHA-256 in web/bundle.lock.json
@@ -272,13 +272,13 @@ Actions:
    - cell layers in float32 on a regular grid, with origin, step, rows, columns and null value;
    - manifest: bundle version, run id, methodology version, code commit, SHA-256 of each source and each output,
      licence and attribution of each file.
-2. Create Pydantic models for the contract in the new package platform_export, and a JSON Schema generated from them.
+2. Create Pydantic models for the contract in the new package src/geofrea_platform (outside src/geofrea, DEC-174), and a JSON Schema generated from them.
 3. Acquire by code the boundaries of D5, countries and level-1 regions, with URL, access date and SHA-256 in a manifest,
    following scripts/data/acquire_natural_earth.py. Simplify them for the web. If the URL fails, look for the official
    mirror and report it.
 4. Build the table of correspondence between the M2 regions and the web regions. An unmatched region is reported, never
    matched by approximate name without the owner's approval.
-5. Place platform_export as the last layer in tests/unit/test_import_dag.py.
+5. Keep platform_export outside src/geofrea (package src/geofrea_platform): inside it, the module would count as wiring of the pre-registered digest.
 Expected output: contract, models, schema, acquisition script, correspondence table, tests.
 Completion criteria: a valid example passes and one broken example per rule fails; 100% of the M2 regions matched or
 listed for a verdict; --plan shows no stale phase.

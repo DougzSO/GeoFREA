@@ -15,5 +15,6 @@ for (const n of ["hugo.toml", "package.json", "versions.json", "i18n", "layouts"
 copyFileSync(join(web, "preview", "pages.yml"), join(target, ".github", "workflows", "pages.yml"));
 copyFileSync(join(web, "..", "LICENSE"), join(target, "LICENSE"));
 copyFileSync(join(web, "preview", "PREVIEW_README.md"), join(target, "README.md"));
+writeFileSync(join(target, ".gitattributes"), "* text=auto eol=lf\n");
 writeFileSync(join(target, ".gitignore"), "/public/\n/resources/\n/bundle/\n/.hugo_build.lock\n/node_modules/\n");
 console.log(`preview repository files written to ${target}`);

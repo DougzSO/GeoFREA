@@ -1,0 +1,28 @@
+# BUNDLE_CONTRACT.md: bundle of the public platform
+
+Contract version 1.0.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
+
+## Files
+
+| File | Model | Content |
+|---|---|---|
+| `registry.json` | `Registry` | Countries: ISO3, slug, names in `en` and `pt-br`, state (`available`, `in_preparation`), evaluable technologies (`solar`, `wind`). No template of the site names a country. |
+| `world_metric.json` | `WorldMetric` | D1: `delta_e_relative`, scenario F0, ensemble rows, for the selections `solar_wind`, `solar`, `wind`. A row has the value, members found and expected, shares negative and positive, worst case, coverage share and the class. |
+| `boundaries.json` | `Boundaries` | Simplified outlines (rings of longitude and latitude, closed) for the countries, Natural Earth, de facto lines (D5). |
+| `parameters.json` | `Parameters` | Per country, the live controls: name, unit, nominal value, registered minimum and maximum, source, tier. The nominal value lies inside its range; no value outside the range is accepted (D6). |
+| `cell_layers_<ISO>.json` | `CellLayers` | Layers as float32 on a regular 0.05 degree grid: origin, step, rows, columns, null value, unit; and the bin edges of capacity (D2). |
+| `manifest.json` | `Manifest` | Contract and bundle version, kind (`synthetic`, `real`), official round, methodology version, code commit, and for every other file its size, SHA-256, licence and attribution; the sources with licence and attribution. |
+
+## Rules
+
+- Every model refuses a field it does not name. Null is `null` in the file and `--` on the page.
+- **Class of the world map.** `loss_all` when the share of negative members is one; `loss_most` when it is at least two thirds and below one; `gain_all` and `gain_most` likewise for the positive share; else `mixed`. Two thirds is rule U-09; nothing else is a threshold. A row not evaluable has the class `not_evaluable` and only null numbers. A share times the members found is a whole number.
+- **D2 option B.** A cell layer may not be named `elevation_m`, `excluded_area_km2_E1` to `E6`, `dominant_exclusion`, `eligible_area_km2`, `pvcz_zone` or a slope: they reproduce WDPA, FABDEM or the PVCZ data cell by cell. Capacity appears only in bins. If the silhouette of the candidate cells is refused (OQ-144), the bundle becomes option C (regional tables and PNG only).
+- **Size.** A file has at most 25 MiB and the bundle at most 60 MiB (the option B layers are about 15 MB).
+- **Manifest.** Every file of the folder, except the manifest, is listed with its SHA-256. A real bundle names the official round, the methodology version and the code commit; a synthetic one names no round.
+- **Links.** Every country of the metric is in the registry and is `available`; every country of the registry has an outline.
+- The real bundle never enters Git, a Release, a workflow artifact or a log before the owner authorizes publication (D7, gate G2). The synthetic bundle (`web/synthetic_bundle/`) is the valid example of the tests.
+
+## Region correspondence
+
+M2 regions are GADM level 1; the outlines are Natural Earth admin 1 (10 m, `scripts/data/acquire_platform_boundaries.py`). A region matches only by an exact code: the HASC code of GADM against `code_hasc` of Natural Earth, else ISO 3166-2. A name is never compared. The states are `matched`, `unmatched`, `ambiguous` (one code for two units) and `shared` (two M2 regions on one unit). Result of 2027-01-01: BRA 24 of 24, PRT 18 of 18, IND 29 of 31; the two unmatched are Dadra and Nagar Haveli and Daman and Diu, which Natural Earth holds as one unit; they wait for the owner's verdict. The table holds GADM names and identifiers, so it stays outside the repository (`scripts/platform/build_region_correspondence.py`).

@@ -1,0 +1,39 @@
+{
+ "contract_version": "1.0.0",
+ "bundle_version": "synthetic-1",
+ "bundle_kind": "synthetic",
+ "official_round": null,
+ "methodology_version": null,
+ "code_commit": null,
+ "files": [
+  {
+   "path": "boundaries.json",
+   "bytes": 1878,
+   "sha256": "8bdf52172f9aa24fb57c9affef2c98097faf900d207911f2005a8801d4130e92",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "registry.json",
+   "bytes": 639,
+   "sha256": "94b077d23bbf79080e1e7c64cc80a3ddd8553eb3323ecf7092507dbb0445ca76",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "world_metric.json",
+   "bytes": 1778,
+   "sha256": "a38e0ba07638c8c20cb455a5045bc2d7a07a52254c6ca1e9efe72557a49c1031",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  }
+ ],
+ "sources": [
+  {
+   "name": "invented for the preview",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data",
+   "sha256": null
+  }
+ ]
+}

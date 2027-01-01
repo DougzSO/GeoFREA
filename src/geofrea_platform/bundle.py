@@ -1,0 +1,162 @@
+"""Validation of a bundle folder against the contract, and the manifest of the synthetic bundle (V3-04).
+
+`validate_bundle` returns the list of problems, empty when the bundle is valid. It checks every file against its model, the manifest
+(listed files, sizes, SHA-256) and the links between files (metric and boundaries against the registry).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+from pydantic import BaseModel, ValidationError
+
+from geofrea_platform.contract import (
+    CONTRACT_VERSION,
+    Boundaries,
+    CellLayers,
+    FileEntry,
+    Manifest,
+    Parameters,
+    Registry,
+    SourceEntry,
+    WorldMetric,
+)
+
+MODELS: dict[str, type[BaseModel]] = {
+    "registry.json": Registry,
+    "world_metric.json": WorldMetric,
+    "boundaries.json": Boundaries,
+    "parameters.json": Parameters,
+}
+REQUIRED = ("registry.json", "world_metric.json", "boundaries.json", "manifest.json")
+
+
+def sha256_of(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _load(path: Path, model: type[BaseModel]) -> tuple[BaseModel | None, list[str]]:
+    try:
+        return model.model_validate_json(path.read_bytes()), []
+    except ValidationError as exc:
+        return None, [f"{path.name}: {err['loc']} {err['msg']}" for err in exc.errors()]
+    except ValueError as exc:
+        return None, [f"{path.name}: {exc}"]
+
+
+def validate_bundle(folder: Path) -> list[str]:
+    problems: list[str] = []
+    for name in REQUIRED:
+        if not (folder / name).is_file():
+            problems.append(f"{name}: missing")
+    if problems:
+        return problems
+    parsed: dict[str, BaseModel] = {}
+    for name, model in MODELS.items():
+        path = folder / name
+        if path.is_file():
+            obj, errs = _load(path, model)
+            problems += errs
+            if obj is not None:
+                parsed[name] = obj
+    for path in sorted(folder.glob("cell_layers_*.json")):
+        _, errs = _load(path, CellLayers)
+        problems += errs
+    manifest, errs = _load(folder / "manifest.json", Manifest)
+    problems += errs
+    if manifest is not None:
+        assert isinstance(manifest, Manifest)
+        listed = {f.path: f for f in manifest.files}
+        on_disk = {p.name for p in folder.iterdir() if p.is_file() and p.name != "manifest.json"}
+        for extra in sorted(on_disk - set(listed)):
+            problems.append(f"{extra}: not listed in the manifest")
+        for path, entry in listed.items():
+            file = folder / path
+            if not file.is_file():
+                problems.append(f"{path}: listed in the manifest but absent")
+            elif file.stat().st_size != entry.bytes or sha256_of(file) != entry.sha256:
+                problems.append(f"{path}: size or SHA-256 differs from the manifest")
+        registry = parsed.get("registry.json")
+        if isinstance(registry, Registry) and registry.bundle_kind != manifest.bundle_kind:
+            problems.append("registry.json and manifest.json disagree on the bundle kind")
+    registry = parsed.get("registry.json")
+    metric = parsed.get("world_metric.json")
+    boundaries = parsed.get("boundaries.json")
+    if isinstance(registry, Registry):
+        by_iso = {c.iso3: c for c in registry.countries}
+        if isinstance(metric, WorldMetric):
+            for iso in metric.countries:
+                if iso not in by_iso:
+                    problems.append(f"world_metric.json: {iso} is not in the registry")
+                elif by_iso[iso].state != "available":
+                    problems.append(
+                        f"world_metric.json: {iso} is in preparation and must have no value"
+                    )
+        if isinstance(boundaries, Boundaries):
+            drawn = {b.iso3 for b in boundaries.countries}
+            for iso in by_iso:
+                if iso not in drawn:
+                    problems.append(f"boundaries.json: no outline for {iso}")
+    return problems
+
+
+def build_manifest(folder: Path, bundle_kind: str, licence: str, attribution: str) -> Manifest:
+    """Manifest of every file of a synthetic folder (a real bundle is built by the exporter, with the licence of each file)."""
+    files = [
+        FileEntry(
+            path=p.name,
+            bytes=p.stat().st_size,
+            sha256=sha256_of(p),
+            licence=licence,
+            attribution=attribution,
+        )
+        for p in sorted(folder.iterdir())
+        if p.is_file() and p.name != "manifest.json"
+    ]
+    return Manifest(
+        contract_version=CONTRACT_VERSION,  # type: ignore[arg-type]
+        bundle_version="synthetic-1",
+        bundle_kind=bundle_kind,  # type: ignore[arg-type]
+        official_round=None,
+        methodology_version=None,
+        code_commit=None,
+        files=files,
+        sources=[
+            SourceEntry(name="invented for the preview", licence=licence, attribution=attribution)
+        ],
+    )
+
+
+def write_synthetic_manifest(folder: Path) -> Path:
+    manifest = build_manifest(
+        folder,
+        "synthetic",
+        "not applicable (invented data)",
+        "GeoFREA platform preview, synthetic data",
+    )
+    out = folder / "manifest.json"
+    out.write_text(
+        json.dumps(json.loads(manifest.model_dump_json()), indent=1) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    return out
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) == 3 and argv[1] == "write-synthetic-manifest":
+        print(write_synthetic_manifest(Path(argv[2])))
+        return 0
+    if len(argv) == 3 and argv[1] == "validate":
+        problems = validate_bundle(Path(argv[2]))
+        print("\n".join(problems) if problems else "bundle valid")
+        return 1 if problems else 0
+    print("usage: bundle.py write-synthetic-manifest <dir> | validate <dir>")
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
