@@ -227,7 +227,7 @@ def export(
                 if p.name == "boundaries.json"
                 else ATTRIBUTION + ("; Natural Earth" if p.name.startswith("regions_") else ""),
             )
-            for p in sorted(written)
+            for p in sorted(written, key=lambda p: p.name)
         ],
         sources=sources,
     )

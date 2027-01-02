@@ -84,20 +84,6 @@
    "attribution": "GeoFREA platform preview, synthetic data"
   },
   {
-   "path": "climate_figures_XAA.json",
-   "bytes": 1119,
-   "sha256": "5964f0db0ec4a540a8c2057877dcf6768467062a7609cd4327842225de0aad1b",
-   "licence": "not applicable (invented data)",
-   "attribution": "GeoFREA platform preview, synthetic data"
-  },
-  {
-   "path": "climate_figures_XBB.json",
-   "bytes": 1119,
-   "sha256": "24591ac5a8e23d64df617437c2ac96bf69c4e37cf346c24f7c4efef9cc901083",
-   "licence": "not applicable (invented data)",
-   "attribution": "GeoFREA platform preview, synthetic data"
-  },
-  {
    "path": "climate_XAA_solar.webp",
    "bytes": 2422,
    "sha256": "2d95f3a50f7ee1f8af7576af7d7269a24538b549e1dbef4e75a2326318f67d5b",
@@ -136,6 +122,20 @@
    "path": "climate_XBB_wind.webp",
    "bytes": 2422,
    "sha256": "446271eeeaced9f0b177843a2de9a4f6e98a8477a3fd4da0fa40ebdf12aa5933",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_figures_XAA.json",
+   "bytes": 1119,
+   "sha256": "5964f0db0ec4a540a8c2057877dcf6768467062a7609cd4327842225de0aad1b",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_figures_XBB.json",
+   "bytes": 1119,
+   "sha256": "24591ac5a8e23d64df617437c2ac96bf69c4e37cf346c24f7c4efef9cc901083",
    "licence": "not applicable (invented data)",
    "attribution": "GeoFREA platform preview, synthetic data"
   },

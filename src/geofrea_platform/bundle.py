@@ -236,7 +236,7 @@ def build_manifest(folder: Path, bundle_kind: str, licence: str, attribution: st
             licence=licence,
             attribution=attribution,
         )
-        for p in sorted(folder.iterdir())
+        for p in sorted(folder.iterdir(), key=lambda p: p.name)
         if p.is_file() and p.name != "manifest.json"
     ]
     return Manifest(
