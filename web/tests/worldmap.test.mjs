@@ -5,11 +5,11 @@ import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { buildModel, formatValue, formatShare, CLASS_TOKEN, SELECTIONS } from "../static/js/worldmap-model.mjs";
+import { buildModel, buildView, rampOf, selectionFor, formatValue, formatShare, CLASS_TOKEN, SELECTIONS } from "../static/js/worldmap-model.mjs";
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const json = (f) => JSON.parse(readFileSync(join(web, "synthetic_bundle", f), "utf8"));
-const registry = json("registry.json"), boundaries = json("boundaries.json"), metric = json("world_metric.json");
+const registry = json("registry.json"), boundaries = json("boundaries.json"), metric = json("world_metric.json"), fleet = json("world_fleet.json");
 const strings = {
   tip_value: "{name}: {value} ({cls}). {negative}/{positive}/{found} {worst} {coverage}", tip_no_data: "nodata", tip_in_preparation: "prep", tip_not_evaluable: "noteval",
   class_loss_all: "LA", class_loss_most: "LM", class_mixed: "MX", class_gain_most: "GM", class_gain_all: "GA", class_not_evaluable: "NE", class_in_preparation: "IP", class_no_data: "ND",
@@ -134,41 +134,54 @@ test("the accessible table repeats class and value of the bundle for each countr
 function fakeDom(d, selection = "solar_wind") {
   const html = readFileSync(join(d, "public", "en", "index.html"), "utf8");
   const byId = {};
-  for (const id of ["data-registry", "data-boundaries", "data-metric", "data-strings"]) {
+  for (const id of ["data-registry", "data-boundaries", "data-metric", "data-fleet", "data-strings"]) {
     byId[id] = { textContent: new RegExp(`id="?${id}"?>(.*?)</script>`, "s").exec(html)[1] };
   }
-  const el = (tag) => ({ tag, attrs: {}, children: [], listeners: {}, hidden: false, textContent: "",
+  const el = (tag) => ({ tag, attrs: {}, children: [], listeners: {}, hidden: false, textContent: "", style: {}, dataset: {}, cells: [],
     setAttribute(k, v) { this.attrs[k] = String(v); }, appendChild(c) { this.children.push(c); },
     replaceChildren(...c) { this.children = c; }, addEventListener(t, f) { (this.listeners[t] ??= []).push(f); },
-    click() { this.clicked = true; }, querySelector() { return { textContent: "" }; } });
+    click() { this.clicked = true; }, focus() { this.focused = true; }, querySelector() { return { textContent: "" }; },
+    createCaption() { this.caption = el("caption"); return this.caption; },
+    createTHead() { return { insertRow: () => { const r = el("tr"); this.head = r; return r; } }; },
+    createTBody() { const b = this; b.rows = []; return { insertRow: () => { const r = el("tr"); b.rows.push(r); return r; } }; },
+    insertCell() { const c = el("td"); this.cells.push(c); return c; } });
   const host = el("div"), tip = el("p"), search = el("input"), none = el("p");
   search.value = "";
   const cards = [...html.matchAll(/<li class="?card"? data-iso="?(\w+)"? data-name="([^"]*)"/g)].map((m) => {
     const card = el("li"); card.dataset = { iso: m[1], name: m[2] }; card.link = el("a"); card.valueEl = el("span");
     card.querySelector = (s) => (s === "a" ? card.link : card.valueEl); return card;
   });
-  const radios = SELECTIONS.map((v) => { const r = el("input"); r.value = v; return r; });
+  const radios = ["solar_wind", "hydro", "solar", "wind"].map((v) => { const r = el("input"); r.value = v; return r; });
+  const views = { solar_wind: "gap worst", hydro: "fleet", solar: "gap worst fleet", wind: "gap worst fleet" };
+  const labels = radios.map((r) => { const l = el("label"); l.dataset = { views: views[r.value] }; l.querySelector = () => r; return l; });
+  const tabs = ["gap", "worst", "fleet"].map((v) => { const t = el("button"); t.dataset = { view: v }; byId["tab-" + v] = t; return t; });
+  for (const id of ["view-note", "legend-ramp", "legend-classes", "ramp-min", "ramp-max", "view-table"]) byId[id] = el("div");
   const tables = SELECTIONS.map((v) => { const t = el("table"); t.dataset = { selection: v }; return t; });
   byId.worldmap = host; byId["map-tip"] = tip; byId["country-search"] = search; byId["search-none"] = none;
   const document = {
     currentScript: null,
     getElementById: (id) => byId[id],
     createElementNS: (_, t) => el(t),
-    querySelector: () => ({ dataset: { lang: "en" } }),
+    querySelector: () => ({ dataset: { lang: "en" }, style: {} }),
+    createElement: (t) => el(t),
     querySelectorAll: (s) => {
       if (s === ".card") return cards;
       if (s === ".card:not([hidden])") return cards.filter((c) => !c.hidden);
       if (s === ".card:not([hidden]) a") return cards.filter((c) => !c.hidden && c.linkable).map((c) => c.link);
       if (s === 'input[name="selection"]') return radios;
       if (s === ".world-table") return tables;
+      if (s === "#view-tabs [role=tab]") return tabs;
+      if (s === ".selector label[data-views]") return labels;
       return [];
     },
   };
-  return { document, host, search, cards, radios, tables, tip, none };
+  return { document, host, search, cards, radios, tables, tip, none, tabs, byId };
 }
 
 async function runScript(dom) {
   globalThis.document = dom.document;
+  globalThis.location = { search: "", pathname: "/", hash: "" };
+  globalThis.history = { replaceState() {} };
   await import(pathToFileURL(join(web, "static", "js", "worldmap.mjs")).href + `?t=${Math.random()}`);
 }
 
@@ -213,5 +226,87 @@ test("the search narrows the cards and Enter opens a single match", async () => 
     assert.equal(dom.cards.find((c) => c.dataset.iso === "XBB").link.clicked, true);
     dom.search.value = "zzz"; dom.search.listeners.input[0]();
     assert.equal(dom.none.hidden, false);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+// ---- Views of the map: each colour is the class or the value of the bundle, in the three tabs. ----
+const viewStrings = { ...strings, tip_worst: "{name}: {worst} {value} {found}", tip_fleet: "{name}: {value} ({cls}) {negative}/{positive}/{found} {worst}" };
+const data = { registry, boundaries, metric, fleet };
+
+test("the worst-member view paints the worst case of the bundle on a diverging ramp", () => {
+  for (const sel of SELECTIONS) {
+    const recs = buildView("worst", data, sel, "en", viewStrings);
+    const ramp = recs.filter((r) => r.cls === "ramp");
+    assert.ok(ramp.length > 0, sel);
+    for (const r of ramp) {
+      const row = metric.countries[r.iso3][sel];
+      assert.equal(r.value, row.worst_case);
+      assert.ok(r.ramp.pct >= 0 && r.ramp.pct <= 100);
+      assert.equal(r.ramp.token, row.worst_case < 0 ? CLASS_TOKEN.loss_all : CLASS_TOKEN.gain_all);
+    }
+    const { min } = rampOf(recs.map((r) => ({ ...r })));
+    const strongest = ramp.find((r) => r.value === min);
+    if (min < 0) assert.equal(strongest.ramp.pct, 100, "the largest loss takes the full colour");
+  }
+});
+
+test("the fleet view paints the class of the bundle and keeps the reason where it is not evaluated", () => {
+  for (const sel of ["hydro", "solar", "wind"]) {
+    for (const r of buildView("fleet", data, sel, "en", viewStrings)) {
+      const reg = registry.countries.find((c) => c.iso3 === r.iso3);
+      const row = fleet.countries[r.iso3]?.[sel];
+      if (!reg) assert.equal(r.cls, "no_data");
+      else if (reg.state === "in_preparation") assert.equal(r.cls, "in_preparation");
+      else if (row.status === "value") {
+        assert.equal(r.cls, row.class, `${sel} ${r.iso3}`);
+        assert.equal(r.value, row.value);
+        assert.equal(r.tooltip.includes(`${row.n_members}`), true);
+      } else {
+        assert.equal(r.cls, "not_evaluable");
+        assert.equal(r.tooltip.includes(row.reason), true, "the reason is in the tooltip");
+      }
+    }
+  }
+});
+
+test("the class of a fleet row follows the rule of two thirds over the signs of the members", () => {
+  for (const rows of Object.values(fleet.countries)) for (const row of Object.values(rows)) {
+    if (row.status !== "value") continue;
+    assert.equal(row.class, ruleClass(row.share_negative, row.share_positive));
+  }
+});
+
+test("a selection that the view does not have falls to its first one; an unknown view or selection is refused", () => {
+  assert.equal(selectionFor("fleet", "solar_wind"), "hydro");
+  assert.equal(selectionFor("gap", "hydro"), "solar_wind");
+  assert.equal(selectionFor("fleet", "wind"), "wind");
+  assert.throws(() => buildView("nope", data, "solar", "en", viewStrings));
+  assert.throws(() => buildView("fleet", data, "solar_wind", "en", viewStrings));
+});
+
+test("the tabs switch what the drawn map shows, with the table and the legend following", async () => {
+  const d = built();
+  try {
+    const dom = fakeDom(d);
+    await runScript(dom);
+    const tab = (v) => dom.tabs.find((t) => t.dataset.view === v);
+    tab("fleet").listeners.click[0]();
+    assert.equal(tab("fleet").attrs["aria-selected"], "true");
+    assert.equal(tab("gap").attrs["aria-selected"], "false");
+    for (const a of dom.host.children[0].children) {
+      const row = fleet.countries[a.attrs["data-iso"]]?.hydro;
+      if (row?.status === "value") assert.equal(a.attrs["data-class"], row.class);
+    }
+    assert.equal(dom.byId["view-table"].hidden, false);
+    assert.equal(dom.tables.every((t) => t.hidden), true);
+    tab("worst").listeners.click[0]();
+    assert.equal(dom.byId["legend-ramp"].hidden, false);
+    assert.equal(dom.byId["legend-classes"].hidden, true);
+    assert.ok(dom.host.children[0].children.some((a) => a.children[0].style.fill?.startsWith("color-mix")));
+    tab("gap").listeners.click[0]();
+    assert.equal(dom.byId["view-table"].hidden, true);
+    assert.equal(dom.byId["legend-ramp"].hidden, true);
+    tab("gap").listeners.keydown[0]({ key: "ArrowRight", preventDefault() {} });
+    assert.equal(tab("worst").attrs["aria-selected"], "true", "arrow keys move between tabs");
   } finally { rmSync(d, { recursive: true, force: true }); }
 });

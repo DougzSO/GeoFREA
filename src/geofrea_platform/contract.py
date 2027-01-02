@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-CONTRACT_VERSION = "1.2.0"
+CONTRACT_VERSION = "1.3.0"
 LANGUAGES = ("en", "pt-br")
 SELECTIONS = ("solar_wind", "solar", "wind")
 CLASSES = ("loss_all", "loss_most", "mixed", "gain_most", "gain_all")
@@ -158,6 +158,74 @@ class WorldMetric(_Model):
             bad = [k for k in rows if k not in SELECTIONS]
             if bad:
                 raise ValueError(f"{iso}: unknown selections {bad}")
+        return v
+
+
+# ---- world_fleet.json ----------------------------------------------------------------------------------------------------------
+
+FLEET_TECHNOLOGIES = ("hydro", "solar", "wind")
+
+
+class FleetRow(_Model):
+    """Fleet risk of one country and technology: the median of `s_country` over the members, with the agreement class."""
+
+    status: Literal["value", "not_evaluable"]
+    value: float | None
+    worst_case: float | None
+    n_members: int | None
+    share_negative: Share | None
+    share_positive: Share | None
+    reason: str | None
+    class_: str = Field(alias="class")
+
+    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> FleetRow:
+        numeric = (
+            self.value,
+            self.worst_case,
+            self.n_members,
+            self.share_negative,
+            self.share_positive,
+        )
+        if self.status == "not_evaluable":
+            if any(x is not None for x in numeric) or self.class_ != "not_evaluable":
+                raise ValueError("a not evaluable row has null numbers and the class not_evaluable")
+            return self
+        if any(x is None for x in numeric) or self.reason is not None:
+            raise ValueError("a row with a value has every number and no reason")
+        assert self.n_members is not None and self.value is not None
+        assert self.share_negative is not None and self.share_positive is not None
+        if self.n_members < 1 or not math.isfinite(self.value):
+            raise ValueError("a row with a value needs members and a finite value")
+        if self.share_negative + self.share_positive > 1.0 + TOLERANCE:
+            raise ValueError("the shares of the two signs exceed one")
+        for share in (self.share_negative, self.share_positive):
+            count = share * self.n_members
+            if abs(count - round(count)) > 1e-6:
+                raise ValueError("a share is not a whole number of members")
+        expected = agreement_class(self.share_negative, self.share_positive)
+        if self.class_ != expected:
+            raise ValueError(
+                f"class {self.class_} disagrees with the rule of two thirds ({expected})"
+            )
+        return self
+
+
+class WorldFleet(_Model):
+    metric: Literal["s_country"]
+    row_kind: Literal["ensemble"]
+    note: str | None = None
+    countries: dict[Iso3, dict[str, FleetRow]]
+
+    @field_validator("countries")
+    @classmethod
+    def _technologies(cls, v: dict[str, dict[str, FleetRow]]) -> dict[str, dict[str, FleetRow]]:
+        for iso, rows in v.items():
+            bad = [k for k in rows if k not in FLEET_TECHNOLOGIES]
+            if bad or set(rows) != set(FLEET_TECHNOLOGIES):
+                raise ValueError(f"{iso}: the technologies must be exactly {FLEET_TECHNOLOGIES}")
         return v
 
 
@@ -414,7 +482,7 @@ class SourceEntry(_Model):
 
 
 class Manifest(_Model):
-    contract_version: Literal["1.2.0"]
+    contract_version: Literal["1.3.0"]
     bundle_version: str
     bundle_kind: Literal["synthetic", "real"]
     official_round: str | None

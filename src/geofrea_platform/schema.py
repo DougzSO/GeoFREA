@@ -17,12 +17,14 @@ from geofrea_platform.contract import (
     RegionOutlines,
     Registry,
     SupplyBins,
+    WorldFleet,
     WorldMetric,
 )
 
 MODELS = {
     "registry": Registry,
     "world_metric": WorldMetric,
+    "world_fleet": WorldFleet,
     "boundaries": Boundaries,
     "parameters": Parameters,
     "cell_layers": CellLayers,

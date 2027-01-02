@@ -1,5 +1,5 @@
 {
- "contract_version": "1.2.0",
+ "contract_version": "1.3.0",
  "bundle_version": "synthetic-1",
  "bundle_kind": "synthetic",
  "official_round": null,
@@ -85,15 +85,15 @@
   },
   {
    "path": "country_tables_XAA.json",
-   "bytes": 44562,
-   "sha256": "f96bef7aabab15c8a09aabdfd726d11727bf9681b0f32c1b80534040627779fd",
+   "bytes": 44520,
+   "sha256": "5226d2a02f1c9dc6a4341d8cf9a31243388ac8e6430ef065a0ac41f59d967123",
    "licence": "not applicable (invented data)",
    "attribution": "GeoFREA platform preview, synthetic data"
   },
   {
    "path": "country_tables_XBB.json",
-   "bytes": 24342,
-   "sha256": "36245c6dfb48daafa55997c59d490f461012f581e77044bcbbaf2117ab133481",
+   "bytes": 24328,
+   "sha256": "19a08a300b15a439f13e6ef67ecda6ac287f248bfc23fe4af45d98325acf41ae",
    "licence": "not applicable (invented data)",
    "attribution": "GeoFREA platform preview, synthetic data"
   },
@@ -122,6 +122,13 @@
    "path": "supply_bins_XAA_solar.json",
    "bytes": 311,
    "sha256": "097d02e88923e31c5ab6f92c6a9b0518c6eaa6d940b8281724e2bf6c1827f027",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "world_fleet.json",
+   "bytes": 1530,
+   "sha256": "1f2095da0f2494f46237b56754b8476daa58d6ffe4ad3ad28a473c001cb50d4c",
    "licence": "not applicable (invented data)",
    "attribution": "GeoFREA platform preview, synthetic data"
   },

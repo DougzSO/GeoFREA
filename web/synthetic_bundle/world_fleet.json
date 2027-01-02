@@ -1,0 +1,71 @@
+{
+ "metric": "s_country",
+ "row_kind": "ensemble",
+ "note": null,
+ "countries": {
+  "XAA": {
+   "hydro": {
+    "status": "value",
+    "value": -0.011728831,
+    "worst_case": -0.273989821,
+    "n_members": 30,
+    "share_negative": 0.6,
+    "share_positive": 0.4,
+    "reason": null,
+    "class": "mixed"
+   },
+   "solar": {
+    "status": "value",
+    "value": 0.208497626,
+    "worst_case": -0.191853429,
+    "n_members": 15,
+    "share_negative": 0.133333333,
+    "share_positive": 0.866666667,
+    "reason": null,
+    "class": "gain_most"
+   },
+   "wind": {
+    "status": "value",
+    "value": -0.187440675,
+    "worst_case": -0.525271262,
+    "n_members": 15,
+    "share_negative": 0.933333333,
+    "share_positive": 0.066666667,
+    "reason": null,
+    "class": "loss_most"
+   }
+  },
+  "XBB": {
+   "hydro": {
+    "status": "not_evaluable",
+    "value": null,
+    "worst_case": null,
+    "n_members": null,
+    "share_negative": null,
+    "share_positive": null,
+    "reason": "no_registered_association_limit",
+    "class": "not_evaluable"
+   },
+   "solar": {
+    "status": "value",
+    "value": 0.142027787,
+    "worst_case": -0.237064131,
+    "n_members": 15,
+    "share_negative": 0.133333333,
+    "share_positive": 0.866666667,
+    "reason": null,
+    "class": "gain_most"
+   },
+   "wind": {
+    "status": "not_evaluable",
+    "value": null,
+    "worst_case": null,
+    "n_members": null,
+    "share_negative": null,
+    "share_positive": null,
+    "reason": "no_reference_cf",
+    "class": "not_evaluable"
+   }
+  }
+ }
+}

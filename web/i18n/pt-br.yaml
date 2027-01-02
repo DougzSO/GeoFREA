@@ -132,8 +132,6 @@ chip_expansion:
   other: "Expansão adaptativa"
 chip_open:
   other: "Método aberto"
-banner_draft:
-  other: "Resultados da tese GeoFREA (UFMG), da rodada oficial do método. Ainda sem revisão por pares."
 tab_overview:
   other: "Visão geral"
 tab_climate:
@@ -334,3 +332,27 @@ reason_no_reference_cf:
   other: "sem fator de capacidade de referência"
 reason_unknown:
   other: "código {code}"
+view_legend:
+  other: "O que o mapa mostra"
+view_gap:
+  other: "Lacuna de oferta"
+view_worst:
+  other: "Pior membro"
+view_fleet:
+  other: "Risco da frota"
+view_note_gap:
+  other: "Concordância entre os membros sobre a mudança na energia da frota solar e eólica. A cor é a classe de concordância, não o tamanho da mudança."
+view_note_worst:
+  other: "O pior membro do conjunto: a maior perda de energia em relação à energia de referência. A cor cresce com o tamanho da perda; a escala é definida pelos países mostrados."
+view_note_fleet:
+  other: "Indicador S da frota por tecnologia, como mediana dos membros: a mudança relativa do recurso ponderada pela capacidade (fator de capacidade em solar e eólica, vazão em hidrelétrica). Negativo é perda. A cor é a classe de concordância. Não é uma energia."
+sel_hydro:
+  other: "Hidrelétrica"
+tip_worst:
+  other: "{name}: pior membro {worst} da energia de referência (mediana {value}), entre {found} membros."
+tip_fleet:
+  other: "{name}: S {value} ({cls}). Membros: {negative} negativos e {positive} positivos de {found}. Pior membro: {worst}."
+legend_ramp_title:
+  other: "Pior membro, em relação à energia de referência"
+legend_ramp_zero:
+  other: "sem perda"

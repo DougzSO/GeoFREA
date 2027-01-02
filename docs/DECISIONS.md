@@ -1022,3 +1022,13 @@ Justificativa: a public site must not carry the words of the private preview.
 
 Referência: DEC-176, DEC-180; `docs/platform/RELEASE.md`.
 
+## [2027-01-02] DEC-182 - Views of the home map, contract 1.3.0
+
+Descrição: tabs above the world map switch what it paints (owner approval 2027-01-02).
+
+Decisão: (1) Three views: Supply gap (class of agreement, as before), Worst member (`worst_case` on a diverging ramp scaled by the countries shown) and Fleet risk (class of `s_country` per technology). (2) New file `world_fleet.json` (contract 1.3.0): median, minimum, member count, shares and the class of rule U-09 over the member signs, from `fleet_risk_country`; a technology M1 does not evaluate keeps its reason and is gray, never zero. The class is computed once, in the exporter. (3) The banner of the real site is removed; the synthetic preview keeps its banner. (4) The bundle version string is unchanged; the lock file and the Release change, so a rollback runs the workflow from the commit of the earlier lock.
+
+Justificativa: the bundle already held the numbers; only the derived rows were missing. Values traced to `country_tables` (7 of 7, no difference).
+
+Referência: `docs/platform/BUNDLE_CONTRACT.md`; DEC-180, DEC-181; M-M1-02, M-F7-14 (U-09).
+

@@ -10,18 +10,31 @@
 
 <section class="map-section" aria-labelledby="map-h">
   <h2 id="map-h">{{ i18n "read_title" }}</h2>
+  <div class="tabs" role="tablist" aria-label="{{ i18n "view_legend" }}" id="view-tabs">
+    <button type="button" role="tab" id="tab-gap" data-view="gap" aria-selected="true" aria-controls="worldmap">{{ i18n "view_gap" }}</button>
+    <button type="button" role="tab" id="tab-worst" data-view="worst" aria-selected="false" tabindex="-1" aria-controls="worldmap">{{ i18n "view_worst" }}</button>
+    <button type="button" role="tab" id="tab-fleet" data-view="fleet" aria-selected="false" tabindex="-1" aria-controls="worldmap">{{ i18n "view_fleet" }}</button>
+  </div>
+  <p id="view-note" class="map-note">{{ i18n "view_note_gap" }}</p>
   <div class="map-controls">
     <fieldset class="selector">
       <legend>{{ i18n "sel_legend" }}</legend>
-      <label><input type="radio" name="selection" value="solar_wind" checked> {{ i18n "sel_solar_wind" }}</label>
-      <label><input type="radio" name="selection" value="solar"> {{ i18n "sel_solar" }}</label>
-      <label><input type="radio" name="selection" value="wind"> {{ i18n "sel_wind" }}</label>
+      <label data-views="gap worst"><input type="radio" name="selection" value="solar_wind" checked> {{ i18n "sel_solar_wind" }}</label>
+      <label data-views="fleet" hidden><input type="radio" name="selection" value="hydro"> {{ i18n "sel_hydro" }}</label>
+      <label data-views="gap worst fleet"><input type="radio" name="selection" value="solar"> {{ i18n "sel_solar" }}</label>
+      <label data-views="gap worst fleet"><input type="radio" name="selection" value="wind"> {{ i18n "sel_wind" }}</label>
     </fieldset>
     <label class="search">{{ i18n "search_label" }} <input type="search" id="country-search" autocomplete="off"></label>
   </div>
   <div id="worldmap" class="worldmap" role="group" aria-label="{{ i18n "map_aria" }}"></div>
   <p id="map-tip" class="map-tip" role="status" aria-live="polite"></p>
-  <div class="legend" aria-label="{{ i18n "legend_title" }}">
+  <div class="legend" id="legend-ramp" aria-label="{{ i18n "legend_ramp_title" }}" hidden>
+    <strong>{{ i18n "legend_ramp_title" }}</strong>
+    <div class="ramp-bar" aria-hidden="true"></div>
+    <div class="ramp-labels"><span id="ramp-min">--</span><span>{{ i18n "legend_ramp_zero" }}</span><span id="ramp-max">--</span></div>
+    <ul><li><span class="sw c-not_evaluable"></span>{{ i18n "class_not_evaluable" }}</li><li><span class="sw c-in_preparation"></span>{{ i18n "class_in_preparation" }}</li><li><span class="sw c-no_data"></span>{{ i18n "class_no_data" }}</li></ul>
+  </div>
+  <div class="legend" id="legend-classes" aria-label="{{ i18n "legend_title" }}">
     <strong>{{ i18n "legend_title" }}</strong>
     <ul>
       <li><span class="sw c-loss_all"></span>{{ i18n "class_loss_all" }}</li>
@@ -55,18 +68,25 @@
 </section>
 <section>
   <h2>{{ i18n "table_title" }}</h2>
-  <div class="table-wrap">{{ partial "world_table.html" . }}</div>
+  <div class="table-wrap">{{ partial "world_table.html" . }}<div id="view-table" hidden></div></div>
 </section>
 
 {{ $s := dict
   "tip_value" (i18n "tip_value") "tip_no_data" (i18n "tip_no_data") "tip_in_preparation" (i18n "tip_in_preparation")
   "tip_not_evaluable" (i18n "tip_not_evaluable") "search_none" (i18n "search_none")
+  "tip_worst" (i18n "tip_worst") "tip_fleet" (i18n "tip_fleet")
+  "note_gap" (i18n "view_note_gap") "note_worst" (i18n "view_note_worst") "note_fleet" (i18n "view_note_fleet")
+  "table_country" (i18n "table_country") "table_value" (i18n "table_value") "table_class" (i18n "table_class")
+  "table_members" (i18n "table_members") "table_worst" (i18n "table_worst") "table_title" (i18n "table_title")
+  "view_gap" (i18n "view_gap") "view_worst" (i18n "view_worst") "view_fleet" (i18n "view_fleet")
+  "sel_solar_wind" (i18n "sel_solar_wind") "sel_solar" (i18n "sel_solar") "sel_wind" (i18n "sel_wind") "sel_hydro" (i18n "sel_hydro")
   "class_loss_all" (i18n "class_loss_all") "class_loss_most" (i18n "class_loss_most") "class_mixed" (i18n "class_mixed")
   "class_gain_most" (i18n "class_gain_most") "class_gain_all" (i18n "class_gain_all") "class_not_evaluable" (i18n "class_not_evaluable")
   "class_in_preparation" (i18n "class_in_preparation") "class_no_data" (i18n "class_no_data") }}
 <script type="application/json" id="data-registry">{{ hugo.Data.registry | jsonify | safeJS }}</script>
 <script type="application/json" id="data-boundaries">{{ hugo.Data.boundaries | jsonify | safeJS }}</script>
 <script type="application/json" id="data-metric">{{ hugo.Data.world_metric | jsonify | safeJS }}</script>
+<script type="application/json" id="data-fleet">{{ hugo.Data.world_fleet | jsonify | safeJS }}</script>
 <script type="application/json" id="data-strings">{{ $s | jsonify | safeJS }}</script>
 <script type="module" src="{{ "js/worldmap.mjs" | relURL }}" data-lang="{{ .Site.Language.Lang }}"></script>
 {{ end }}

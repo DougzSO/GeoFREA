@@ -10,7 +10,13 @@ import math
 
 import pandas as pd
 
-from geofrea_platform.contract import SELECTIONS, MetricRow, agreement_class
+from geofrea_platform.contract import (
+    FLEET_TECHNOLOGIES,
+    SELECTIONS,
+    FleetRow,
+    MetricRow,
+    agreement_class,
+)
 
 INCLUDED = "included"
 
@@ -78,3 +84,47 @@ def metric_rows(
             }
         )
     return out
+
+
+def fleet_rows(fleet: pd.DataFrame, components: pd.DataFrame) -> dict[str, FleetRow]:
+    """The rows (`hydro`, `solar`, `wind`) of one country: median and minimum of `s_country` over the members, and the class of
+    rule U-09 over the signs of the members. A technology that M1 does not evaluate keeps its reason."""
+    out: dict[str, FleetRow] = {}
+    for tech in FLEET_TECHNOLOGIES:
+        comp = components[components["technology"] == tech]
+        values = fleet[fleet["technology"] == tech]["s_country"].dropna().astype(float)
+        evaluable = len(comp) == 1 and comp.iloc[0]["status"] == "evaluable" and len(values) > 0
+        if not evaluable:
+            reason = None if comp.empty else _text(comp.iloc[0]["reason"])
+            out[tech] = FleetRow.model_validate(
+                {
+                    "status": "not_evaluable",
+                    "value": None,
+                    "worst_case": None,
+                    "n_members": None,
+                    "share_negative": None,
+                    "share_positive": None,
+                    "reason": reason,
+                    "class": "not_evaluable",
+                }
+            )
+            continue
+        n = len(values)
+        neg, pos = float((values < 0).sum() / n), float((values > 0).sum() / n)
+        out[tech] = FleetRow.model_validate(
+            {
+                "status": "value",
+                "value": float(values.median()),
+                "worst_case": float(values.min()),
+                "n_members": n,
+                "share_negative": neg,
+                "share_positive": pos,
+                "reason": None,
+                "class": agreement_class(neg, pos),
+            }
+        )
+    return out
+
+
+def _text(x: object) -> str | None:
+    return None if x is None or (isinstance(x, float) and math.isnan(x)) else str(x)

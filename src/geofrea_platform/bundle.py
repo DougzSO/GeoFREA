@@ -27,17 +27,25 @@ from geofrea_platform.contract import (
     Registry,
     SourceEntry,
     SupplyBins,
+    WorldFleet,
     WorldMetric,
 )
 
 MODELS: dict[str, type[BaseModel]] = {
     "registry.json": Registry,
     "world_metric.json": WorldMetric,
+    "world_fleet.json": WorldFleet,
     "boundaries.json": Boundaries,
     "parameters.json": Parameters,
     "limitations.json": Limitations,
 }
-REQUIRED = ("registry.json", "world_metric.json", "boundaries.json", "manifest.json")
+REQUIRED = (
+    "registry.json",
+    "world_metric.json",
+    "world_fleet.json",
+    "boundaries.json",
+    "manifest.json",
+)
 
 
 def sha256_of(path: Path) -> str:
@@ -160,6 +168,7 @@ def validate_bundle(folder: Path, *, partial: bool = False) -> list[str]:
             problems.append("registry.json and manifest.json disagree on the bundle kind")
     registry = parsed.get("registry.json")
     metric = parsed.get("world_metric.json")
+    fleet = parsed.get("world_fleet.json")
     boundaries = parsed.get("boundaries.json")
     if isinstance(registry, Registry):
         by_iso = {c.iso3: c for c in registry.countries}
@@ -171,6 +180,14 @@ def validate_bundle(folder: Path, *, partial: bool = False) -> list[str]:
                     problems.append(
                         f"world_metric.json: {iso} is in preparation and must have no value"
                     )
+        if isinstance(fleet, WorldFleet):
+            for iso in fleet.countries:
+                if iso not in by_iso or by_iso[iso].state != "available":
+                    problems.append(
+                        f"world_fleet.json: {iso} is not an available country of the registry"
+                    )
+            if isinstance(metric, WorldMetric) and set(fleet.countries) != set(metric.countries):
+                problems.append("world_fleet.json and world_metric.json list different countries")
         if isinstance(boundaries, Boundaries) and not partial:
             drawn = {b.iso3 for b in boundaries.countries}
             for iso in by_iso:

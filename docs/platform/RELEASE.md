@@ -28,7 +28,7 @@ of BRA, PRT and IND. Every act below needs its own explicit authorization of the
 
 ## Roll back
 
-- Re-run `deploy` with the tag of the previous Release. If there is none, take the site down.
+- Run `deploy` with the tag of the previous Release from the commit that holds the matching lock file (`gh workflow run deploy.yml --ref <commit> -f release_tag=<tag>`): the lock file of a later commit refuses an earlier bundle. If there is none, take the site down.
 
 ## Take the site down
 

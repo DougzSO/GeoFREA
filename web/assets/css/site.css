@@ -192,3 +192,7 @@ footer.site a { color: #ffffff; }
 .strip-median-label { fill: var(--color-text); font-weight: 600; }
 .fleet details { margin: var(--space-3) 0; }
 .fleet h3, .overview h3 { margin: var(--space-4) 0 var(--space-2); font-size: 1.1rem; }
+.map-note { margin: 0 0 var(--space-3); color: var(--color-muted); font-size: var(--font-size-small); max-width: 60rem; }
+.ramp-bar { height: 0.7rem; max-width: 24rem; margin: var(--space-1) 0; border: 1px solid var(--color-muted); border-radius: 3px; background: linear-gradient(to right, var(--class-loss-all), var(--class-mixed) 50%, var(--class-gain-all)); }
+.ramp-labels { display: flex; justify-content: space-between; max-width: 24rem; }
+.c-ramp { fill: var(--class-mixed); }

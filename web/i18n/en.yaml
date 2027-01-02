@@ -132,8 +132,6 @@ chip_expansion:
   other: "Adaptive expansion"
 chip_open:
   other: "Open method"
-banner_draft:
-  other: "Results of the GeoFREA thesis (UFMG), from the official round of the method. Not peer reviewed yet."
 tab_overview:
   other: "Overview"
 tab_climate:
@@ -334,3 +332,27 @@ reason_no_reference_cf:
   other: "no reference capacity factor"
 reason_unknown:
   other: "code {code}"
+view_legend:
+  other: "What the map shows"
+view_gap:
+  other: "Supply gap"
+view_worst:
+  other: "Worst member"
+view_fleet:
+  other: "Fleet risk"
+view_note_gap:
+  other: "Agreement among the members on the change in the energy of the solar and wind fleet. The colour is the class of agreement, not the size of the change."
+view_note_worst:
+  other: "The worst member of the ensemble: the largest loss of energy relative to the reference energy. The colour grows with the size of the loss; the scale is set by the countries shown."
+view_note_fleet:
+  other: "Indicator S of the fleet per technology, as the median over the members: the relative change of the resource weighted by capacity (capacity factor for solar and wind, discharge for hydro). Negative is a loss. The colour is the class of agreement. It is not an energy."
+sel_hydro:
+  other: "Hydro"
+tip_worst:
+  other: "{name}: worst member {worst} of the reference energy (median {value}), among {found} members."
+tip_fleet:
+  other: "{name}: S {value} ({cls}). Members: {negative} negative and {positive} positive of {found}. Worst member: {worst}."
+legend_ramp_title:
+  other: "Worst member, relative to the reference energy"
+legend_ramp_zero:
+  other: "no loss"

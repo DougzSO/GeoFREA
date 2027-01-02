@@ -1,6 +1,6 @@
 # BUNDLE_CONTRACT.md: bundle of the public platform
 
-Contract version 1.2.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
+Contract version 1.3.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
 
 ## Files
 
@@ -8,6 +8,7 @@ Contract version 1.2.0. The bundle is the only input of the site (`web/`); the P
 |---|---|---|
 | `registry.json` | `Registry` | Countries: ISO3, slug, names in `en` and `pt-br`, state (`available`, `in_preparation`), evaluable technologies (`solar`, `wind`). No template of the site names a country. |
 | `world_metric.json` | `WorldMetric` | D1: `delta_e_relative`, scenario F0, ensemble rows, for the selections `solar_wind`, `solar`, `wind`. A row has the value, members found and expected, shares negative and positive, worst case, coverage share and the class. |
+| `world_fleet.json` | `WorldFleet` | Fleet risk of the world map (V3 map views): per country and technology (`hydro`, `solar`, `wind`), the median of the indicator `s_country` over the members, the worst member (minimum), the number of members, the shares of negative and positive members and the class of rule U-09 over those signs. A technology that M1 does not evaluate is `not_evaluable` and keeps its reason (for example `no_registered_association_limit`). Derived by `geofrea_platform.world.fleet_rows` from `fleet_risk_country` and `fleet_risk_components`; the browser never recomputes a class. |
 | `boundaries.json` | `Boundaries` | Simplified outlines (rings of longitude and latitude, closed) for the countries, Natural Earth, de facto lines (D5). |
 | `parameters.json` | `Parameters` | Per country, the live controls: name, unit, nominal value, registered minimum and maximum, source, tier. The nominal value lies inside its range; no value outside the range is accepted (D6). |
 | `cell_layers_<ISO>_<tech>.json` | `CellLayers` | Sparse layers of the candidate cells (central land scenario) on the 0.05 degree grid: origin, step, rows, columns, `n_cells`, index file (int32, `row*cols+col`, increasing), and per layer a float32 little-endian file with null `-9999`: `cf_m0`, `cf_median`, `cf_min`, `cf_max` (15 members), `n_members`, `dist_sub_km`, `degradation_low`, `degradation_high`. The degradation bounds are derived from the zone; the zone is not exported. |
@@ -46,3 +47,12 @@ The site reads the JSON files at build time (Hugo `data/`) and serves every file
 ## Region correspondence
 
 M2 regions are GADM level 1; the outlines are Natural Earth admin 1 (10 m, `scripts/data/acquire_platform_boundaries.py`). A region matches only by an exact code: the HASC code of GADM against `code_hasc` of Natural Earth, else ISO 3166-2. A name is never compared. The states are `matched`, `unmatched`, `ambiguous` (one code for two units) and `shared` (two M2 regions on one unit). Result of 2027-01-01: BRA 24 of 24, PRT 18 of 18, IND 29 of 31; the two unmatched are Dadra and Nagar Haveli and Daman and Diu, which Natural Earth holds as one unit; they wait for the owner's verdict. The table holds GADM names and identifiers, so it stays outside the repository (`scripts/platform/build_region_correspondence.py`).
+
+## Views of the home map (contract 1.3.0)
+
+Tabs above the world map change what it paints; the countries, the registry and the rule of the class do not change.
+`Supply gap`: the class of `world_metric.json`. `Worst member`: `worst_case` of the same rows, on a diverging ramp scaled by the
+largest loss and the largest gain among the countries shown (no threshold is invented; a country without a value is gray).
+`Fleet risk`: the class of `world_fleet.json` for the technology chosen (hydro, solar or wind). The state is in the URL
+(`?view=` and `?sel=`). The accessible table of the page follows the tab.
+

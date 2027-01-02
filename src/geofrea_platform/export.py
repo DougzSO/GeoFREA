@@ -26,6 +26,7 @@ from geofrea_platform.contract import (
     Parameters,
     Registry,
     SourceEntry,
+    WorldFleet,
     WorldMetric,
 )
 from geofrea_platform.layers import build_country_technology
@@ -34,7 +35,7 @@ from geofrea_platform.outlines import region_outlines, world_outlines
 from geofrea_platform.parameters import country_parameters
 from geofrea_platform.source import RoundSource, SourceError
 from geofrea_platform.tables import country_tables
-from geofrea_platform.world import metric_rows
+from geofrea_platform.world import fleet_rows, metric_rows
 
 REPO = Path(__file__).resolve().parents[2]
 LICENCE = "terms declared released by the owner for academic use (DEC-176); attribution required, see THIRD_PARTY_NOTICES.md"
@@ -92,6 +93,7 @@ def export(
 
     entries: list[CountryEntry] = []
     metric: dict[str, dict] = {}
+    fleet: dict[str, dict] = {}
     parameters: dict[str, list] = {}
     written: list[Path] = []
     for iso in source.countries:
@@ -100,6 +102,10 @@ def export(
         country = source.table(iso, "supply_gap", f"supply_gap_country_{iso}.parquet")
         rows = metric_rows(members, coverage, country)
         metric[iso] = rows  # type: ignore[assignment]
+        fleet[iso] = fleet_rows(  # type: ignore[assignment]
+            source.table(iso, "fleet_risk", f"fleet_risk_country_{iso}.parquet", "fleet_risk"),
+            source.table(iso, "fleet_risk", f"fleet_risk_components_{iso}.parquet"),
+        )
         evaluable = [
             t
             for t in ("solar", "wind")
@@ -157,6 +163,11 @@ def export(
         row_kind="ensemble",
         countries=metric,  # type: ignore[arg-type]
     )
+    world_fleet = WorldFleet(
+        metric="s_country",
+        row_kind="ensemble",
+        countries=fleet,  # type: ignore[arg-type]
+    )
     params = Parameters(countries=parameters)  # type: ignore[arg-type]
     limitations = read_limitations(repo / "docs" / "LIMITATIONS.md")
     world_boundaries = world_outlines(outlines)
@@ -164,6 +175,7 @@ def export(
         ("registry.json", registry),
         ("boundaries.json", world_boundaries),
         ("world_metric.json", world),
+        ("world_fleet.json", world_fleet),
         ("parameters.json", params),
         ("limitations.json", limitations),
     ):

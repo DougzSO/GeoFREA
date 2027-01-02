@@ -19,9 +19,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from geofrea_platform.bundle import write_synthetic_manifest
-from geofrea_platform.contract import CountryTables, RegionOutlines
+from geofrea_platform.contract import CountryTables, RegionOutlines, WorldFleet
 from geofrea_platform.tables import SPECS, frame_to_table
-from geofrea_platform.world import metric_rows
+from geofrea_platform.world import fleet_rows, metric_rows
 
 GCMS = ["gcm-a", "gcm-b", "gcm-c", "gcm-d", "gcm-e"]
 SSPS = ["ssp126", "ssp370", "ssp585"]
@@ -280,7 +280,7 @@ def tables_of(iso: str, seed: int) -> tuple[CountryTables, dict[str, pd.DataFram
         for ghm in ["ghm-a", "ghm-b"] if t == "hydro" else ["not_applicable"]:
             for gcm in GCMS:
                 for ssp in SSPS:
-                    s = float(np.clip(rng.normal(0.35 if t == "hydro" else 0.5, 0.15), 0.02, 0.98))
+                    s = float(np.clip(rng.normal(S_MEAN[t], 0.15), -0.98, 0.98))
                     fr.append(
                         {
                             "technology": t,
@@ -290,8 +290,8 @@ def tables_of(iso: str, seed: int) -> tuple[CountryTables, dict[str, pd.DataFram
                             "n_plants": 25,
                             "capacity_mw": 800.0,
                             "s_country": s,
-                            "capacity_negative_mw": 800.0 * s,
-                            "exposure_capacity_mw": 800.0 * s * 0.5,
+                            "capacity_negative_mw": 800.0 * abs(s),
+                            "exposure_capacity_mw": 800.0 * abs(s) * 0.5,
                             "n_regions": len(REGIONS[iso]),
                             "cancellation_index": float(rng.uniform(0, 0.2)),
                         }
@@ -305,6 +305,9 @@ def tables_of(iso: str, seed: int) -> tuple[CountryTables, dict[str, pd.DataFram
             tables.append(frame_to_table(spec, frames[spec.id], f"synthetic/{spec.id}", SHA))
     del techs
     return CountryTables(country=iso, tables=tables), frames
+
+
+S_MEAN = {"hydro": -0.05, "solar": 0.12, "wind": -0.2}
 
 
 def _round9(value: object) -> object:
@@ -321,6 +324,7 @@ def _rounded(node: object) -> object:
 
 def main(folder: Path) -> None:
     metric: dict[str, dict] = {}
+    fleet: dict[str, dict] = {}
     for seed, iso in enumerate(("XAA", "XBB"), start=11):
         doc, frames = tables_of(iso, seed)
         metric[iso] = {
@@ -329,6 +333,12 @@ def main(folder: Path) -> None:
                 frames["supply_gap_ensemble"],
                 frames["supply_gap_coverage"],
                 frames["supply_gap_country"],
+            ).items()
+        }
+        fleet[iso] = {
+            tech: json.loads(row.model_dump_json(by_alias=True))
+            for tech, row in fleet_rows(
+                frames["fleet_risk_country"], frames["fleet_risk_components"]
             ).items()
         }
         (folder / f"country_tables_{iso}.json").write_text(
@@ -356,6 +366,15 @@ def main(folder: Path) -> None:
             encoding="utf-8",
             newline="\n",
         )
+    world_fleet = WorldFleet.model_validate(
+        {"metric": "s_country", "row_kind": "ensemble", "countries": fleet}
+    )
+    (folder / "world_fleet.json").write_text(
+        json.dumps(_rounded(json.loads(world_fleet.model_dump_json(by_alias=True))), indent=1)
+        + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     path = folder / "world_metric.json"
     world = json.loads(path.read_text(encoding="utf-8"))
     world["countries"].update(

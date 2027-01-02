@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "contract_version": "1.2.0",
+ "contract_version": "1.3.0",
  "files": {
   "boundaries": {
    "$defs": {
@@ -494,7 +494,7 @@
      "title": "Code Commit"
     },
     "contract_version": {
-     "const": "1.2.0",
+     "const": "1.3.0",
      "title": "Contract Version",
      "type": "string"
     },
@@ -856,6 +856,154 @@
     "rows"
    ],
    "title": "SupplyBins",
+   "type": "object"
+  },
+  "world_fleet": {
+   "$defs": {
+    "FleetRow": {
+     "additionalProperties": false,
+     "description": "Fleet risk of one country and technology: the median of `s_country` over the members, with the agreement class.",
+     "properties": {
+      "class": {
+       "title": "Class",
+       "type": "string"
+      },
+      "n_members": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "N Members"
+      },
+      "reason": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Reason"
+      },
+      "share_negative": {
+       "anyOf": [
+        {
+         "maximum": 1.0,
+         "minimum": 0.0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Share Negative"
+      },
+      "share_positive": {
+       "anyOf": [
+        {
+         "maximum": 1.0,
+         "minimum": 0.0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Share Positive"
+      },
+      "status": {
+       "enum": [
+        "value",
+        "not_evaluable"
+       ],
+       "title": "Status",
+       "type": "string"
+      },
+      "value": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Value"
+      },
+      "worst_case": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Worst Case"
+      }
+     },
+     "required": [
+      "status",
+      "value",
+      "worst_case",
+      "n_members",
+      "share_negative",
+      "share_positive",
+      "reason",
+      "class"
+     ],
+     "title": "FleetRow",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "countries": {
+     "patternProperties": {
+      "^[A-Z]{3}$": {
+       "additionalProperties": {
+        "$ref": "#/$defs/FleetRow"
+       },
+       "type": "object"
+      }
+     },
+     "title": "Countries",
+     "type": "object"
+    },
+    "metric": {
+     "const": "s_country",
+     "title": "Metric",
+     "type": "string"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Note"
+    },
+    "row_kind": {
+     "const": "ensemble",
+     "title": "Row Kind",
+     "type": "string"
+    }
+   },
+   "required": [
+    "metric",
+    "row_kind",
+    "countries"
+   ],
+   "title": "WorldFleet",
    "type": "object"
   },
   "world_metric": {
