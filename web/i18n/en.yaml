@@ -35,7 +35,7 @@ tech_wind:
 country_placeholder:
   other: "The tabs of this country arrive in later steps."
 footer_note:
-  other: "Synthetic skeleton. Sources and licences are listed with each result once results are shown."
+  other: "Sources and licences are listed with each result. Made with Natural Earth."
 about_title:
   other: "What GeoFREA is"
 about_text:
@@ -133,7 +133,7 @@ chip_expansion:
 chip_open:
   other: "Open method"
 banner_draft:
-  other: "Draft for the author. Results of the official round of the GeoFREA thesis; not published."
+  other: "Results of the GeoFREA thesis (UFMG), from the official round of the method. Not peer reviewed yet."
 tab_overview:
   other: "Overview"
 tab_climate:

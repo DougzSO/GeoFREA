@@ -35,7 +35,7 @@ tech_wind:
 country_placeholder:
   other: "As abas deste país chegam em etapas posteriores."
 footer_note:
-  other: "Esqueleto sintético. Fontes e licenças serão listadas com cada resultado quando resultados forem mostrados."
+  other: "Fontes e licenças são listadas com cada resultado. Made with Natural Earth."
 about_title:
   other: "O que é o GeoFREA"
 about_text:
@@ -133,7 +133,7 @@ chip_expansion:
 chip_open:
   other: "Método aberto"
 banner_draft:
-  other: "Rascunho do autor. Resultados da rodada oficial da tese GeoFREA; não publicado."
+  other: "Resultados da tese GeoFREA (UFMG), da rodada oficial do método. Ainda sem revisão por pares."
 tab_overview:
   other: "Visão geral"
 tab_climate:

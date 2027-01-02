@@ -1011,3 +1011,14 @@ Decisão: (1) D7 is confirmed and gate G2 is opened in part: the first release s
 Justificativa: publication of real data cannot be recalled once cached; the plan binds G2 to the owner's confirmation.
 
 Referência: `docs/V3_PLAN.md` V3-18, V3-19, G2; `docs/platform/RELEASE.md`; DEC-176.
+
+## [2027-01-02] DEC-181 - First public release online; banner and footer text; GADM and OSM confirmed
+
+Descrição: the platform site went online with the real bundle (Release `platform-bundle-20261216T023657Z-699973b1`, deploy run 53225470733) and the owner reviewed it.
+
+Decisão: (1) The owner confirmed that academic use of GADM and OSM is permitted and covers the public site. (2) The preview wording of the banner and footer is replaced by a statement that the results come from the thesis and are not peer reviewed yet. (3) The owner approves the production deployment in chat and Claude approves the environment through the API (memory note); the Release and the workflow run still need the owner's phrase. (4) The map of the home page is to get tabs that switch the indicator drawn on the world map; the list of tabs is pending the owner's choice.
+
+Justificativa: a public site must not carry the words of the private preview.
+
+Referência: DEC-176, DEC-180; `docs/platform/RELEASE.md`.
+

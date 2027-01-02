@@ -18,7 +18,7 @@ Vocabulary: `docs/CONVENTIONS.md` (Status vocabulary). Updated by the sync cycle
 | V2-3 | Publication layer and map standard (commands 216 to 223, adapted) | complete |
 | V2-4 | prereg-v2 | complete |
 | V2-5 | Single run in the three countries and comparison with v1.1 | complete |
-| V3-P | Platform: public static site that reads the frozen official round; plan, decisions and command checklist in `docs/V3_PLAN.md`; V3-01 to V3-08, V3-10, V3-11, V3-19 and gate G1 done, G2 open in part (DEC-173 to DEC-180; real bundle private, locally; nothing published with real data yet), early preview V3-09P online at dougzso.github.io/geofrea-platform (DEC-168 to DEC-171) | in_progress |
+| V3-P | Platform: public static site that reads the frozen official round; plan, decisions and command checklist in `docs/V3_PLAN.md`; V3-01 to V3-08, V3-10, V3-11, V3-19 and gate G1 done, G2 open in part, first public release online with real data at dougzso.github.io/GeoFREA (DEC-173 to DEC-181), early preview V3-09P online at dougzso.github.io/geofrea-platform (DEC-168 to DEC-171) | in_progress |
 
 Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 to 306 committed, CI green, documentation synchronized.
 
