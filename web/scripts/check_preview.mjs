@@ -13,7 +13,7 @@ const FORBIDDEN = [
 ];
 const BANNER = /role="?note"?/;
 // The files of a synthetic bundle (invented data, V3-10) may sit in `bundle/`, and only when its manifest says it is synthetic.
-const BUNDLE_TYPES = new Set([".json", ".f32", ".i32"]);
+const BUNDLE_TYPES = new Set([".json", ".f32", ".i32", ".webp"]);
 const isSyntheticBundle = (dir) => {
   const m = join(dir, "bundle", "manifest.json");
   try { return existsSync(m) && JSON.parse(readFileSync(m, "utf8")).bundle_kind === "synthetic"; } catch { return false; }

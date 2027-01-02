@@ -380,3 +380,59 @@ method_title:
   other: "How the results are made"
 method_text:
   other: "Five climate models and three emission scenarios give one result per member. The method compares the middle of the century with the recent past, for the fleet that operates today. The round is frozen and pre-registered."
+pot_table_title:
+  other: "Technical potential by land scenario"
+pot_caption:
+  other: "Reference climate and the range over the members, per land scenario."
+col_land:
+  other: "Land scenario"
+col_area:
+  other: "Eligible area"
+col_power:
+  other: "Capacity"
+col_energy:
+  other: "Energy, reference climate"
+col_cf:
+  other: "Capacity factor, reference climate"
+col_range:
+  other: "Energy range over members"
+land_restrictive:
+  other: "Restrictive"
+land_central:
+  other: "Central"
+land_permissive:
+  other: "Permissive"
+ctl_land:
+  other: "Land scenario"
+pot_chart_title:
+  other: "Energy by land scenario"
+pot_chart_label:
+  other: "Energy potential of {tech} by land scenario: each bar spans the lowest to the highest member; the marker is the reference climate."
+pot_marker:
+  other: "Reference climate"
+pot_gross:
+  other: "The potential is gross: it applies no grid, demand or social acceptance filter, so it is not the energy that will be built."
+pot_land_limits:
+  other: "The three land scenarios are limits set by different land rules, not a probability range. The bar length is the climate spread; the distance between bars is the land spread."
+pot_map_central:
+  other: "The map below shows the capacity factor of the central land scenario only."
+pot_unavailable:
+  other: "This country has no potential table for this technology."
+clim_title:
+  other: "Climate change in the grid of the country"
+ctl_variable:
+  other: "Variable"
+var_solar:
+  other: "Solar radiation"
+var_wind:
+  other: "Wind speed"
+var_temperature:
+  other: "Air temperature"
+clim_alt:
+  other: "{variable} change in {country}: ensemble mean versus the reference period, by scenario and window."
+clim_explain:
+  other: "Each panel is the ensemble mean change against the reference period, for the three emission scenarios and both windows. Dots mark cells where fewer than two thirds of the models agree on the sign of the change."
+clim_sensitivity:
+  other: "The far window is a sensitivity view: it is shown for context and is not used by any other result of the platform."
+clim_unavailable:
+  other: "No climate figure is available for this country."

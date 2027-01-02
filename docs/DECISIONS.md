@@ -1042,3 +1042,12 @@ Justificativa: the numbers already shipped; only their painting changes.
 
 Referência: DEC-182; `web/static/js/worldmap-model.mjs`.
 
+## [2027-01-02] DEC-184 - Tabs Climate and Potential, contract 1.4.0
+
+Descrição: plan V3-12 approved by the owner (2027-01-02).
+
+Decisão: (1) The Climate tab shows the F4 `climate_maps` grid figure per variable (radiation, wind, temperature), converted to lossless WebP, with alt text built from the page strings; the interactive climate layer is deferred for size. The window 2071-2100 is labeled as sensitivity (OQ-118, DEC-106). (2) The Potential tab gains a land selector, a table by land scenario (area, GW, TWh/yr and capacity factor at the reference climate, range over the members) and a bar chart by land scenario with the reference climate marked; the texts state that the potential is gross and that the land scenarios are limits. (3) Contract 1.4.0 adds `climate_figures_<ISO>.json` and the WebP files; the validator refuses an image without an index entry.
+
+Justificativa: the PNGs are 2244x2952 px and already in the round index; lossless conversion keeps the pixels and the bundle stays at 32.7 MB (limits 25 MiB per file, 60 MiB in all).
+
+Referência: `docs/V3_PLAN.md` V3-12; DEC-106; `src/geofrea_platform/climate.py`.

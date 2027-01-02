@@ -104,5 +104,9 @@ class RoundSource:
                     raise SourceError(f"artifact {artifact_key} of {iso} is not {rel}")
         return pd.read_parquet(path, columns=columns)
 
+    def file(self, rel: str) -> Path:
+        """Path of any indexed file of the round (a figure, for example), verified against the SHA-256 of DATASET_INDEX.json."""
+        return self._check(rel)
+
     def sha256(self, rel: str) -> str:
         return self.read_log[rel]

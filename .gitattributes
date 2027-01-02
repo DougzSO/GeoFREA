@@ -11,3 +11,4 @@
 *.nc binary
 *.f32 binary
 *.i32 binary
+*.webp binary

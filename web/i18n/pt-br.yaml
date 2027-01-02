@@ -380,3 +380,59 @@ method_title:
   other: "Como os resultados são feitos"
 method_text:
   other: "Cinco modelos climáticos e três cenários de emissão dão um resultado por membro. O método compara o meio do século com o passado recente, para a frota que opera hoje. A rodada é congelada e pré-registrada."
+pot_table_title:
+  other: "Potencial técnico por cenário de terra"
+pot_caption:
+  other: "Clima de referência e a faixa entre os membros, por cenário de terra."
+col_land:
+  other: "Cenário de terra"
+col_area:
+  other: "Área elegível"
+col_power:
+  other: "Capacidade"
+col_energy:
+  other: "Energia, clima de referência"
+col_cf:
+  other: "Fator de capacidade, clima de referência"
+col_range:
+  other: "Faixa de energia entre membros"
+land_restrictive:
+  other: "Restritivo"
+land_central:
+  other: "Central"
+land_permissive:
+  other: "Permissivo"
+ctl_land:
+  other: "Cenário de terra"
+pot_chart_title:
+  other: "Energia por cenário de terra"
+pot_chart_label:
+  other: "Potencial de energia de {tech} por cenário de terra: cada barra vai do menor ao maior membro; o marcador é o clima de referência."
+pot_marker:
+  other: "Clima de referência"
+pot_gross:
+  other: "O potencial é bruto: não aplica filtro de rede, de demanda nem de aceitação social, portanto não é a energia que será construída."
+pot_land_limits:
+  other: "Os três cenários de terra são limites de regras de uso do solo diferentes, não uma faixa de probabilidade. O comprimento da barra é a dispersão climática; a distância entre barras é a dispersão de terra."
+pot_map_central:
+  other: "O mapa abaixo mostra o fator de capacidade apenas do cenário central de terra."
+pot_unavailable:
+  other: "Este país não tem tabela de potencial para esta tecnologia."
+clim_title:
+  other: "Mudança climática na grade do país"
+ctl_variable:
+  other: "Variável"
+var_solar:
+  other: "Radiação solar"
+var_wind:
+  other: "Velocidade do vento"
+var_temperature:
+  other: "Temperatura do ar"
+clim_alt:
+  other: "Mudança de {variable} em {country}: média do conjunto contra o período de referência, por cenário e janela."
+clim_explain:
+  other: "Cada painel é a mudança média do conjunto contra o período de referência, para os três cenários de emissão e as duas janelas. Pontos marcam células em que menos de dois terços dos modelos concordam no sinal da mudança."
+clim_sensitivity:
+  other: "A janela distante é uma visão de sensibilidade: aparece para contexto e não é usada por nenhum outro resultado da plataforma."
+clim_unavailable:
+  other: "Nenhuma figura climática está disponível para este país."

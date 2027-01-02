@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from PIL import Image
 
 from geofrea_platform.bundle import validate_bundle
 from geofrea_platform.contract import MetricRow, agreement_class
@@ -360,6 +361,32 @@ def _build(tmp: Path) -> tuple[Path, Path]:
         path.parent.mkdir(parents=True, exist_ok=True)
         frame.to_parquet(path)
         index.setdefault(rel.split("/")[1], []).append({"path": rel, "sha256": _sha(path)})
+    maps = outputs / ISO / "climate_maps" / "maps"
+    maps.mkdir(parents=True)
+    (outputs / ISO / "climate_maps" / "data").mkdir()
+    entries = []
+    for n, variable in enumerate(("solar", "wind", "temperature")):
+        name = f"{ISO}_F4_climate-forcing-grid_{variable}__0p05.png"
+        image = Image.new("RGB", (40, 30), (10 * n, 20, 30))
+        image.putpixel((3, 4), (255, 0, 7))
+        image.save(maps / name)
+        index.setdefault("climate_maps", []).append(
+            {"path": f"{ISO}/climate_maps/maps/{name}", "sha256": _sha(maps / name)}
+        )
+        entries.append(
+            {
+                "file": name,
+                "size_px": [40, 30],
+                "title": f"Zedland {variable}",
+                "subtitle": "Ensemble mean",
+                "metadata": {"geofrea_agreement_threshold": "0.667"},
+            }
+        )
+    figures_index = outputs / ISO / "climate_maps" / "data" / "figures_index__0p05.json"
+    figures_index.write_text(json.dumps({"figures": entries}), encoding="utf-8")
+    index["climate_maps"].append(
+        {"path": f"{ISO}/climate_maps/data/figures_index__0p05.json", "sha256": _sha(figures_index)}
+    )
     (outputs / "DATASET_INDEX.json").write_text(
         json.dumps({"countries": {ISO: index}}), encoding="utf-8"
     )
@@ -495,3 +522,37 @@ def test_a_country_outside_the_round_stops(world) -> None:
     data, _, _ = world
     with pytest.raises(SourceError, match="not in the official round"):
         RoundSource(data, ROUND, ["BRA"])
+
+
+def test_climate_figures_keep_the_pixels_and_say_where_they_come_from(world) -> None:
+    data, repo, _ = world
+    out = export(data, ROUND, data / "platform" / "c", repo=repo, cell_layers=False, regions=False)
+    assert validate_bundle(out) == []
+    doc = json.loads((out / f"climate_figures_{ISO}.json").read_text(encoding="utf-8"))
+    assert [f["variable"] for f in doc["figures"]] == ["solar", "wind", "temperature"]
+    for figure in doc["figures"]:
+        source = data / "outputs" / ISO / "climate_maps" / "maps"
+        png = source / f"{ISO}_F4_climate-forcing-grid_{figure['variable']}__0p05.png"
+        assert figure["source_sha256"] == _sha(png)
+        assert figure["agreement_threshold"] == 0.667
+        assert figure["sensitivity_window"] == "2071-2100"
+        with Image.open(png) as a, Image.open(out / figure["file"]) as b:
+            assert a.size == b.size == (figure["width_px"], figure["height_px"])
+            assert list(a.convert("RGB").getdata()) == list(b.convert("RGB").getdata())
+
+
+def test_a_figure_that_is_not_a_webp_or_is_missing_is_refused(world) -> None:
+    data, repo, _ = world
+    out = export(data, ROUND, data / "platform" / "d", repo=repo, cell_layers=False, regions=False)
+    (out / f"climate_{ISO}_wind.webp").write_bytes(b"not an image at all")
+    assert any("not a WebP" in p for p in validate_bundle(out))
+    (out / f"climate_{ISO}_wind.webp").unlink()
+    assert any("climate_" in p and "missing" in p for p in validate_bundle(out))
+
+
+def test_an_image_without_an_index_entry_is_refused(world) -> None:
+    data, repo, _ = world
+    out = export(data, ROUND, data / "platform" / "e", repo=repo, cell_layers=False, regions=False)
+    (out / "climate_QQQ_wind.webp").write_bytes((out / f"climate_{ISO}_wind.webp").read_bytes())
+    problems = validate_bundle(out)
+    assert any("image without an entry" in p for p in problems), problems

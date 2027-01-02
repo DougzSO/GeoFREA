@@ -1,6 +1,6 @@
 # BUNDLE_CONTRACT.md: bundle of the public platform
 
-Contract version 1.3.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
+Contract version 1.4.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
 
 ## Files
 
@@ -47,6 +47,14 @@ The site reads the JSON files at build time (Hugo `data/`) and serves every file
 ## Region correspondence
 
 M2 regions are GADM level 1; the outlines are Natural Earth admin 1 (10 m, `scripts/data/acquire_platform_boundaries.py`). A region matches only by an exact code: the HASC code of GADM against `code_hasc` of Natural Earth, else ISO 3166-2. A name is never compared. The states are `matched`, `unmatched`, `ambiguous` (one code for two units) and `shared` (two M2 regions on one unit). Result of 2027-01-01: BRA 24 of 24, PRT 18 of 18, IND 29 of 31; the two unmatched are Dadra and Nagar Haveli and Daman and Diu, which Natural Earth holds as one unit; they wait for the owner's verdict. The table holds GADM names and identifiers, so it stays outside the repository (`scripts/platform/build_region_correspondence.py`).
+
+## Climate figures and potential (contract 1.4.0)
+
+`climate_figures_<ISO>.json` lists, per country, one figure for each variable (`solar` radiation, `wind`, `temperature`): the file
+`climate_<ISO>_<variable>.webp`, its size, the SHA-256 of the F4 PNG it comes from, the agreement threshold (two thirds of the models
+on the sign), the windows shown and the sensitivity window (2071-2100, OQ-118, DEC-106). The WebP is lossless: the pixels of the F4
+PNG are unchanged. The validator refuses a missing file, a file that is not a WebP and an image without an entry in an index. The
+Potential tab reads only the `potential_<technology>` tables (land scenario by member); the map layers are the central scenario.
 
 ## Views of the home map (contract 1.3.0)
 

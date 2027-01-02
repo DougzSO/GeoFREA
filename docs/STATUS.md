@@ -2,7 +2,7 @@
 
 The only manual source of operational state: milestones, phases, country runs, regression and the COMMAND 308 execution matrix. It replaces the former progress file; the history is in git. It does not replace any scientific document: the method is `docs/METHODOLOGY.md`, open items are `docs/OPEN_QUESTIONS.md`, limits are `docs/LIMITATIONS.md`.
 
-Last updated: 2027-01-01. Methodology version: 12.3.0. Current milestone: V3-P (Platform).
+Last updated: 2027-01-02. Methodology version: 12.3.0. Current milestone: V3-P (Platform).
 
 Four things are kept apart and never inferred from one another: code implementation, methodological conformance, run result, scientific validation (plus the owner's authorization). A `.ok` marker is a run result; alone it does not make a phase conformant.
 
@@ -18,7 +18,7 @@ Vocabulary: `docs/CONVENTIONS.md` (Status vocabulary). Updated by the sync cycle
 | V2-3 | Publication layer and map standard (commands 216 to 223, adapted) | complete |
 | V2-4 | prereg-v2 | complete |
 | V2-5 | Single run in the three countries and comparison with v1.1 | complete |
-| V3-P | Platform: public static site that reads the frozen official round; plan, decisions and command checklist in `docs/V3_PLAN.md`; V3-01 to V3-11, V3-19 and gate G1 done, G2 open in part, first public release online with real data at dougzso.github.io/GeoFREA (DEC-173 to DEC-181), early preview V3-09P online at dougzso.github.io/geofrea-platform (DEC-168 to DEC-171) | in_progress |
+| V3-P | Platform: public static site that reads the frozen official round; plan, decisions and command checklist in `docs/V3_PLAN.md`; V3-01 to V3-12, V3-19 and gate G1 done, G2 open in part, first public release online with real data at dougzso.github.io/GeoFREA (DEC-173 to DEC-181), early preview V3-09P online at dougzso.github.io/geofrea-platform (DEC-168 to DEC-171) | in_progress |
 
 Closing criterion of V2-0 and V2-1 (declared by Douglas, 2026-12-07): items 301 to 306 committed, CI green, documentation synchronized.
 

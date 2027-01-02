@@ -18,6 +18,9 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from write_synthetic_climate import write_climate
+
 from geofrea_platform.bundle import write_synthetic_manifest
 from geofrea_platform.contract import CountryTables, RegionOutlines, WorldFleet
 from geofrea_platform.tables import SPECS, frame_to_table
@@ -297,6 +300,34 @@ def tables_of(iso: str, seed: int) -> tuple[CountryTables, dict[str, pd.DataFram
                         }
                     )
     frames["fleet_risk_country"] = pd.DataFrame(fr)
+    for t, base_cf in (("solar", 0.18), ("wind", 0.32)):
+        if TECH[iso][t] is not None:
+            continue
+        pot = []
+        for land, area in (("restrictive", 400.0), ("central", 900.0), ("permissive", 1500.0)):
+            gw = area * (0.05 if t == "solar" else 0.003)
+            for member in ["m0"] + [f"{g}_{q}" for g in GCMS for q in SSPS]:
+                shift = 0.0 if member == "m0" else float(rng.normal(0.0, 0.04))
+                cf = base_cf * (1 + shift)
+                e = gw * cf * 8.76
+                pot.append(
+                    {
+                        "scenario": land,
+                        "member": member,
+                        "n_cells": int(area),
+                        "n_cells_absent": 0,
+                        "n_cells_like_for_like": int(area),
+                        "eligible_area_km2": area,
+                        "P_GW": gw,
+                        "E_TWh": e,
+                        "cf_energy_weighted": cf,
+                        "P_GW_like_for_like": gw,
+                        "E_TWh_like_for_like": e,
+                        "delta_E_pct_vs_m0_like_for_like": 100 * shift,
+                        "member_flags": "",
+                    }
+                )
+        frames[f"potential_{t}"] = pd.DataFrame(pot)
     # Sums differ in the last bit between platforms; nine decimals keep the files identical.
     frames = {name: frame.map(_round9) for name, frame in frames.items()}
     tables = []
@@ -385,6 +416,7 @@ def main(folder: Path) -> None:
         encoding="utf-8",
         newline="\n",
     )
+    write_climate(folder)
     write_synthetic_manifest(folder)
 
 

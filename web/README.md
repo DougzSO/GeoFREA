@@ -26,6 +26,7 @@ Real bundle (after V3-07; the bundle never enters Git): `npm run bundle:real -- 
 - `node scripts/export_preview.mjs <empty-dir>`: writes the files of the separate preview repository (DEC-169), with the manual Pages workflow `preview/pages.yml`.
 
 - `tests/worldmap.test.mjs`: classes of the bundle follow the rule of two thirds, the model and the drawn map agree with the bundle in the three selections, keyboard and search, accessible table.
+- `tests/potential.test.mjs`: the Potential totals and ranges equal the table cells (synthetic bundle always, real bundle when present), every climate figure has its index entry, alt-text template and attribution.
 
 The home map is drawn by `static/js/worldmap.mjs` from `static/js/worldmap-model.mjs` (pure, tested) with the bundle files `world_metric.json` and `boundaries.json`; the synthetic ones hold invented outlines.
 

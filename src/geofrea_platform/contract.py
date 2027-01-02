@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-CONTRACT_VERSION = "1.3.0"
+CONTRACT_VERSION = "1.4.0"
 LANGUAGES = ("en", "pt-br")
 SELECTIONS = ("solar_wind", "solar", "wind")
 CLASSES = ("loss_all", "loss_most", "mixed", "gain_most", "gain_all")
@@ -227,6 +227,44 @@ class WorldFleet(_Model):
             if bad or set(rows) != set(FLEET_TECHNOLOGIES):
                 raise ValueError(f"{iso}: the technologies must be exactly {FLEET_TECHNOLOGIES}")
         return v
+
+
+# ---- climate_figures_<ISO>.json -----------------------------------------------------------------------------------------------
+
+CLIMATE_VARIABLES = ("solar", "wind", "temperature")
+
+
+class ClimateFigure(_Model):
+    """One image of F4 (`climate_maps`): the change of one variable by SSP and window against 1995-2014, ensemble mean, with dots
+    where fewer than `agreement_threshold` of the models agree on the sign. The pixels are those of the official figure."""
+
+    variable: Literal["solar", "wind", "temperature"]
+    file: str = Field(pattern=r"^[A-Za-z0-9_.-]+\.webp$")
+    width_px: int = Field(gt=0)
+    height_px: int = Field(gt=0)
+    source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    agreement_threshold: float = Field(gt=0, le=1)
+    windows: list[str] = Field(min_length=1)
+    sensitivity_window: str
+    source_title: str
+    source_subtitle: str
+
+    @model_validator(mode="after")
+    def _window(self) -> ClimateFigure:
+        if self.sensitivity_window not in self.windows:
+            raise ValueError("the sensitivity window must be one of the windows")
+        return self
+
+
+class ClimateFigures(_Model):
+    country: Iso3
+    figures: list[ClimateFigure]
+
+    @model_validator(mode="after")
+    def _variables(self) -> ClimateFigures:
+        if sorted(f.variable for f in self.figures) != sorted(CLIMATE_VARIABLES):
+            raise ValueError(f"the figures must be exactly one per variable {CLIMATE_VARIABLES}")
+        return self
 
 
 # ---- boundaries.json -----------------------------------------------------------------------------------------------------------
@@ -482,7 +520,7 @@ class SourceEntry(_Model):
 
 
 class Manifest(_Model):
-    contract_version: Literal["1.3.0"]
+    contract_version: Literal["1.4.0"]
     bundle_version: str
     bundle_kind: Literal["synthetic", "real"]
     official_round: str | None

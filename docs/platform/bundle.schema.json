@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "contract_version": "1.3.0",
+ "contract_version": "1.4.0",
  "files": {
   "boundaries": {
    "$defs": {
@@ -197,6 +197,106 @@
     "supply_bins_file"
    ],
    "title": "CellLayers",
+   "type": "object"
+  },
+  "climate_figures": {
+   "$defs": {
+    "ClimateFigure": {
+     "additionalProperties": false,
+     "description": "One image of F4 (`climate_maps`): the change of one variable by SSP and window against 1995-2014, ensemble mean, with dots\nwhere fewer than `agreement_threshold` of the models agree on the sign. The pixels are those of the official figure.",
+     "properties": {
+      "agreement_threshold": {
+       "exclusiveMinimum": 0,
+       "maximum": 1,
+       "title": "Agreement Threshold",
+       "type": "number"
+      },
+      "file": {
+       "pattern": "^[A-Za-z0-9_.-]+\\.webp$",
+       "title": "File",
+       "type": "string"
+      },
+      "height_px": {
+       "exclusiveMinimum": 0,
+       "title": "Height Px",
+       "type": "integer"
+      },
+      "sensitivity_window": {
+       "title": "Sensitivity Window",
+       "type": "string"
+      },
+      "source_sha256": {
+       "pattern": "^[0-9a-f]{64}$",
+       "title": "Source Sha256",
+       "type": "string"
+      },
+      "source_subtitle": {
+       "title": "Source Subtitle",
+       "type": "string"
+      },
+      "source_title": {
+       "title": "Source Title",
+       "type": "string"
+      },
+      "variable": {
+       "enum": [
+        "solar",
+        "wind",
+        "temperature"
+       ],
+       "title": "Variable",
+       "type": "string"
+      },
+      "width_px": {
+       "exclusiveMinimum": 0,
+       "title": "Width Px",
+       "type": "integer"
+      },
+      "windows": {
+       "items": {
+        "type": "string"
+       },
+       "minItems": 1,
+       "title": "Windows",
+       "type": "array"
+      }
+     },
+     "required": [
+      "variable",
+      "file",
+      "width_px",
+      "height_px",
+      "source_sha256",
+      "agreement_threshold",
+      "windows",
+      "sensitivity_window",
+      "source_title",
+      "source_subtitle"
+     ],
+     "title": "ClimateFigure",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "country": {
+     "pattern": "^[A-Z]{3}$",
+     "title": "Country",
+     "type": "string"
+    },
+    "figures": {
+     "items": {
+      "$ref": "#/$defs/ClimateFigure"
+     },
+     "title": "Figures",
+     "type": "array"
+    }
+   },
+   "required": [
+    "country",
+    "figures"
+   ],
+   "title": "ClimateFigures",
    "type": "object"
   },
   "country_tables": {
@@ -494,7 +594,7 @@
      "title": "Code Commit"
     },
     "contract_version": {
-     "const": "1.3.0",
+     "const": "1.4.0",
      "title": "Contract Version",
      "type": "string"
     },

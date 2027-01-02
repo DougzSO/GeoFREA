@@ -2,6 +2,7 @@
 import { TABS, parseState, encodeState } from "./country-state.mjs";
 import { parseIndex, parseLayer } from "./cellmap-model.mjs";
 import { formatValue, formatShare } from "./worldmap-model.mjs";
+import { potentialModel, chartScale, climateModel, LAND_SCENARIOS, CLIMATE_VARIABLES, formatTwh as potTwh, formatGw, formatKm2, formatCf } from "./potential-model.mjs";
 import { overviewModel, fleetModel, hydroModel, fill as fillTpl, REGION_CLASS_TOKEN, SELECTIONS, SCENARIOS } from "./fleet-model.mjs";
 
 const data = JSON.parse(document.getElementById("data-country").textContent);
@@ -18,6 +19,7 @@ const el = (tag, attrs = {}, text) => {
 const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
 
 let { state, notices } = parseState(location.search, stateTechs);
+let climateVariable = CLIMATE_VARIABLES[0];
 let current = null; // the map of the open tab
 const loaded = new Map(); // tab -> promise of its data (each tab loads once, when opened)
 
@@ -217,7 +219,14 @@ async function fleetPanel(panel) {
 
 async function potentialPanel(panel) {
   if (!techs.includes(state.tech)) { state = { ...state, tech: techs[0] }; sync(false); }
-  panel.append(controls([{ key: "tech", label: S.ctl_tech, options: techs, names: Object.fromEntries(techs.map((t) => [t, S[`tech_${t}`]])) }]));
+  panel.append(controls([
+    { key: "tech", label: S.ctl_tech, options: techs, names: Object.fromEntries(techs.map((t) => [t, S[`tech_${t}`]])) },
+    { key: "land", label: S.ctl_land, options: LAND_SCENARIOS, names: Object.fromEntries(LAND_SCENARIOS.map((l) => [l, S[`land_${l}`]])) },
+  ]));
+  const summary = el("div", { class: "potential-summary" });
+  panel.append(summary);
+  potentialSummary(summary);
+  panel.append(note(S.pot_map_central));
   const holder = el("div", { class: "map-holder" });
   panel.append(holder);
   const loading = stateBox("loading", S.loading);
@@ -243,11 +252,84 @@ async function potentialPanel(panel) {
   await draw();
 }
 
+// Table and bar chart of the technical potential by land scenario; the marker is the reference climate, the bar the range over members.
+async function potentialSummary(box) {
+  box.append(stateBox("loading", S.loading));
+  try {
+    const { tables } = await loadTables();
+    const model = potentialModel(tables, state.tech);
+    box.replaceChildren();
+    if (!model.available) { box.append(stateBox("not-evaluable", S.pot_unavailable)); return; }
+    box.append(note(S.pot_gross), note(S.pot_land_limits), potentialChart(model), potentialTable(model));
+  } catch (e) {
+    box.replaceChildren(stateBox("error", S.load_error, () => { box.replaceChildren(); potentialSummary(box); }));
+  }
+}
+function potentialTable(model) {
+  const t = el("table", { class: "potential-table" });
+  t.append(el("caption", {}, S.pot_caption));
+  const head = el("tr");
+  for (const c of ["col_land", "col_area", "col_power", "col_energy", "col_cf", "col_range"]) head.append(Object.assign(el("th", { scope: "col" }, S[c])));
+  t.append(el("thead")).append(head);
+  const body = el("tbody");
+  for (const r of model.rows) {
+    const tr = el("tr", { "data-land": r.land, class: r.land === state.land ? "is-selected" : "" });
+    tr.append(el("th", { scope: "row" }, S[`land_${r.land}`]), el("td", {}, formatKm2(r.area_km2)), el("td", {}, formatGw(r.p_gw)), el("td", {}, potTwh(r.e_twh)), el("td", {}, formatCf(r.cf)), el("td", {}, `${potTwh(r.e_min)} – ${potTwh(r.e_max)}`));
+    body.append(tr);
+  }
+  t.append(body);
+  return t;
+}
+function potentialChart(model) {
+  const NS = "http://www.w3.org/2000/svg", W = 640, H = 150, L = 96, R = 16, { hi } = chartScale(model);
+  const x = (v) => L + (v / hi) * (W - L - R);
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "potential-chart"); svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", fill(S.pot_chart_label, { tech: S[`tech_${model.tech}`] }));
+  const add = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text !== undefined) n.textContent = text; svg.append(n); return n; };
+  model.rows.forEach((r, i) => {
+    const y = 20 + i * 36, on = r.land === state.land;
+    add("text", { x: 4, y: y + 4, class: "strip-label" }, S[`land_${r.land}`]);
+    if (r.e_min === null) return;
+    add("rect", { x: x(r.e_min), y: y - 8, width: Math.max(2, x(r.e_max) - x(r.e_min)), height: 16, class: on ? "pot-bar is-selected" : "pot-bar" });
+    add("line", { x1: x(r.e_twh), x2: x(r.e_twh), y1: y - 12, y2: y + 12, class: "pot-marker" }).append(Object.assign(document.createElementNS(NS, "title"), { textContent: `${S.pot_marker}: ${potTwh(r.e_twh)}` }));
+  });
+  add("text", { x: L, y: H - 6, class: "strip-label" }, potTwh(0)); add("text", { x: W - R, y: H - 6, "text-anchor": "end", class: "strip-label" }, potTwh(hi));
+  add("text", { x: W / 2, y: H - 6, "text-anchor": "middle", class: "strip-label" }, `| ${S.pot_marker}`);
+  return svg;
+}
+
+async function climatePanel(panel) {
+  panel.append(el("h2", {}, S.clim_title));
+  const holder = el("div", { class: "climate" });
+  panel.append(holder);
+  const draw = async () => {
+    holder.replaceChildren(stateBox("loading", S.loading));
+    try {
+      const doc = JSON.parse(new TextDecoder().decode(await fetchBuffer(`climate_figures_${data.iso3}.json`)));
+      const figs = climateModel(doc);
+      if (!figs.length) { holder.replaceChildren(stateBox("not-evaluable", S.clim_unavailable)); return; }
+      if (!figs.some((f) => f.variable === climateVariable)) climateVariable = figs[0].variable;
+      const fig = figs.find((f) => f.variable === climateVariable);
+      holder.replaceChildren();
+      const form = el("div", { class: "controls" }), sel = el("select", { id: "ctl-variable" });
+      for (const f of figs) { const o = el("option", { value: f.variable }, S[`var_${f.variable}`]); if (f.variable === climateVariable) o.selected = true; sel.append(o); }
+      sel.addEventListener("change", () => { climateVariable = sel.value; draw(); });
+      form.append(el("label", { for: "ctl-variable" }, S.ctl_variable), sel);
+      const img = el("img", { class: "climate-figure", src: `${data.bundle_base}${fig.file}`, width: String(fig.width_px), height: String(fig.height_px), alt: fill(S.clim_alt, { variable: S[`var_${fig.variable}`], country: data.country }), loading: "lazy" });
+      holder.append(form, note(S.clim_explain), img, note(S.clim_sensitivity), attribution());
+    } catch (e) {
+      holder.replaceChildren(stateBox("error", S.load_error, draw));
+    }
+  };
+  await draw();
+}
+
 function laterPanel(panel, tab) {
   panel.append(stateBox("later", fill(S.tab_later, { tab: S[`tab_${tab}`] })));
 }
 
-const PANELS = { overview: overviewPanel, fleet: fleetPanel, potential: potentialPanel };
+const PANELS = { overview: overviewPanel, fleet: fleetPanel, potential: potentialPanel, climate: climatePanel };
 
 // -- page -----------------------------------------------------------------------------------------------------------------------
 function render() {

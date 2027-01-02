@@ -18,6 +18,7 @@ import pandas as pd
 import yaml
 
 from geofrea_platform.bundle import sha256_of, validate_bundle
+from geofrea_platform.climate import climate_figures
 from geofrea_platform.contract import (
     CONTRACT_VERSION,
     CountryEntry,
@@ -75,6 +76,7 @@ def export(
     outlines: Path | None = None,
     cell_layers: bool = True,
     regions: bool = True,
+    climate: bool = True,
 ) -> Path:
     data_dir = Path(data_dir)
     out = Path(out)
@@ -152,6 +154,10 @@ def export(
                     sha256=sha256_of(gadm_file),
                 )
             )
+        if climate:
+            figures, images = climate_figures(iso, source, out)
+            dump(json.loads(figures.model_dump_json()), out / f"climate_figures_{iso}.json")
+            written += [*images, out / f"climate_figures_{iso}.json"]
         tables = country_tables(iso, source)
         dump(json.loads(tables.model_dump_json()), out / f"country_tables_{iso}.json")
         written.append(out / f"country_tables_{iso}.json")

@@ -10,6 +10,7 @@ from geofrea_platform.contract import (
     CONTRACT_VERSION,
     Boundaries,
     CellLayers,
+    ClimateFigures,
     CountryTables,
     Limitations,
     Manifest,
@@ -31,6 +32,7 @@ MODELS = {
     "supply_bins": SupplyBins,
     "country_tables": CountryTables,
     "region_outlines": RegionOutlines,
+    "climate_figures": ClimateFigures,
     "limitations": Limitations,
     "manifest": Manifest,
 }

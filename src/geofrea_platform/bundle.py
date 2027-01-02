@@ -18,6 +18,7 @@ from geofrea_platform.contract import (
     CONTRACT_VERSION,
     Boundaries,
     CellLayers,
+    ClimateFigures,
     CountryTables,
     FileEntry,
     Limitations,
@@ -91,6 +92,25 @@ def _check_cell_layers(folder: Path, layers: CellLayers) -> list[str]:
     return problems
 
 
+def _check_climate(folder: Path, figures: ClimateFigures) -> list[str]:
+    """Each figure file exists, is a WebP container and is named for its country and variable."""
+    problems: list[str] = []
+    for figure in figures.figures:
+        path = folder / figure.file
+        expected = f"climate_{figures.country}_{figure.variable}.webp"
+        if figure.file != expected:
+            problems.append(
+                f"climate_figures_{figures.country}.json: {figure.file} should be {expected}"
+            )
+        if not path.is_file():
+            problems.append(f"{figure.file}: missing")
+            continue
+        head = path.read_bytes()[:12]
+        if head[:4] != b"RIFF" or head[8:12] != b"WEBP":
+            problems.append(f"{figure.file}: not a WebP file")
+    return problems
+
+
 def _check_regions(regions: RegionOutlines, tables: CountryTables | None) -> list[str]:
     """Every region of the M2 table has an entry in the outlines file, and the file names no other region."""
     if tables is None:
@@ -149,12 +169,22 @@ def validate_bundle(folder: Path, *, partial: bool = False) -> list[str]:
         problems += errs
         if isinstance(regions, RegionOutlines):
             problems += _check_regions(regions, tables.get(regions.country))
+    indexed: set[str] = set()
+    for path in sorted(folder.glob("climate_figures_*.json")):
+        figures, errs = _load(path, ClimateFigures)
+        problems += errs
+        if isinstance(figures, ClimateFigures):
+            indexed |= {fig.file for fig in figures.figures}
+            problems += _check_climate(folder, figures)
     manifest, errs = _load(folder / "manifest.json", Manifest)
     problems += errs
     if manifest is not None:
         assert isinstance(manifest, Manifest)
         listed = {f.path: f for f in manifest.files}
         on_disk = {p.name for p in folder.iterdir() if p.is_file() and p.name != "manifest.json"}
+        for orphan in sorted(n for n in on_disk if n.startswith("climate_") and n.endswith(".webp")):
+            if orphan not in indexed:
+                problems.append(f"{orphan}: image without an entry in a climate_figures file")
         for extra in sorted(on_disk - set(listed)):
             problems.append(f"{extra}: not listed in the manifest")
         for path, entry in listed.items():
