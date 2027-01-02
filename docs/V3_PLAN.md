@@ -23,7 +23,7 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 **Stage C. Site**
 
 - [DONE 2027-01-01] V3-08 Hugo skeleton, design and CI build (synthetic contract in web/ until V3-04; Hugo 0.174.0 and Node 26.15.1 pinned, verified locally with 0.169.0 and 24.15.0; workflow validated only on GitHub after the push)
-- [TODO] V3-09 Home page with the world map (2027-01-02: tabs Supply gap, Worst member and Fleet risk above the map, contract 1.3.0, DEC-182; built and tested on the synthetic bundle 2027-01-01: map, legend, tooltip, selector, search, cards, accessible table, texts, keyboard; stays TODO until the real bundle, G1 and V3-04 to V3-07)
+- [DONE 2027-01-02] V3-09 Home page with the world map (real bundle online at dougzso.github.io/GeoFREA; five tabs above the map: Supply gap, Worst member, Members with a loss, Capacity assessed, Fleet risk; contract 1.3.0; map approved by the owner 2027-01-02; DEC-180 to DEC-183)
 - [DONE 2027-01-01] V3-09P Early preview online in a separate repository, synthetic data only (DEC-168 to DEC-171): https://dougzso.github.io/geofrea-platform/
 - [DONE 2027-01-01] V3-10 Country page shell, map engine and URL state (DEC-178; seven tabs, cell and regional map, state in the URL; Overview and Potential show data, the other tabs a designed "later" state)
 - [DONE 2027-01-01] V3-11 Tabs Overview and Fleet and gap (DEC-179; contract 1.2.0; every displayed number equals its cell in BRA, IND and PRT over four scenarios)
