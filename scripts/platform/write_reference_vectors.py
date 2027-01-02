@@ -15,6 +15,8 @@ from pathlib import Path
 import numpy as np
 
 from geofrea.lcoe_modeling.kernel import CellInputs, SampleInputs, lcoe_block
+from geofrea.lcoe_modeling.scenarios import ParameterRange, build_scenarios
+from geofrea_platform.reduced import lcoe_reduced
 
 N_CELLS = 120
 N_SETS = 12
@@ -46,6 +48,70 @@ RANGES = {
 }
 
 
+def presets() -> list[dict[str, float]]:
+    """S00, S15 and S16 of the F6 scenario table built from the ranges above (S15 and S16: every parameter at its favorable or adverse limit)."""
+    ranges = {k: ParameterRange(k, NOMINAL[k], *v) for k, v in RANGES.items()}
+    table = build_scenarios(ranges, NOMINAL, "energy_parameter")
+    out = []
+    for sid in ("S00", "S15", "S16"):
+        row = table[table["scenario_id"] == sid].iloc[0]
+        out.append({k: float(row[k]) for k in NOMINAL})
+    return out
+
+
+def bins_of(cf, dist, low, high, p_mw) -> dict:
+    """Invented supply bins: the cells grouped by bins of capacity factor and distance, capacity-weighted means as in the exporter."""
+    key = (np.floor(cf / 0.05)).astype(int) * 100 + np.floor(dist / 50.0).astype(int)
+    rows = []
+    for k in sorted(set(key)):
+        at = key == k
+        w = p_mw[at]
+        rows.append(
+            [
+                "central",
+                "m0",
+                float(np.average(cf[at], weights=w)),
+                float(np.average(dist[at], weights=w)),
+                float(np.average(low[at], weights=w)),
+                float(np.average(high[at], weights=w)),
+                float(w.sum()),
+            ]
+        )
+    return {
+        "columns": [
+            "land_scenario",
+            "member",
+            "cf",
+            "dist_sub_km",
+            "degradation_low",
+            "degradation_high",
+            "capacity_mw",
+        ],
+        "rows": rows,
+    }
+
+
+def curve_of(bins: dict, p: dict[str, float]) -> dict:
+    """Supply curve of the bins by the reduced form: LCOE ascending, cumulative capacity (GW) and energy (TWh)."""
+    cols = {c: i for i, c in enumerate(bins["columns"])}
+    r = np.array(bins["rows"], dtype=object)
+    cf = r[:, cols["cf"]].astype(float)
+    mw = r[:, cols["capacity_mw"]].astype(float)
+    lc = lcoe_reduced(
+        cf,
+        r[:, cols["dist_sub_km"]].astype(float),
+        r[:, cols["degradation_low"]].astype(float),
+        r[:, cols["degradation_high"]].astype(float),
+        p,
+    )
+    order = np.argsort(lc, kind="stable")
+    return {
+        "lcoe": lc[order].tolist(),
+        "cum_gw": (np.cumsum(mw[order]) / 1000.0).tolist(),
+        "cum_twh": (np.cumsum(mw[order] * 8760.0 * cf[order]) / 1e6).tolist(),
+    }
+
+
 def main(target: Path) -> None:
     rng = np.random.default_rng(20270101)
     cf = rng.uniform(0.08, 0.6, N_CELLS)
@@ -68,18 +134,28 @@ def main(target: Path) -> None:
         sets.append({**NOMINAL, **{k: float(rng.uniform(*v)) for k, v in RANGES.items()}})
     for s in sets:
         s["lifetime_years"] = float(round(s["lifetime_years"]))
+    labels = ["nominal"] + [f"random{i}" for i in range(1, N_SETS)]
+    sets += presets()
+    labels += ["S00", "S15", "S16"]
     columns = {k: np.array([s[k] for s in sets]) for k in NOMINAL}
+    bins = bins_of(cf, dist, low, high, p_mw)
     block = lcoe_block(cells, SampleInputs.from_mapping(columns, len(sets)))
     doc = {
-        "note": "Invented cells and parameters; LCOE from lcoe_block of F6 (USD/MWh). No real data.",
+        "note": "Invented cells and parameters; LCOE from lcoe_block of F6 (USD/MWh); presets S00, S15 and S16 from build_scenarios; curves from the reduced form. No real data.",
         "cells": {
             "cf": cf.tolist(),
             "dist_sub_km": dist.tolist(),
             "degradation_low": low.tolist(),
             "degradation_high": high.tolist(),
         },
+        "labels": labels,
+        "ranges": {k: list(v) for k, v in RANGES.items()},
         "parameters": sets,
         "lcoe": block.T.tolist(),
+        "bins": bins,
+        "curves": {
+            label: curve_of(bins, sets[labels.index(label)]) for label in ("S00", "S15", "S16")
+        },
     }
     target.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     print(f"{target}: {N_CELLS} cells, {len(sets)} parameter sets")

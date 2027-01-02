@@ -1061,3 +1061,13 @@ Decisão: (1) The Climate tab shows an interactive map (same cell map as the Pot
 Justificativa: the interactive layers make the tab consistent with the others; the agreement share uses the rule of the static figures (two thirds).
 
 Referência: DEC-184; `src/geofrea_platform/climate_layers.py`.
+
+## [2027-01-02] DEC-186 - LCOE kernel in the browser (V3-13)
+
+Descrição: plan V3-13 approved by the owner (2027-01-02), with the three points as recommended.
+
+Decisão: (1) The kernel is plain ES modules with JSDoc types (`web/static/js/lcoe-kernel.mjs`), not TypeScript, because the site has no build step. (2) It repeats the reduced form of `geofrea_platform.reduced` in double precision: annuity and energy annuity with the limit at zero rate, LCOE per cell with infinity for zero energy, supply curve from the bins, the presets S00, S15 and S16 from the registered ranges, and a checker that refuses a value outside the registered range, a parameter without a range, a lifetime that is not whole and non-finite inputs (D6). (3) The reference vectors in `web/tests/fixtures` now hold the presets and the curves from `build_scenarios` and the reduced form; `tests/unit/test_platform_reference_vectors.py` regenerates them with the Python kernel and compares, so a change of the kernel of F6 fails the unit job. (4) No worker: the largest country (BRA wind, 178,289 cells) takes 24 ms per evaluation in Node on the development machine, below the 50 ms limit; the Cost tab measures again in the browser.
+
+Justificativa: largest relative difference to the kernel of F6 in the vectors is within 1e-9 and a test shows that an error in the degradation term is caught. The bundle does not carry the fixed parameters `opex_var_usd_per_mwh` and `reference_project_mw`; V3-14 must add them to `parameters.json` before the tab can show the central case.
+
+Referência: DEC-185; `docs/V3_PLAN.md` V3-13, V3-14.
