@@ -297,6 +297,8 @@ def tables_of(iso: str, seed: int) -> tuple[CountryTables, dict[str, pd.DataFram
                         }
                     )
     frames["fleet_risk_country"] = pd.DataFrame(fr)
+    # Sums differ in the last bit between platforms; nine decimals keep the files identical.
+    frames = {name: frame.round(9) for name, frame in frames.items()}
     tables = []
     for spec in SPECS:
         if spec.id in frames:

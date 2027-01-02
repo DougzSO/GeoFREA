@@ -85,15 +85,15 @@
   },
   {
    "path": "country_tables_XAA.json",
-   "bytes": 55215,
-   "sha256": "05987afac55152234e3ae6897fec39a504e16cfe53e1767ec5d6192a56047a47",
+   "bytes": 44844,
+   "sha256": "f6ecd59370facbdfd18ab8893be52e2d769689f954f1d423b5dbe875118b466f",
    "licence": "not applicable (invented data)",
    "attribution": "GeoFREA platform preview, synthetic data"
   },
   {
    "path": "country_tables_XBB.json",
-   "bytes": 29825,
-   "sha256": "3ffe566f1415ee5adc25cbffef50cb40ebf98837d1b0e2eefb7d6b000131d835",
+   "bytes": 24412,
+   "sha256": "d67938070de91e9f29a97b2f8ee0348a8770fc2e50962b75778e5a8d3c33be06",
    "licence": "not applicable (invented data)",
    "attribution": "GeoFREA platform preview, synthetic data"
   },
@@ -127,8 +127,8 @@
   },
   {
    "path": "world_metric.json",
-   "bytes": 1945,
-   "sha256": "391588d5936279dd3c609c4dcb8dfa4b3a1d0b75b8739ced722ca0e5a553bb70",
+   "bytes": 1848,
+   "sha256": "67a06cdac883eba40dcd4e8d07e3473e44f125e77df6b9906c22ce07b97388d4",
    "licence": "not applicable (invented data)",
    "attribution": "GeoFREA platform preview, synthetic data"
   }
