@@ -122,7 +122,7 @@ export class CellMap extends BaseMap {
   setLayer(name) {
     if (!(name in this.grid.layers)) throw new Error(`unknown layer ${name}`);
     this.layer = name;
-    const g = this.grid, ext = extent(g, name);
+    const g = this.grid, raw = extent(g, name), ext = raw && this.o.extentOf ? this.o.extentOf(name, raw) : raw;
     this.range = ext;
     this.buffer.width = g.cols; this.buffer.height = g.rows;
     const ctx = this.buffer.getContext("2d"), img = ctx.createImageData(g.cols, g.rows);
@@ -135,7 +135,7 @@ export class CellMap extends BaseMap {
       }
     }
     ctx.putImageData(img, 0, 0);
-    this.setLegend(ext?.[0] ?? null, ext?.[1] ?? null, g.units[name], this.s[`layer_${name}`] ?? name);
+    this.setLegend(ext?.[0] ?? null, ext?.[1] ?? null, g.units[name], this.o.labelOf?.(name) ?? this.s[`layer_${name}`] ?? name);
     if (this.view) this.draw();
   }
   draw() {

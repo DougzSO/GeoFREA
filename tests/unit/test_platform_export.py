@@ -307,7 +307,7 @@ def test_a_layer_must_be_float32() -> None:
 
 def _manifest(**over) -> dict:
     base = {
-        "contract_version": "1.4.0",
+        "contract_version": "1.5.0",
         "bundle_version": "1",
         "bundle_kind": "synthetic",
         "official_round": None,

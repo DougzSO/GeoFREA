@@ -1051,3 +1051,13 @@ Decisão: (1) The Climate tab shows the F4 `climate_maps` grid figure per variab
 Justificativa: the PNGs are 2244x2952 px and already in the round index; lossless conversion keeps the pixels and the bundle stays at 32.7 MB (limits 25 MiB per file, 60 MiB in all).
 
 Referência: `docs/V3_PLAN.md` V3-12; DEC-106; `src/geofrea_platform/climate.py`.
+
+## [2027-01-02] DEC-185 - Interactive climate map, contract 1.5.0, bundle limit 80 MiB
+
+Descrição: owner review of the first Climate tab (2027-01-02), who chose option A.
+
+Decisão: (1) The Climate tab shows an interactive map (same cell map as the Potential tab) of the ensemble-mean change of radiation, wind and temperature by emission scenario, window 2041-2070, with a second layer for the share of models that agree on the sign; the grid is the 0.05 degree grid of the F4 forcing, in percent (radiation, wind) or kelvin (temperature). The static figures stay below it for both windows. (2) Contract 1.5.0 adds `climate_layers_<ISO>.json`, its index and 18 layers per country. (3) The bundle limit of the validator rises from 60 MiB to 80 MiB because the layers add about 30 MB; the limit is a guard of the platform, not of the method.
+
+Justificativa: the interactive layers make the tab consistent with the others; the agreement share uses the rule of the static figures (two thirds).
+
+Referência: DEC-184; `src/geofrea_platform/climate_layers.py`.

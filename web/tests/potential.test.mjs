@@ -92,3 +92,37 @@ test("every climate image has alt text built from the page strings and an attrib
     for (const f of images) assert.ok(f.attribution && f.attribution.length > 0, f.path);
   }
 });
+
+import { climateExtent, climateLayerName, DIVERGING } from "../static/js/potential-model.mjs";
+import { parseIndex, parseLayer, makeGrid, valueAt } from "../static/js/cellmap-model.mjs";
+
+test("climate scales: zero-centred for radiation and wind, plain for temperature, zero to one for agreement", () => {
+  assert.deepEqual(climateExtent("change_solar_ssp126", [-3, 9]), [-9, 9]);
+  assert.deepEqual(climateExtent("change_wind_ssp370", [-12, 2]), [-12, 12]);
+  assert.deepEqual(climateExtent("change_temperature_ssp585", [1.2, 3.4]), [1.2, 3.4]);
+  assert.deepEqual(climateExtent("agree_temperature_ssp585", [0.6, 1]), [0, 1]);
+  assert.equal(climateLayerName("agree", "wind", "ssp370"), "agree_wind_ssp370");
+  assert.equal(DIVERGING.temperature, false);
+});
+
+// The climate layers of a bundle: every layer file has one value per cell and every agreement is a share (T-R2 for the map layers).
+function checkClimateLayers(dir) {
+  const docs = readdirSync(dir).filter((f) => /^climate_layers_.*\.json$/.test(f));
+  assert.ok(docs.length > 0);
+  for (const f of docs) {
+    const doc = read(dir, f);
+    const ib = readFileSync(join(dir, doc.index_file)), index = parseIndex(ib.buffer.slice(ib.byteOffset, ib.byteOffset + ib.byteLength));
+    const layers = {};
+    for (const l of doc.layers) {
+      const b = readFileSync(join(dir, l.file));
+      layers[l.name] = parseLayer(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+    }
+    const grid = makeGrid(doc, index, layers);
+    assert.equal(doc.layers.length, 18);
+    for (const l of doc.layers.filter((x) => x.name.startsWith("agree_"))) {
+      for (let i = 0; i < grid.n; i++) { const v = valueAt(grid, l.name, i); if (v !== null) assert.ok(v >= 0 && v <= 1); }
+    }
+  }
+}
+test("synthetic: climate layers are complete and agreement is a share", () => checkClimateLayers(synthetic));
+test("real bundle: climate layers are complete and agreement is a share", { skip: !existsSync(join(REAL, "climate_layers_BRA.json")) }, () => checkClimateLayers(REAL));

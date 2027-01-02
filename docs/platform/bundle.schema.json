@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "contract_version": "1.4.0",
+ "contract_version": "1.5.0",
  "files": {
   "boundaries": {
    "$defs": {
@@ -299,6 +299,133 @@
    "title": "ClimateFigures",
    "type": "object"
   },
+  "climate_layers": {
+   "$defs": {
+    "CellLayer": {
+     "additionalProperties": false,
+     "description": "One value per candidate cell, in the order of the index file: little-endian float32 in a binary file of `4 * n_cells` bytes.",
+     "properties": {
+      "dtype": {
+       "const": "float32",
+       "title": "Dtype",
+       "type": "string"
+      },
+      "file": {
+       "title": "File",
+       "type": "string"
+      },
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "null_value": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Null Value"
+      },
+      "unit": {
+       "title": "Unit",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name",
+      "file",
+      "dtype",
+      "unit"
+     ],
+     "title": "CellLayer",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "description": "Ensemble-mean climate change of one country on the 0.05 degree grid of the forcing, one layer per variable and emission scenario\n(`change_<variable>_<ssp>`: percent for radiation and wind, kelvin for temperature) and the share of models that agree on its sign\n(`agree_<variable>_<ssp>`, from 0 to 1). Same cell layout as `CellLayers`; the window is 2041-2070 against 1995-2014.",
+   "properties": {
+    "agreement_threshold": {
+     "exclusiveMaximum": 1,
+     "exclusiveMinimum": 0.5,
+     "title": "Agreement Threshold",
+     "type": "number"
+    },
+    "cols": {
+     "exclusiveMinimum": 0,
+     "title": "Cols",
+     "type": "integer"
+    },
+    "country": {
+     "pattern": "^[A-Z]{3}$",
+     "title": "Country",
+     "type": "string"
+    },
+    "index_file": {
+     "title": "Index File",
+     "type": "string"
+    },
+    "layers": {
+     "items": {
+      "$ref": "#/$defs/CellLayer"
+     },
+     "title": "Layers",
+     "type": "array"
+    },
+    "n_cells": {
+     "exclusiveMinimum": 0,
+     "title": "N Cells",
+     "type": "integer"
+    },
+    "n_models": {
+     "exclusiveMinimum": 1,
+     "title": "N Models",
+     "type": "integer"
+    },
+    "origin_lat": {
+     "title": "Origin Lat",
+     "type": "number"
+    },
+    "origin_lon": {
+     "title": "Origin Lon",
+     "type": "number"
+    },
+    "rows": {
+     "exclusiveMinimum": 0,
+     "title": "Rows",
+     "type": "integer"
+    },
+    "step_deg": {
+     "const": 0.05,
+     "title": "Step Deg",
+     "type": "number"
+    },
+    "window": {
+     "const": "2041-2070",
+     "title": "Window",
+     "type": "string"
+    }
+   },
+   "required": [
+    "country",
+    "step_deg",
+    "origin_lon",
+    "origin_lat",
+    "rows",
+    "cols",
+    "n_cells",
+    "index_file",
+    "window",
+    "agreement_threshold",
+    "n_models",
+    "layers"
+   ],
+   "title": "ClimateLayers",
+   "type": "object"
+  },
   "country_tables": {
    "$defs": {
     "Table": {
@@ -594,7 +721,7 @@
      "title": "Code Commit"
     },
     "contract_version": {
-     "const": "1.4.0",
+     "const": "1.5.0",
      "title": "Contract Version",
      "type": "string"
     },

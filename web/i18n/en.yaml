@@ -436,3 +436,17 @@ clim_sensitivity:
   other: "The far window is a sensitivity view: it is shown for context and is not used by any other result of the platform."
 clim_unavailable:
   other: "No climate figure is available for this country."
+clim_map_note:
+  other: "Move over the map for the value of each cell; zoom with the wheel or the buttons."
+clim_map_window:
+  other: "The middle of the century against the reference period, mean of the climate models. Radiation and wind in percent, temperature in kelvin."
+clim_static_title:
+  other: "Both windows, by emission scenario"
+ctl_ssp:
+  other: "Emission scenario"
+ctl_show:
+  other: "Show"
+show_change:
+  other: "Mean change"
+show_agree:
+  other: "Share of models agreeing on the sign"

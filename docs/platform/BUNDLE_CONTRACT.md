@@ -1,6 +1,6 @@
 # BUNDLE_CONTRACT.md: bundle of the public platform
 
-Contract version 1.4.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
+Contract version 1.5.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
 
 ## Files
 
@@ -47,6 +47,15 @@ The site reads the JSON files at build time (Hugo `data/`) and serves every file
 ## Region correspondence
 
 M2 regions are GADM level 1; the outlines are Natural Earth admin 1 (10 m, `scripts/data/acquire_platform_boundaries.py`). A region matches only by an exact code: the HASC code of GADM against `code_hasc` of Natural Earth, else ISO 3166-2. A name is never compared. The states are `matched`, `unmatched`, `ambiguous` (one code for two units) and `shared` (two M2 regions on one unit). Result of 2027-01-01: BRA 24 of 24, PRT 18 of 18, IND 29 of 31; the two unmatched are Dadra and Nagar Haveli and Daman and Diu, which Natural Earth holds as one unit; they wait for the owner's verdict. The table holds GADM names and identifiers, so it stays outside the repository (`scripts/platform/build_region_correspondence.py`).
+
+## Interactive climate layers (contract 1.5.0)
+
+`climate_layers_<ISO>.json` describes, on the 0.05 degree grid of the F4 forcing (all cells of the forcing, in the same layout as the
+cell layers), 18 float32 layers: `change_<variable>_<ssp>` (ensemble mean over the models, window 2041-2070 against 1995-2014; percent
+for radiation and wind, kelvin for temperature) and `agree_<variable>_<ssp>` (share of the models whose change has the sign of the
+mean, from 0 to 1; the static figures dot the cells below `agreement_threshold`, two thirds). Files: `climate_cell_index_<ISO>.i32` and
+`climate_<layer>_<ISO>.f32`. The validator checks sizes, index order and that every share lies in 0 to 1. The bundle limit is 80 MiB
+(DEC-185). The window 2071-2100 stays only in the static figures.
 
 ## Climate figures and potential (contract 1.4.0)
 

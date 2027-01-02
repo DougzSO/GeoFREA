@@ -19,6 +19,7 @@ import yaml
 
 from geofrea_platform.bundle import sha256_of, validate_bundle
 from geofrea_platform.climate import climate_figures
+from geofrea_platform.climate_layers import build_climate_layers
 from geofrea_platform.contract import (
     CONTRACT_VERSION,
     CountryEntry,
@@ -158,6 +159,7 @@ def export(
             figures, images = climate_figures(iso, source, out)
             dump(json.loads(figures.model_dump_json()), out / f"climate_figures_{iso}.json")
             written += [*images, out / f"climate_figures_{iso}.json"]
+            written += build_climate_layers(source, iso, out)
         tables = country_tables(iso, source)
         dump(json.loads(tables.model_dump_json()), out / f"country_tables_{iso}.json")
         written.append(out / f"country_tables_{iso}.json")

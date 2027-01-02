@@ -19,6 +19,7 @@ from geofrea_platform.contract import (
     Boundaries,
     CellLayers,
     ClimateFigures,
+    ClimateLayers,
     CountryTables,
     FileEntry,
     Limitations,
@@ -62,7 +63,7 @@ def _load(path: Path, model: type[BaseModel]) -> tuple[BaseModel | None, list[st
         return None, [f"{path.name}: {exc}"]
 
 
-def _check_cell_layers(folder: Path, layers: CellLayers) -> list[str]:
+def _check_cell_layers(folder: Path, layers: CellLayers | ClimateLayers) -> list[str]:
     """Binary files of the layers: size, increasing in-grid index, finite values."""
     problems: list[str] = []
     index_path = folder / layers.index_file
@@ -87,7 +88,7 @@ def _check_cell_layers(folder: Path, layers: CellLayers) -> list[str]:
             problems.append(
                 f"{layer.file}: a value is not finite (a missing value is the null value of the layer)"
             )
-    if not (folder / layers.supply_bins_file).is_file():
+    if isinstance(layers, CellLayers) and not (folder / layers.supply_bins_file).is_file():
         problems.append(f"{layers.supply_bins_file}: missing")
     return problems
 
@@ -169,6 +170,18 @@ def validate_bundle(folder: Path, *, partial: bool = False) -> list[str]:
         problems += errs
         if isinstance(regions, RegionOutlines):
             problems += _check_regions(regions, tables.get(regions.country))
+    for path in sorted(folder.glob("climate_layers_*.json")):
+        clayers, errs = _load(path, ClimateLayers)
+        problems += errs
+        if isinstance(clayers, ClimateLayers):
+            problems += _check_cell_layers(folder, clayers)
+            for layer in clayers.layers:
+                file = folder / layer.file
+                if layer.name.startswith("agree_") and file.is_file():
+                    values = np.fromfile(file, dtype="<f4")
+                    values = values[values != layer.null_value]
+                    if values.size and (values.min() < 0 or values.max() > 1):
+                        problems.append(f"{layer.file}: a share outside 0 to 1")
     indexed: set[str] = set()
     for path in sorted(folder.glob("climate_figures_*.json")):
         figures, errs = _load(path, ClimateFigures)
@@ -182,7 +195,9 @@ def validate_bundle(folder: Path, *, partial: bool = False) -> list[str]:
         assert isinstance(manifest, Manifest)
         listed = {f.path: f for f in manifest.files}
         on_disk = {p.name for p in folder.iterdir() if p.is_file() and p.name != "manifest.json"}
-        for orphan in sorted(n for n in on_disk if n.startswith("climate_") and n.endswith(".webp")):
+        for orphan in sorted(
+            n for n in on_disk if n.startswith("climate_") and n.endswith(".webp")
+        ):
             if orphan not in indexed:
                 problems.append(f"{orphan}: image without an entry in a climate_figures file")
         for extra in sorted(on_disk - set(listed)):

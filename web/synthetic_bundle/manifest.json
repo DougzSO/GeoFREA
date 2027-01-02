@@ -1,5 +1,5 @@
 {
- "contract_version": "1.4.0",
+ "contract_version": "1.5.0",
  "bundle_version": "synthetic-1",
  "bundle_kind": "synthetic",
  "official_round": null,
@@ -126,6 +126,139 @@
    "attribution": "GeoFREA platform preview, synthetic data"
   },
   {
+   "path": "climate_agree_solar_ssp126_XAA.f32",
+   "bytes": 3052,
+   "sha256": "f3c50226f01f17f188796b868e61cd97239563b5e7a35384649caaab27185afd",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_agree_solar_ssp370_XAA.f32",
+   "bytes": 3052,
+   "sha256": "4459a6fb56c97156e7b7e5505cc94ec0783071422df44022dfd8b4efd26aa2f6",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_agree_solar_ssp585_XAA.f32",
+   "bytes": 3052,
+   "sha256": "6108acc60616451f9a768945b15aff95b73f5e8aa9667c2a55c2f41618ccb0a8",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_agree_temperature_ssp126_XAA.f32",
+   "bytes": 3052,
+   "sha256": "6108acc60616451f9a768945b15aff95b73f5e8aa9667c2a55c2f41618ccb0a8",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_agree_temperature_ssp370_XAA.f32",
+   "bytes": 3052,
+   "sha256": "f3c50226f01f17f188796b868e61cd97239563b5e7a35384649caaab27185afd",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_agree_temperature_ssp585_XAA.f32",
+   "bytes": 3052,
+   "sha256": "4459a6fb56c97156e7b7e5505cc94ec0783071422df44022dfd8b4efd26aa2f6",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_agree_wind_ssp126_XAA.f32",
+   "bytes": 3052,
+   "sha256": "4459a6fb56c97156e7b7e5505cc94ec0783071422df44022dfd8b4efd26aa2f6",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_agree_wind_ssp370_XAA.f32",
+   "bytes": 3052,
+   "sha256": "6108acc60616451f9a768945b15aff95b73f5e8aa9667c2a55c2f41618ccb0a8",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_agree_wind_ssp585_XAA.f32",
+   "bytes": 3052,
+   "sha256": "f3c50226f01f17f188796b868e61cd97239563b5e7a35384649caaab27185afd",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_cell_index_XAA.i32",
+   "bytes": 3052,
+   "sha256": "3bea8cbcbabbb860320d70579db7069223765830e3d02803b6fbe917f091f132",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_change_solar_ssp126_XAA.f32",
+   "bytes": 3052,
+   "sha256": "0bf5ee886f3b0fd9f77dfd794b8641191dd2343b989f88c483a39c2bc5be10c9",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_change_solar_ssp370_XAA.f32",
+   "bytes": 3052,
+   "sha256": "2932e6cf33b6ed5ceab06daa05423a24277c2726682716365ae59d947e670a4e",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_change_solar_ssp585_XAA.f32",
+   "bytes": 3052,
+   "sha256": "eb9ca6ad365a3aecf3f44154b5982c156acf17f026ad4fa5bd25ef9f026c612b",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_change_temperature_ssp126_XAA.f32",
+   "bytes": 3052,
+   "sha256": "ee38e5dbe2252dd6bfddd6ca744ee9a8d884c452cb35cf3ff6f1db46dbf9272b",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_change_temperature_ssp370_XAA.f32",
+   "bytes": 3052,
+   "sha256": "b8dee2a9fe8bb35373ac5be6672de3bf43a32efd066c6765572bbfa5e444cc32",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_change_temperature_ssp585_XAA.f32",
+   "bytes": 3052,
+   "sha256": "bba6998e94d6172b70bfacc2e25f4119497cec383c747ac273e85be99ac30950",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_change_wind_ssp126_XAA.f32",
+   "bytes": 3052,
+   "sha256": "4a98e8493be8a04a0cead90e5c92f92d4198bae9149acc0df89b4f7eb8a8aafc",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_change_wind_ssp370_XAA.f32",
+   "bytes": 3052,
+   "sha256": "5bc91b4e53cf70b044eb4528ce79a6a66daec753e8ed3487d391df826a0c7f53",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_change_wind_ssp585_XAA.f32",
+   "bytes": 3052,
+   "sha256": "268d3c55626c569688151a9127aef58d1d5804d4cc110c59d840386dd342d35d",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
    "path": "climate_figures_XAA.json",
    "bytes": 1119,
    "sha256": "5964f0db0ec4a540a8c2057877dcf6768467062a7609cd4327842225de0aad1b",
@@ -136,6 +269,13 @@
    "path": "climate_figures_XBB.json",
    "bytes": 1119,
    "sha256": "24591ac5a8e23d64df617437c2ac96bf69c4e37cf346c24f7c4efef9cc901083",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "climate_layers_XAA.json",
+   "bytes": 2529,
+   "sha256": "47ae89e0d839fe1f8e0e09a285d9716c5766dbcd0c68764b5cb73caa29e2d988",
    "licence": "not applicable (invented data)",
    "attribution": "GeoFREA platform preview, synthetic data"
   },

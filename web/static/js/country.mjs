@@ -2,7 +2,7 @@
 import { TABS, parseState, encodeState } from "./country-state.mjs";
 import { parseIndex, parseLayer } from "./cellmap-model.mjs";
 import { formatValue, formatShare } from "./worldmap-model.mjs";
-import { potentialModel, chartScale, climateModel, LAND_SCENARIOS, CLIMATE_VARIABLES, formatTwh as potTwh, formatGw, formatKm2, formatCf } from "./potential-model.mjs";
+import { potentialModel, chartScale, climateModel, climateExtent, climateLayerName, CLIMATE_SSPS, CLIMATE_SHOWS, SSP_NAMES, DIVERGING, LAND_SCENARIOS, CLIMATE_VARIABLES, formatTwh as potTwh, formatGw, formatKm2, formatCf } from "./potential-model.mjs";
 import { overviewModel, fleetModel, hydroModel, fill as fillTpl, REGION_CLASS_TOKEN, SELECTIONS, SCENARIOS } from "./fleet-model.mjs";
 
 const data = JSON.parse(document.getElementById("data-country").textContent);
@@ -246,6 +246,7 @@ async function potentialPanel(panel) {
       sel.addEventListener("change", () => current.setLayer(sel.value));
       holder.append(attribution());
     } catch (e) {
+      console.error(e);
       holder.replaceChildren(stateBox("error", S.load_error, draw));
     }
   };
@@ -270,7 +271,9 @@ function potentialTable(model) {
   t.append(el("caption", {}, S.pot_caption));
   const head = el("tr");
   for (const c of ["col_land", "col_area", "col_power", "col_energy", "col_cf", "col_range"]) head.append(Object.assign(el("th", { scope: "col" }, S[c])));
-  t.append(el("thead")).append(head);
+  const thead = el("thead");
+  thead.append(head);
+  t.append(thead);
   const body = el("tbody");
   for (const r of model.rows) {
     const tr = el("tr", { "data-land": r.land, class: r.land === state.land ? "is-selected" : "" });
@@ -299,6 +302,51 @@ function potentialChart(model) {
   return svg;
 }
 
+async function loadClimateLayers() {
+  if (!loaded.has("climate-layers")) {
+    loaded.set("climate-layers", (async () => {
+      const doc = JSON.parse(new TextDecoder().decode(await fetchBuffer(`climate_layers_${data.iso3}.json`)));
+      const index = parseIndex(await fetchBuffer(doc.index_file));
+      const layers = {};
+      await Promise.all(doc.layers.map(async (l) => { layers[l.name] = parseLayer(await fetchBuffer(l.file)); }));
+      return { doc, index, layers };
+    })().catch((e) => { loaded.delete("climate-layers"); throw e; }));
+  }
+  return loaded.get("climate-layers");
+}
+
+let climateSsp = "ssp370", climateShow = "change";
+// Interactive map of the ensemble-mean change (or of the agreement between models) of one variable, in the grid of the forcing.
+async function climateMap(box, variable, form) {
+  box.append(stateBox("loading", S.loading));
+  try {
+    const { doc, index, layers } = await loadClimateLayers();
+    const { CellMap } = await import("./cellmap.mjs");
+    box.replaceChildren();
+    const pick = (id, label, options, names, current, set) => {
+      const sel = el("select", { id });
+      for (const o of options) { const opt = el("option", { value: o }, names[o]); if (o === current) opt.selected = true; sel.append(opt); }
+      sel.addEventListener("change", () => { set(sel.value); map.setLayer(climateLayerName(climateShow, variable, climateSsp)); });
+      form.append(el("label", { for: id }, label), sel);
+    };
+    const root = el("div", { class: "map-root" });
+    box.append(root);
+    const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+    const ramp = DIVERGING[variable] ? [css("--class-loss-all", "#b2182b"), css("--class-mixed", "#eeeeee"), css("--class-gain-all", "#2166ac")] : undefined;
+    const labelOf = (name) => `${S[`show_${name.split("_")[0]}`]}: ${S[`var_${variable}`]}, ${SSP_NAMES[name.split("_")[2]]}`;
+    if (current) current.destroy();
+    const map = new CellMap(root, { strings: S, rings: data.rings, layer: climateLayerName(climateShow, variable, climateSsp), ramp, extentOf: climateExtent, labelOf }, doc, index, layers);
+    current = map;
+    const names = Object.fromEntries(CLIMATE_SSPS.map((k) => [k, SSP_NAMES[k]]));
+    pick("ctl-ssp", S.ctl_ssp, CLIMATE_SSPS, names, climateSsp, (v) => { climateSsp = v; });
+    pick("ctl-show", S.ctl_show, CLIMATE_SHOWS, Object.fromEntries(CLIMATE_SHOWS.map((k) => [k, S[`show_${k}`]])), climateShow, (v) => { climateShow = v; });
+    box.append(note(S.clim_map_window));
+  } catch (e) {
+    console.error(e);
+    box.replaceChildren(stateBox("error", S.load_error, () => { box.replaceChildren(); climateMap(box, variable, form); }));
+  }
+}
+
 async function climatePanel(panel) {
   panel.append(el("h2", {}, S.clim_title));
   const holder = el("div", { class: "climate" });
@@ -317,8 +365,12 @@ async function climatePanel(panel) {
       sel.addEventListener("change", () => { climateVariable = sel.value; draw(); });
       form.append(el("label", { for: "ctl-variable" }, S.ctl_variable), sel);
       const img = el("img", { class: "climate-figure", src: `${data.bundle_base}${fig.file}`, width: String(fig.width_px), height: String(fig.height_px), alt: fill(S.clim_alt, { variable: S[`var_${fig.variable}`], country: data.country }), loading: "lazy" });
-      holder.append(form, note(S.clim_explain), img, note(S.clim_sensitivity), attribution());
+      const mapBox = el("div", { class: "map-holder" });
+      holder.append(form, note(S.clim_map_note), mapBox);
+      await climateMap(mapBox, fig.variable, form);
+      holder.append(el("h3", {}, S.clim_static_title), note(S.clim_explain), img, note(S.clim_sensitivity), attribution());
     } catch (e) {
+      console.error(e);
       holder.replaceChildren(stateBox("error", S.load_error, draw));
     }
   };

@@ -46,3 +46,20 @@ export function climateModel(figuresDoc) {
   const figs = figuresDoc?.figures ?? [];
   return CLIMATE_VARIABLES.map((v) => figs.find((f) => f.variable === v)).filter(Boolean);
 }
+
+// -- interactive climate layers (contract 1.5.0) -------------------------------------------------------------------------------
+export const CLIMATE_SSPS = ["ssp126", "ssp370", "ssp585"];
+export const SSP_NAMES = { ssp126: "SSP1-2.6", ssp370: "SSP3-7.0", ssp585: "SSP5-8.5" };
+export const CLIMATE_SHOWS = ["change", "agree"];
+// Radiation and wind change in both directions (a diverging scale centred on zero); temperature only warms (a sequential scale).
+export const DIVERGING = { solar: true, wind: true, temperature: false };
+export const climateLayerName = (show, variable, ssp) => `${show}_${variable}_${ssp}`;
+
+// The scale of a layer: change is symmetric around zero for the diverging variables, agreement is always from zero to one.
+export function climateExtent(name, raw) {
+  if (name.startsWith("agree_")) return [0, 1];
+  const variable = name.split("_")[1];
+  if (!DIVERGING[variable]) return raw;
+  const m = Math.max(Math.abs(raw[0]), Math.abs(raw[1])) || 1;
+  return [-m, m];
+}

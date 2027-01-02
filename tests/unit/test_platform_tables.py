@@ -7,6 +7,7 @@ import json
 import math
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 from PIL import Image
@@ -247,6 +248,20 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+FORCING = {
+    "gcm-a": [
+        {"delta_rsds": 1.10, "dT": 1.0, "delta_wind": 0.90},
+        {"delta_rsds": 0.95, "dT": 2.0, "delta_wind": 1.00},
+        {"delta_rsds": 1.00, "dT": 1.5, "delta_wind": 1.05},
+    ],
+    "gcm-b": [
+        {"delta_rsds": 1.20, "dT": 3.0, "delta_wind": 0.80},
+        {"delta_rsds": 1.10, "dT": 2.0, "delta_wind": 1.10},
+        {"delta_rsds": 1.00, "dT": 2.5, "delta_wind": 0.95},
+    ],
+}
+
+
 def _build(tmp: Path) -> tuple[Path, Path]:
     data = tmp / "data"
     outputs = data / "outputs"
@@ -355,6 +370,14 @@ def _build(tmp: Path) -> tuple[Path, Path]:
     scen = _scenarios()
     for tech in ("solar", "wind"):
         files[f"{ISO}/lcoe_modeling/data/lcoe_scenarios_{tech}__0p05.parquet"] = scen
+    cells = [10 * 7200 + 20, 10 * 7200 + 21, 11 * 7200 + 20]
+    forcing = [
+        {"cell_id": c, "member": f"v2_{g}_r1i1p1f1_{ssp}_2041_2070", **FORCING[g][i]}
+        for g in ("gcm-a", "gcm-b")
+        for ssp in ("ssp126", "ssp370", "ssp585")
+        for i, c in enumerate(cells)
+    ]
+    files[f"{ISO}/climate_forcing/data/forcing__0p05.parquet"] = pd.DataFrame(forcing)
     index: dict[str, list[dict]] = {}
     for rel, frame in files.items():
         path = outputs / rel
@@ -556,3 +579,31 @@ def test_an_image_without_an_index_entry_is_refused(world) -> None:
     (out / "climate_QQQ_wind.webp").write_bytes((out / f"climate_{ISO}_wind.webp").read_bytes())
     problems = validate_bundle(out)
     assert any("image without an entry" in p for p in problems), problems
+
+
+def test_climate_layers_are_the_ensemble_mean_change_and_the_sign_agreement(world) -> None:
+    data, repo, _ = world
+    out = export(data, ROUND, data / "platform" / "f", repo=repo, cell_layers=False, regions=False)
+    doc = json.loads((out / f"climate_layers_{ISO}.json").read_text(encoding="utf-8"))
+    assert doc["n_cells"] == 3 and doc["n_models"] == 2 and doc["window"] == "2041-2070"
+
+    def layer(name: str) -> list[float]:
+        return np.fromfile(out / f"climate_{name}_{ISO}.f32", dtype="<f4").tolist()
+
+    assert layer("change_solar_ssp370") == pytest.approx(
+        [15.0, 2.5, 0.0]
+    )  # (10 and 20 percent; -5 and 10; 0 and 0)
+    assert layer("change_temperature_ssp370") == pytest.approx([2.0, 2.0, 2.0])
+    assert layer("change_wind_ssp126") == pytest.approx([-15.0, 5.0, 0.0])
+    assert layer("agree_solar_ssp370") == pytest.approx(
+        [1.0, 0.5, 1.0]
+    )  # the second cell: one model up, one down
+    assert layer("agree_temperature_ssp126") == pytest.approx([1.0, 1.0, 1.0])
+    assert validate_bundle(out) == []
+
+
+def test_a_climate_share_outside_zero_to_one_is_refused(world) -> None:
+    data, repo, _ = world
+    out = export(data, ROUND, data / "platform" / "g", repo=repo, cell_layers=False, regions=False)
+    np.array([2.0, 0.5, 1.0], dtype="<f4").tofile(out / f"climate_agree_solar_ssp370_{ISO}.f32")
+    assert any("outside 0 to 1" in p for p in validate_bundle(out))

@@ -13,12 +13,12 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-CONTRACT_VERSION = "1.4.0"
+CONTRACT_VERSION = "1.5.0"
 LANGUAGES = ("en", "pt-br")
 SELECTIONS = ("solar_wind", "solar", "wind")
 CLASSES = ("loss_all", "loss_most", "mixed", "gain_most", "gain_all")
 MAX_FILE_BYTES = 25 * 1024 * 1024
-MAX_BUNDLE_BYTES = 60 * 1024 * 1024
+MAX_BUNDLE_BYTES = 80 * 1024 * 1024
 TWO_THIRDS = 2.0 / 3.0
 TOLERANCE = 1e-9
 # D2 option B: no column that reproduces WDPA, FABDEM or the PVCZ data cell by cell (docs/PUBLICATION.md, rule 6).
@@ -268,6 +268,42 @@ class ClimateFigures(_Model):
 
 
 # ---- boundaries.json -----------------------------------------------------------------------------------------------------------
+
+CLIMATE_SSPS = ("ssp126", "ssp370", "ssp585")
+
+
+class ClimateLayers(_Model):
+    """Ensemble-mean climate change of one country on the 0.05 degree grid of the forcing, one layer per variable and emission scenario
+    (`change_<variable>_<ssp>`: percent for radiation and wind, kelvin for temperature) and the share of models that agree on its sign
+    (`agree_<variable>_<ssp>`, from 0 to 1). Same cell layout as `CellLayers`; the window is 2041-2070 against 1995-2014."""
+
+    country: Iso3
+    step_deg: Literal[0.05]
+    origin_lon: float
+    origin_lat: float
+    rows: Annotated[int, Field(gt=0)]
+    cols: Annotated[int, Field(gt=0)]
+    n_cells: Annotated[int, Field(gt=0)]
+    index_file: str
+    window: Literal["2041-2070"]
+    agreement_threshold: Annotated[float, Field(gt=0.5, lt=1)]
+    n_models: Annotated[int, Field(gt=1)]
+    layers: list[CellLayer]
+
+    @model_validator(mode="after")
+    def _shape(self) -> ClimateLayers:
+        names = [layer.name for layer in self.layers]
+        if len(set(names)) != len(names):
+            raise ValueError("duplicate layer name")
+        want = {
+            f"{kind}_{v}_{ssp}"
+            for kind in ("change", "agree")
+            for v in CLIMATE_VARIABLES
+            for ssp in CLIMATE_SSPS
+        }
+        if set(names) != want:
+            raise ValueError("the layers must be change and agree for each variable and scenario")
+        return self
 
 
 class BoundaryCountry(_Model):
@@ -520,7 +556,7 @@ class SourceEntry(_Model):
 
 
 class Manifest(_Model):
-    contract_version: Literal["1.4.0"]
+    contract_version: Literal["1.5.0"]
     bundle_version: str
     bundle_kind: Literal["synthetic", "real"]
     official_round: str | None

@@ -436,3 +436,17 @@ clim_sensitivity:
   other: "A janela distante é uma visão de sensibilidade: aparece para contexto e não é usada por nenhum outro resultado da plataforma."
 clim_unavailable:
   other: "Nenhuma figura climática está disponível para este país."
+clim_map_note:
+  other: "Passe o mouse sobre o mapa para ver o valor de cada célula; use a roda ou os botões para aproximar."
+clim_map_window:
+  other: "Meio do século contra o período de referência, média dos modelos climáticos. Radiação e vento em percentual, temperatura em kelvin."
+clim_static_title:
+  other: "As duas janelas, por cenário de emissão"
+ctl_ssp:
+  other: "Cenário de emissão"
+ctl_show:
+  other: "Mostrar"
+show_change:
+  other: "Mudança média"
+show_agree:
+  other: "Parcela de modelos que concordam no sinal"
