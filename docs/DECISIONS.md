@@ -1002,3 +1002,12 @@ Justificativa: the completion criterion is a test that compares every displayed 
 
 Referência: `docs/V3_PLAN.md` V3-11; DEC-175, DEC-177, DEC-178.
 
+## [2027-01-01] DEC-180 - Partial gate G2: first public release with real data
+
+Descrição: the owner authorized publishing the platform with real data, on the question of scope.
+
+Decisão: (1) D7 is confirmed and gate G2 is opened in part: the first release shows the world map, Overview and Fleet and gap of BRA, PRT and IND; the other tabs stay out of the public site until done. (2) Publication uses a Release of the bundle in this repository and the manual workflow `deploy` (environment `production` with required reviewer, hash check against `web/bundle.lock.json`); the preview repository stays synthetic. (3) Creating the Release, enabling Pages and running the workflow each need their own authorization. (4) The owner confirms the real map in a browser before V3-09 is marked done.
+
+Justificativa: publication of real data cannot be recalled once cached; the plan binds G2 to the owner's confirmation.
+
+Referência: `docs/V3_PLAN.md` V3-18, V3-19, G2; `docs/platform/RELEASE.md`; DEC-176.

@@ -37,8 +37,8 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 
 - [TODO] V3-17 Adding a country without touching code
 - [TODO] V3-18 Quality review
-- [TODO] V3-19 Deployment workflow, without publishing
-- [TODO] GATE G2: owner authorization to publish
+- [DONE 2027-01-01] V3-19 Deployment workflow, without publishing (DEC-180): `deploy.yml` (manual, hash check, `production` approval), `docs/platform/RELEASE.md`, Release notes draft; no Release, no Pages, no real data created
+- [PARTIAL 2027-01-01] GATE G2: owner authorized publishing with real data; scope world map, Overview and Fleet and gap (DEC-180); Release, Pages and deployment still need one authorization each
 - [TODO] V3-20 Launch
 
 ## 2. What V3 is

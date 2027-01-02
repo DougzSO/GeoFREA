@@ -1,0 +1,83 @@
+name: deploy
+
+# Publishes the platform site with the REAL bundle (V3-19). Manual trigger only, never on push.
+# The bundle comes from a GitHub Release asset, is checked against web/bundle.lock.json, and the deployment waits for the
+# owner's approval in the `production` environment. Nothing runs until the owner starts it (docs/platform/RELEASE.md).
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag that holds bundle.tar.gz (for example platform-bundle-20261216T023657Z-699973b1)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "26.15.1"
+      - uses: peaceiris/actions-hugo@v3.3.0
+        with:
+          hugo-version: "0.174.0"
+          extended: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: pages
+        uses: actions/configure-pages@v6.0.0
+      - name: Download the bundle from the Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ inputs.release_tag }}" --pattern bundle.tar.gz --dir "$RUNNER_TEMP/dl"
+          mkdir -p "$RUNNER_TEMP/bundle"
+          tar -xzf "$RUNNER_TEMP/dl/bundle.tar.gz" -C "$RUNNER_TEMP/bundle"
+      - name: The bundle matches the lock file (a wrong hash stops here)
+        run: node web/scripts/verify_lock.mjs "$RUNNER_TEMP/bundle"
+      - name: The bundle validator
+        run: |
+          pip install pydantic numpy
+          PYTHONPATH=src python -m geofrea_platform.bundle validate "$RUNNER_TEMP/bundle"
+      - name: Tests on the synthetic bundle
+        working-directory: web
+        run: |
+          npm run bundle:synthetic
+          npm test
+      - name: Build with the real bundle
+        working-directory: web
+        run: |
+          node scripts/use_bundle.mjs "$RUNNER_TEMP/bundle"
+          npm run build -- --baseURL "${{ steps.pages.outputs.base_url }}/"
+      - name: Links under the base path
+        working-directory: web
+        run: node scripts/check_links.mjs public "/$(node -p "new URL('${{ steps.pages.outputs.base_url }}/').pathname.replace(/^\/|\/$/g, '')")/"
+      - name: No local path in the published files
+        working-directory: web
+        run: |
+          if grep -rEl '[A-Za-z]:[\\/](Users|Douglas|D:)|GeoFREA_data|\.env\b' public; then echo "local path in the build"; exit 1; fi
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: web/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
