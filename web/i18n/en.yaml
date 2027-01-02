@@ -450,3 +450,89 @@ show_change:
   other: "Mean change"
 show_agree:
   other: "Share of models agreeing on the sign"
+cost_title:
+  other: "Cost of energy and the parameters behind it"
+cost_intro:
+  other: "The map shows the levelised cost of energy of every candidate cell, computed here in your browser from the registered parameters of the cost model. Move a parameter inside its registered range to see the map and the national curve respond; the climate, the fleet, the supply gap and the expansion do not change with these parameters."
+cost_unavailable:
+  other: "The registered cost parameters are not available for this country and technology."
+cost_rejected:
+  other: "These values in the address are outside the registered range, or have no registered range, and were not used: {names}."
+cost_presets:
+  other: "Parameter sets"
+preset_S00:
+  other: "Central case"
+preset_S15:
+  other: "Every parameter at its favourable limit"
+preset_S16:
+  other: "Every parameter at its adverse limit"
+preset_custom:
+  other: "Your own values"
+cost_reset:
+  other: "Back to the central case"
+cost_param_range:
+  other: "Central value {nominal}; registered range {low} to {high} ({unit})."
+cost_param_source:
+  other: "Source: {source} (evidence tier {tier})."
+show_lcoe:
+  other: "Cost of energy"
+show_lcoe_diff:
+  other: "Difference from the central case"
+cost_map_note:
+  other: "The colour scale is fixed from the favourable and the adverse limits, so that a change of a parameter moves the colours and not the scale. Cells with no usable energy have no value."
+cost_curve_title:
+  other: "National supply curve"
+cost_curve_alt:
+  other: "Energy available at or below each cost of energy, for the chosen parameters and land scenario."
+cost_curve_x:
+  other: "Cost of energy (USD/MWh)"
+cost_curve_y:
+  other: "Energy at or below that cost (TWh/yr)"
+cost_exploratory:
+  other: "Exploratory curve: these parameters are not the central case, so it is not a result of the official round. The grey line is the central case."
+cost_read_title:
+  other: "Read the curve at a cost"
+cost_read_label:
+  other: "Cost of energy you want to read (USD/MWh)"
+cost_read_result:
+  other: "At or below {cost} USD/MWh the candidate cells supply {energy} and {capacity}, for the parameters and land scenario shown. This is a reading of the curve, not a judgement on whether such a cost is viable."
+cost_read_invalid:
+  other: "Type a cost of zero or more."
+cost_lower_bound:
+  other: "The cost of an access road to each site is not billed in this model, so the central cost is a lower bound."
+cost_not_probability:
+  other: "The distance between the favourable and the adverse limit is a range of assumptions, not a probability."
+cost_only_cost:
+  other: "Only the cost of energy is recomputed here. Everything else on the platform stays as published by the official round."
+par_capex_usd_per_kw:
+  other: "Capital cost of the plant"
+par_opex_fixed_frac:
+  other: "Yearly fixed operating cost"
+par_discount_rate:
+  other: "Discount rate"
+par_lifetime_years:
+  other: "Plant lifetime"
+par_degradation_weight:
+  other: "Weight of the yield degradation"
+par_line_cost_usd_per_km:
+  other: "Cost of the connection line"
+par_bay_cost_usd:
+  other: "Cost of the substation bay"
+par_tortuosity_grid:
+  other: "Winding of the connection line"
+par_capex_usd_per_kw_why:
+  other: "What it costs to build each kilowatt of capacity; the largest single driver of the cost of energy."
+par_opex_fixed_frac_why:
+  other: "Yearly cost of keeping the plant running, as a share of its capital cost."
+par_discount_rate_why:
+  other: "The return asked on the money invested; a higher rate raises the cost of energy because the cost comes first and the energy later."
+par_lifetime_years_why:
+  other: "Years over which the plant delivers energy; a longer life spreads the cost over more energy."
+par_degradation_weight_why:
+  other: "Where, between the lower and the upper yield loss of each cell, the model sits; zero is the lower loss and one is the upper."
+par_line_cost_usd_per_km_why:
+  other: "Cost of each kilometre of line to the nearest substation; it matters most for cells far from the grid."
+par_bay_cost_usd_why:
+  other: "Fixed cost of connecting a project at the substation, whatever the distance."
+par_tortuosity_grid_why:
+  other: "How much longer the real line is than the straight distance to the substation."

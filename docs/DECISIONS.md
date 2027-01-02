@@ -1071,3 +1071,14 @@ Decisão: (1) The kernel is plain ES modules with JSDoc types (`web/static/js/lc
 Justificativa: largest relative difference to the kernel of F6 in the vectors is within 1e-9 and a test shows that an error in the degradation term is caught. The bundle does not carry the fixed parameters `opex_var_usd_per_mwh` and `reference_project_mw`; V3-14 must add them to `parameters.json` before the tab can show the central case.
 
 Referência: DEC-185; `docs/V3_PLAN.md` V3-13, V3-14.
+
+## [2027-01-02] DEC-187 - Tab Cost with adjustable parameters and fixed parameters in the bundle (V3-14)
+
+Descrição: plan V3-14 presented and executed at the owner's request (2027-01-02).
+
+Decisão: (1) Contract 1.6.0: `parameters.json` gains `fixed` (`opex_var_usd_per_mwh`, `reference_project_mw` by country and technology, read from the row S00 of the F6 scenarios and the configuration); the export stops if that row bills a road or a transmission loss. (2) The Cost tab recomputes the cost of every cell in the browser with the kernel of DEC-186 on each slider move; sliders are limited to the registered range (D6), an address value outside it is refused and reported, and the set is kept in the address as `p.<name>`. (3) The colour scale is fixed for the country and technology from the limit cases S15 and S16 (top at the 98th percentile of S16), the difference from the central case uses a symmetric scale. (4) The national curve is drawn from the supply bins of the chosen land scenario; for a set other than S00 it carries the D8 label and the central curve stays behind it. (5) The reading of the curve has no default cost and makes no judgement of viability. (6) No worker: the largest country evaluates in about 24 ms.
+
+Justificativa: the kernel needs the fixed parameters and the bundle did not carry them; a fixed scale is the only way a change of a parameter is visible; the notes of L-054, D8 and the statement that only the cost changes are always on the page.
+
+Referência: DEC-186; `docs/V3_PLAN.md` V3-14; `web/static/js/cost-model.mjs`.
+

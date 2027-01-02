@@ -1,5 +1,5 @@
 {
- "contract_version": "1.5.0",
+ "contract_version": "1.6.0",
  "bundle_version": "synthetic-1",
  "bundle_kind": "synthetic",
  "official_round": null,
@@ -290,6 +290,13 @@
    "path": "country_tables_XBB.json",
    "bytes": 30193,
    "sha256": "25337dc18963bd50dcdb1312efe707ee407e7d50f3543cd92349d03b427ee855",
+   "licence": "not applicable (invented data)",
+   "attribution": "GeoFREA platform preview, synthetic data"
+  },
+  {
+   "path": "parameters.json",
+   "bytes": 5160,
+   "sha256": "61956549de019e2af8879803c3dcd085ba0b8102defcad1b33c9c96f9fb41f0e",
    "licence": "not applicable (invented data)",
    "attribution": "GeoFREA platform preview, synthetic data"
   },

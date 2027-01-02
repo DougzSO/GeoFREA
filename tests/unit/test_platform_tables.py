@@ -220,7 +220,12 @@ def test_frame_to_table_filters_keeps_states_and_rejects_missing_column() -> Non
 
 
 def _scenarios() -> pd.DataFrame:
-    base = {k: 1.0 for k in PARAMETER_KEYS}
+    base = {k: 1.0 for k in PARAMETER_KEYS} | {
+        "opex_var_usd_per_mwh": 0.0,
+        "reference_project_mw": 100.0,
+        "road_cost_usd_per_km": 0.0,
+        "transmission_loss_per_km": 0.0,
+    }
     rows = [{"scenario_id": "S00", "parameter": None, **base}]
     rows.append(
         {"scenario_id": "S01", "parameter": "capex_usd_per_kw", **base, "capex_usd_per_kw": 0.5}
@@ -297,10 +302,24 @@ def _build(tmp: Path) -> tuple[Path, Path]:
                             "tier": 1,
                             "range": {"min": 0.8, "max": 1.0, "source": "r", "tier": 2},
                         },
+                        "opex_var_usd_per_mwh": {
+                            "value": 0.0,
+                            "unit": "USD/MWh",
+                            "source": "convention",
+                            "tier": 2,
+                        },
                     }
                     for t in ("solar", "wind")
                 },
-                "connection": {},
+                "connection": {
+                    "reference_project_mw": {
+                        "value": 100.0,
+                        "unit": "MW",
+                        "source": None,
+                        "note": "convention",
+                        "tier": 3,
+                    }
+                },
             }
         }
     }
@@ -607,3 +626,24 @@ def test_a_climate_share_outside_zero_to_one_is_refused(world) -> None:
     out = export(data, ROUND, data / "platform" / "g", repo=repo, cell_layers=False, regions=False)
     np.array([2.0, 0.5, 1.0], dtype="<f4").tofile(out / f"climate_agree_solar_ssp370_{ISO}.f32")
     assert any("outside 0 to 1" in p for p in validate_bundle(out))
+
+
+def test_the_fixed_parameters_of_the_central_case_are_exported_and_a_road_cost_stops_the_export(
+    world,
+) -> None:
+    data, repo, _ = world
+    out = export(data, ROUND, data / "platform" / "h", repo=repo, cell_layers=False, regions=False)
+    fixed = json.loads((out / "parameters.json").read_text(encoding="utf-8"))["fixed"][ISO]
+    names = {(f["technology"], f["name"]): f for f in fixed}
+    assert set(names) == {
+        (t, n) for t in ("solar", "wind") for n in ("opex_var_usd_per_mwh", "reference_project_mw")
+    }
+    assert names[("solar", "reference_project_mw")]["value"] == 100.0
+    assert names[("wind", "opex_var_usd_per_mwh")]["tier"] == 2
+    assert validate_bundle(out) == []
+    path = data / "outputs" / ISO / "lcoe_modeling" / "data" / "lcoe_scenarios_solar__0p05.parquet"
+    frame = pd.read_parquet(path)
+    frame["road_cost_usd_per_km"] = 5.0
+    frame.to_parquet(path)
+    with pytest.raises(SourceError):
+        export(data, ROUND, data / "platform" / "i", repo=repo, cell_layers=False, regions=False)

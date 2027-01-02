@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from geofrea_platform.contract import Parameter
+from geofrea_platform.contract import FixedParameter, Parameter
 from geofrea_platform.source import RoundSource, SourceError
 
 PARAMETER_KEYS = (
@@ -103,6 +103,40 @@ def country_parameters(iso: str, source: RoundSource, config_file: Path) -> list
                     maximum=high,
                     source=origin,
                     tier=tier,  # type: ignore[arg-type]
+                )
+            )
+    return out
+
+
+def fixed_parameters(iso: str, source: RoundSource, config_file: Path) -> list[FixedParameter]:
+    """The parameters the central case holds fixed, read from the S00 row of the scenario table of F6, with source and tier from the configuration.
+
+    The reduced form of the Cost tab holds only if the central case bills no access road and no transmission loss; anything else stops the export.
+    """
+    country = json.loads(config_file.read_text(encoding="utf-8"))["countries"][iso]
+    out: list[FixedParameter] = []
+    for tech in TECHNOLOGIES:
+        table = source.table(iso, "lcoe_modeling", f"lcoe_scenarios_{tech}__0p05.parquet")
+        row = table[table["scenario_id"] == "S00"].iloc[0]
+        for key in ("road_cost_usd_per_km", "transmission_loss_per_km"):
+            if float(row[key]) != 0.0:
+                raise SourceError(
+                    f"{iso} {tech}: {key} is not zero in S00, the reduced form does not hold"
+                )
+        for key in ("opex_var_usd_per_mwh", "reference_project_mw"):
+            entry = (
+                country["technologies"][tech][key]
+                if key == "opex_var_usd_per_mwh"
+                else country["connection"][key]
+            )
+            out.append(
+                FixedParameter(
+                    technology=tech,  # type: ignore[arg-type]
+                    name=key,  # type: ignore[arg-type]
+                    unit=str(entry["unit"]),
+                    value=float(row[key]),
+                    source=str(entry.get("source") or entry.get("note") or "modelling convention"),
+                    tier=int(entry["tier"]),  # type: ignore[arg-type]
                 )
             )
     return out

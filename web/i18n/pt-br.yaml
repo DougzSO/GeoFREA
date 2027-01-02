@@ -450,3 +450,89 @@ show_change:
   other: "Mudança média"
 show_agree:
   other: "Parcela de modelos que concordam no sinal"
+cost_title:
+  other: "Custo da energia e os parâmetros por trás dele"
+cost_intro:
+  other: "O mapa mostra o custo nivelado da energia de cada célula candidata, calculado aqui no seu navegador a partir dos parâmetros registrados do modelo de custo. Mova um parâmetro dentro da faixa registrada para ver o mapa e a curva nacional responderem; o clima, a frota, o déficit de oferta e a expansão não mudam com esses parâmetros."
+cost_unavailable:
+  other: "Os parâmetros de custo registrados não estão disponíveis para este país e esta tecnologia."
+cost_rejected:
+  other: "Estes valores do endereço estão fora da faixa registrada, ou não têm faixa registrada, e não foram usados: {names}."
+cost_presets:
+  other: "Conjuntos de parâmetros"
+preset_S00:
+  other: "Caso central"
+preset_S15:
+  other: "Todos os parâmetros no limite favorável"
+preset_S16:
+  other: "Todos os parâmetros no limite adverso"
+preset_custom:
+  other: "Seus próprios valores"
+cost_reset:
+  other: "Voltar ao caso central"
+cost_param_range:
+  other: "Valor central {nominal}; faixa registrada de {low} a {high} ({unit})."
+cost_param_source:
+  other: "Fonte: {source} (nível de evidência {tier})."
+show_lcoe:
+  other: "Custo da energia"
+show_lcoe_diff:
+  other: "Diferença em relação ao caso central"
+cost_map_note:
+  other: "A escala de cores é fixada a partir dos limites favorável e adverso, de modo que a mudança de um parâmetro move as cores e não a escala. Células sem energia aproveitável ficam sem valor."
+cost_curve_title:
+  other: "Curva nacional de oferta"
+cost_curve_alt:
+  other: "Energia disponível a cada custo de energia ou abaixo dele, para os parâmetros e o cenário de terra escolhidos."
+cost_curve_x:
+  other: "Custo da energia (USD/MWh)"
+cost_curve_y:
+  other: "Energia a esse custo ou abaixo (TWh/ano)"
+cost_exploratory:
+  other: "Curva exploratória: estes parâmetros não são o caso central, então ela não é um resultado da rodada oficial. A linha cinza é o caso central."
+cost_read_title:
+  other: "Ler a curva em um custo"
+cost_read_label:
+  other: "Custo da energia que você quer ler (USD/MWh)"
+cost_read_result:
+  other: "A {cost} USD/MWh ou menos, as células candidatas fornecem {energy} e {capacity}, para os parâmetros e o cenário de terra mostrados. É uma leitura da curva, não um julgamento sobre a viabilidade desse custo."
+cost_read_invalid:
+  other: "Digite um custo igual ou maior que zero."
+cost_lower_bound:
+  other: "O custo de uma estrada de acesso a cada local não é cobrado neste modelo, então o custo central é um limite inferior."
+cost_not_probability:
+  other: "A distância entre o limite favorável e o adverso é uma faixa de hipóteses, não uma probabilidade."
+cost_only_cost:
+  other: "Só o custo da energia é recalculado aqui. Todo o resto da plataforma permanece como publicado pela rodada oficial."
+par_capex_usd_per_kw:
+  other: "Custo de capital da usina"
+par_opex_fixed_frac:
+  other: "Custo fixo anual de operação"
+par_discount_rate:
+  other: "Taxa de desconto"
+par_lifetime_years:
+  other: "Vida útil da usina"
+par_degradation_weight:
+  other: "Peso da degradação do rendimento"
+par_line_cost_usd_per_km:
+  other: "Custo da linha de conexão"
+par_bay_cost_usd:
+  other: "Custo do módulo da subestação"
+par_tortuosity_grid:
+  other: "Sinuosidade da linha de conexão"
+par_capex_usd_per_kw_why:
+  other: "Quanto custa construir cada quilowatt de capacidade; o maior fator isolado do custo da energia."
+par_opex_fixed_frac_why:
+  other: "Custo anual de manter a usina funcionando, como parcela do seu custo de capital."
+par_discount_rate_why:
+  other: "O retorno exigido sobre o dinheiro investido; uma taxa maior eleva o custo da energia porque o custo vem primeiro e a energia depois."
+par_lifetime_years_why:
+  other: "Anos em que a usina entrega energia; uma vida mais longa distribui o custo por mais energia."
+par_degradation_weight_why:
+  other: "Onde, entre a perda de rendimento inferior e a superior de cada célula, o modelo se coloca; zero é a perda inferior e um é a superior."
+par_line_cost_usd_per_km_why:
+  other: "Custo de cada quilômetro de linha até a subestação mais próxima; importa mais para células longe da rede."
+par_bay_cost_usd_why:
+  other: "Custo fixo de conectar um projeto na subestação, qualquer que seja a distância."
+par_tortuosity_grid_why:
+  other: "Quanto a linha real é mais longa que a distância em linha reta até a subestação."

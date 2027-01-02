@@ -28,6 +28,7 @@ Real bundle (after V3-07; the bundle never enters Git): `npm run bundle:real -- 
 - `tests/worldmap.test.mjs`: classes of the bundle follow the rule of two thirds, the model and the drawn map agree with the bundle in the three selections, keyboard and search, accessible table.
 - `tests/potential.test.mjs`: the Potential totals and ranges equal the table cells (synthetic bundle always, real bundle when present), every climate figure has its index entry, alt-text template and attribution.
 - `tests/country-panels.test.mjs`: the Potential and Climate tabs are drawn in a fake DOM over the synthetic bundle; no error box, table rows equal the cells, selectors and alt text present.
+- `tests/cost.test.mjs`: presets, address, refused values, fixed scales and the curve against the F6 curves (1% of the national total), reading at a cost; the Cost tab is drawn in `country-panels.test.mjs`.
 - `tests/lcoe.test.mjs`: the LCOE kernel against the Python reference vectors (1e-9), presets S00, S15 and S16, limit cases, refusals, supply curve, an error in the degradation term caught, and the real bundle (ordered costs and the time).
 
 The home map is drawn by `static/js/worldmap.mjs` from `static/js/worldmap-model.mjs` (pure, tested) with the bundle files `world_metric.json` and `boundaries.json`; the synthetic ones hold invented outlines.

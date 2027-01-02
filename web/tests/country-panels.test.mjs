@@ -81,3 +81,24 @@ test("the Climate tab draws the map, the selectors and the figure with alt text,
     assert.ok(imgs[0].attrs.alt && !imgs[0].attrs.alt.includes("{"), imgs[0].attrs.alt);
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
+
+test("the Cost tab draws the map, the presets, one slider per parameter and the curve, with no error box; a value outside the range is reported", async () => {
+  const d = built();
+  try {
+    const root = await draw(d, "?tab=cost&tech=solar&p.capex_usd_per_kw=1&p.discount_rate=0.08");
+    let errors = 0, ranges = 0, charts = 0, buttons = 0, notices = [];
+    walk(root, (n) => {
+      const c = n.attrs?.class ?? "";
+      if (c.includes("state-error")) errors++;
+      if (c.includes("state-notice")) notices.push(text(n));
+      if (n.tag === "input" && n.attrs.type === "range") ranges++;
+      if (c === "cost-chart") charts++;
+      if (n.tag === "button" && (n.parent ?? true)) buttons++;
+    });
+    assert.equal(errors, 0, globalThis.__errors.join(" / ") + text(root).slice(-200));
+    assert.equal(ranges, 8);
+    assert.equal(charts, 1);
+    assert.ok(notices.some((t) => t.includes("Capital cost")), `the value outside the range is reported: ${notices.join(" | ")}`);
+    assert.ok(text(root).includes("Your own values") || text(root).includes("Central case"));
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});

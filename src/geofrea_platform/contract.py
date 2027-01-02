@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-CONTRACT_VERSION = "1.5.0"
+CONTRACT_VERSION = "1.6.0"
 LANGUAGES = ("en", "pt-br")
 SELECTIONS = ("solar_wind", "solar", "wind")
 CLASSES = ("loss_all", "loss_most", "mixed", "gain_most", "gain_all")
@@ -349,8 +349,20 @@ class Parameter(_Model):
         return self
 
 
+class FixedParameter(_Model):
+    """A parameter the central case holds fixed (no registered range): the browser needs it to compute the LCOE, and may not change it."""
+
+    technology: Literal["solar", "wind"]
+    name: Literal["opex_var_usd_per_mwh", "reference_project_mw"]
+    unit: str
+    value: float
+    source: str
+    tier: Literal[1, 2, 3]
+
+
 class Parameters(_Model):
     countries: dict[Iso3, list[Parameter]]
+    fixed: dict[Iso3, list[FixedParameter]]
 
 
 # ---- country_tables_<ISO>.json and limitations.json (V3-05) --------------------------------------------------------------------
@@ -556,7 +568,7 @@ class SourceEntry(_Model):
 
 
 class Manifest(_Model):
-    contract_version: Literal["1.5.0"]
+    contract_version: Literal["1.6.0"]
     bundle_version: str
     bundle_kind: Literal["synthetic", "real"]
     official_round: str | None

@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "contract_version": "1.5.0",
+ "contract_version": "1.6.0",
  "files": {
   "boundaries": {
    "$defs": {
@@ -721,7 +721,7 @@
      "title": "Code Commit"
     },
     "contract_version": {
-     "const": "1.5.0",
+     "const": "1.6.0",
      "title": "Contract Version",
      "type": "string"
     },
@@ -777,6 +777,59 @@
   },
   "parameters": {
    "$defs": {
+    "FixedParameter": {
+     "additionalProperties": false,
+     "description": "A parameter the central case holds fixed (no registered range): the browser needs it to compute the LCOE, and may not change it.",
+     "properties": {
+      "name": {
+       "enum": [
+        "opex_var_usd_per_mwh",
+        "reference_project_mw"
+       ],
+       "title": "Name",
+       "type": "string"
+      },
+      "source": {
+       "title": "Source",
+       "type": "string"
+      },
+      "technology": {
+       "enum": [
+        "solar",
+        "wind"
+       ],
+       "title": "Technology",
+       "type": "string"
+      },
+      "tier": {
+       "enum": [
+        1,
+        2,
+        3
+       ],
+       "title": "Tier",
+       "type": "integer"
+      },
+      "unit": {
+       "title": "Unit",
+       "type": "string"
+      },
+      "value": {
+       "title": "Value",
+       "type": "number"
+      }
+     },
+     "required": [
+      "technology",
+      "name",
+      "unit",
+      "value",
+      "source",
+      "tier"
+     ],
+     "title": "FixedParameter",
+     "type": "object"
+    },
     "Parameter": {
      "additionalProperties": false,
      "properties": {
@@ -849,10 +902,23 @@
      },
      "title": "Countries",
      "type": "object"
+    },
+    "fixed": {
+     "patternProperties": {
+      "^[A-Z]{3}$": {
+       "items": {
+        "$ref": "#/$defs/FixedParameter"
+       },
+       "type": "array"
+      }
+     },
+     "title": "Fixed",
+     "type": "object"
     }
    },
    "required": [
-    "countries"
+    "countries",
+    "fixed"
    ],
    "title": "Parameters",
    "type": "object"

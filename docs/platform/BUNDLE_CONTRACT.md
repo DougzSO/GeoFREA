@@ -1,6 +1,6 @@
 # BUNDLE_CONTRACT.md: bundle of the public platform
 
-Contract version 1.5.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
+Contract version 1.6.0. The bundle is the only input of the site (`web/`); the Python models are `src/geofrea_platform/contract.py`, the JSON Schema is `docs/platform/bundle.schema.json` (generated, a test keeps it in step), the validator is `python -m geofrea_platform.bundle validate <dir>`. Decisions that bind the content: D1, D2 (option B), D5, D6 and D8 (DEC-173).
 
 ## Files
 
@@ -73,3 +73,9 @@ largest loss and the largest gain among the countries shown (no threshold is inv
 `Fleet risk`: the class of `world_fleet.json` for the technology chosen (hydro, solar or wind). The state is in the URL
 (`?view=` and `?sel=`). The accessible table of the page follows the tab.
 
+## Fixed parameters of the cost model (contract 1.6.0)
+
+`parameters.json` also carries, per country, `fixed`: the two parameters of the reduced LCOE form that the visitor does not adjust, each by technology with
+unit, value, source and tier: `opex_var_usd_per_mwh` (from the configuration of the country) and `reference_project_mw` (from its connection block). They come from
+the row S00 of `lcoe_scenarios_<tech>__0p05.parquet`; the export stops if that row has an access road cost or a transmission loss other than zero, because the
+reduced form is valid only then (L-054). With the eight adjustable parameters of `countries`, they are the whole input of the kernel in the browser (DEC-186, DEC-187).

@@ -3,6 +3,8 @@ import { TABS, parseState, encodeState } from "./country-state.mjs";
 import { parseIndex, parseLayer } from "./cellmap-model.mjs";
 import { formatValue, formatShare } from "./worldmap-model.mjs";
 import { potentialModel, chartScale, climateModel, climateExtent, climateLayerName, CLIMATE_SSPS, CLIMATE_SHOWS, SSP_NAMES, DIVERGING, LAND_SCENARIOS, CLIMATE_VARIABLES, formatTwh as potTwh, formatGw, formatKm2, formatCf } from "./potential-model.mjs";
+import { PARAM_META, PRESETS, LAYER_LCOE, LAYER_DIFF, SHOWS, formatParam, parametersFrom, overridesOf, presetName, isExploratory, colourScales, differenceLayer, curveScale, curvePoints, readAtCost, supplyCurve, lcoeCells, presetOf, nominalOf } from "./cost-model.mjs";
+import { ADJUSTABLE } from "./lcoe-kernel.mjs";
 import { overviewModel, fleetModel, hydroModel, fill as fillTpl, REGION_CLASS_TOKEN, SELECTIONS, SCENARIOS } from "./fleet-model.mjs";
 
 const data = JSON.parse(document.getElementById("data-country").textContent);
@@ -377,11 +379,172 @@ async function climatePanel(panel) {
   await draw();
 }
 
+// -- Cost tab (V3-14): the LCOE of every cell and the national supply curve, recomputed in the browser from the registered parameters --
+async function loadParameters() {
+  if (!loaded.has("parameters")) {
+    loaded.set("parameters", (async () => JSON.parse(new TextDecoder().decode(await fetchBuffer("parameters.json"))))().catch((e) => { loaded.delete("parameters"); throw e; }));
+  }
+  return loaded.get("parameters");
+}
+async function loadBins(doc) {
+  const key = `bins:${doc.supply_bins_file}`;
+  if (!loaded.has(key)) loaded.set(key, (async () => JSON.parse(new TextDecoder().decode(await fetchBuffer(doc.supply_bins_file))))().catch((e) => { loaded.delete(key); throw e; }));
+  return loaded.get(key);
+}
+
+let costShow = LAYER_LCOE;
+
+function curveChart(scale, current, central, exploratory) {
+  const W = 560, H = 260, L = 56, R = 12, T = 12, B = 44, ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  for (const [k, v] of Object.entries({ viewBox: `0 0 ${W} ${H}`, class: "cost-chart", role: "img", "aria-label": S.cost_curve_alt })) svg.setAttribute(k, v);
+  const add = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; svg.append(e); return e; };
+  const x = (v) => L + (v / (scale.xMax || 1)) * (W - L - R), y = (v) => H - B - (v / (scale.yMax || 1)) * (H - T - B);
+  add("line", { x1: L, y1: H - B, x2: W - R, y2: H - B, class: "axis" });
+  add("line", { x1: L, y1: T, x2: L, y2: H - B, class: "axis" });
+  const path = (pts) => pts.map(([a, b], i) => `${i ? "L" : "M"}${x(a).toFixed(1)} ${y(b).toFixed(1)}`).join(" ");
+  if (exploratory) add("path", { d: path(central), class: "curve curve-central", fill: "none" });
+  add("path", { d: path(current), class: "curve curve-current", fill: "none" });
+  add("text", { x: L, y: H - B + 16, class: "strip-label" }, "0");
+  add("text", { x: W - R, y: H - B + 16, "text-anchor": "end", class: "strip-label" }, Math.round(scale.xMax).toLocaleString("en-US"));
+  add("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle", class: "strip-label" }, S.cost_curve_x);
+  add("text", { x: L - 6, y: y(scale.yMax) + 4, "text-anchor": "end", class: "strip-label" }, potTwh(scale.yMax));
+  add("text", { x: L - 6, y: H - B, "text-anchor": "end", class: "strip-label" }, "0");
+  add("text", { x: L + 6, y: T + 10, class: "strip-label" }, S.cost_curve_y);
+  return svg;
+}
+
+async function costPanel(panel) {
+  if (!techs.includes(state.tech)) { state = { ...state, tech: techs[0] }; sync(false); }
+  panel.append(el("h2", {}, S.cost_title));
+  panel.append(controls([
+    { key: "tech", label: S.ctl_tech, options: techs, names: Object.fromEntries(techs.map((t) => [t, S[`tech_${t}`]])) },
+    { key: "land", label: S.ctl_land, options: LAND_SCENARIOS, names: Object.fromEntries(LAND_SCENARIOS.map((l) => [l, S[`land_${l}`]])) },
+  ]));
+  panel.append(note(S.cost_intro));
+  const holder = el("div", { class: "cost" });
+  panel.append(holder);
+  const draw = async () => {
+    holder.replaceChildren(stateBox("loading", S.loading));
+    try {
+      const parameters = await loadParameters();
+      const registered = (parameters.countries?.[data.iso3] ?? []).filter((r) => r.technology === state.tech);
+      const fixed = Object.fromEntries((parameters.fixed?.[data.iso3] ?? []).filter((r) => r.technology === state.tech).map((r) => [r.name, r.value]));
+      if (!ADJUSTABLE.every((k) => registered.some((r) => r.name === k))) { holder.replaceChildren(stateBox("not-evaluable", S.cost_unavailable)); return; }
+      const { doc, index, layers } = await loadLayers(state.tech);
+      const bins = await loadBins(doc);
+      const { CellMap } = await import("./cellmap.mjs");
+      const cells = { cf: layers.cf_m0, dist: layers.dist_sub_km, low: layers.degradation_low, high: layers.degradation_high };
+      const scales = colourScales(cells, registered, fixed);
+      const reference = supplyCurve(bins, nominalOf(registered, fixed), state.land);
+      const scale = curveScale(supplyCurve(bins, presetOf(registered, fixed, "S16"), state.land), supplyCurve(bins, presetOf(registered, fixed, "S15"), state.land));
+      const centralPoints = curvePoints(reference, scale.xMax);
+      const { p: start, rejected } = parametersFrom(registered, fixed, state.params);
+      let p = start;
+      if (rejected.length) { state = { ...state, params: Object.fromEntries(Object.entries(state.params).filter(([k]) => !rejected.includes(k))) }; sync(false); }
+
+      holder.replaceChildren();
+      if (rejected.length) holder.append(el("div", { class: "state-box state-notice", role: "status" }, fill(S.cost_rejected, { names: rejected.map((k) => S[`par_${k}`] ?? k).join(", ") })));
+      const mapBox = el("div", { class: "map-holder" }), mapRoot = el("div", { class: "map-root" });
+      const lcoeDoc = { ...doc, layers: [...doc.layers, { name: LAYER_LCOE, unit: "USD/MWh", null_value: null }, { name: LAYER_DIFF, unit: "USD/MWh", null_value: null }] };
+      const lcoeLayers = { ...layers, [LAYER_LCOE]: Float32Array.from(scales.central), [LAYER_DIFF]: new Float32Array(scales.central.length) };
+      const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+      const diffRamp = [css("--class-gain-all", "#2166ac"), css("--class-mixed", "#eeeeee"), css("--class-loss-all", "#b2182b")];
+      const labelOf = (name) => (name === LAYER_DIFF ? S.show_lcoe_diff : S.show_lcoe);
+      const extentOf = (name, raw) => (name === LAYER_DIFF ? scales.diff ?? raw : scales.lcoe ?? raw);
+      const map = new CellMap(mapRoot, { strings: S, rings: data.rings, layer: LAYER_LCOE, extentOf, labelOf }, lcoeDoc, index, lcoeLayers);
+      const lcoeRamp = map.ramp;
+      current = map;
+      mapBox.append(mapRoot);
+
+      // controls: presets and one slider per registered parameter
+      const side = el("div", { class: "cost-params" });
+      const presetBox = el("div", { class: "cost-presets", role: "group", "aria-label": S.cost_presets });
+      const badge = el("p", { class: "cost-preset-name", role: "status" });
+      const sliders = new Map();
+      const exploratoryNote = el("p", { class: "note cost-exploratory" });
+      const chartBox = el("div", { class: "cost-chart-box" });
+      const reading = el("p", { class: "cost-reading", role: "status" });
+      let readingText = "";
+
+      const refresh = () => {
+        const t0 = performance.now();
+        const next = lcoeCells(cells.cf, cells.dist, cells.low, cells.high, p);
+        const layer = costShow === LAYER_DIFF ? differenceLayer(next, scales.central) : Float32Array.from(next);
+        map.grid.layers[costShow] = layer;
+        map.ramp = costShow === LAYER_DIFF ? diffRamp : lcoeRamp;
+        map.setLayer(costShow);
+        const curve = supplyCurve(bins, p, state.land), exploratory = isExploratory(p, registered, fixed);
+        chartBox.replaceChildren(curveChart(scale, curvePoints(curve, scale.xMax), centralPoints, exploratory));
+        const name = presetName(p, registered, fixed);
+        badge.textContent = S[`preset_${name}`] ?? S.preset_custom;
+        exploratoryNote.textContent = exploratory ? S.cost_exploratory : "";
+        for (const [k, s] of sliders) { s.input.value = String(p[k]); s.value.textContent = formatParam(k, p[k]); }
+        const answer = readAtCost(curve, readingText);
+        reading.textContent = answer ? fill(S.cost_read_result, { cost: answer.cost.toLocaleString("en-US"), energy: potTwh(answer.twh), capacity: formatGw(answer.gw) }) : readingText.trim() === "" ? "" : S.cost_read_invalid;
+        state = { ...state, params: overridesOf(p, registered, fixed) };
+        sync(false);
+        console.debug(`cost tab: ${(performance.now() - t0).toFixed(1)} ms for ${cells.cf.length} cells`);
+      };
+
+      for (const id of PRESETS) {
+        const b = el("button", { type: "button" }, S[`preset_${id}`]);
+        b.addEventListener("click", () => { p = presetOf(registered, fixed, id); refresh(); });
+        presetBox.append(b);
+      }
+      const reset = el("button", { type: "button", class: "cost-reset" }, S.cost_reset);
+      reset.addEventListener("click", () => { p = nominalOf(registered, fixed); refresh(); });
+      presetBox.append(reset);
+      side.append(el("h3", {}, S.cost_presets), presetBox, badge);
+
+      const list = el("div", { class: "cost-sliders" });
+      for (const k of ADJUSTABLE) {
+        const r = registered.find((x) => x.name === k), meta = PARAM_META[k], id = `par-${k}`;
+        const row = el("div", { class: "cost-row" });
+        const input = el("input", { type: "range", id, min: String(r.minimum), max: String(r.maximum), step: meta.whole ? "1" : "any" });
+        if (r.minimum === r.maximum) input.setAttribute("disabled", "");
+        input.value = String(p[k]);
+        const value = el("output", { for: id }, formatParam(k, p[k]));
+        input.addEventListener("input", () => {
+          const v = Number(input.value), lo = r.minimum, hi = r.maximum;
+          p = { ...p, [k]: meta.whole ? Math.round(v) : Math.min(hi, Math.max(lo, Number(v.toPrecision(6)))) };
+          requestAnimationFrame(refresh);
+        });
+        sliders.set(k, { input, value });
+        row.append(el("label", { for: id }, S[`par_${k}`]), value, input,
+          el("p", { class: "cost-meta" }, fill(S.cost_param_range, { nominal: formatParam(k, r.nominal), low: formatParam(k, r.minimum), high: formatParam(k, r.maximum), unit: r.unit })),
+          el("p", { class: "cost-meta" }, fill(S.cost_param_source, { source: r.source, tier: r.tier })),
+          el("p", { class: "note" }, S[`par_${k}_why`]));
+        list.append(row);
+      }
+      side.append(list);
+
+      const showForm = el("div", { class: "controls" }), showSel = el("select", { id: "ctl-cost-show" });
+      for (const o of SHOWS) { const opt = el("option", { value: o }, S[`show_${o}`]); if (o === costShow) opt.selected = true; showSel.append(opt); }
+      showSel.addEventListener("change", () => { costShow = showSel.value; refresh(); });
+      showForm.append(el("label", { for: "ctl-cost-show" }, S.ctl_show), showSel);
+
+      const input = el("input", { type: "number", id: "ctl-cost-read", min: "0", step: "any", inputmode: "decimal" });
+      input.addEventListener("input", () => { readingText = input.value; refresh(); });
+      const readBox = el("div", { class: "cost-read" });
+      readBox.append(el("h3", {}, S.cost_read_title), el("label", { for: "ctl-cost-read" }, S.cost_read_label), input, reading);
+
+      holder.append(showForm, note(S.cost_map_note), mapBox, side, el("h3", {}, S.cost_curve_title), chartBox, exploratoryNote, readBox,
+        note(S.cost_lower_bound), note(S.cost_not_probability), note(S.cost_only_cost), attribution());
+      refresh();
+    } catch (e) {
+      console.error(e);
+      holder.replaceChildren(stateBox("error", S.load_error, draw));
+    }
+  };
+  await draw();
+}
+
 function laterPanel(panel, tab) {
   panel.append(stateBox("later", fill(S.tab_later, { tab: S[`tab_${tab}`] })));
 }
 
-const PANELS = { overview: overviewPanel, fleet: fleetPanel, potential: potentialPanel, climate: climatePanel };
+const PANELS = { overview: overviewPanel, fleet: fleetPanel, potential: potentialPanel, climate: climatePanel, cost: costPanel };
 
 // -- page -----------------------------------------------------------------------------------------------------------------------
 function render() {

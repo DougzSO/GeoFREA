@@ -34,7 +34,7 @@ from geofrea_platform.contract import (
 from geofrea_platform.layers import build_country_technology
 from geofrea_platform.limitations import read_limitations
 from geofrea_platform.outlines import region_outlines, world_outlines
-from geofrea_platform.parameters import country_parameters
+from geofrea_platform.parameters import country_parameters, fixed_parameters
 from geofrea_platform.source import RoundSource, SourceError
 from geofrea_platform.tables import country_tables
 from geofrea_platform.world import fleet_rows, metric_rows
@@ -98,6 +98,7 @@ def export(
     metric: dict[str, dict] = {}
     fleet: dict[str, dict] = {}
     parameters: dict[str, list] = {}
+    fixed: dict[str, list] = {}
     written: list[Path] = []
     for iso in source.countries:
         members = source.table(iso, "supply_gap", f"supply_gap_members_{iso}.parquet", "supply_gap")
@@ -128,6 +129,7 @@ def export(
             )
         )
         parameters[iso] = country_parameters(iso, source, repo / "config" / "parameters.json")  # type: ignore[assignment]
+        fixed[iso] = fixed_parameters(iso, source, repo / "config" / "parameters.json")  # type: ignore[assignment]
         if cell_layers:
             for tech in evaluable:
                 written += build_country_technology(
@@ -176,7 +178,7 @@ def export(
         row_kind="ensemble",
         countries=fleet,  # type: ignore[arg-type]
     )
-    params = Parameters(countries=parameters)  # type: ignore[arg-type]
+    params = Parameters(countries=parameters, fixed=fixed)  # type: ignore[arg-type]
     limitations = read_limitations(repo / "docs" / "LIMITATIONS.md")
     world_boundaries = world_outlines(outlines)
     for name, model in (

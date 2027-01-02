@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from write_synthetic_climate import write_climate
 
 from geofrea_platform.bundle import write_synthetic_manifest
-from geofrea_platform.contract import CountryTables, RegionOutlines, WorldFleet
+from geofrea_platform.contract import CountryTables, Parameters, RegionOutlines, WorldFleet
 from geofrea_platform.tables import SPECS, frame_to_table
 from geofrea_platform.world import fleet_rows, metric_rows
 
@@ -416,8 +416,70 @@ def main(folder: Path) -> None:
         encoding="utf-8",
         newline="\n",
     )
+    write_parameters(folder)
     write_climate(folder)
     write_synthetic_manifest(folder)
+
+
+# Invented registered ranges: (nominal, minimum, maximum, unit). The lifetime and the degradation weight are one-sided, as in the real countries.
+PARAMETER_RANGES = {
+    "capex_usd_per_kw": (800.0, 500.0, 1300.0, "USD/kW"),
+    "opex_fixed_frac": (0.025, 0.02, 0.035, "fraction of capex per year"),
+    "discount_rate": (0.06, 0.03, 0.12, "per year"),
+    "lifetime_years": (30.0, 20.0, 30.0, "years"),
+    "degradation_weight": (
+        0.0,
+        0.0,
+        1.0,
+        "position between the lower and the upper degradation bound (0 to 1)",
+    ),
+    "line_cost_usd_per_km": (400000.0, 250000.0, 700000.0, "USD (2024)/km"),
+    "bay_cost_usd": (3000000.0, 2000000.0, 6000000.0, "USD (2024)/project"),
+    "tortuosity_grid": (1.25, 1.2, 1.3, "ratio"),
+}
+
+
+def write_parameters(folder: Path) -> None:
+    """Invented registered parameters and fixed parameters of the invented countries (the Cost tab of the synthetic preview)."""
+    countries: dict[str, list[dict]] = {}
+    fixed: dict[str, list[dict]] = {}
+    for iso in ("XAA", "XBB"):
+        techs = [t for t in ("solar", "wind") if TECH[iso][t] is None]
+        countries[iso] = [
+            {
+                "technology": t,
+                "name": name,
+                "unit": unit,
+                "nominal": nominal,
+                "minimum": low,
+                "maximum": high,
+                "source": "Invented value, synthetic preview",
+                "tier": 3,
+            }
+            for t in techs
+            for name, (nominal, low, high, unit) in PARAMETER_RANGES.items()
+        ]
+        fixed[iso] = [
+            {
+                "technology": t,
+                "name": name,
+                "unit": unit,
+                "value": value,
+                "source": "Invented value, synthetic preview",
+                "tier": 3,
+            }
+            for t in techs
+            for name, unit, value in (
+                ("opex_var_usd_per_mwh", "USD/MWh", 0.0),
+                ("reference_project_mw", "MW", 100.0),
+            )
+        ]
+    doc = Parameters.model_validate({"countries": countries, "fixed": fixed})
+    (folder / "parameters.json").write_text(
+        json.dumps(json.loads(doc.model_dump_json()), sort_keys=True, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 if __name__ == "__main__":

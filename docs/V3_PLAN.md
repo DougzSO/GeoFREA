@@ -29,7 +29,7 @@ States: `[TODO]`, `[DONE YYYY-MM-DD]`, `[BLOCKED: reason]`. Rules in section 7.
 - [DONE 2027-01-01] V3-11 Tabs Overview and Fleet and gap (DEC-179; contract 1.2.0; every displayed number equals its cell in BRA, IND and PRT over four scenarios)
 - [DONE 2027-01-02] V3-12 Tabs Climate and Potential (DEC-184, DEC-185; contract 1.5.0: interactive climate map over the F4 forcing grid plus lossless WebP figures)
 - [DONE 2027-01-02] V3-13 LCOE kernel in the browser (DEC-186; 15 vectors within 1e-9, 24 ms for the largest country, no worker)
-- [TODO] V3-14 Tab Cost, with adjustable parameters
+- [DONE 2027-01-02, except the timing on the owner's computer] V3-14 Tab Cost, with adjustable parameters (DEC-187; contract 1.6.0 carries the fixed parameters)
 - [TODO] V3-15 Tab Expansion
 - [TODO] V3-16 Tab Data and limits, compare page, glossary and downloads
 
