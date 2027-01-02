@@ -64,10 +64,6 @@ sel_solar:
   other: "Solar"
 sel_wind:
   other: "Eólica"
-search_label:
-  other: "Buscar um país"
-search_none:
-  other: "Nenhum país encontrado."
 class_loss_all:
   other: "Perda em todos os membros"
 class_loss_most:
@@ -356,3 +352,31 @@ legend_ramp_title:
   other: "Pior membro, em relação à energia de referência"
 legend_ramp_zero:
   other: "sem perda"
+view_agreement:
+  other: "Membros com perda"
+view_coverage:
+  other: "Capacidade avaliada"
+view_note_agreement:
+  other: "A parcela dos membros do conjunto cujo resultado é uma perda de energia. A cor cresce com a parcela; é uma contagem de membros, não o tamanho da perda."
+view_note_coverage:
+  other: "A parcela da capacidade instalada do país que o método conseguiu avaliar. Uma parcela baixa significa que o resultado acima se apoia numa parte menor da frota."
+tip_agreement:
+  other: "{name}: {value} dos membros projetam perda ({negative} de {found})."
+tip_coverage:
+  other: "{name}: {value} da capacidade instalada foi avaliada."
+legend_agreement:
+  other: "Parcela de membros com perda"
+legend_coverage:
+  other: "Parcela da capacidade instalada avaliada"
+legend_share_none:
+  other: "nenhum"
+legend_share_all:
+  other: "todos"
+tabs_title:
+  other: "As abas do mapa"
+tabs_text:
+  other: "Cada aba pinta os mesmos países com outro resultado: a concordância sobre a lacuna de oferta, o pior membro, a parcela de membros com perda, a capacidade avaliada e o risco da frota por tecnologia. Cinza nunca é zero."
+method_title:
+  other: "Como os resultados são feitos"
+method_text:
+  other: "Cinco modelos climáticos e três cenários de emissão dão um resultado por membro. O método compara o meio do século com o passado recente, para a frota que opera hoje. A rodada é congelada e pré-registrada."

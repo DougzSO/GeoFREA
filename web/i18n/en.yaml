@@ -64,10 +64,6 @@ sel_solar:
   other: "Solar"
 sel_wind:
   other: "Wind"
-search_label:
-  other: "Search a country"
-search_none:
-  other: "No country matches."
 class_loss_all:
   other: "Loss in every member"
 class_loss_most:
@@ -356,3 +352,31 @@ legend_ramp_title:
   other: "Worst member, relative to the reference energy"
 legend_ramp_zero:
   other: "no loss"
+view_agreement:
+  other: "Members with a loss"
+view_coverage:
+  other: "Capacity assessed"
+view_note_agreement:
+  other: "The share of the members of the ensemble whose result is a loss of energy. The colour grows with the share; it is a count of members, not the size of the loss."
+view_note_coverage:
+  other: "The share of the installed capacity of the country that the method could assess. A low share means the result above rests on a smaller part of the fleet."
+tip_agreement:
+  other: "{name}: {value} of the members project a loss ({negative} of {found})."
+tip_coverage:
+  other: "{name}: {value} of the installed capacity was assessed."
+legend_agreement:
+  other: "Share of members with a loss"
+legend_coverage:
+  other: "Share of the installed capacity assessed"
+legend_share_none:
+  other: "none"
+legend_share_all:
+  other: "all"
+tabs_title:
+  other: "The tabs of the map"
+tabs_text:
+  other: "Each tab paints the same countries with another result: the agreement on the supply gap, the worst member, the share of members with a loss, the capacity assessed, and the risk to the fleet by technology. Gray is never zero."
+method_title:
+  other: "How the results are made"
+method_text:
+  other: "Five climate models and three emission scenarios give one result per member. The method compares the middle of the century with the recent past, for the fleet that operates today. The round is frozen and pre-registered."

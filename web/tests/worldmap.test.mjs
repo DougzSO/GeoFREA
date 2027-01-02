@@ -85,10 +85,10 @@ test("translation files hold no number", () => {
   }
 });
 
-test("the four texts have at most sixty words and every limit is present", () => {
+test("the six texts have at most sixty words and every limit is present", () => {
   for (const f of ["en.yaml", "pt-br.yaml"]) {
     const t = readFileSync(join(web, "i18n", f), "utf8");
-    for (const k of ["about_text", "read_text", "notsay_text", "sources_text"]) {
+    for (const k of ["about_text", "read_text", "notsay_text", "sources_text", "tabs_text", "method_text"]) {
       const v = new RegExp(`^${k}:\\r?\\n\\s+other: "(.*)"`, "m").exec(t)[1];
       assert.ok(v.split(/\s+/).length <= 60, `${f} ${k}`);
     }
@@ -145,8 +145,7 @@ function fakeDom(d, selection = "solar_wind") {
     createTHead() { return { insertRow: () => { const r = el("tr"); this.head = r; return r; } }; },
     createTBody() { const b = this; b.rows = []; return { insertRow: () => { const r = el("tr"); b.rows.push(r); return r; } }; },
     insertCell() { const c = el("td"); this.cells.push(c); return c; } });
-  const host = el("div"), tip = el("p"), search = el("input"), none = el("p");
-  search.value = "";
+  const host = el("div"), tip = el("p");
   const cards = [...html.matchAll(/<li class="?card"? data-iso="?(\w+)"? data-name="([^"]*)"/g)].map((m) => {
     const card = el("li"); card.dataset = { iso: m[1], name: m[2] }; card.link = el("a"); card.valueEl = el("span");
     card.querySelector = (s) => (s === "a" ? card.link : card.valueEl); return card;
@@ -154,10 +153,10 @@ function fakeDom(d, selection = "solar_wind") {
   const radios = ["solar_wind", "hydro", "solar", "wind"].map((v) => { const r = el("input"); r.value = v; return r; });
   const views = { solar_wind: "gap worst", hydro: "fleet", solar: "gap worst fleet", wind: "gap worst fleet" };
   const labels = radios.map((r) => { const l = el("label"); l.dataset = { views: views[r.value] }; l.querySelector = () => r; return l; });
-  const tabs = ["gap", "worst", "fleet"].map((v) => { const t = el("button"); t.dataset = { view: v }; byId["tab-" + v] = t; return t; });
-  for (const id of ["view-note", "legend-ramp", "legend-classes", "ramp-min", "ramp-max", "view-table"]) byId[id] = el("div");
+  const tabs = ["gap", "worst", "agreement", "coverage", "fleet"].map((v) => { const t = el("button"); t.dataset = { view: v }; byId["tab-" + v] = t; return t; });
+  for (const id of ["view-note", "legend-ramp", "legend-classes", "ramp-title", "ramp-mid", "ramp-min", "ramp-max", "view-table"]) byId[id] = el("div");
   const tables = SELECTIONS.map((v) => { const t = el("table"); t.dataset = { selection: v }; return t; });
-  byId.worldmap = host; byId["map-tip"] = tip; byId["country-search"] = search; byId["search-none"] = none;
+  byId.worldmap = host; byId["map-tip"] = tip;
   const document = {
     currentScript: null,
     getElementById: (id) => byId[id],
@@ -175,7 +174,7 @@ function fakeDom(d, selection = "solar_wind") {
       return [];
     },
   };
-  return { document, host, search, cards, radios, tables, tip, none, tabs, byId };
+  return { document, host, cards, radios, tables, tip, tabs, byId };
 }
 
 async function runScript(dom) {
@@ -213,24 +212,8 @@ test("the drawn map gives every country a focusable element with the bundle clas
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
-test("the search narrows the cards and Enter opens a single match", async () => {
-  const d = built();
-  try {
-    const dom = fakeDom(d);
-    await runScript(dom);
-    dom.cards.forEach((c) => { c.linkable = c.dataset.iso !== "XCC"; });
-    dom.search.value = "boreal";
-    dom.search.listeners.input[0]();
-    assert.deepEqual(dom.cards.filter((c) => !c.hidden).map((c) => c.dataset.iso), ["XBB"]);
-    dom.search.listeners.keydown[0]({ key: "Enter" });
-    assert.equal(dom.cards.find((c) => c.dataset.iso === "XBB").link.clicked, true);
-    dom.search.value = "zzz"; dom.search.listeners.input[0]();
-    assert.equal(dom.none.hidden, false);
-  } finally { rmSync(d, { recursive: true, force: true }); }
-});
-
 // ---- Views of the map: each colour is the class or the value of the bundle, in the three tabs. ----
-const viewStrings = { ...strings, tip_worst: "{name}: {worst} {value} {found}", tip_fleet: "{name}: {value} ({cls}) {negative}/{positive}/{found} {worst}" };
+const viewStrings = { ...strings, tip_agreement: "{name}: {value} {negative}/{found}", tip_coverage: "{name}: {value}", tip_worst: "{name}: {worst} {value} {found}", tip_fleet: "{name}: {value} ({cls}) {negative}/{positive}/{found} {worst}" };
 const data = { registry, boundaries, metric, fleet };
 
 test("the worst-member view paints the worst case of the bundle on a diverging ramp", () => {
@@ -309,4 +292,22 @@ test("the tabs switch what the drawn map shows, with the table and the legend fo
     tab("gap").listeners.keydown[0]({ key: "ArrowRight", preventDefault() {} });
     assert.equal(tab("worst").attrs["aria-selected"], "true", "arrow keys move between tabs");
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("the share views paint the share of the bundle on an absolute scale", () => {
+  for (const sel of SELECTIONS) {
+    for (const [view, field, token] of [["agreement", "share_negative", CLASS_TOKEN.loss_all], ["coverage", "coverage_share", "--color-accent"]]) {
+      const recs = buildView(view, data, sel, "en", viewStrings);
+      const ramp = recs.filter((r) => r.cls === "ramp");
+      assert.ok(ramp.length > 0, `${view} ${sel}`);
+      for (const r of ramp) {
+        const row = metric.countries[r.iso3][sel];
+        assert.equal(r.value, row[field]);
+        assert.equal(r.ramp.pct, Math.round(row[field] * 100));
+        assert.equal(r.ramp.token, token);
+        assert.equal(r.valueText, formatShare(row[field]));
+      }
+      for (const r of recs.filter((x) => x.cls !== "ramp")) assert.ok(["no_data", "in_preparation", "not_evaluable"].includes(r.cls));
+    }
+  }
 });

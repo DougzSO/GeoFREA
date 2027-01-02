@@ -1,4 +1,6 @@
-import { buildView, pathOf, rampOf, selectionFor, VIEWS, formatValue } from "./worldmap-model.mjs";
+// The model is loaded with the version of this script, so that a browser never pairs a new script with an old model.
+const version = new URL(import.meta.url).searchParams.get("v");
+const { buildView, pathOf, rampOf, selectionFor, VIEWS, RAMP_VIEWS, formatValue } = await import(`./worldmap-model.mjs${version ? `?v=${version}` : ""}`);
 
 const read = (id) => JSON.parse(document.getElementById(id).textContent);
 const registry = read("data-registry"), boundaries = read("data-boundaries"), metric = read("data-metric"), fleet = read("data-fleet"), strings = read("data-strings");
@@ -26,7 +28,7 @@ function draw() {
     const p = document.createElementNS(NS, "path");
     p.setAttribute("d", pathOf(r.rings));
     p.setAttribute("class", `c-${r.cls}`);
-    if (r.ramp) p.style.fill = `color-mix(in srgb, var(${r.ramp.token}) ${r.ramp.pct}%, var(--class-mixed))`;
+    if (r.ramp) p.style.fill = `color-mix(in srgb, var(${r.ramp.token}) ${r.ramp.pct}%, var(${r.ramp.base}))`;
     a.appendChild(p);
     const show = () => { tip.textContent = r.tooltip; };
     a.addEventListener("mouseenter", show); a.addEventListener("focus", show);
@@ -55,16 +57,27 @@ function syncControls(model) {
     label.querySelector("input").checked = ok && label.querySelector("input").value === selection;
   }
   document.getElementById("view-note").textContent = strings["note_" + view];
-  const ramp = view === "worst";
+  const ramp = RAMP_VIEWS.includes(view);
   document.getElementById("legend-ramp").hidden = !ramp;
   document.getElementById("legend-classes").hidden = ramp;
   if (ramp) {
-    const { min, max } = rampOf(model.map((r) => ({ ...r })));
-    document.getElementById("ramp-min").textContent = pct(min);
-    document.getElementById("ramp-max").textContent = pct(max);
-    document.querySelector("#legend-ramp .ramp-bar").style.background = max > 0
-      ? "linear-gradient(to right, var(--class-loss-all), var(--class-mixed) 50%, var(--class-gain-all))"
-      : "linear-gradient(to right, var(--class-loss-all), var(--class-mixed))";
+    const bar = document.querySelector("#legend-ramp .ramp-bar");
+    document.getElementById("ramp-title").textContent = strings["legend_" + view];
+    if (view === "worst") {
+      const { min, max } = rampOf(model.map((r) => ({ ...r })));
+      document.getElementById("ramp-min").textContent = pct(min);
+      document.getElementById("ramp-mid").textContent = strings.legend_zero;
+      document.getElementById("ramp-max").textContent = pct(max);
+      bar.style.background = max > 0
+        ? "linear-gradient(to right, var(--class-loss-all), var(--class-mixed) 50%, var(--class-gain-all))"
+        : "linear-gradient(to right, var(--class-loss-all), var(--class-mixed))";
+    } else {
+      // A share on an absolute scale, from none to all.
+      document.getElementById("ramp-min").textContent = strings.legend_none;
+      document.getElementById("ramp-mid").textContent = "";
+      document.getElementById("ramp-max").textContent = strings.legend_all;
+      bar.style.background = `linear-gradient(to right, var(--class-mixed), var(${view === "agreement" ? "--class-loss-all" : "--color-accent"}))`;
+    }
   }
   for (const t of document.querySelectorAll(".world-table")) t.hidden = view !== "gap" || t.dataset.selection !== selection;
   const host2 = document.getElementById("view-table");
@@ -89,7 +102,7 @@ function viewTable(model) {
     const row = body.insertRow();
     const th = document.createElement("th"); th.scope = "row"; th.textContent = r.name; row.appendChild(th);
     row.insertCell().textContent = r.valueText || "--";
-    row.insertCell().textContent = r.cls === "ramp" ? strings.view_worst : strings["class_" + r.cls];
+    row.insertCell().textContent = r.cls === "ramp" ? strings["view_" + view] : strings["class_" + r.cls];
     row.dataset.iso = r.iso3; row.dataset.class = r.cls;
   }
   return table;
@@ -117,20 +130,4 @@ for (const radio of document.querySelectorAll('input[name="selection"]')) {
   radio.addEventListener("change", () => { selection = radio.value; draw(); });
 }
 
-const search = document.getElementById("country-search"), none = document.getElementById("search-none");
-search.addEventListener("input", () => {
-  const q = search.value.trim().toLowerCase();
-  let shown = 0;
-  for (const card of document.querySelectorAll(".card")) {
-    const ok = !q || card.dataset.name.toLowerCase().includes(q);
-    card.hidden = !ok;
-    if (ok) shown += 1;
-  }
-  none.hidden = shown > 0;
-});
-search.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter") return;
-  const open = [...document.querySelectorAll(".card:not([hidden]) a")];
-  if (open.length === 1) open[0].click();
-});
 draw();

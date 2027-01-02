@@ -55,9 +55,10 @@ export function pathOf(rings) {
 }
 
 // ---- Views of the map (tabs above it): what the map paints changes, the countries and the rule of the class do not. ----
-export const VIEWS = ["gap", "worst", "fleet"];
+export const VIEWS = ["gap", "worst", "agreement", "coverage", "fleet"];
 export const FLEET_SELECTIONS = ["hydro", "solar", "wind"];
-export const VIEW_SELECTIONS = { gap: SELECTIONS, worst: SELECTIONS, fleet: FLEET_SELECTIONS };
+export const VIEW_SELECTIONS = { gap: SELECTIONS, worst: SELECTIONS, agreement: SELECTIONS, coverage: SELECTIONS, fleet: FLEET_SELECTIONS };
+export const RAMP_VIEWS = ["worst", "agreement", "coverage"];
 
 // The selection kept when the view changes: the same technology if the new view has it, else the first one.
 export function selectionFor(view, current) {
@@ -86,7 +87,7 @@ export function buildView(view, data, selection, lang, strings) {
     const rec = base(b, reg, lang);
     if (!reg) { rec.tooltip = `${rec.name}. ${strings.tip_no_data}`; return rec; }
     if (reg.state === "in_preparation") { rec.cls = "in_preparation"; rec.tooltip = `${rec.name}. ${strings.tip_in_preparation}`; return rec; }
-    const row = view === "worst" ? data.metric.countries[b.iso3]?.[selection] : data.fleet.countries[b.iso3]?.[selection];
+    const row = view === "fleet" ? data.fleet.countries[b.iso3]?.[selection] : data.metric.countries[b.iso3]?.[selection];
     if (!row || row.status !== "value") {
       rec.cls = "not_evaluable";
       rec.tooltip = `${rec.name}. ${row?.reason ? `${strings.tip_not_evaluable} (${row.reason})` : strings.tip_not_evaluable}`;
@@ -97,6 +98,16 @@ export function buildView(view, data, selection, lang, strings) {
       rec.cls = "ramp";
       rec.valueText = formatValue(row.worst_case);
       rec.tooltip = fill(strings.tip_worst, { name: rec.name, worst: rec.valueText, value: formatValue(row.value), found: row.n_members_found });
+    } else if (view === "agreement" || view === "coverage") {
+      // A share between zero and one, painted on an absolute scale: the colour is the share.
+      const share = view === "agreement" ? row.share_negative : row.coverage_share;
+      rec.value = share;
+      rec.cls = "ramp";
+      rec.valueText = formatShare(share);
+      rec.ramp = { token: view === "agreement" ? CLASS_TOKEN.loss_all : "--color-accent", pct: Math.round(share * 100), base: CLASS_TOKEN.mixed };
+      rec.tooltip = fill(view === "agreement" ? strings.tip_agreement : strings.tip_coverage, {
+        name: rec.name, value: rec.valueText, found: row.n_members_found, negative: Math.round(row.share_negative * row.n_members_found),
+      });
     } else {
       rec.value = row.value;
       rec.cls = row.class;
@@ -126,7 +137,7 @@ export function rampOf(records) {
     if (r.cls !== "ramp") continue;
     const v = r.value;
     const t = v < 0 ? v / min : v > 0 ? v / max : 0;
-    r.ramp = { token: v < 0 ? CLASS_TOKEN.loss_all : CLASS_TOKEN.gain_all, pct: Math.round(t * 100) };
+    r.ramp = { token: v < 0 ? CLASS_TOKEN.loss_all : CLASS_TOKEN.gain_all, pct: Math.round(t * 100), base: CLASS_TOKEN.mixed };
   }
   return { min, max };
 }

@@ -8,11 +8,12 @@
   <ul class="chips hero-chips"><li>{{ i18n "chip_fleet" }}</li><li>{{ i18n "chip_gap" }}</li><li>{{ i18n "chip_expansion" }}</li><li>{{ i18n "chip_open" }}</li></ul>
 </div>
 
-<section class="map-section" aria-labelledby="map-h">
-  <h2 id="map-h">{{ i18n "read_title" }}</h2>
+<section class="map-section" aria-label="{{ i18n "map_aria" }}">
   <div class="tabs" role="tablist" aria-label="{{ i18n "view_legend" }}" id="view-tabs">
     <button type="button" role="tab" id="tab-gap" data-view="gap" aria-selected="true" aria-controls="worldmap">{{ i18n "view_gap" }}</button>
     <button type="button" role="tab" id="tab-worst" data-view="worst" aria-selected="false" tabindex="-1" aria-controls="worldmap">{{ i18n "view_worst" }}</button>
+    <button type="button" role="tab" id="tab-agreement" data-view="agreement" aria-selected="false" tabindex="-1" aria-controls="worldmap">{{ i18n "view_agreement" }}</button>
+    <button type="button" role="tab" id="tab-coverage" data-view="coverage" aria-selected="false" tabindex="-1" aria-controls="worldmap">{{ i18n "view_coverage" }}</button>
     <button type="button" role="tab" id="tab-fleet" data-view="fleet" aria-selected="false" tabindex="-1" aria-controls="worldmap">{{ i18n "view_fleet" }}</button>
   </div>
   <p id="view-note" class="map-note">{{ i18n "view_note_gap" }}</p>
@@ -24,14 +25,13 @@
       <label data-views="gap worst fleet"><input type="radio" name="selection" value="solar"> {{ i18n "sel_solar" }}</label>
       <label data-views="gap worst fleet"><input type="radio" name="selection" value="wind"> {{ i18n "sel_wind" }}</label>
     </fieldset>
-    <label class="search">{{ i18n "search_label" }} <input type="search" id="country-search" autocomplete="off"></label>
   </div>
   <div id="worldmap" class="worldmap" role="group" aria-label="{{ i18n "map_aria" }}"></div>
   <p id="map-tip" class="map-tip" role="status" aria-live="polite"></p>
-  <div class="legend" id="legend-ramp" aria-label="{{ i18n "legend_ramp_title" }}" hidden>
-    <strong>{{ i18n "legend_ramp_title" }}</strong>
+  <div class="legend" id="legend-ramp" hidden>
+    <strong id="ramp-title">{{ i18n "legend_ramp_title" }}</strong>
     <div class="ramp-bar" aria-hidden="true"></div>
-    <div class="ramp-labels"><span id="ramp-min">--</span><span>{{ i18n "legend_ramp_zero" }}</span><span id="ramp-max">--</span></div>
+    <div class="ramp-labels"><span id="ramp-min">--</span><span id="ramp-mid">{{ i18n "legend_ramp_zero" }}</span><span id="ramp-max">--</span></div>
     <ul><li><span class="sw c-not_evaluable"></span>{{ i18n "class_not_evaluable" }}</li><li><span class="sw c-in_preparation"></span>{{ i18n "class_in_preparation" }}</li><li><span class="sw c-no_data"></span>{{ i18n "class_no_data" }}</li></ul>
   </div>
   <div class="legend" id="legend-classes" aria-label="{{ i18n "legend_title" }}">
@@ -50,7 +50,6 @@
 </section>
 
 <h2>{{ i18n "countries_heading" }}</h2>
-<p id="search-none" hidden>{{ i18n "search_none" }}</p>
 {{ partial "country_list.html" . }}
 
 <div class="info-grid">
@@ -58,6 +57,8 @@
 <section><h2>{{ i18n "read_title" }}</h2><p>{{ i18n "read_text" }}</p></section>
 <section><h2>{{ i18n "notsay_title" }}</h2><p>{{ i18n "notsay_text" }}</p></section>
 <section><h2>{{ i18n "sources_title" }}</h2><p>{{ i18n "sources_text" }}</p></section>
+<section><h2>{{ i18n "tabs_title" }}</h2><p>{{ i18n "tabs_text" }}</p></section>
+<section><h2>{{ i18n "method_title" }}</h2><p>{{ i18n "method_text" }}</p></section>
 </div>
 <section class="limits-box">
   <h2>{{ i18n "limits_title" }}</h2>
@@ -73,8 +74,12 @@
 
 {{ $s := dict
   "tip_value" (i18n "tip_value") "tip_no_data" (i18n "tip_no_data") "tip_in_preparation" (i18n "tip_in_preparation")
-  "tip_not_evaluable" (i18n "tip_not_evaluable") "search_none" (i18n "search_none")
-  "tip_worst" (i18n "tip_worst") "tip_fleet" (i18n "tip_fleet")
+  "tip_not_evaluable" (i18n "tip_not_evaluable")
+  "tip_worst" (i18n "tip_worst") "tip_fleet" (i18n "tip_fleet") "tip_agreement" (i18n "tip_agreement") "tip_coverage" (i18n "tip_coverage")
+  "view_agreement" (i18n "view_agreement") "view_coverage" (i18n "view_coverage")
+  "note_agreement" (i18n "view_note_agreement") "note_coverage" (i18n "view_note_coverage")
+  "legend_worst" (i18n "legend_ramp_title") "legend_agreement" (i18n "legend_agreement") "legend_coverage" (i18n "legend_coverage")
+  "legend_zero" (i18n "legend_ramp_zero") "legend_none" (i18n "legend_share_none") "legend_all" (i18n "legend_share_all")
   "note_gap" (i18n "view_note_gap") "note_worst" (i18n "view_note_worst") "note_fleet" (i18n "view_note_fleet")
   "table_country" (i18n "table_country") "table_value" (i18n "table_value") "table_class" (i18n "table_class")
   "table_members" (i18n "table_members") "table_worst" (i18n "table_worst") "table_title" (i18n "table_title")
@@ -88,5 +93,5 @@
 <script type="application/json" id="data-metric">{{ hugo.Data.world_metric | jsonify | safeJS }}</script>
 <script type="application/json" id="data-fleet">{{ hugo.Data.world_fleet | jsonify | safeJS }}</script>
 <script type="application/json" id="data-strings">{{ $s | jsonify | safeJS }}</script>
-<script type="module" src="{{ "js/worldmap.mjs" | relURL }}" data-lang="{{ .Site.Language.Lang }}"></script>
+<script type="module" src="{{ "js/worldmap.mjs" | relURL }}?v={{ now.Unix }}" data-lang="{{ .Site.Language.Lang }}"></script>
 {{ end }}

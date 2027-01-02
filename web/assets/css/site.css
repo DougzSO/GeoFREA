@@ -72,7 +72,7 @@ ul.countries { list-style: none; padding: 0; margin: var(--space-3) 0 0; display
 .card-value { color: var(--color-muted); font-size: var(--font-size-small); min-height: 1.4rem; }
 
 /* Text sections */
-.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-3); margin-top: var(--space-4); }
+.info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin-top: var(--space-4); }
 .info-grid section { border-top: 3px solid var(--color-accent); padding-top: var(--space-2); }
 .info-grid h2 { margin-top: 0; font-size: 1.1rem; }
 .info-grid p { font-size: var(--font-size-small); color: var(--color-muted); }
@@ -132,6 +132,10 @@ main > h2 { border-bottom: 2px solid var(--color-line); }
 .info-grid section:nth-child(2) { border-top-color: var(--class-loss-most); }
 .info-grid section:nth-child(3) { border-top-color: var(--class-gain-most); }
 .info-grid section:nth-child(4) { border-top-color: var(--class-loss-all); }
+.info-grid section:nth-child(5) { border-top-color: var(--class-gain-all); }
+.info-grid section:nth-child(6) { border-top-color: var(--class-mixed); }
+@media (max-width: 62rem) { .info-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 40rem) { .info-grid { grid-template-columns: 1fr; } }
 footer.site { background: #0a1f2e; color: rgba(255, 255, 255, 0.78); border-top: 0; }
 footer.site a { color: #ffffff; }
 .world-table thead th { background: #e9eef3; }

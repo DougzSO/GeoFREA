@@ -1032,3 +1032,13 @@ Justificativa: the bundle already held the numbers; only the derived rows were m
 
 Referência: `docs/platform/BUNDLE_CONTRACT.md`; DEC-180, DEC-181; M-M1-02, M-F7-14 (U-09).
 
+## [2027-01-02] DEC-183 - Home page: two more map views, six text cards, no country search
+
+Descrição: owner review of the first public map (2027-01-02).
+
+Decisão: (1) Two views from rows already in `world_metric.json`, with no contract change: Members with a loss (`share_negative`) and Capacity assessed (`coverage_share`), each painted on an absolute scale from none to all. (2) The country search and the heading above the map are removed; the text cards become six (tabs and method added). (3) The home script loads its model with the version of the script (`?v=` of the build), because a browser that kept an old model next to a new page left the tabs dead. Views that need new data (operating fleet size, technical potential, cost, adaptive expansion) wait for a contract change and the owner's verdict.
+
+Justificativa: the numbers already shipped; only their painting changes.
+
+Referência: DEC-182; `web/static/js/worldmap-model.mjs`.
+
