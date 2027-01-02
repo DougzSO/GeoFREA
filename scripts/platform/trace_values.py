@@ -107,7 +107,7 @@ def main() -> int:
     files = sorted(p for p in args.bundle.iterdir() if p.is_file())
     total = sum(p.stat().st_size for p in files)
     lines.append(f"TRACED {len(lines)} values, differences {bad}")
-    lines.append(f"SIZE total {total} bytes in {len(files)} files (limit 62914560)")
+    lines.append(f"SIZE total {total} bytes in {len(files)} files (limit 83886080)")
     by_kind: dict[str, int] = {}
     for p in files:
         kind = p.name.split("_")[0] + "_" + p.suffix
@@ -117,7 +117,7 @@ def main() -> int:
         f"  file {p.name}: {p.stat().st_size}"
         for p in sorted(files, key=lambda p: -p.stat().st_size)[:12]
     ]
-    if total > 60 * 1024 * 1024:
+    if total > 80 * 1024 * 1024:
         bad += 1
     text = "\n".join(lines) + "\n"
     if args.report:

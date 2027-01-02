@@ -23,7 +23,7 @@ Contract version 1.5.0. The bundle is the only input of the site (`web/`); the P
 - Every model refuses a field it does not name. Null is `null` in the file and `--` on the page.
 - **Class of the world map.** `loss_all` when the share of negative members is one; `loss_most` when it is at least two thirds and below one; `gain_all` and `gain_most` likewise for the positive share; else `mixed`. Two thirds is rule U-09; nothing else is a threshold. A row not evaluable has the class `not_evaluable` and only null numbers. A share times the members found is a whole number.
 - **D2 option B.** A cell layer may not be named `elevation_m`, `excluded_area_km2_E1` to `E6`, `dominant_exclusion`, `eligible_area_km2`, `pvcz_zone` or a slope: they reproduce WDPA, FABDEM or the PVCZ data cell by cell. Capacity appears only in bins. If the silhouette of the candidate cells is refused (OQ-144), the bundle becomes option C (regional tables and PNG only).
-- **Size.** A file has at most 25 MiB and the bundle at most 60 MiB (the option B layers are about 15 MB).
+- **Size.** A file has at most 25 MiB and the bundle at most 80 MiB (DEC-185; the option B layers are about 15 MB and the climate layers about 30 MB).
 - **Manifest.** Every file of the folder, except the manifest, is listed with its SHA-256. A real bundle names the official round, the methodology version and the code commit; a synthetic one names no round.
 - **Links.** Every country of the metric is in the registry and is `available`; every country of the registry has an outline.
 - The real bundle never enters Git, a Release, a workflow artifact or a log before the owner authorizes publication (D7, gate G2). The synthetic bundle (`web/synthetic_bundle/`) is the valid example of the tests.
