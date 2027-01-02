@@ -298,13 +298,25 @@ def tables_of(iso: str, seed: int) -> tuple[CountryTables, dict[str, pd.DataFram
                     )
     frames["fleet_risk_country"] = pd.DataFrame(fr)
     # Sums differ in the last bit between platforms; nine decimals keep the files identical.
-    frames = {name: frame.round(9) for name, frame in frames.items()}
+    frames = {name: frame.map(_round9) for name, frame in frames.items()}
     tables = []
     for spec in SPECS:
         if spec.id in frames:
             tables.append(frame_to_table(spec, frames[spec.id], f"synthetic/{spec.id}", SHA))
     del techs
     return CountryTables(country=iso, tables=tables), frames
+
+
+def _round9(value: object) -> object:
+    return round(value, 9) if isinstance(value, float) else value
+
+
+def _rounded(node: object) -> object:
+    if isinstance(node, dict):
+        return {k: _rounded(v) for k, v in node.items()}
+    if isinstance(node, list):
+        return [_rounded(v) for v in node]
+    return _round9(node)
 
 
 def main(folder: Path) -> None:
@@ -350,7 +362,9 @@ def main(folder: Path) -> None:
         metric
     )  # the world map and the tables of the invented countries tell the same story
     path.write_text(
-        json.dumps(world, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+        json.dumps(_rounded(world), indent=1, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     write_synthetic_manifest(folder)
 
